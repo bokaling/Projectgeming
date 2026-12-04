@@ -117,9 +117,12 @@ def floating_parts(model, tol: float | None = None, precise: bool = False) -> li
             if not touches(a, b):
                 continue
             # a part fully inside a hollow casing must touch one of its walls, not just sit in its box
-            if parts[j].shell and contains(b, a) and not _near_wall(a, b, tol):
+            # (a sloped or round casing: its box lies, so ask whether the surfaces really meet)
+            if parts[j].shell and contains(b, a) and not _near_wall(a, b, tol) and \
+                    not _really_touch(parts[i], parts[j], tol):
                 continue
-            if parts[i].shell and contains(a, b) and not _near_wall(b, a, tol):
+            if parts[i].shell and contains(a, b) and not _near_wall(b, a, tol) and \
+                    not _really_touch(parts[i], parts[j], tol):
                 continue
             if precise and not parts[i].shell and not parts[j].shell and not _really_touch(parts[i], parts[j], tol):
                 continue
@@ -259,9 +262,12 @@ def floating_groups(model, tol: float | None = None) -> list[list[int]]:
             a, b = boxes[i], boxes[j]
             if not (np.all(a[0] <= b[1] + tol) and np.all(b[0] <= a[1] + tol)):
                 continue
-            if parts[j].shell and contains(b, a) and not _near_wall(a, b, tol):
+            # (a sloped or round casing: its box lies, so ask whether the surfaces really meet)
+            if parts[j].shell and contains(b, a) and not _near_wall(a, b, tol) and \
+                    not _really_touch(parts[i], parts[j], tol):
                 continue
-            if parts[i].shell and contains(a, b) and not _near_wall(b, a, tol):
+            if parts[i].shell and contains(a, b) and not _near_wall(b, a, tol) and \
+                    not _really_touch(parts[i], parts[j], tol):
                 continue
             parent[find(i)] = find(j)
     ground = [k for k in idx if boxes[k][0][1] <= float(lo[1]) + tol]

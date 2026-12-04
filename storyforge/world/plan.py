@@ -321,7 +321,13 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         if obj["area"] in tables and isinstance(raw_scale.get(obj["id"]), NUM):
             continue  # a comparison: your sizes (a droplet as thin as a hair), side by side on the table
         real = assets.real_scale(obj["asset"], obj["params"])
-        if real is None:
+        if real is None:  # built at its real size (world/real_sizes.json): a plan may stretch it, within reason,
+            from . import quality  # noqa: PLC0415  so a bottle never towers over the truck beside it
+
+            size = quality.real_size(obj["asset"])
+            if size is not None and not 0.5 - 1e-6 <= obj["scale"] <= 2.0 + 1e-6 and "symbol" not in info.tags:
+                obj["scale"] = round(min(2.0, max(0.5, obj["scale"])), 4)
+                fixes.append(f"object {obj['id']}: size kept close to real ({size:g} m)")
             continue
         if abs(obj["scale"] - 1.0) < 1e-9:
             obj["scale"] = round(real, 4)

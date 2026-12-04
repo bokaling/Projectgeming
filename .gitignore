@@ -226,3 +226,8 @@ __marimo__/
 /StoryForge/
 *.part
 *.tmp
+# downloaded model packs and renders never go into git (they live on Drive / a local cache)
+/assets_cache/
+/storyforge/world/models_cache/
+*.mp4
+*.zip

@@ -128,6 +128,8 @@ class Draw:
     additive: bool = False  # light beams (headlamps, light shafts): added on top, no depth write
     cap: int = 0  # cut open: 1 = a solid → a flat cut face in the inner colour; 2 = an open surface → a rim at the cut
     visible: bool = True  # False = only casts its shadow (just outside the picture: its shadow still falls in it)
+    instances: str = ""  # key of an instance buffer (Renderer.upload_instances): one mesh drawn many times (a city)
+    windows: tuple | None = None  # building windows: (spacing x/z m, floor height m, lit share 0-1, window colour seed)
 
 
 @dataclass
@@ -164,6 +166,10 @@ class Frame:
     time: float = 0.0  # seconds (film grain, drifting clouds)
     dyn: list = field(default_factory=list)  # [(world triangles (K*3, 3), rgb, emissive[, shine, normals])]: made
     # this frame (hero cuts: the cut body and its cut face)
+    far_center: tuple | None = None  # centre of the wide shadow map: what the shot's camera sees (None = focus)
+    cross: tuple | None = None  # (other Frame, weight 0-1): a short crossfade from the other picture (no flash)
+    fade_col: tuple | None = None  # colour of `fade` (default: the background; the end card darkens instead)
+    night: float = 0.0  # 0 = day, 1 = night: lit windows glow
 
 
 STYLE = {
@@ -188,12 +194,25 @@ GRADES = {
 VERT = """#version 330
 uniform mat4 u_model; uniform mat4 u_vp;
 in vec3 in_pos; in vec3 in_nrm;
+#ifdef INST
+in vec4 i_m0; in vec4 i_m1; in vec4 i_m2; in vec4 i_m3; in vec3 i_col;
+flat out vec3 v_icol;
+#endif
 out vec3 v_world; out vec3 v_n;
 void main(){
-  vec4 w = u_model * vec4(in_pos, 1.0);
-  v_world = w.xyz; v_n = mat3(u_model) * in_nrm;
+#ifdef INST
+  mat4 M = u_model * mat4(i_m0, i_m1, i_m2, i_m3);  // one mesh, many copies (a city): each copy its own place
+  v_icol = i_col;
+  v_n = transpose(inverse(mat3(M))) * in_nrm;  // stretched boxes keep true normals
+#else
+  mat4 M = u_model;
+  v_n = mat3(M) * in_nrm;
+#endif
+  vec4 w = M * vec4(in_pos, 1.0);
+  v_world = w.xyz;
   gl_Position = u_vp * w;
 }"""
+VERT_INST = VERT.replace("#version 330\n", "#version 330\n#define INST 1\n", 1)
 
 LIT = """
 uniform vec3 u_sun_dir; uniform vec3 u_sun_col; uniform vec3 u_sky; uniform vec3 u_ground;
@@ -288,13 +307,46 @@ FRAG = """#version 330
 uniform vec3 u_color; uniform float u_emissive; uniform float u_opacity; uniform vec4 u_clip; uniform int u_clip_on;
 uniform vec3 u_inner; uniform float u_xray; uniform float u_shine; uniform int u_additive;
 uniform int u_cap; uniform float u_rim; uniform mat4 u_vp;
+uniform vec4 u_win; uniform float u_night;
 in vec3 v_world; in vec3 v_n; out vec4 f_color;
+#ifdef INST
+flat in vec3 v_icol;
+#endif
 """ + LIT + """
+float whash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+// Windows on a building wall, drawn by the shader (no extra triangles): a grid of glass panes in world space, so
+// they never swim. Far away (a pane smaller than a few pixels) the grid melts into its average colour: no shimmer.
+// At night some panes are lit (warm), chosen per pane by a fixed hash: the same panes are lit in every frame.
+vec4 windows(vec3 pw, vec3 n){
+  vec3 an = abs(n);
+  if (u_win.w <= 0.0 || an.y > 0.5) return vec4(0.0);
+  float along = an.x > an.z ? pw.z : pw.x;
+  float across = an.x > an.z ? pw.x : pw.z;
+  vec2 q = vec2(along / u_win.x, pw.y / u_win.y);
+  vec2 cell = floor(q); vec2 f = fract(q);
+  vec2 fw = max(fwidth(q), vec2(1e-4));
+  float far = smoothstep(0.18, 0.4, max(fw.x, fw.y));
+  float shop = 1.0 - step(1.0, q.y);  // ground floor: tall shop windows
+  float y0 = mix(0.32, 0.12, shop), y1 = mix(0.86, 0.82, shop);
+  float wx = smoothstep(0.2 - fw.x, 0.2 + fw.x, f.x) * (1.0 - smoothstep(0.8 - fw.x, 0.8 + fw.x, f.x));
+  float wy = smoothstep(y0 - fw.y, y0 + fw.y, f.y) * (1.0 - smoothstep(y1 - fw.y, y1 + fw.y, f.y));
+  float pane = mix(wx * wy, 0.36, far);
+  float lit = step(whash(vec3(cell, floor(across * 0.37) + u_win.z * 7.0)), u_win.z);
+  lit = mix(lit, u_win.z, far);
+  return vec4(pane, lit, far, 1.0);
+}
 void main(){
   if (u_clip_on == 1 && dot(v_world, u_clip.xyz) > u_clip.w) discard;
   vec3 n = normalize(v_n);
+#ifdef INST
+  vec3 base = v_icol;
+#else
   vec3 base = u_color;
+#endif
   vec3 pw = v_world;
+  vec4 win = windows(pw, n);
+  vec3 glass = mix(vec3(0.17, 0.22, 0.28), vec3(0.05, 0.06, 0.09), u_night);
+  base = mix(base, glass, win.x * 0.92);
 #ifdef CAP
   gl_FragDepth = gl_FragCoord.z;
   if (!gl_FrontFacing && u_clip_on == 1 && u_cap == 1) {  // a solid seen through the cut: its flat cut face
@@ -314,6 +366,10 @@ void main(){
   float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0);
   float sh = shadow_at(pw, n);
   vec3 col = light(base * (1.0 - 0.25 * u_shine), n, pw, sh) + rim * 0.2 * u_sky + base * u_emissive * 1.6;
+  if (win.w > 0.0) {  // glass catches a little sky by day; lit rooms glow warm at night
+    col += win.x * (1.0 - u_night) * u_sky * 0.08 * (0.5 + rim);
+    col += win.x * win.y * u_night * vec3(1.0, 0.72, 0.38) * 1.25;
+  }
 #ifdef CAP
   if (!gl_FrontFacing && u_clip_on == 1 && base == u_inner) col += u_inner * 0.28;  // cut faces read bright
 #endif
@@ -331,6 +387,7 @@ void main(){
   f_color = vec4(fogged(col, pw), a);
 }"""
 FRAG_CAP = FRAG.replace("#version 330\n", "#version 330\n#define CAP 1\n", 1)
+FRAG_INST = FRAG.replace("#version 330\n", "#version 330\n#define INST 1\n", 1)
 
 GRID_FRAG = """#version 330
 uniform vec3 u_floor; uniform vec3 u_grid; uniform vec2 u_center; uniform float u_radius;
@@ -352,7 +409,17 @@ void main(){
 
 SHADOW_VERT = """#version 330
 uniform mat4 u_model; uniform mat4 u_light; in vec3 in_pos; out vec3 v_world;
-void main(){ vec4 w = u_model * vec4(in_pos, 1.0); v_world = w.xyz; gl_Position = u_light * w; }"""
+#ifdef INST
+in vec4 i_m0; in vec4 i_m1; in vec4 i_m2; in vec4 i_m3;
+#endif
+void main(){
+#ifdef INST
+  vec4 w = u_model * mat4(i_m0, i_m1, i_m2, i_m3) * vec4(in_pos, 1.0);
+#else
+  vec4 w = u_model * vec4(in_pos, 1.0);
+#endif
+  v_world = w.xyz; gl_Position = u_light * w; }"""
+SHADOW_VERT_INST = SHADOW_VERT.replace("#version 330\n", "#version 330\n#define INST 1\n", 1)
 SHADOW_FRAG = """#version 330
 uniform vec4 u_clip; uniform int u_clip_on; in vec3 v_world;
 void main(){ if (u_clip_on == 1 && dot(v_world, u_clip.xyz) > u_clip.w) discard; }"""  # a cut-open part casts the shadow of what is left
@@ -558,6 +625,10 @@ class Renderer:
         self.cap_prog = ctx.program(vertex_shader=VERT, fragment_shader=FRAG_CAP)  # cut faces (writes depth)
         self.grid_prog = ctx.program(vertex_shader=VERT, fragment_shader=GRID_FRAG)
         self.shadow_prog = ctx.program(vertex_shader=SHADOW_VERT, fragment_shader=SHADOW_FRAG)
+        self.prog_i = ctx.program(vertex_shader=VERT_INST, fragment_shader=FRAG_INST)  # instanced (city, props)
+        self.shadow_prog_i = ctx.program(vertex_shader=SHADOW_VERT_INST, fragment_shader=SHADOW_FRAG)
+        self.instances: dict = {}  # key -> (buffer, count)
+        self._inst_vaos: dict = {}
         self.part_prog = ctx.program(vertex_shader=PART_VERT, fragment_shader=PART_FRAG)
         self.bg_prog = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=BG_FRAG)
         self.bright_prog = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=BRIGHT_FRAG)
@@ -634,14 +705,20 @@ class Renderer:
         ctx.enable(mgl.DEPTH_TEST)
         ctx.disable(mgl.CULL_FACE)
         ctx.polygon_offset = (2.0, 4.0)  # slope-scaled depth bias on the casters (steep faces get more)
-        sp = self.shadow_prog
-        write_uniform(sp, "u_light", light_vp.T.tobytes())
+        for sp in (self.shadow_prog, self.shadow_prog_i):
+            write_uniform(sp, "u_light", light_vp.T.tobytes())
         for d in draws:
+            sp = self.shadow_prog_i if d.instances else self.shadow_prog
             write_uniform(sp, "u_model", d.model.T.tobytes())
             set_uniform(sp, "u_clip_on", 1 if d.clip is not None else 0)
             if d.clip is not None:
                 set_uniform(sp, "u_clip", tuple(float(x) for x in d.clip))
-            self.meshes[d.key][1].render()
+            if d.instances:
+                vao, n = self._inst_vao(sp, d.key, d.instances, False)
+                if vao is not None:
+                    vao.render(instances=n)
+            else:
+                self.meshes[d.key][1].render()
         ctx.polygon_offset = (0.0, 0.0)
 
     def shadow_setup(self, fr: Frame) -> dict:
@@ -650,7 +727,8 @@ class Renderer:
         r0 = max(0.08, float(fr.focus_radius))
         r1 = max(r0 * 4.0, float(fr.far_radius or 0.0))
         near = shadow_box(sun, fr.focus, r0, self.shadow_size)
-        far = shadow_box(sun, fr.focus, r1, self.far_size)
+        # the wide map covers what the shot's camera sees (fixed per shot, so it never swims), not only the subject
+        far = shadow_box(sun, fr.far_center if fr.far_center is not None else fr.focus, r1, self.far_size)
         return {"near": near, "far": far}
 
     # ------------------------------------------------------------------ geometry
@@ -676,6 +754,33 @@ class Renderer:
         svbo = self.ctx.buffer(pos.tobytes())
         svao = self.vertex_array(self.shadow_prog, svbo, [("3f", "in_pos")])
         self.meshes[key] = (vao, svao, (vbo, svbo), cvao)
+
+    def upload_instances(self, key: str, mats, colors) -> None:
+        """Many copies of one mesh: (N, 4, 4) world matrices + (N, 3) colours, sent once (a city's buildings)."""
+        if key in self.instances:
+            return
+        mats = np.asarray(mats, np.float32).reshape(-1, 4, 4)
+        cols = np.asarray(colors, np.float32).reshape(-1, 3)
+        if not len(mats):
+            return
+        data = np.hstack([mats.transpose(0, 2, 1).reshape(-1, 16), cols]).astype(np.float32)  # columns, then colour
+        self.instances[key] = (self.ctx.buffer(data.tobytes()), len(mats))
+
+    def _inst_vao(self, prog, mesh_key: str, inst_key: str, normals: bool = True):
+        """A vertex array that reads the mesh per vertex and the matrix + colour per copy."""
+        k = (id(prog), mesh_key, inst_key)
+        if k in self._inst_vaos:
+            return self._inst_vaos[k]
+        if mesh_key not in self.meshes or inst_key not in self.instances:
+            return None, 0
+        vbo, svbo = self.meshes[mesh_key][2]
+        ibuf, n = self.instances[inst_key]
+        layout = [("3f", "in_pos"), ("3f", "in_nrm")] if normals else [("3f", "in_pos")]
+        fmt, names = attrs_of(prog, layout)
+        ifmt, inames = attrs_of(prog, [("4f", "i_m0"), ("4f", "i_m1"), ("4f", "i_m2"), ("4f", "i_m3"), ("3f", "i_col")])
+        vao = self.ctx.vertex_array(prog, [(vbo if normals else svbo, fmt, *names), (ibuf, ifmt + "/i", *inames)])
+        self._inst_vaos[k] = (vao, n)
+        return vao, n
 
     def texture(self, key: str, rgba: np.ndarray):
         if key not in self.textures:
@@ -741,6 +846,19 @@ class Renderer:
         return {"u_cam_r": tuple(r), "u_cam_u": tuple(u), "u_cam_f": tuple(f), "u_tan": (ty * self.W / self.H, ty)}
 
     def render(self, fr: Frame) -> np.ndarray:
+        """One picture. A frame with `cross` = (other frame, w) is a short crossfade: both pictures are drawn and
+        mixed (transitions never dip to a colour, so there is no white or dark flash between shots)."""
+        if fr.cross is not None:
+            other, w = fr.cross
+            a = self._render(fr)
+            w = float(min(1.0, max(0.0, w)))
+            if w <= 0.001:
+                return a
+            b = self._render(other)
+            return (a.astype(np.float32) * (1.0 - w) + b.astype(np.float32) * w + 0.5).astype(np.uint8)
+        return self._render(fr)
+
+    def _render(self, fr: Frame) -> np.ndarray:
         ctx, mgl = self.ctx, self.mgl
         st = {**self.style, **(fr.style or {})}
         self._st = st
@@ -782,6 +900,11 @@ class Renderer:
         set_uniform(gp, "u_radius", max(25.0, dist * 3.0))
         self._floor[0].render()
         self._common(self.prog, fr, vp, sh)
+        if any(d.instances for d in fr.draws):
+            self._common(self.prog_i, fr, vp, sh)
+        for p_ in (self.prog, self.prog_i, self.cap_prog):
+            set_uniform(p_, "u_night", float(fr.night))
+            set_uniform(p_, "u_win", (1.0, 1.0, 0.0, 0.0))
         if any(d.cap for d in fr.draws):
             self._common(self.cap_prog, fr, vp, sh)
         beams = [d for d in fr.draws if d.additive and d.visible]  # headlamp beams, light shafts: added on top
@@ -801,8 +924,9 @@ class Renderer:
             for d in group:
                 if d.key not in self.meshes:
                     continue
-                p = self.cap_prog if d.cap else self.prog
+                p = self.prog_i if d.instances else (self.cap_prog if d.cap else self.prog)
                 write_uniform(p, "u_model", d.model.T.tobytes())
+                set_uniform(p, "u_win", (*d.windows[:3], 1.0) if d.windows else (1.0, 1.0, 0.0, 0.0))
                 set_uniform(p, "u_color", tuple(d.color))
                 set_uniform(p, "u_emissive", float(d.emissive))
                 set_uniform(p, "u_opacity", float(d.opacity))
@@ -816,7 +940,12 @@ class Renderer:
                 if d.cap:
                     set_uniform(p, "u_cap", int(d.cap))
                     set_uniform(p, "u_rim", float(max(0.002, dist * 0.004)))  # a thin rim, not a pink inside
-                self.meshes[d.key][3 if d.cap else 0].render()
+                if d.instances:
+                    vao, n = self._inst_vao(p, d.key, d.instances)
+                    if vao is not None:
+                        vao.render(instances=n)
+                else:
+                    self.meshes[d.key][3 if d.cap else 0].render()
             if blend:
                 ctx.disable(mgl.BLEND)
                 self.ms_fbo.depth_mask = True
@@ -899,7 +1028,8 @@ class Renderer:
         self.depth_tex.use(4)
         fp = self.final_prog
         for k, v in {"u_scene": 0, "u_bloom": 1, "u_ao": 2, "u_blur": 3, "u_depth": 4, "u_bloom_k": float(fr.bloom),
-                     "u_fade_col": hex_rgb(st["background"]), "u_fade": float(min(1.0, max(0.0, fr.fade))),
+                     "u_fade_col": tuple(fr.fade_col) if fr.fade_col is not None else hex_rgb(st["background"]),
+                     "u_fade": float(min(1.0, max(0.0, fr.fade))),
                      "u_exposure": float(grade["exposure"]),
                      "u_sat": float(grade["sat"]), "u_contrast": float(grade["contrast"]),
                      "u_lift": tuple(grade["lift"]), "u_gain": tuple(grade["gain"]), "u_vignette": float(grade["vignette"]),

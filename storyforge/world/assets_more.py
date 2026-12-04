@@ -385,8 +385,10 @@ def helicopter(color="#3d8fd6"):
     c = col(color, C["blue"])
     m = Model().add("body", M.xf(M.sphere(1.0, 1), (0, 1.4, 0), s=(1.5, 1.0, 1.0)), c)
     m.add("tail", M.xf(M.box(3.0, 0.3, 0.3), (-2.4, 1.6, 0)), c)
-    m.add("skids", M.merge(M.xf(M.box(3.0, 0.1, 0.1), (0, 0.2, 0.7)), M.xf(M.box(3.0, 0.1, 0.1), (0, 0.2, -0.7))),
-          C["dark_steel"])
+    m.add("skids", M.merge(M.xf(M.box(3.0, 0.1, 0.1), (0, 0.2, 0.7)), M.xf(M.box(3.0, 0.1, 0.1), (0, 0.2, -0.7)),
+                           *[M.tube([(x, 0.2, z), (x * 0.8, 0.75, z * 0.55)], 0.05, 6, joints=False)
+                             for x in (-0.8, 0.8) for z in (-0.7, 0.7)]), C["dark_steel"])  # struts hold the skids
+    m.add("mast", M.xf(M.cylinder(0.12, 0.36, 12), (0, 2.27, 0)), C["dark_steel"], material="metal")
     rotor = M.merge(M.xf(M.box(6.5, 0.06, 0.3), (0, 2.6, 0)), M.xf(M.box(0.3, 0.06, 6.5), (0, 2.6, 0)))
     m.add("rotor", rotor, C["black"], kind="blade", axis="y")
     return m
@@ -560,8 +562,8 @@ def fan(r=1.2, color="#9aa3ab"):
        aliases=["batteries", "battery_pack", "accumulator", "power_bank", "cell_battery"])
 def battery(h=2.0, color="#2a2a2e", level=0.6):
     m = Model().add("case", M.box(1.2, h, 0.8, base=True), col(color, C["black"]), opacity=0.55, shell=True)
-    m.add("charge", M.xf(M.box(1.0, (h - 0.2) * float(level), 0.6, base=True), (0, 0.1, 0)), "#7bdc66", emissive=0.35,
-          kind="liquid")
+    m.add("charge", M.xf(M.box(1.0, (h - 0.06) * float(level), 0.6, base=True), (0, 0.02, 0)), "#7bdc66",
+          emissive=0.35, kind="liquid")  # the cells stand on the floor of the case
     m.add("cap", M.xf(M.box(0.4, 0.2, 0.3, base=True), (0, h, 0)), C["gray"])
     return m
 
@@ -574,7 +576,7 @@ def transformer(color="#7d8a96"):
         m.add("fin", M.xf(M.box(0.06, 1.6, 0.4, base=True), (-0.9 + k * 0.36, 0.2, 0.9)), C["dark_steel"])
     for x in (-0.6, 0, 0.6):
         m.add("bushing", M.xf(M.cylinder(0.1, 0.8, 8), (x, 2.0, 0)), "#8fd3e8")
-    m.add("coil", M.xf(M.cylinder(0.45, 1.4, 10), (0, 0.3, 0)), C["copper"])
+    m.add("coil", M.xf(M.cylinder(0.45, 1.4, 10), (0, 0.02, 0)), C["copper"])  # on the tank floor
     m.anchors["wire"] = (0.0, 2.8, 0.0)
     return m
 
@@ -637,7 +639,7 @@ def mountain(r=8.0, h=10.0, color="#7d7a76", seed=5):
 @asset("volcano", "a volcano with glowing lava in the crater", ["nature", "terrain", "fire"], aliases=["lava", "eruption"])
 def volcano(r=8.0, h=7.0, seed=7):
     m = Model().add("cone", _floor(M.jitter(M.cylinder(r, h, 12, r_top=r * 0.25), 0.3, int(seed))), "#5a4a42", shell=True)
-    m.add("lava", M.xf(M.cylinder(r * 0.22, 0.3, 12), (0, h - 0.2, 0)), C["fire"], emissive=1.0, kind="flame")
+    m.add("lava", M.xf(M.cylinder(r * 0.27, 0.3, 12), (0, h - 0.3, 0)), C["fire"], emissive=1.0, kind="flame")
     m.anchors["exhaust"] = (0.0, h + 0.3, 0.0)
     return m
 
@@ -931,8 +933,9 @@ def moon(r=1.5, color="#b8b5ae", seed=5):
 @asset("satellite", "a satellite with solar wings", ["space"], aliases=["satellites", "space_station", "probe"])
 def satellite(color="#f6c445"):
     m = Model().add("body", M.xf(M.box(1.0, 1.0, 1.0), (0, 1.5, 0)), col(color, C["gold"]))
-    for x in (-1.6, 1.6):
+    for x in (-1.7, 1.7):
         m.add("wing", M.xf(M.box(2.0, 0.05, 0.9), (x, 1.5, 0)), "#1d3f72", kind="light")
+    m.add("wing_arms", M.xf(M.box(1.5, 0.06, 0.06), (0, 1.5, 0)), C["dark_steel"], material="metal")
     m.add("dish", M.xf(M.cone(0.45, 0.3, 10), (0, 2.1, 0), (180, 0, 0)), C["white"])
     return m
 
@@ -1259,7 +1262,9 @@ def hay_bale(r=0.6):
 
 @asset("bucket", "a bucket", ["helper", "farm"], aliases=["pail", "buckets"])
 def bucket(color="#3d8fd6"):
-    return Model().add("bucket", M.cylinder(0.22, 0.35, 10, r_top=0.27), col(color, C["blue"]))
+    m = Model().add("bucket", M.vessel(0.22, 0.27, 0.35, 0.015, 16), col(color, C["blue"]))
+    pts = [(0.27 * math.cos(a), 0.33 + 0.16 * math.sin(a), 0.0) for a in np.linspace(0, math.pi, 13)]
+    return m.add("handle", M.tube(pts, 0.008, 6, joints=False), "#9aa2aa", material="metal")
 
 
 @asset("railing", "a steel safety railing", ["helper", "industry"], aliases=["handrail", "guard_rail"])
@@ -1321,6 +1326,7 @@ def ground_plate(w=60.0, d=40.0, color="#5f7a4c"):
 def shot_glass(liquid="#3aa6d9", level=0.6):
     prof = [(0.0, 0.0), (0.22, 0.0), (0.24, 0.06), (0.3, 0.6)]
     m = Model().add("glass", M.lathe(prof, 14, close_top=False), C["glass"], opacity=0.4, shell=True, material="glass")
+    m.add("glass_base", M.cylinder(0.235, 0.06, 18), C["glass"], opacity=0.5, material="glass")  # a thick glass foot
     if level:
         m.add("liquid", M.xf(M.cylinder(0.2, 0.55 * float(level), 14), (0, 0.06, 0)), col(liquid, C["water"]),
               opacity=0.85, kind="liquid", material="water")

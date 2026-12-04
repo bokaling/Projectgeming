@@ -223,17 +223,13 @@ def model_from_recipe(recipe: dict) -> Model:
             n = int(_num(p.get("turns"), 6, 1, 40))
             r, ln, w = s[0], s[1], min(s[2], s[0] * 0.5)
             pts = [(r * math.cos(a), -ln / 2 + ln * a / (2 * math.pi * n), r * math.sin(a))
-                   for a in np.linspace(0, 2 * math.pi * n, n * 10 + 1)]
-            g = M.tube(pts, w, 6, joints=False)
+                   for a in np.linspace(0, 2 * math.pi * n, n * 24 + 1)]  # 24 points a turn: a smooth coil
+            g = M.sweep(pts, w, 8)
         elif shape == "blades":  # fan / turbine / propeller blades around z: size [radius, width, thickness]
-            n = int(_num(p.get("count"), 6, 2, 40))
-            hub = s[0] * 0.18
-            bl = []
-            for k in range(n):
-                b = M.xf(M.box(s[0] - hub, s[1], s[2]), ((s[0] + hub) / 2, 0, 0), (25, 0, 0))  # twisted blade
-                bl.append(M.xf(b, (0, 0, 0), (0, 0, 360.0 * k / n)))
-            bl.append(M.xf(M.cylinder(hub, s[2] * 3, 12, base=False), (0, 0, 0), (90, 0, 0)))
-            g = M.merge(*bl)
+            n = int(_num(p.get("count"), 6, 2, 60))  # real twisted blades (mesh.blades): no staircase look
+            g = M.blades(s[0], s[1], s[2], n, hub=s[0] * 0.18,
+                         pitch_root=_num(p.get("pitch_root"), 58.0, 10.0, 85.0),
+                         pitch_tip=_num(p.get("pitch_tip"), 24.0, 5.0, 80.0))
         elif shape == "taper":  # a cylinder that narrows: size [bottom radius, height, top radius]
             g = M.cylinder(s[0], s[1], 14, r_top=_num(size[2] if len(size) > 2 else s[0] * 0.5, s[0] * 0.5, 0.0, 60.0),
                            base=False)
@@ -241,7 +237,10 @@ def model_from_recipe(recipe: dict) -> Model:
             pts = [_vec(q) for q in (p.get("points") or [])][:40]
             if len(pts) < 2:
                 continue
-            g = M.tube(pts, s[0], 8)
+            if len(pts) >= 3 and max(M.bends(pts), default=0.0) < 85.0 and p.get("smooth", True):
+                g = M.sweep(M.smooth_path(pts), s[0], 12)  # a curvy tube (hose, gut, vessel): smooth bends
+            else:
+                g = M.tube(pts, s[0], 8)  # right-angle pipe runs keep their elbow joints
         elif shape != "cad":  # extrude
             poly = [_vec(q, 2) for q in (p.get("poly") or [])][:24]
             if len(poly) < 3:

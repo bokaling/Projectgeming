@@ -133,8 +133,11 @@ def _world(scenes, objects, areas=None):
     return World(plan, tl, (270, 480))
 
 
-def test_hero_shot_shows_one_part_cut_with_red_faces_inside_its_ghost_machine():
-    from storyforge.world.scene import HERO_COLOR
+from storyforge.world.gl import hex_rgb as gl_rgb  # noqa: E402
+
+
+def test_hero_shot_shows_one_part_cut_with_its_own_dark_faces_inside_its_ghost_machine():
+    from storyforge.world.scene import cap_color
 
     w = _world([{"camera": {"move": "orbit", "target": "e"}},
                 {"camera": {"move": "hero", "target": "e.piston"}}],
@@ -143,9 +146,13 @@ def test_hero_shot_shows_one_part_cut_with_red_faces_inside_its_ghost_machine():
     fr = w.frame(7.5)
     assert not any(d.key.startswith("crate") for d in fr.draws)  # other objects are left out
     assert any(d.xray and d.opacity < 0.5 for d in fr.draws if d.key.startswith("car_engine"))  # its machine: a ghost
-    red = [int(HERO_COLOR[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    caps = [item for item in fr.dyn if np.allclose(item[1], red)]
-    assert caps  # cut faces in the deep red (Part 14; was pink)
+    assert fr.dyn  # cut faces (exact cuts or flat caps)
+    cols = {tuple(np.round(item[1], 3)) for item in fr.dyn}
+    old_red = gl_rgb("#9e2a35")
+    assert not any(np.allclose(c, old_red, atol=0.02) for c in cols)  # no foreign cut colour (Part 15)
+    assert not any(c[0] > 0.5 and c[1] < 0.3 and c[2] > 0.3 for c in cols)  # never pink
+    darker = {tuple(np.round(cap_color(gl_rgb(p.color)), 3)) for p in w.groups["e"][0].model.parts}
+    assert cols & darker  # the cut faces: darker versions of the parts' own colours
     lo, hi = w._cams[1]["lo"], w._cams[1]["hi"]
     assert float(np.max(hi - lo)) < 0.4  # one cylinder (about 10 cm), not the whole 0.6 m engine
 

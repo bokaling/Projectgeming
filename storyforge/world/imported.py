@@ -607,12 +607,31 @@ def load(name: str) -> M.Model:
                            material=p.material) for p in src.parts], dict(src.anchors), dict(src.paths))
 
 
+def at_size(model: M.Model, size: tuple, longest: float | None = None) -> M.Model:
+    """A stand-in (the box-built object used while the model file is not on Drive) at the real size of the thing it
+    stands for, so a scene without the downloaded packs keeps every size right. longest: the real thing's longest
+    side (the library's size table): a stand-in of another shape matches that, not one side."""
+    kind, value = size
+    lo, hi = model.bounds()
+    ext = hi - lo
+    if longest:
+        kind, value = "max", float(longest)
+    ref = {"h": ext[1], "l": max(ext[0], ext[2]), "w": ext[0], "d": ext[2], "max": max(ext)}.get(kind, ext[1])
+    if float(ref) <= 1e-6:
+        return model
+    return M.scale_model(model, float(value) / float(ref))
+
+
 def _fallback(it: Item):
     from . import assets  # noqa: PLC0415
 
     old = assets.REGISTRY.get(it.replaces) if it.replaces else None
     if old is not None:
         return old.fn
+    from .quality import CONTAINER_WORDS  # noqa: PLC0415
+
+    if CONTAINER_WORDS.search(it.name) and "bucket" in assets.REGISTRY:
+        return assets.REGISTRY["bucket"].fn  # a bowl, a tub, a cup: an open container (never a closed box)
     stand_in = {"vehicle": "car", "plant": "potted_plant", "food": "ball", "building": "house", "light": "lamp_post",
                 "furniture": "crate", "kitchen": "crate", "city": "crate"}
     for t in it.tags:
@@ -635,8 +654,10 @@ def register() -> list[str]:
             except Exception:  # noqa: BLE001  (offline, tests, a broken file: the procedural object)
                 import inspect  # noqa: PLC0415
 
+                from .quality import real_size  # noqa: PLC0415
+
                 ok = {k: v for k, v in kw.items() if k in inspect.signature(_fb).parameters}
-                return _fb(**ok)
+                return at_size(_fb(**ok), _it.size, real_size(_it.name))
 
         import inspect  # noqa: PLC0415
 

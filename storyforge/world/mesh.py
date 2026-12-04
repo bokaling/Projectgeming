@@ -19,6 +19,8 @@ class Geo:
 
     pos: np.ndarray
     nrm: np.ndarray | None = None
+    seg: int = 0  # sides of a round shape (cylinder, lathe, torus) for the quality check; 0 = not round
+    seg_r: float = 0.0  # … and its radius (m): the check compares the two (mesh.round_seg)
 
     @property
     def tris(self) -> int:
@@ -69,9 +71,11 @@ def merge(*gs: Geo) -> Geo:
     if not gs:
         return Geo(np.zeros((0, 3), np.float32))
     pos = np.concatenate([g.pos for g in gs]).astype(np.float32)
+    worst = min([g for g in gs if g.seg], key=lambda g: g.seg / max(round_seg(g.seg_r, 8), 1), default=None)
+    seg, seg_r = (worst.seg, worst.seg_r) if worst is not None else (0, 0.0)
     if any(g.nrm is not None for g in gs):  # keep smooth normals (flat ones for the flat pieces)
-        return Geo(pos, np.concatenate([g.normals() for g in gs]).astype(np.float32))
-    return Geo(pos)
+        return Geo(pos, np.concatenate([g.normals() for g in gs]).astype(np.float32), seg, seg_r)
+    return Geo(pos, None, seg, seg_r)
 
 
 # ---------------------------------------------------------------------------
@@ -105,7 +109,8 @@ def xf(g: Geo, t=(0, 0, 0), r=(0, 0, 0), s=1.0) -> Geo:
         p = p.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)
         if n is not None:
             n = n.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3)
-    return Geo(p.astype(np.float32), None if n is None else n.astype(np.float32))
+    sc = float(np.max(np.abs(np.asarray(s, np.float64) * np.ones(3))))
+    return Geo(p.astype(np.float32), None if n is None else n.astype(np.float32), g.seg, g.seg_r * sc)
 
 
 def jitter(g: Geo, amount: float, seed: int = 0) -> Geo:
@@ -141,7 +146,7 @@ def orient_out(g: Geo, mode: str = "center") -> Geo:
         ref = np.broadcast_to(mid, c.shape)
     flip = (n * (c - ref)).sum(1) < 0
     t[flip] = t[flip][:, ::-1]
-    return Geo(t.reshape(-1, 3).astype(np.float32))
+    return Geo(t.reshape(-1, 3).astype(np.float32), None, g.seg, g.seg_r)
 
 
 # ---------------------------------------------------------------------------
@@ -165,9 +170,22 @@ def box(sx: float = 1, sy: float = 1, sz: float = 1, base: bool = False) -> Geo:
     return xf(g, (0, y, 0)) if base else g
 
 
+def round_seg(r: float, seg: int) -> int:
+    """Enough sides for a ROUND thing to look round (Part 15): a request of 8+ sides means "round", and gets at least
+    the count its size needs (a tank more than a bolt). 7 or fewer = deliberate facets (a pyramid pylon, a hex
+    nut, a stylised low poly tree): kept as asked."""
+    seg = int(seg)
+    if seg < 8:
+        return max(3, seg)
+    r = abs(float(r))
+    need = 10 if r < 0.03 else 14 if r < 0.12 else 18 if r < 0.5 else 24 if r < 2.0 else 32
+    return min(64, max(seg, need))
+
+
 def cylinder(r: float = 0.5, h: float = 1, seg: int = 12, r_top: float | None = None, caps: bool = True,
              base: bool = True) -> Geo:
     """Upright cylinder (or cone/frustum with r_top). base=True: from y=0 to y=h, else centred."""
+    seg = round_seg(max(r, r_top or 0.0), seg)
     rt = r if r_top is None else r_top
     y0, y1 = (0.0, h) if base else (-h / 2, h / 2)
     ang = np.linspace(0, 2 * math.pi, seg + 1)
@@ -186,7 +204,9 @@ def cylinder(r: float = 0.5, h: float = 1, seg: int = 12, r_top: float | None = 
             tris += [(0, y0, 0), p0, p1]
             if rt > 1e-6:
                 tris += [(0, y1, 0), q1, q0]
-    return orient_out(geo(tris), "axis")
+    g = orient_out(geo(tris), "axis")
+    g.seg, g.seg_r = seg, max(r, rt)
+    return g
 
 
 def cone(r: float = 0.5, h: float = 1, seg: int = 12) -> Geo:
@@ -196,6 +216,7 @@ def cone(r: float = 0.5, h: float = 1, seg: int = 12) -> Geo:
 def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool = True,
           close_top: bool = True) -> Geo:
     """Spin a profile [(radius, y), …] around the Y axis (tanks, domes, bottles)."""
+    seg = round_seg(max((abs(q[0]) for q in profile), default=0.1), seg)
     ang = np.linspace(0, 2 * math.pi, seg + 1)
     tris = []
     for k in range(len(profile) - 1):
@@ -220,7 +241,49 @@ def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool 
         for i in range(seg):
             tris += [(0, y, 0), (r * math.cos(ang[i + 1]), y, r * math.sin(ang[i + 1])),
                      (r * math.cos(ang[i]), y, r * math.sin(ang[i]))]
-    return orient_out(geo(tris), "axis")
+    g = orient_out(geo(tris), "axis")
+    g.seg, g.seg_r = seg, max((abs(q[0]) for q in profile), default=0.0)
+    return g
+
+
+def _flip(g: Geo) -> Geo:
+    return Geo(g.pos.reshape(-1, 3, 3)[:, [0, 2, 1]].reshape(-1, 3).copy())
+
+
+def vessel(r_bot: float, r_top: float, h: float, wall: float = 0.02, seg: int = 16) -> Geo:
+    """An OPEN round container (bucket, cup, pot, glass) standing on y = 0 (Part 15): outer wall + floor, a rim at the
+    top and an inner wall + inner floor, so you can see into it and a cut shows a real wall. A closed solid."""
+    seg = round_seg(max(r_bot, r_top), seg)
+    wall = max(1e-3, min(wall, 0.45 * min(r_bot, r_top), 0.45 * h))
+    outer = lathe([(r_bot, 0.0), (r_top, h)], seg, close_bottom=True, close_top=False)
+    inner = _flip(lathe([(r_bot - wall, wall), (r_top - wall, h)], seg, close_bottom=True, close_top=False))
+    ang = np.linspace(0, 2 * math.pi, seg + 1)
+    ri, ro = r_top - wall, r_top
+    rim = []
+    for i in range(seg):
+        a0, a1 = ang[i], ang[i + 1]
+        p = [(ri * math.cos(a0), h, ri * math.sin(a0)), (ro * math.cos(a0), h, ro * math.sin(a0)),
+             (ro * math.cos(a1), h, ro * math.sin(a1)), (ri * math.cos(a1), h, ri * math.sin(a1))]
+        rim += [p[0], p[2], p[1], p[0], p[3], p[2]]
+    g = merge(outer, inner, geo(rim))
+    t = g.pos.reshape(-1, 3, 3)  # rim faces up
+    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    top = (np.abs(t[:, :, 1] - h).max(1) < 1e-6) & (n[:, 1] < 0)
+    t[top] = t[top][:, [0, 2, 1]]
+    g = Geo(t.reshape(-1, 3).copy())
+    g.seg, g.seg_r = seg, max(r_bot, r_top)
+    return g
+
+
+def tray(sx: float, sy: float, sz: float, wall: float = 0.06) -> Geo:
+    """An OPEN box (bathtub, sink, trough, crate, planter) standing on y = 0 (Part 15): a floor and four walls you
+    can see into, not a closed block."""
+    w = max(1e-3, min(wall, 0.3 * sx, 0.3 * sz, 0.45 * sy))
+    return merge(xf(box(sx, w, sz), (0, w / 2, 0)),
+                 xf(box(sx, sy - w, w), (0, w + (sy - w) / 2, -sz / 2 + w / 2)),
+                 xf(box(sx, sy - w, w), (0, w + (sy - w) / 2, sz / 2 - w / 2)),
+                 xf(box(w, sy - w, sz - 2 * w), (-sx / 2 + w / 2, w + (sy - w) / 2, 0)),
+                 xf(box(w, sy - w, sz - 2 * w), (sx / 2 - w / 2, w + (sy - w) / 2, 0)))
 
 
 _ICO = None
@@ -263,6 +326,7 @@ def sphere(r: float = 0.5, detail: int = 1) -> Geo:
 
 def torus(R: float = 1, r: float = 0.25, seg: int = 16, side: int = 6) -> Geo:
     """Ring lying flat (in the XZ plane)."""
+    seg = round_seg(R + r, seg)
     tris = []
     for i in range(seg):
         a0, a1 = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
@@ -273,7 +337,9 @@ def torus(R: float = 1, r: float = 0.25, seg: int = 16, side: int = 6) -> Geo:
                 return ((R + r * math.cos(b)) * math.cos(a), r * math.sin(b), (R + r * math.cos(b)) * math.sin(a))
 
             tris += _quad(pt(a0, b0), pt(a0, b1), pt(a1, b1), pt(a1, b0))
-    return orient_out(geo(tris), "ring")
+    g = orient_out(geo(tris), "ring")
+    g.seg, g.seg_r = seg, R + r
+    return g
 
 
 def capsule(r: float = 0.3, length: float = 1.0, seg: int = 10) -> Geo:
@@ -289,8 +355,104 @@ def capsule(r: float = 0.3, length: float = 1.0, seg: int = 10) -> Geo:
     return xf(g, r=(0, 0, 90))
 
 
+def sweep(points, r: float = 0.15, seg: int = 8, caps: bool = True) -> Geo:
+    """One CONTINUOUS round tube along a path (Part 15): the rings share their corners from one point to the next
+    (rotation-minimising frames), so a coil or a hanging cable is smooth, with no gaps or steps at the bends."""
+    pts = [np.asarray(p, np.float64) for p in points]
+    keep = [pts[0]]
+    for p in pts[1:]:
+        if np.linalg.norm(p - keep[-1]) > 1e-6:
+            keep.append(p)
+    pts = np.array(keep)
+    if len(pts) < 2:
+        return Geo(np.zeros((0, 3), np.float32))
+    seg = round_seg(r, seg)
+    tang = np.zeros_like(pts)
+    tang[1:-1] = pts[2:] - pts[:-2]
+    tang[0], tang[-1] = pts[1] - pts[0], pts[-1] - pts[-2]
+    tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-12)
+    a = np.array([1.0, 0, 0]) if abs(tang[0][1]) > 0.9 or abs(tang[0][2]) > 0.9 else np.array([0, 1.0, 0])
+    nrm = np.cross(tang[0], a)
+    nrm /= np.linalg.norm(nrm)
+    rings = []
+    ang = np.linspace(0, 2 * math.pi, seg, endpoint=False)
+    for k, (p, t) in enumerate(zip(pts, tang)):
+        if k:  # parallel transport: turn the last normal by the bend between the two tangents
+            nrm = nrm - t * float(np.dot(nrm, t))
+            ln = float(np.linalg.norm(nrm))
+            nrm = nrm / ln if ln > 1e-9 else np.cross(t, a) / max(1e-9, float(np.linalg.norm(np.cross(t, a))))
+        b = np.cross(t, nrm)
+        rings.append(p + r * (np.cos(ang)[:, None] * nrm + np.sin(ang)[:, None] * b))
+    tris = []
+    for r0, r1 in zip(rings[:-1], rings[1:]):
+        for i in range(seg):
+            j = (i + 1) % seg
+            tris += [r0[i], r1[j], r1[i], r0[i], r0[j], r1[j]]
+    g = _orient_tube(geo(tris), pts)
+    if caps:  # flat ends, facing back along the path at the start and forward at the end
+        ends = []
+        for ring, c, out in ((rings[0], pts[0], -tang[0]), (rings[-1], pts[-1], tang[-1])):
+            for i in range(seg):
+                a_, b_ = ring[i], ring[(i + 1) % seg]
+                ends.append((c, a_, b_) if float(np.dot(np.cross(a_ - c, b_ - c), out)) > 0 else (c, b_, a_))
+        g = merge(g, geo([q for tri in ends for q in tri]))
+    g.seg, g.seg_r = seg, float(r)
+    return g
+
+
+def _orient_tube(g: Geo, path: np.ndarray) -> Geo:
+    """Turn every triangle of a swept tube to face away from the nearest point of its path (outwards)."""
+    t = g.pos.reshape(-1, 3, 3).astype(np.float64)
+    c = t.mean(1)
+    n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+    d2 = ((c[:, None, :] - path[None, :, :]) ** 2).sum(-1)
+    near = path[np.argmin(d2, 1)]
+    flip = (n * (c - near)).sum(1) < 0
+    t[flip] = t[flip][:, [0, 2, 1]]
+    return Geo(t.reshape(-1, 3).astype(np.float32))
+
+
+def bends(points) -> list[float]:
+    """The turn (degrees) at every inner point of a path."""
+    pts = [np.asarray(p, np.float64) for p in points]
+    out = []
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        u, v = b - a, c - b
+        nu, nv = float(np.linalg.norm(u)), float(np.linalg.norm(v))
+        if nu > 1e-9 and nv > 1e-9:
+            out.append(math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(u, v)) / (nu * nv))))))
+    return out
+
+
+def smooth_path(points, per: int = 6) -> list[np.ndarray]:
+    """A curve through every point (centripetal Catmull-Rom, `per` steps a piece): a coarse zig-zag of points becomes a
+    round, natural bend (intestines, hoses, vines, cables)."""
+    pts = [np.asarray(p, np.float64) for p in points]
+    if len(pts) < 3:
+        return pts
+    ext = [2 * pts[0] - pts[1]] + pts + [2 * pts[-1] - pts[-2]]
+    out = [pts[0]]
+    for k in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[k - 1], ext[k], ext[k + 1], ext[k + 2]
+        t0 = 0.0
+        t1 = t0 + max(1e-6, float(np.linalg.norm(p1 - p0)) ** 0.5)
+        t2 = t1 + max(1e-6, float(np.linalg.norm(p2 - p1)) ** 0.5)
+        t3 = t2 + max(1e-6, float(np.linalg.norm(p3 - p2)) ** 0.5)
+        for t in np.linspace(t1, t2, per + 1)[1:]:
+            a1 = (t1 - t) / (t1 - t0) * p0 + (t - t0) / (t1 - t0) * p1
+            a2 = (t2 - t) / (t2 - t1) * p1 + (t - t1) / (t2 - t1) * p2
+            a3 = (t3 - t) / (t3 - t2) * p2 + (t - t2) / (t3 - t2) * p3
+            b1 = (t2 - t) / (t2 - t0) * a1 + (t - t0) / (t2 - t0) * a2
+            b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3
+            out.append((t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2)
+    return out
+
+
 def tube(points, r: float = 0.15, seg: int = 8, joints: bool = True) -> Geo:
-    """A pipe along a list of 3D points (straight pieces with round joints)."""
+    """A pipe along a list of 3D points (straight pieces with round joints). joints=False and a bent path (3+ points)
+    = one continuous smooth sweep (Part 15: no gaps or steps at the bends of a cable, chain or coil)."""
+    if not joints and len(points) >= 3:
+        return sweep(points, r, seg, caps=False)
     pts = [np.asarray(p, np.float64) for p in points]
     parts = []
     for a, b in zip(pts[:-1], pts[1:]):
@@ -314,6 +476,43 @@ def tube(points, r: float = 0.15, seg: int = 8, joints: bool = True) -> Geo:
         for p in pts:
             parts.append(xf(sphere(r * 1.02, 0), p))
     return merge(*parts)
+
+
+def blades(radius: float, chord: float, thick: float, count: int = 6, hub: float | None = None,
+           pitch_root: float = 58.0, pitch_tip: float = 24.0, solidity: float = 1.05, stations: int = 6) -> Geo:
+    """Fan / propeller / turbine blades around z (Part 15), like the real thing: each blade is TWISTED (steep at the
+    root, flatter at the tip), a little wider at the tip, and never so wide that it overlaps its neighbours like a
+    staircase. The disc lies in the XY plane and turns about z, so its air moves along z (its own axis)."""
+    count = max(2, int(count))
+    hub = radius * 0.2 if hub is None else max(1e-3, min(hub, radius * 0.8))
+    parts = []
+    rs = np.linspace(hub * 0.92, radius, stations)
+    for k in range(count):
+        a = 2 * math.pi * k / count
+        ca, sa = math.cos(a), math.sin(a)
+        rings, tris = [], []
+        for j, r in enumerate(rs):
+            u = j / (stations - 1)
+            pitch = math.radians(pitch_root + (pitch_tip - pitch_root) * u)
+            c = chord * (0.62 + 0.38 * u)
+            c = min(c, solidity * 2 * math.pi * r / (count * max(math.cos(pitch), 0.2)))  # no staircase overlap
+            t = thick * (1.0 - 0.45 * u)
+            # cross-section in the blade's frame: x = along the blade (radius), y = around (tangent), z = axis
+            pts = []
+            for dy, dz in ((-c / 2, -t / 2), (c / 2, -t / 2), (c / 2, t / 2), (-c / 2, t / 2)):
+                ty = dy * math.cos(pitch) - dz * math.sin(pitch)
+                tz = dy * math.sin(pitch) + dz * math.cos(pitch)
+                pts.append((r * ca - ty * sa, r * sa + ty * ca, tz))
+            rings.append(pts)
+        for j in range(stations - 1):
+            A, B = rings[j], rings[j + 1]
+            for q in range(4):
+                tris += _quad(A[q], A[(q + 1) % 4], B[(q + 1) % 4], B[q])
+        tris += _quad(*rings[0][::-1])
+        tris += _quad(*rings[-1])
+        parts.append(orient_out(geo(tris), "center"))  # each blade is a closed twisted bar: faces out of its middle
+    hubg = xf(cylinder(hub, thick * 2.2, 16, base=False), (0, 0, 0), (90, 0, 0))
+    return merge(*parts, hubg)
 
 
 def extrude(poly2d, depth: float = 1.0, axis: str = "z") -> Geo:
@@ -419,6 +618,32 @@ class Model:
     @property
     def tris(self) -> int:
         return sum(p.geo.tris for p in self.parts)
+
+
+def scale_model(model: "Model", f: float) -> "Model":
+    """The same model f times bigger about (0, 0, 0) (it keeps standing on y = 0): shapes, pivots, anchors, paths,
+    boxes and the lengths inside motions. Used to bring a stand-in object to the real size of what it stands in for."""
+    f = float(f)
+    if abs(f - 1.0) < 1e-6:
+        return model
+
+    def mot(m):
+        if isinstance(m, list):
+            return [mot(x) for x in m]
+        if isinstance(m, dict):
+            return {k: (v * f if k in ("len", "travel", "dist", "throw", "stroke", "lift", "drop") and
+                        isinstance(v, (int, float)) else v) for k, v in m.items()}
+        return m
+
+    for p in model.parts:
+        p.geo = Geo((p.geo.pos * f).astype(np.float32), p.geo.nrm, p.geo.seg, p.geo.seg_r * f)
+        p.pivot = tuple(float(v) * f for v in p.pivot)
+        p.boxes = [tuple(np.asarray(v, np.float64) * f for v in b) for b in p.boxes]
+        p.motion = mot(p.motion)
+        p.hollow = p.hollow * f
+    model.anchors = {k: tuple(float(v) * f for v in a) for k, a in model.anchors.items()}
+    model.paths = {k: [tuple(float(v) * f for v in q) for q in pts] for k, pts in model.paths.items()}
+    return model
 
 
 def section(tris: np.ndarray, n, d: float) -> np.ndarray | None:
@@ -581,7 +806,7 @@ def _coplanar_pass(model: "Model", total: dict | None = None) -> list[str]:
         p = parts[pi]
         if total is not None:
             total[id(p)] = total.get(id(p), np.zeros(3)) + v
-        p.geo = Geo((p.geo.pos.astype(np.float64) + v).astype(np.float32), p.geo.nrm)
+        p.geo = Geo((p.geo.pos.astype(np.float64) + v).astype(np.float32), p.geo.nrm, p.geo.seg, p.geo.seg_r)
         p.pivot = tuple(float(a + b) for a, b in zip(p.pivot, v))
         if p.boxes:
             p.boxes = [(np.asarray(b0) + v, np.asarray(b1) + v) for b0, b1 in p.boxes]
@@ -706,7 +931,7 @@ def bevel_boxes(model: "Model", rel: float = 0.14, cap: float = 0.025) -> int:
             changed = True
             count += 1
         if changed:
-            p.geo = Geo(np.concatenate(new).reshape(-1, 3).astype(np.float32))
+            p.geo = Geo(np.concatenate(new).reshape(-1, 3).astype(np.float32), None, p.geo.seg, p.geo.seg_r)
     return count
 
 
@@ -717,4 +942,4 @@ def smooth_round(model: "Model", crease: float = 40.0) -> None:
             n = smooth_normals(p.geo.pos, crease)
             flat = p.geo.normals()
             if float(np.mean(np.einsum("ij,ij->i", n, flat))) < 0.9999:  # something got smoother
-                p.geo = Geo(p.geo.pos, n)
+                p.geo = Geo(p.geo.pos, n, p.geo.seg, p.geo.seg_r)

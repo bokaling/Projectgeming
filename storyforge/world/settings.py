@@ -187,9 +187,13 @@ def kitchen_counter(length=2.4, color="#f2efe8", top="#5a5f66", sink=True, stove
 @asset("upper_cabinets", "wall cabinets", ["set"])
 def upper_cabinets(length=2.4, color="#f2efe8"):
     L = float(length)
-    m = Model().add("box", M.xf(M.box(L, 0.7, 0.35), (0, 1.85, 0)), col(color, "#f2efe8"))
+    m = Model().add("box", M.xf(M.box(L, 0.7, 0.33), (0, 1.85, -0.01)), "#e4e0d8")
     n = max(1, int(L / 0.6))
-    m.add("handles", M.merge(*[M.xf(M.box(0.12, 0.02, 0.02), (-L / 2 + (k + 0.5) * L / n, 1.58, 0.19)) for k in range(n)]),
+    dw = L / n
+    m.add("doors", M.merge(*[M.xf(M.box(dw - 0.014, 0.68, 0.02), (-L / 2 + (k + 0.5) * dw, 1.85, 0.165))
+                             for k in range(n)]), col(color, "#f2efe8"))
+    m.add("handles", M.merge(*[M.xf(M.box(0.02, 0.12, 0.02), (-L / 2 + (k + 0.5) * dw + (dw / 2 - 0.07) *
+                                                             (1 if k % 2 else -1), 1.6, 0.185)) for k in range(n)]),
           "#9aa2aa", material="metal")
     m.add("light_strip", M.xf(M.box(L * 0.9, 0.02, 0.05), (0, 1.49, 0.1)), "#fff1cf", emissive=0.9)
     return m
@@ -200,6 +204,7 @@ def vanity(color="#f4f2ee"):
     m = Model().add("cabinet", M.xf(M.box(0.8, 0.8, 0.45), (0, 0.4, 0)), color)
     m.add("basin", M.xf(M.cylinder(0.24, 0.12, 14, r_top=0.28), (0, 0.8, 0.02)), "#ffffff", material="ceramic")
     m.add("tap", M.tube([(0, 0.85, -0.18), (0, 1.02, -0.18), (0, 1.02, -0.06)], 0.014, 6), "#d7dce0", material="metal")
+    m.add("backsplash", M.xf(M.box(0.8, 0.95, 0.03), (0, 1.27, -0.235)), "#e9e6df")  # the mirror hangs on it
     m.add("mirror", M.xf(M.box(0.7, 0.8, 0.03), (0, 1.55, -0.2)), "#cfe8f2", emissive=0.15, material="glass")
     return m
 
@@ -207,8 +212,11 @@ def vanity(color="#f4f2ee"):
 @asset("bathtub", "a bathtub", ["set"])
 def bathtub(length=1.6):
     L = float(length)
-    m = Model().add("tub", M.xf(M.box(L, 0.55, 0.75), (0, 0.275, 0)), "#fbfbf8", material="ceramic")
-    m.add("water", M.xf(M.box(L - 0.12, 0.02, 0.62), (0, 0.5, 0)), "#7fd0f0", opacity=0.75, material="water")
+    m = Model().add("tub", M.tray(L, 0.55, 0.75, 0.07), "#fbfbf8", material="ceramic")
+    m.add("water", M.xf(M.box(L - 0.16, 0.3, 0.59), (0, 0.22, 0)), "#7fd0f0", opacity=0.55, material="water",
+          kind="liquid")
+    m.add("tap", M.tube([(-L / 2 + 0.035, 0.5, 0), (-L / 2 + 0.035, 0.68, 0), (-L / 2 + 0.2, 0.68, 0)], 0.018, 8),
+          "#d7dce0", material="metal")
     return m
 
 
@@ -243,8 +251,11 @@ def tool_wall(length=2.0, y=1.6):
 
 @asset("tire_stack", "a stack of tires", ["set"])
 def tire_stack(n=3):
-    return Model().add("tires", M.merge(*[M.xf(M.cylinder(0.33, 0.22, 14), (0, k * 0.22, 0)) for k in range(int(n))]),
-                       "#23262a")
+    n = max(1, int(n))
+    m = Model().add("tires", M.merge(*[M.xf(M.torus(0.235, 0.105, 24, 10), (0, 0.105 + k * 0.205, 0))
+                                       for k in range(n)]), "#23262a", material="rubber")
+    return m.add("rims", M.merge(*[M.xf(M.cylinder(0.17, 0.12, 18, caps=False), (0, 0.045 + k * 0.205, 0))
+                                   for k in range(n)]), "#9aa2aa", material="metal")
 
 
 @asset("shelf", "a steel shelf with boxes", ["set"])
@@ -292,6 +303,7 @@ def desk_table(length=1.4):
 def potted_plant(h=1.0):
     h = float(h)
     m = Model().add("pot", M.cylinder(0.16 * h, 0.3 * h, 10, r_top=0.2 * h), "#c56a3a")
+    m.add("stem", M.xf(M.cylinder(0.03 * h, 0.3 * h, 8), (0, 0.26 * h, 0)), "#5d7a3a")  # holds the leaves up
     leaves = [M.xf(M.sphere(0.22 * h, 0), (0.1 * h * math.cos(a), 0.55 * h + 0.12 * h * (k % 2), 0.1 * h * math.sin(a)))
               for k, a in enumerate(np.linspace(0, 2 * math.pi, 5, endpoint=False))]
     return m.add("leaves", M.merge(*leaves), "#3f9b4f")
@@ -303,10 +315,12 @@ def city_block(w=6.0, h=12.0, color="#9fa8b3", seed=1):
     m = Model().add("body", M.xf(M.box(w, h, 5.0), (0, h / 2, 0)), col(color, "#9fa8b3"))
     win = []
     lit = []
-    for fy in range(1, int(h / 3)):
-        for k in range(int(w / 1.5)):
-            g = M.xf(M.box(0.8, 1.2, 0.05), (-w / 2 + 0.75 + k * 1.5, fy * 3.0 - 0.6, 2.51))
-            (lit if rng.random() < 0.35 else win).append(g)
+    for side, span, off in ((0, w, 2.51), (180, w, 2.51), (90, 5.0, w / 2 + 0.01), (270, 5.0, w / 2 + 0.01)):
+        for fy in range(1, int(h / 3)):  # windows on EVERY side (a building is seen from all around)
+            for k in range(int(span / 1.5)):
+                x = -span / 2 + (span - 1.5 * int(span / 1.5)) / 2 + 0.75 + k * 1.5
+                g = M.xf(M.box(0.8, 1.2, 0.05), (x, fy * 3.0 - 0.6, off))
+                (lit if rng.random() < 0.35 else win).append(M.xf(g, r=(0, side, 0)))
     if win:
         m.add("windows", M.merge(*win), "#2c3e50", material="glass")
     if lit:

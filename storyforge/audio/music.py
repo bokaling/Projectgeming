@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import random
 import re
 import subprocess
@@ -263,14 +264,126 @@ def generate_music(mood: str, seconds: float, seed: int = 0) -> np.ndarray:
 
 
 def _loopable(x: np.ndarray, sec: float = 0.3) -> np.ndarray:
-    """Blend the end into the start, so a sound repeats without a click (machines running, liquid flowing)."""
+    """Blend the end into the start (equal power), so a sound repeats without a click or a gap."""
     k = min(int(sec * SR), len(x) // 3)
     if k < 2:
         return x
-    w = np.linspace(0, 1, k, dtype=np.float32)[:, None]
+    a = np.linspace(0, 1, k, dtype=np.float32)
+    w_in, w_out = np.sin(a * np.pi / 2), np.cos(a * np.pi / 2)
+    if x.ndim > 1:
+        w_in, w_out = w_in[:, None], w_out[:, None]
     out = x[:-k].copy()
-    out[:k] = x[:k] * w + x[-k:] * (1 - w)
+    out[:k] = x[:k] * w_in + x[-k:] * w_out
     return out
+
+
+def loop_to(x: np.ndarray, n: int, xfade: float = 1.0) -> np.ndarray:
+    """Repeat `x` to n samples with an equal-power crossfade at EVERY loop point (Part 15): a music bed shorter than
+    the video or an ambience never clicks, never has a gap and never restarts with a hard edge."""
+    if len(x) >= n:
+        return x[:n].copy()
+    if len(x) < 8:
+        return np.zeros((n,) + x.shape[1:], np.float32)
+    k = max(2, min(int(xfade * SR), len(x) // 3))
+    seg = _loopable(x, k / SR)  # its end already flows into its start
+    reps = int(np.ceil(n / len(seg)))
+    return np.concatenate([seg] * reps)[:n].astype(np.float32)
+
+
+def fade_edges(seg: np.ndarray, fade_in: float = 0.004, fade_out: float = 0.06) -> np.ndarray:
+    """Every effect starts and ends softly (Part 15): no click at its first sample, no hard cut at its last."""
+    seg = np.asarray(seg, np.float32).copy()
+    n = len(seg)
+    if n < 4:
+        return seg
+    fi = max(1, min(n // 4, int(fade_in * SR)))
+    fo = max(1, min(n // 2, int(fade_out * SR)))
+    shape = (slice(None),) + (None,) * (seg.ndim - 1)
+    seg[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)[shape]
+    seg[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo, dtype=np.float32))[shape]
+    return seg
+
+
+BLOCK = 44  # samples per envelope step (1 ms): the compressor and limiter follow the level at this rate
+
+
+def _block_peak(x: np.ndarray) -> np.ndarray:
+    mono = np.abs(x).max(axis=1) if x.ndim > 1 else np.abs(x)
+    nb = int(np.ceil(len(mono) / BLOCK))
+    pad = np.zeros(nb * BLOCK, np.float32)
+    pad[: len(mono)] = mono
+    return pad.reshape(nb, BLOCK).max(axis=1)
+
+
+def _apply_blocks(x: np.ndarray, gb: np.ndarray) -> np.ndarray:
+    """Block gains → a smooth per-sample gain (linear between block centres)."""
+    centres = (np.arange(len(gb)) + 0.5) * BLOCK
+    g = np.interp(np.arange(len(x)), centres, gb).astype(np.float32)
+    return x * (g[:, None] if x.ndim > 1 else g)
+
+
+def compress(x: np.ndarray, threshold_db: float = -16.0, ratio: float = 2.0, attack: float = 0.012,
+             release: float = 0.2) -> np.ndarray:
+    """A light bus compressor (Part 15): loud moments come down a little (2:1 above -16 dBFS), so a loud line, a
+    music swell or a hit can't jump out between shots. Smooth gain (attack/release), no pumping."""
+    from scipy.ndimage import uniform_filter1d  # noqa: PLC0415
+
+    if not len(x):
+        return x
+    mono = (x.astype(np.float64) ** 2).mean(axis=1) if x.ndim > 1 else x.astype(np.float64) ** 2
+    nb = int(np.ceil(len(mono) / BLOCK))
+    pad = np.zeros(nb * BLOCK)
+    pad[: len(mono)] = mono
+    ms = uniform_filter1d(pad.reshape(nb, BLOCK).mean(axis=1), size=30)  # 30 ms RMS
+    lvl = 10 * np.log10(np.maximum(ms, 1e-12))
+    want = -np.maximum(lvl - threshold_db, 0.0) * (1.0 - 1.0 / ratio)  # dB (≤ 0)
+    ka, kr = 1 - math.exp(-BLOCK / (attack * SR)), 1 - math.exp(-BLOCK / (release * SR))
+    g, cur = np.zeros(nb), 0.0
+    for k in range(nb):
+        w = want[k]
+        cur += (w - cur) * (ka if w < cur else kr)
+        g[k] = cur
+    return _apply_blocks(x, (10 ** (g / 20)).astype(np.float32))
+
+
+def limit(x: np.ndarray, ceiling_db: float = -1.0, lookahead: float = 0.005, release: float = 0.12) -> np.ndarray:
+    """A look-ahead peak limiter at the very end of the chain (Part 15): no sample goes over the ceiling (-1 dBFS),
+    so nothing clips; the gain turns down just before a peak and comes back smoothly (no distortion, no jumps)."""
+    from scipy.ndimage import minimum_filter1d  # noqa: PLC0415
+
+    if not len(x):
+        return x
+    ceil = 10 ** (ceiling_db / 20)
+    need = np.minimum(1.0, ceil / np.maximum(_block_peak(x), 1e-9))
+    la = max(2, int(round(lookahead * SR / BLOCK)))
+    need = minimum_filter1d(need, size=2 * la + 1)  # each block already knows the peaks around it
+    kr = 1 - math.exp(-BLOCK / (release * SR))
+    g, cur = np.ones(len(need)), 1.0
+    for k in range(len(need)):
+        cur = min(need[k], cur + (1.0 - cur) * kr)
+        g[k] = cur
+    out = _apply_blocks(x, g.astype(np.float32))
+    return np.clip(out, -ceil, ceil).astype(np.float32)  # (only a stray sample could still touch it)
+
+
+def repeated_noise(x: np.ndarray, min_lag: float = 0.25, max_lag: float = 12.0, hp: float = 2500.0) -> float:
+    """How strongly the hiss/noise part of a track repeats itself (0 = never, 1 = an identical loop). A looped noise
+    sound (a hum or pour tiled over and over) shows up as a high peak of the autocorrelation of the high band."""
+    m = x.mean(axis=1) if x.ndim > 1 else x
+    if len(m) < int(2 * min_lag * SR):
+        return 0.0
+    h = _highpass(m.astype(np.float32), hp).astype(np.float64)
+    h = h[: int(60 * SR)]
+    nfft = 1 << int(np.ceil(np.log2(2 * len(h))))
+    f = np.fft.rfft(h, nfft)
+    ac = np.fft.irfft(f * np.conj(f), nfft)[: len(h)]
+    if ac[0] <= 1e-9:
+        return 0.0
+    lo, hi = int(min_lag * SR), min(len(h) - 1, int(max_lag * SR))
+    if hi <= lo:
+        return 0.0
+    overlap = (len(h) - np.arange(lo, hi)) / len(h)  # unbiased: a loop over part of the track still counts
+    return float(np.max(ac[lo:hi] / ac[0] / np.maximum(overlap, 0.25)))
 
 
 def make_sfx(name: str, seed: int = 0) -> np.ndarray:
@@ -590,47 +703,47 @@ def tension_envelope(total: float, reveals: list[float], hits: bool = False) -> 
 
 def mix(voice: np.ndarray, total: float, music: np.ndarray | None, music_volume: float,
         sfx_events: list[tuple[float, np.ndarray, float, float]], music_env: np.ndarray | None = None,
-        sfx_lowpass: float = MUSIC_LOWPASS, sfx_duck: float = 0.75) -> np.ndarray:
+        sfx_lowpass: float = MUSIC_LOWPASS, sfx_duck: float = 0.75, parts: dict | None = None) -> np.ndarray:
     """voice: mono at SR. sfx_events: (time, audio, gain, max_seconds). Returns stereo float32.
 
-    music_env: extra music volume curve (tension, drop-outs). Music and sound effects duck under the voice.
-    Sound effects never loop and never last longer than MAX_SFX_SECONDS (soft fade in and out).
+    The chain (Part 15): music (crossfaded at every loop point) and effects (soft edges, ≤ MAX_SFX_SECONDS, never
+    looped) duck under the voice → a light bus compressor → a look-ahead limiter at -1 dBFS (no clipping, no
+    volume jumps). music_env: extra music volume curve (tension, drop-outs). parts={} gets the buses (for checks).
     """
     n = int(total * SR)
     out = np.zeros((n, 2), np.float32)
     v = np.zeros(n, np.float32)
     v[: min(n, len(voice))] = voice[:n]
     out += v[:, None]
+    bed = np.zeros((n, 2), np.float32)
     if music is not None and len(music):
-        reps = int(np.ceil(n / len(music)))
-        m = np.tile(music, (reps, 1))[:n] if reps > 1 else music[:n]
-        if len(m) < n:
-            m = np.pad(m, ((0, n - len(m)), (0, 0)))
+        m = loop_to(np.asarray(music, np.float32).reshape(len(music), -1)[:, :2], n)
+        if m.shape[1] == 1:
+            m = np.repeat(m, 2, axis=1)
         fade = min(n, int(1.5 * SR))
-        m = m.copy()
         m[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        f_in = min(n, int(0.6 * SR))
+        m[:f_in] *= np.linspace(0, 1, f_in)[:, None]
         gain = duck_gain(v)
         if music_env is not None:
             e = np.ones(n, np.float32)
             e[: min(n, len(music_env))] = music_env[:n]
             gain = gain * e
-        out += _lowpass(m, MUSIC_LOWPASS) * music_volume * 2.0 * gain[:, None]
+        bed = _lowpass(m, MUSIC_LOWPASS) * music_volume * 2.0 * gain[:, None]
+        out += bed
     fx = np.zeros((n, 2), np.float32)
     for t, audio, gain, max_sec in sfx_events:
-        limit = min(float(max_sec) if max_sec else MAX_SFX_SECONDS, MAX_SFX_SECONDS)
-        seg = audio[: int(limit * SR)]  # never tiled into a loop
-        if len(seg) > int(0.8 * SR):  # longer sounds: soft start, soft end
-            seg = seg.copy()
-            f_in = min(len(seg), int(0.15 * SR))
-            seg[:f_in] *= np.linspace(0, 1, f_in)[:, None]
-            f = min(len(seg), int(0.5 * SR))
-            seg[-f:] *= np.linspace(1, 0, f)[:, None]
+        limit_s = min(float(max_sec) if max_sec else MAX_SFX_SECONDS, MAX_SFX_SECONDS)
+        seg = audio[: int(limit_s * SR)]  # never tiled into a loop
+        long_ = len(seg) > int(0.8 * SR)  # longer sounds: a gentle start and a long tail
+        seg = fade_edges(seg, 0.15 if long_ else 0.004, 0.5 if long_ else 0.06)
         _add(fx, t, seg, gain)
-    out += _lowpass(fx, min(MUSIC_LOWPASS, sfx_lowpass)) * duck_gain(v, sfx_duck)[:, None]  # quiet under the voice
-    peak = np.abs(out).max()
-    if peak > 0.98:
-        out *= 0.98 / peak
-    return out
+    fx = _lowpass(fx, min(MUSIC_LOWPASS, sfx_lowpass)) * duck_gain(v, sfx_duck)[:, None]  # quiet under the voice
+    out += fx
+    if parts is not None:
+        parts.update({"voice": v, "music": bed, "sfx": fx})
+    out = compress(out)
+    return limit(out, -1.0)
 
 
 def write_stereo(path: Path, x: np.ndarray) -> None:

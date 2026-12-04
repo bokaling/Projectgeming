@@ -72,6 +72,10 @@ def build(name: str, **params) -> Model:
         from . import sense  # noqa: PLC0415
 
         sense.add_supports(model)  # a machine's part with nothing under it gets a bracket (nothing floats)
+    from . import quality  # noqa: PLC0415
+
+    quality.open_buried(model)  # a solid block around moving works becomes a casing (cutaways open it)
+    quality.ground(model, info.name)  # stands ON its floor / counter / table: never floating, never sunk in
     model = _merge_static(model, by_name=bool({"machine", "cutaway", "kit"} & set(info.tags)))
     lo, hi = model.bounds()
     model.anchors.setdefault("top", (0.0, float(hi[1]), 0.0))

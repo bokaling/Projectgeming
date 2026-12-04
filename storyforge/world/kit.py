@@ -154,11 +154,16 @@ def pulley_cable(s=0.4, **_):
     return {"parts": [
         _p("", "cylinder", [s * 0.5, s * 0.15], (0, h, 0), STEEL, rot=[90, 0, 0], material="metal",
            motion={"type": "spin", "axis": "z", "drive": "lift", "ratio": -2.0}, pivot=[0, h, 0]),
-        _p("cable", "cylinder", [s * 0.025, h - s * 0.8], (s * 0.5, s * 0.8, 0), "#2e3338", material="metal",
+        # the cable hangs from the pulley's rim down to the top of the load (Part 15: it used to stop short)
+        _p("cable", "cylinder", [s * 0.025, h - s * 0.8], (s * 0.5, (h + s * 0.8) / 2, 0), "#2e3338", material="metal",
            motion={"type": "stretch", "axis": "y", "amp": s * 1.6}, pivot=[s * 0.5, h, 0]),
         _p("load", "box", [s * 0.7, s * 0.6, s * 0.7], (s * 0.5, s * 0.5, 0), "#e07b39", material="paint",
            motion={"type": "lift", "axis": "y", "amp": s * 1.6}),
-        _p("frame", "box", [s * 0.12, h + s * 0.3, s * 0.12], (-s * 0.6, h / 2, 0), DARK, material="metal"),
+        _p("frame", "box", [s * 0.12, h + s * 0.15, s * 0.12], (-s * 0.6, (h + s * 0.15) / 2, 0), DARK,
+           material="metal"),
+        _p("arm", "box", [s * 0.66, s * 0.08, s * 0.08], (-s * 0.3, h, -s * 0.12), DARK, material="metal"),
+        _p("axle", "cylinder", [s * 0.05, s * 0.2], (0, h, -s * 0.06), STEEL, rot=[90, 0, 0], material="metal"),
+        _p("base", "box", [s * 1.7, s * 0.06, s * 0.8], (0, s * 0.03, 0), DARK, material="metal"),
     ]}
 
 

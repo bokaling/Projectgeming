@@ -42,6 +42,14 @@ H_DIV = 0.92 / FILL  # …but never more than 92 % of the safe height (captions 
 FILL_MOVES = {"close_up": 1.0, "fly_over": 0.7, "pull_out": 0.78, "top_down": 0.8, "hero": 0.95, "macro": 1.0}
 END_OVERVIEW = 3.6  # explainers end on an overview of the whole system, then fly back to the first shot (loop)
 HERO_COLOR = "#9e2a35"  # cut faces of a hero part: a deep, calm red (the classic cutaway colour; was candy pink)
+
+
+def cap_color(rgb) -> tuple:
+    """The colour of a cut face: a darker, slightly richer version of the part's own colour (Part 15). A cut never
+    shows a foreign colour (it was pink, then red): a white casing shows a grey cut, a red block a dark red one."""
+    r, g, b = (float(x) for x in rgb[:3])
+    m = (r + g + b) / 3
+    return tuple(max(0.035, min(1.0, (c + (c - m) * 0.25) * 0.5)) for c in (r, g, b))
 HERO_FLOORS = {"floor_tiles", "planks", "slab", "pad", "turntable", "ground", "ground_plate", "terrain"}
 CALM_FLIGHT = 1.8  # seconds: explainers fly smoothly from shot to shot (stories cut faster)
 FINISH_IN_SHOT = {"open", "close", "lift", "fill", "drain", "appear", "drop", "grow", "show_part", "hide_part",
@@ -57,6 +65,7 @@ FLOW_COLORS = {"flow": (0.42, 0.29, 0.17), "bubbles": (0.82, 0.94, 1.0), "smoke"
 
 
 FADE_OUT = 0.4  # seconds a glow or alarm takes to fade away after its shot
+XFADE = 0.45  # seconds of the crossfade into / out of the micro world (no dip to a colour, no flash)
 
 
 def slow_pulse(t: float, hz: float) -> float:
@@ -139,6 +148,7 @@ class World:
 
         plan = copy.deepcopy(plan)  # the world may add links (auto-connected pipes): never change the caller's plan
         self.plan, self.tl, self.size, self.lang = plan, timeline, size, lang
+        self.city = None  # a whole city district around a street scene (world/city.py), built after the layout
         self.preset = presets.resolve(plan.get("preset")) or "studio"
         self.look = presets.PRESETS[self.preset]
         self.style = {**presets.style_of(self.preset), "fog": float(self.look.get("fog", 1.0))}
@@ -1111,8 +1121,8 @@ class World:
             az = min(95.0, max(-5.0, a))
         eye, tgt = self.fit(lo, hi, az, el, sp["fov"], sp["fill"])
         eye = tgt + (eye - tgt) * k
-        if mv == "zoom_into":  # dive into the cut-open tank at the end of the shot (fades out at 82 %)
-            q = max(0.0, (u - 0.62) / 0.38)
+        if mv == "zoom_into":  # dive toward the cut-open tank at the end of the shot (stops before the wall; the
+            q = 0.53 * ease(max(0.0, (u - 0.62) / 0.38))  # next shot crossfades in from here)
             inside = self.anchor(sp["target"], "inside", self.scenes[i]["start"] + t)
             tgt2 = tgt + (inside - tgt) * ease(q)
             eye = tgt2 + (eye - tgt) * (1.0 - 0.85 * (q * q * (3 - 2 * q)))
@@ -1165,16 +1175,11 @@ class World:
         if i == len(self.scenes) - 1 and t > du_i and self.ending == "overview":
             return self._ending_camera(t - du_i)
         eye, tgt, fov = self._cam_path(i, t)
-        fade = 0.0
-        du = self.scenes[i]["dur"]
-        if self._cams[i]["move"] == "zoom_into" and t > du * 0.82:  # fade before the camera is inside
-            fade = ease((t - du * 0.82) / (du * 0.15))
+        fade = 0.0  # no dips to a colour: a dive or a jump into the micro world is a short crossfade (frame())
         if i == 0:
             return eye, tgt, fov, fade
-        prev = self._cams[i - 1]
-        hard = prev["move"] == "zoom_into" or prev["micro"] != self._cams[i]["micro"]
-        if hard:  # into / out of the micro world: fade instead of flying
-            return eye, tgt, fov, max(fade, 1 - min(1.0, t / 0.35))
+        if self.hard_change(i):  # into / out of the micro world: a crossfade instead of flying
+            return eye, tgt, fov, fade
         if self._cams[i]["cut"]:  # a big change of place, time or look: a clean hard cut
             return eye, tgt, fov, fade
         tr = self.flight(i)
@@ -1189,8 +1194,8 @@ class World:
         return eye, tgt, fov, fade
 
     def flight(self, i: int) -> float:
-        """Seconds the camera flies from shot i-1 into shot i (0 = a hard cut)."""
-        if i == 0 or self._cams[i]["cut"]:
+        """Seconds the camera flies from shot i-1 into shot i (0 = a hard cut or a crossfade)."""
+        if i == 0 or self._cams[i]["cut"] or self.hard_change(i):
             return 0.0
         du = self.scenes[i]["dur"]
         return min(CALM_FLIGHT, 0.35 * du) if self.calm else min(1.1, 0.4 * du)
@@ -1232,22 +1237,50 @@ class World:
             r0 = max(float(sp["r"]) * 1.35, dist * math.tan(math.radians(fov) / 2) * 1.25, 0.12)
             if self.isolated(i) in ("hero", "macro"):
                 r0 = max(float(np.linalg.norm(sp["hi"] - sp["lo"])) * 0.75, 0.08)
+            fc, fr_ = self._view_cover(i, tr, du)
             cache[i] = (np.asarray(self.sun(eye, tgt), np.float64), np.asarray(sp["c"], np.float64), r0,
-                        max(r0 * 4.0, dist * 1.6, 6.0))
+                        min(max(r0 * 4.0, dist * 1.6, 6.0, fr_), max(r0 * 4.0, 220.0)), fc)
         return cache[i]
+
+    def _view_cover(self, i: int, tr: float, du: float) -> tuple:
+        """Where the wide shadow map goes: a circle around everything shot i's camera sees from the lens to a bit
+        behind the subject, over the WHOLE shot (5 camera samples). Fixed per shot: the map never swims; walls and
+        floors near the lens are inside it, so they get real shadows instead of coarse leftovers."""
+        pts = []
+        for f in (0.0, 0.25, 0.5, 0.75, 1.0):
+            eye, tgt, fov = self._cam_path(i, tr + (du - tr) * f)
+            eye, tgt = np.asarray(eye, np.float64), np.asarray(tgt, np.float64)
+            fwd = tgt - eye
+            d = float(np.linalg.norm(fwd))
+            fwd /= max(d, 1e-9)
+            up = np.array([0.0, 1.0, 0.0]) if abs(fwd[1]) < 0.99 else np.array([0.0, 0.0, 1.0])
+            rt = np.cross(fwd, up)
+            rt /= max(np.linalg.norm(rt), 1e-9)
+            up = np.cross(rt, fwd)
+            ty = math.tan(math.radians(fov) / 2)
+            tx = ty * self.size[0] / max(self.size[1], 1)
+            for depth in (0.0, d, d * 1.8):
+                c = eye + fwd * depth
+                for sx, sy in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+                    pts.append(c + rt * sx * tx * depth + up * sy * ty * depth)
+        P = np.asarray(pts)
+        P[:, 1] = np.clip(P[:, 1], 0.0, None)  # below the floor there is nothing to shade
+        c = (P.min(0) + P.max(0)) / 2
+        return c, float(np.max(np.linalg.norm(P - c, axis=1)))
 
     def _overview_light(self) -> tuple:
         oe, ot = self._overview()
         dist = float(np.linalg.norm(oe - ot))
         r0 = max(dist * 0.5, 1.0)
-        return np.asarray(self.sun(oe, ot), np.float64), np.asarray(ot, np.float64), r0, max(r0 * 4.0, dist * 1.6)
+        return np.asarray(self.sun(oe, ot), np.float64), np.asarray(ot, np.float64), r0, max(r0 * 4.0, dist * 1.6), \
+            np.asarray(ot, np.float64)
 
     @staticmethod
     def _blend_light(a: tuple, b: tuple, w: float) -> tuple:
         sun = a[0] + (b[0] - a[0]) * w
         sun /= max(np.linalg.norm(sun), 1e-9)
         lr = lambda x, y: math.exp(math.log(x) + (math.log(y) - math.log(x)) * w)  # noqa: E731
-        return sun, a[1] + (b[1] - a[1]) * w, lr(a[2], b[2]), lr(a[3], b[3])
+        return sun, a[1] + (b[1] - a[1]) * w, lr(a[2], b[2]), lr(a[3], b[3]), a[4] + (b[4] - a[4]) * w
 
     def light_at(self, i: int, t: float) -> tuple:
         """(sun, shadow centre, sharp radius, wide radius) at local time t of shot i: the shot's own light, blended
@@ -1290,7 +1323,7 @@ class World:
         t = T - sc["start"] if (self.ending == "overview" and i == len(self.scenes) - 1) else min(T - sc["start"], sc["dur"])
         return self.camera(i, t)
 
-    def frame(self, T: float, label_tex=None, cam: tuple | None = None) -> Frame:
+    def frame(self, T: float, label_tex=None, cam: tuple | None = None, _cross: bool = True) -> Frame:
         """Everything to draw at time T. cam = (eye, target, fov, fade) films the world at T from another camera
         (the flicker check holds the camera still to see what changes in the world itself)."""
         i = self.scene_at(T)
@@ -1321,24 +1354,29 @@ class World:
         far_cut = max(260.0, 2.5 * float(np.linalg.norm(np.asarray(eye) - np.asarray(tgt))))  # huge cross-sections
         vis_now, vis_prev, vw = self._shot_vis(i), None, 1.0
         vis_fly, dip = {}, 0.0
+        own_w = ((i, 1.0), (None, 0.0))  # casing cuts: (shot, weight) now and before (they sweep, never pop)
         if ending:  # the overview: everything comes back while the camera flies out, then shot 1's choices
             end = self.tl.get("end", {}).get("dur", END_OVERVIEW)
             tt = t - sc["dur"]
             a_, b_ = min(1.3, end * 0.36), max(min(1.3, end * 0.36) + 0.1, end - 1.2)
             ov = self._ending_vis()
+            own_w = ((None, 0.0), (None, 0.0))
             if tt < a_:
                 vis_now, vis_prev, vw = ov, vis_now, ease(tt / a_)
+                own_w = ((None, 0.0), (i, 1.0 - vw))
             elif tt < b_:
                 vis_now = ov
             else:
                 vis_now, vis_prev, vw = self._shot_vis(0), ov, ease(min(1.0, (tt - b_) / max(end - b_, 1e-3)))
+                own_w = ((0, vw), (None, 0.0))
         elif i > 0 and not self._cams[i]["cut"] and t < self.flight(i):
             vis_prev = self._shot_vis(i - 1)
             u_fl = t / self.flight(i)
             vw = smoother(u_fl) if self.calm else ease(u_fl)
+            own_w = ((i, vw), (i - 1, 1.0 - vw))
             vis_fly = self._flight_vis(i)  # whatever blocks the way while flying: out early, back in at the end
             dip = smoother(u_fl / 0.45) * (1.0 - smoother((u_fl - 0.55) / 0.45))
-        sun, s_c, s_r0, s_r1 = self.light_at(i, t)
+        sun, s_c, s_r0, s_r1, s_fc = self.light_at(i, t)
         no_cast = self._no_cast()
         for inst in self.insts:
             if iso == "hero" and inst.oid != hero[0] and inst.asset not in HERO_FLOORS:
@@ -1353,7 +1391,7 @@ class World:
             if dist > far_cut or (dist > inst.radius * 1.5 and float(np.dot(rel, fwd)) / dist <
                                     math.cos(min(math.pi / 2, half + math.asin(min(1.0, inst.radius * 1.5 / dist))))):
                 if inst.oid not in self.groups or not self.events_of.get(inst.oid):
-                    if iso or float(np.linalg.norm(inst.pos - s_c)) > s_r1 + inst.radius:
+                    if iso or float(np.linalg.norm(inst.pos - s_fc)) > s_r1 + inst.radius:
                         continue
                     shadow_only = True  # just outside the picture: its shadow still falls into it (no shadow pop)
             st = self.state(inst, T)
@@ -1408,6 +1446,7 @@ class World:
                         pc = (m0 @ np.append((plo + phi) / 2, 1.0))[:3]
                         own_cut[k] = (clip[0], clip[1], clip[2],  # sweeps in with the cutaway (no one-frame hole)
                                       float(np.dot(clip[:3], pc)) + inst.radius * (1 - st["cut"]) * 1.2)
+            own_cut.update(self._own_cut_planes(inst, own_w, T))
             hero_clip = None
             if hero is not None:  # cut the hero part through its middle, turned 55° so we see the cut AND the outside
                 n = self._hero_normal(i)  # fixed for the shot (the cut doesn't turn with the camera)
@@ -1472,7 +1511,7 @@ class World:
                 if al:
                     color = tuple(a + (b - a) * (0.55 + 0.35 * al) for a, b in zip(color, (0.95, 0.12, 0.08)))
                     emi += 0.25 + 0.35 * al
-                inner = tuple(max(0.05, x * 0.45) for x in color)
+                inner = cap_color(color)
                 xr = float(st["xray"]) if part.shell else 0.0  # (a car around a filmed engine: near side left out)
                 part_clip = clip if (part.shell or not has_shell) else None  # cut the outside, keep the works whole
                 if part_clip is not None and inst.oid in door_shot and _opens(part):
@@ -1490,7 +1529,7 @@ class World:
                                                                                           emi, dyn):
                     continue  # cut exactly (manifold3d): the body and its cut face are in `dyn`
                 if hero is not None and inst.oid == hero[0]:  # every piece cut in half, the cut faces in the cut colour
-                    part_clip, inner, xr = hero_clip, hex_rgb(HERO_COLOR), 0.0
+                    part_clip, inner, xr = hero_clip, cap_color(color), 0.0
                     op = max(op, 0.35) if part.kind == "liquid" or part.opacity < 0.6 else op
                 closed = hero is not None and inst.oid == hero[0] and op > 0.6 and part.kind not in ("chamber", "flame", "light") and \
                     not part.shell and part.geo.closed()  # a hollow shell (a capsule's skin) shows a rim, not a slab
@@ -1499,7 +1538,8 @@ class World:
                                   no_cast[0] and (inst.oid, k) not in no_cast[1],
                                   visible=not shadow_only,
                                   shine=SHINE.get(part.material, 0.0),
-                                  cap=2 if hero is not None and inst.oid == hero[0] and op > 0.6 and not closed else 0,
+                                  cap=2 if (hero is not None and inst.oid == hero[0] and op > 0.6 and not closed) or
+                                  (part_clip is not None and part.shell and op > 0.6) else 0,
                                   additive=part.kind == "beam"))  # headlamp beams: light added on top
                 if shadow_only:
                     continue
@@ -1507,7 +1547,7 @@ class World:
                     wp = (np.hstack([part.geo.pos, np.ones((len(part.geo.pos), 1), np.float32)]) @ m.T)[:, :3]
                     face = section(wp, hero_clip[:3], hero_clip[3] - 1e-4)
                     if face is not None:
-                        dyn.append((face, hex_rgb(HERO_COLOR), 0.22))
+                        dyn.append((face, cap_color(color), 0.12))
         parts = self.particles(i, T)
         near = 0.3 * float(np.linalg.norm(np.asarray(eye) - np.asarray(tgt)))  # right in front of the lens: big blobs
         if parts is not None and len(parts):
@@ -1542,14 +1582,31 @@ class World:
             parts = parts.copy()
             parts[:, 7] *= 0.55  # strong bloom on black: dots glow softly instead of flaring
             parts[:, 3] *= 0.7  # an extreme close-up: finer dots (they are seen from very near)
-        return Frame(eye=tuple(eye), target=tuple(tgt), fov=fov, draws=draws, particles=parts, labels=labels,
-                     focus=tuple(float(x) for x in s_c), focus_radius=float(s_r0), far_radius=float(s_r1),
-                     grid_center=(c[0], c[2]), fade=fade, sun=tuple(float(x) for x in sun),
-                     bloom=0.9 if look_name == "macro_dark" else 0.6, lights=self._lights(c, T), style=style,
-                     dof=dof, focus_dist=focus_d, time=float(T), dyn=dyn)
+        fr = Frame(eye=tuple(eye), target=tuple(tgt), fov=fov, draws=draws, particles=parts, labels=labels,
+                   focus=tuple(float(x) for x in s_c), focus_radius=float(s_r0), far_radius=float(s_r1),
+                   far_center=tuple(float(x) for x in s_fc),
+                   grid_center=(c[0], c[2]), fade=fade, sun=tuple(float(x) for x in sun),
+                   bloom=0.9 if look_name == "macro_dark" else 0.6, lights=self._lights(c, T), style=style,
+                   dof=dof, focus_dist=focus_d, time=float(T), dyn=dyn, night=float(style.get("night", 0.0)))
+        if self.city is not None and not iso and style.get("city", True):
+            self.city.add_draws(fr, i, T, self)
+        if cam is None and not ending and i > 0 and self.hard_change(i) and t < XFADE and _cross:
+            # into / out of the micro world (or after a dive into a tank): a short crossfade from the last moment of
+            # the previous shot, never a dip to a colour (that was a white flash on the light looks)
+            fr.cross = (self.frame(sc["start"] - 1e-3, label_tex, _cross=False), 1.0 - smoother(t / XFADE))
+        return fr
 
-    def _vis_of(self, i: int, inst: Inst, st: dict, eye, tgt, fov: float) -> tuple:
-        """(leave the whole object out?, parts left out, parts made see-through) for camera (eye, tgt) in shot i."""
+    def hard_change(self, i: int) -> bool:
+        """Shot i can't be flown into: it starts in another world (micro ↔ normal) or after a dive into a tank."""
+        if i <= 0:
+            return False
+        prev = self._cams[i - 1]
+        return prev["move"] == "zoom_into" or prev["micro"] != self._cams[i]["micro"]
+
+    def _vis_of(self, i: int, inst: Inst, st: dict, eye, tgt, fov: float, flying: bool = False) -> tuple:
+        """(leave the whole object out?, parts left out, parts made see-through) for camera (eye, tgt) in shot i.
+        flying: the camera is on its way into shot i; then even the filmed machine's own casing that comes right up
+        to the lens fades out (the flight may pass through a wall of the building around it)."""
         focus_id = self._cams[i]["target"]
         if inst.oid in self.env_ids and self._in_front_of_subject(inst, st, eye, tgt, fov, i):
             return True, set(), set()  # a prop drawn over the subject: leave it out (clean composition)
@@ -1565,13 +1622,24 @@ class World:
             if near and inst.oid in self.env_ids:
                 return True, set(), set()
             hidden_parts |= {k for k in near if not _works(inst.model.parts[k])}
+        elif flying and inst.asset not in ("pad", "ground", "terrain", "ground_plate"):
+            keep = set(self.part_names(inst.model, self._cam_part(i))) if self._cam_part(i) else set()
+            near = self._near_lens_parts(inst, st, eye, tgt, fov)
+            hidden_parts |= {k for k in near - keep if inst.model.parts[k].shell or
+                             not _works(inst.model.parts[k]) and inst.model.parts[k].opacity > 0.6}
         see_through = set()
         if inst.oid == focus_id and self._cam_part(i):  # its own walls/panels in front of the part we film
             keep = set(self.part_names(inst.model, self._cam_part(i)))
             blocking = self._blocking_parts(inst, st, eye, tgt, any_part=True, liquids=True) - keep
             see_through = {k for k in blocking if inst.model.parts[k].kind == "liquid" or  # water: see through it
                            not inst.model.parts[k].shell}  # a working part in front: glass, never missing
-            hidden_parts |= blocking - see_through
+            # its own casing in front of the part (a nacelle around the fan, an engine block around a piston) is
+            # CUT OPEN through the part, never removed: the part stays inside its body (Part 15). Only the
+            # machine's flat side panels that are not round the part are left out.
+            shells = {k for k in blocking - see_through if inst.model.parts[k].shell}
+            if shells:
+                self.__dict__.setdefault("_own_cut", {}).setdefault((i, inst.oid), set()).update(shells)
+            hidden_parts |= blocking - see_through - shells
         parent_of_focus = any(self.mounts.get(f, (None,))[0] is inst for f in self._focus[i]) and \
             float(np.linalg.norm(np.asarray(eye) - np.asarray(tgt))) < inst.radius * 1.15
         # the car around its engine is a ghost only when the camera is close on the engine; wide shots and
@@ -1615,6 +1683,46 @@ class World:
         cache[i] = res
         return res
 
+    def _own_cut_planes(self, inst, own_w: tuple, T: float) -> dict:
+        """{part index: clip plane} for the casing parts of the filmed machine that stand between the camera and the
+        filmed part: cut through the part's middle, square to the view (fixed per shot). own_w = ((shot, weight)
+        now, (shot, weight) before): while the camera flies between shots the cut sweeps in / out (no one-frame hole)."""
+        own = self.__dict__.get("_own_cut", {})
+        if not own:
+            return {}
+        out = {}
+        ks = set()
+        for j, wt in own_w:
+            if j is not None and wt > 0:
+                ks |= own.get((j, inst.oid), set())
+        for k in ks:
+            acc_n, acc_c, w = np.zeros(3), np.zeros(3), 0.0
+            for j, wt in own_w:
+                if j is None or wt <= 0 or k not in own.get((j, inst.oid), set()):
+                    continue
+                n, c = self._own_cut_plane(j, inst, T)
+                acc_n += n * wt
+                acc_c += c * wt
+                w += wt
+            if w <= 1e-4:
+                continue
+            n = acc_n / max(np.linalg.norm(acc_n), 1e-9)
+            c = acc_c / w
+            out[k] = (*n, float(np.dot(n, c)) + inst.radius * 1.2 * (1.0 - min(1.0, w)))
+        return out
+
+    def _own_cut_plane(self, j: int, inst, T: float) -> tuple:
+        cache = self.__dict__.setdefault("_own_n", {})
+        if j not in cache:
+            du, tr = self.scenes[j]["dur"], self.flight(j)
+            eye, tgt, _ = self._cam_path(j, tr + 0.5 * max(du - tr, 0.0))
+            n = np.asarray(eye, np.float64) - np.asarray(tgt, np.float64)
+            n /= max(np.linalg.norm(n), 1e-9)
+            cache[j] = n
+        pb = self.part_box(inst.oid, self._cam_part(j), T, margin=False) if self._cam_part(j) else None
+        c = (pb[0] + pb[1]) / 2 if pb is not None else np.asarray(inst.pos, np.float64)
+        return cache[j], np.asarray(c, np.float64)
+
     def _hero_normal(self, i: int) -> np.ndarray:
         cache = self.__dict__.setdefault("_hero_n", {})
         if i not in cache:
@@ -1628,7 +1736,7 @@ class World:
         return cache[i]
 
     def _hero_cut(self, inst, k: int, part, m, plane, color, emi: float, dyn: list) -> bool:
-        """Cut one hero part exactly with manifold3d: its body + a cut face in HERO_COLOR, piece by piece (12 blades
+        """Cut one hero part exactly with manifold3d: its body + a cut face in its own darker colour, piece by piece (12 blades
         get 12 small faces, not a comb), hollow parts as a thin rim. False = not a closed solid (clip it instead)."""
         from . import cad  # noqa: PLC0415
 
@@ -1657,7 +1765,7 @@ class World:
         if len(kept):
             dyn.append((kept, color, emi, SHINE.get(part.material, 0.0), knrm))
         if len(caps):
-            dyn.append((caps, hex_rgb(HERO_COLOR), 0.03, 0.0, None))
+            dyn.append((caps, cap_color(color), 0.06, 0.0, None))
         return True
 
     def _near_lens_parts(self, inst: Inst, st: dict, eye, tgt, fov: float) -> set:
@@ -1702,20 +1810,62 @@ class World:
             old_aim = getattr(self, "_aim_i", None)
             self._aim_i = i
             n_f = max(5, min(12, int(tr / 0.15)))  # every ~0.15 s of the flight
-            for f in [0.08 + 0.84 * k / (n_f - 1) for k in range(n_f)]:
+            fs = [0.08 + 0.84 * k / (n_f - 1) for k in range(n_f)]
+            path = [self._camera(i, tr * f) for f in [0.0] + [k / 40 for k in range(1, 40)] + [1.0]]
+            for inst in self.insts:  # a thin wall the camera passes THROUGH between two samples (it filled the frame)
+                st = self.state(inst, sc["start"] + tr * 0.5)
+                if st["vis"] <= 0.01 or inst.asset in ("pad", "ground", "terrain", "ground_plate"):
+                    continue
+                hit = self._path_through(inst, st, path)
+                if hit:
+                    o = out.setdefault(inst.oid, [False, set(), set()])
+                    if inst.oid in self.env_ids:
+                        o[0] = True
+                    else:
+                        o[1] |= {k for k in hit if not _works(inst.model.parts[k]) or inst.model.parts[k].shell}
+            for f in fs:
                 eye, tgt, fov, _ = self._camera(i, tr * f)
                 T = sc["start"] + tr * f
                 for inst in self.insts:
                     st = self.state(inst, T)
                     if st["vis"] <= 0.01:
                         continue
-                    skip, hid, see = self._vis_of(i, inst, st, eye, tgt, fov)
+                    skip, hid, see = self._vis_of(i, inst, st, eye, tgt, fov, flying=True)
                     if skip or hid or see:
                         o = out.setdefault(inst.oid, [False, set(), set()])
                         o[0], o[1], o[2] = o[0] or skip, o[1] | hid, o[2] | see
             self._aim_i = old_aim
             cache[key] = {oid: (sk, hid, see - hid) for oid, (sk, hid, see) in out.items()}
         return cache[key]
+
+    def _path_through(self, inst: Inst, st: dict, path: list) -> set:
+        """Parts whose box the camera path [(eye, tgt, fov, _), …] passes through or grazes (within 4 % of the
+        distance to what the camera looks at, at least 5 cm): a wall, a floor slab, a post the flight goes through."""
+        P = np.array([np.asarray(c[0], np.float64) for c in path])
+        lo_w, hi_w = P.min(0), P.max(0)
+        r = inst.radius * max(1.0, inst.scale * st["scale"]) * 1.2
+        if np.any(st["pos"] < lo_w - r) or np.any(st["pos"] > hi_w + r):
+            return set()
+        m = self.inst_matrix(inst, {**st, "vis": 1.0}).astype(np.float64)
+        try:
+            inv = np.linalg.inv(m)
+        except np.linalg.LinAlgError:
+            return set()
+        sc_ = float(np.cbrt(abs(np.linalg.det(m[:3, :3])))) or 1.0
+        L = (inv @ np.hstack([P, np.ones((len(P), 1))]).T).T[:, :3]
+        D = np.array([float(np.linalg.norm(np.asarray(c[1]) - np.asarray(c[0]))) for c in path])
+        out = set()
+        for k, part in enumerate(inst.model.parts):
+            for a, b in (part.boxes or [part.geo.bounds()]):
+                a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
+                for j in range(len(L) - 1):
+                    mg = max(0.05, 0.04 * float(D[j])) / sc_
+                    if _seg_box(L[j], L[j + 1], a - mg, b + mg):
+                        out.add(k)
+                        break
+                if k in out:
+                    break
+        return out
 
     def _no_cast(self) -> tuple:
         """(objects, (object, part) pairs) that never cast a shadow in this video: whatever any shot leaves out,
@@ -2216,6 +2366,24 @@ WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", 
 def _opens(part) -> bool:
     mos = part.motion if isinstance(part.motion, list) else [part.motion] if part.motion else []
     return any(m.get("type") == "open" or m.get("drive") == "open" for m in mos)
+
+
+def _seg_box(p0: np.ndarray, p1: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> bool:
+    """Does the segment p0 → p1 pass through the box lo..hi (slab test)?"""
+    d = p1 - p0
+    t0, t1 = 0.0, 1.0
+    for ax in range(3):
+        if abs(d[ax]) < 1e-12:
+            if p0[ax] < lo[ax] or p0[ax] > hi[ax]:
+                return False
+            continue
+        a, b = (lo[ax] - p0[ax]) / d[ax], (hi[ax] - p0[ax]) / d[ax]
+        if a > b:
+            a, b = b, a
+        t0, t1 = max(t0, a), min(t1, b)
+        if t0 > t1:
+            return False
+    return True
 
 
 def _works(part) -> bool:

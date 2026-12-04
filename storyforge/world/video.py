@@ -17,7 +17,7 @@ from .labels import LabelMaker, card_image
 from .scene import World
 
 FPS = 30
-RENDER_VERSION = "3d-13-part14"  # change when the look changes, so finished clips are made again
+RENDER_VERSION = "3d-14-part15"  # change when the look changes, so finished clips are made again
 
 
 def make_renderer(size: tuple[int, int]) -> tuple[gl.Renderer, tuple[int, int], str]:
@@ -95,6 +95,7 @@ def render_span(world: World, renderer: gl.Renderer, labels: LabelMaker, t0: flo
                 fr.labels = []
                 u = k / max(1, n - 1)
                 fr.fade = min(0.55, u * 3)
+                fr.fade_col = (0.04, 0.045, 0.06)  # darkened (never a fade toward a light background)
                 k_in = min(1.0, (k / fps) / 0.25)
                 fr.labels = [gl.Label("__card", card_img, renderer.W / 2, renderer.H / 2, scale=0.85 + 0.15 * k_in,
                                       alpha=k_in, anchor="center")]

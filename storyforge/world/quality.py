@@ -1,0 +1,542 @@
+"""Object quality checks for EVERY asset and machine (Part 15): general rules, never fixes for one object.
+
+* orientation: a disc that spins (fan, propeller, turbine stage, gear, wheel, pulley) turns about its own face normal;
+  a shaft turns about its length; blades face the airflow path through them; parts that share a pivot line turn
+  about one axis; wheels touch the ground; feet/legs/stands are low and roofs/lids are high (nothing upside down);
+  a sliding piston stays inside its cylinder.
+* housings: a machine whose works have a casing in real life has a shell part around its moving parts (it can be cut
+  open) — open machines (a bicycle, an elevator shaft, a crane) are named in OPEN.
+* mesh: round parts have enough sides (mesh.round_seg), no zero-area triangles, closed parts face outward,
+  moving parts don't sit inside other solid parts by mistake.
+* placement: what the object rests on (floor, counter, table, wall, ceiling, water, air), and that it stands on
+  y = 0 (nothing floats, nothing sinks).
+* real size: every object has a real size in metres (`real_size`), checked against what is built.
+
+`check(name)` → list of plain-English problems ([] = fine). tools/asset_qa.py runs it on the whole library.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+
+from . import assets, motion as motion_mod
+from .mesh import round_seg
+
+DISC_WORDS = re.compile(r"(^|_)(fan|blades?|propeller|prop|rotor|turbine|compressor|impeller|stage\d*|gear|wheel|"
+                        r"pulley|sprocket|flywheel|disc|disk|cog|platter|turntable|sheave|drum)(_|\d|$)")
+SHAFT_WORDS = re.compile(r"(^|_)(shaft|axle|spindle|crankshaft|camshaft|roller|bit)(_|\d|$)")
+WHEEL_WORDS = re.compile(r"(^|_)(wheels?|tyres?|tires?|casters?)(_|\d|$)")
+NOT_GROUND_WHEEL = re.compile(r"steering|fly|water|ferris|spare|gear|hand|spin|balance|pulley|cog|chain|sprocket|"
+                              r"wheel_hub|crank|pedal|top|turbine|wind|mill")
+LOW_WORDS = re.compile(r"(^|_)(base|foot|feet|legs?|stand|plinth|pedestal|skids?|sole|hoof|hooves|footing|"
+                       r"foundation|pallet|castors?|kickplate|toe_kick)(_|\d|$)")
+HIGH_WORDS = re.compile(r"(^|_)(roof|lid|chimney|spire|antenna|canopy|cupola|hat|crown|top_cap|shade)(_|\d|$)")
+AIR_PATHS = re.compile(r"air|flow|intake|bypass|exhaust|wind|gas|thrust|draft")
+LINER_WORDS = re.compile(r"(^|_)(cylinders?|liners?|bores?|barrel|sleeve)(_|\d|$)")
+
+# machines that are open in real life (no casing around their works)
+OPEN = {"bicycle", "elevator", "crane", "windmill", "wind_turbine", "seesaw", "balance_scale", "counter", "pulley",
+        "lever", "pumpjack", "oil_rig", "ferris_wheel", "conveyor", "excavator", "car_engine", "piston_pump",
+        "water_wheel", "ceiling_fan", "desk_lamp", "drill_rig", "tractor", "scraper", "agitator", "gear_train",
+        "steam_engine", "printing_press", "loom", "clock", "rocket", "pyramid", "sled", "reed_boat"}
+REAL_SIZES = Path(__file__).with_name("real_sizes.json")
+REST = ("floor", "ground", "counter", "table", "wall", "ceiling", "object", "water", "air")
+# what things rest on when it isn't the floor (a phone on a table, cabinets on a wall, a wire between poles…);
+# "ground" = sits IN the ground a little on purpose (a rock, a pile, a drill going down)
+RESTS = {"tool_wall": "wall", "towel_rail": "wall", "upper_cabinets": "wall", "wall_cabinet": "wall", "tv": "wall",
+         "clock": "wall", "wire": "air", "explosion": "air", "water_drop": "air", "pipe": "object", "valve": "object",
+         "phone": "table", "coin": "table", "coin_stack": "table", "wrench": "table", "hammer": "table",
+         "cash": "table", "gold_bar": "table", "lightbulb": "table", "laptop": "table", "battery": "table",
+         "microwave": "counter", "toaster": "counter", "blender": "counter", "kettle": "counter",
+         "coffee_machine": "counter", "cordless_drill": "table", "desk_lamp": "table", "ceiling_fan": "ceiling",
+         "rescue_capsule": "object", "rock": "ground", "manure": "ground", "water": "ground", "drill": "ground", "toilet": "floor"}
+
+
+def _motions(p) -> list[dict]:
+    mo = p.motion
+    return [m for m in (mo if isinstance(mo, list) else [mo]) if isinstance(m, dict)]
+
+
+def spin_axis(p) -> np.ndarray | None:
+    """The axis a part spins about (its spin motion, or its `axis` for the old 'blade'/'wheel' kinds)."""
+    for m in _motions(p):
+        if m.get("type") == "spin" and m.get("drive") != "lift":
+            return np.asarray(motion_mod.AXES.get(str(m.get("axis", "y")), (0, 1, 0)), np.float64)
+        if m.get("type") == "spin":
+            return np.asarray(motion_mod.AXES.get(str(m.get("axis", "y")), (0, 1, 0)), np.float64)
+    if p.kind in ("blade", "wheel"):
+        return np.asarray(motion_mod.AXES.get(p.axis, (0, 1, 0)), np.float64)
+    return None
+
+
+def components(geo) -> list[np.ndarray]:
+    """The separate pieces of a mesh (triangles that share corners), each as (K*3, 3) points. Merged parts (four
+    stand wheels in one mesh) are judged piece by piece."""
+    from scipy.sparse import coo_matrix  # noqa: PLC0415
+    from scipy.sparse.csgraph import connected_components  # noqa: PLC0415
+
+    pos = geo.pos.astype(np.float64)
+    if len(pos) < 3:
+        return []
+    key = np.round(pos * 2000).astype(np.int64)
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    nt = len(pos) // 3
+    tri = np.repeat(np.arange(nt), 3)
+    g = coo_matrix((np.ones(len(inv)), (tri, inv)), shape=(nt, int(inv.max()) + 1)).tocsr()
+    adj = g @ g.T
+    n, lab = connected_components(adj, directed=False)
+    t = pos.reshape(-1, 3, 3)
+    return [t[lab == k].reshape(-1, 3) for k in range(n)]
+
+
+def _shape_pts(pts: np.ndarray) -> tuple[str, np.ndarray, float]:
+    class _P:  # (a tiny stand-in so _shape can look at one piece)
+        pass
+    q = _P()
+    from .mesh import Geo  # noqa: PLC0415
+
+    q.geo = Geo(np.asarray(pts, np.float32))
+    return _shape(q)
+
+
+def _shape(p) -> tuple[str, np.ndarray, float]:
+    """('disc' | 'rod' | 'blob', main direction, size): a disc's direction is its face normal, a rod's its length.
+    From the spread of the triangle centres, weighted by area (vertex counts lie)."""
+    t = p.geo.pos.reshape(-1, 3, 3).astype(np.float64)
+    if len(t) < 2:
+        return "blob", np.zeros(3), 0.0
+    area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2 + 1e-12
+    pts = t.reshape(-1, 3)
+    w = np.repeat(area, 3)
+    c = (pts * w[:, None]).sum(0) / w.sum()
+    cov = ((pts - c) * w[:, None]).T @ (pts - c) / w.sum()
+    ev, vec = np.linalg.eigh(cov)  # ascending
+    ev = np.maximum(ev, 1e-12)
+    size = float(np.max(p.geo.bounds()[1] - p.geo.bounds()[0]))
+    if ev[0] < 0.2 * ev[1] and ev[1] > 0.45 * ev[2]:
+        return "disc", vec[:, 0], size
+    if ev[2] > 5.0 * ev[1]:
+        return "rod", vec[:, 2], size
+    return "blob", vec[:, 2], size
+
+
+def orientation(model, name: str = "") -> list[str]:
+    out = []
+    lo, hi = model.bounds()
+    height = float(hi[1] - lo[1]) or 1.0
+    size = float(np.max(hi - lo)) or 1.0
+    paths = [(k, np.asarray(v, np.float64)) for k, v in model.paths.items() if AIR_PATHS.search(k) and len(v) >= 2]
+    spinners = []
+    for p in model.parts:
+        ax = spin_axis(p)
+        if ax is None or not p.geo.tris:
+            continue
+        kind, d, sz = _shape(p)
+        spinners.append((p, ax, kind, d))
+        if kind == "disc" and (DISC_WORDS.search(p.name) or p.kind == "wheel") and abs(float(d @ ax)) < 0.8:
+            out.append(f"{p.name}: a disc that spins about {_ax(ax)} but faces {_ax(d)} (it would wobble edge-on)")
+        if kind == "rod" and SHAFT_WORDS.search(p.name) and abs(float(d @ ax)) < 0.8:
+            out.append(f"{p.name}: a shaft that spins about {_ax(ax)} but lies along {_ax(d)}")
+        if kind == "disc" and paths and re.search(r"fan|blade|propeller|turbine|compressor|impeller|stage", p.name):
+            c = (p.geo.bounds()[0] + p.geo.bounds()[1]) / 2
+            rad = sz / 2
+            for pname, pts in paths:
+                for a, b in zip(pts[:-1], pts[1:]):
+                    seg = b - a
+                    ln = float(np.linalg.norm(seg))
+                    if ln < 1e-6:
+                        continue
+                    u = float(np.clip((c - a) @ seg / ln ** 2, 0, 1))
+                    if np.linalg.norm(a + seg * u - c) < 0.6 * rad and abs(float(seg / ln @ d)) < 0.7:
+                        out.append(f"{p.name}: its blades face {_ax(d)} but the {pname} flows {_ax(seg / ln)} "
+                                   f"through them")
+                        break
+    for i, (p, ax, kind, d) in enumerate(spinners):  # parts on one pivot line turn about one axis
+        piv = np.asarray(p.pivot, np.float64)
+        for q, ax2, _, _ in spinners[i + 1:]:
+            piv2 = np.asarray(q.pivot, np.float64)
+            gap = piv2 - piv
+            if np.linalg.norm(gap) < 0.02 * size or abs(float(ax @ ax2)) > 0.98:
+                continue
+            on_a = np.linalg.norm(gap - (gap @ ax) * ax) < 0.01 * size
+            on_b = np.linalg.norm(gap - (gap @ ax2) * ax2) < 0.01 * size
+            if on_a and on_b and _same_speed(p, q):
+                out.append(f"{p.name} and {q.name}: on one shaft but they turn about different axes")
+    floor = float(lo[1])
+    info = assets.REGISTRY.get(name)
+    rolls = rests_on(name) in ("floor", "ground") and bool(info and ({"vehicle", "transport"} & set(info.tags))) or bool(
+        re.search(r"cart|trolley|wagon|truck|bike|bicycle|tractor|car$|^car_|bus|train|skateboard", name))
+    for p in model.parts:
+        if not p.geo.tris:
+            continue
+        plo, phi = p.geo.bounds()
+        mid = (float(plo[1]) + float(phi[1])) / 2
+        rel = (mid - floor) / height
+        if rolls and WHEEL_WORDS.search(p.name) and not NOT_GROUND_WHEEL.search(p.name) and p.kind != "blade" and \
+                not re.search(r"spoke|hub|rim|cap|well|arch|guard|fender|mud|nut|bolt|trim", p.name):
+            for piece in components(p.geo):
+                kind, d, _ = _shape_pts(piece)
+                if kind == "disc" and abs(float(d[1])) > 0.5:
+                    out.append(f"{p.name}: a wheel lying flat (its axle should be level)")
+                    break
+            key = p.name[:WHEEL_WORDS.search(p.name).start()]
+            grp = [q for q in model.parts if WHEEL_WORDS.search(q.name) and
+                   q.name[:WHEEL_WORDS.search(q.name).start()] == key] or [p]
+            gb = min(float(q.geo.bounds()[0][1]) for q in grp)
+            if gb - floor < 0.25 * height and gb - floor > max(0.03, 0.02 * height):
+                out.append(f"{p.name}: a wheel {gb - floor:.2f} m above the ground (wheels touch it)")
+        if LOW_WORDS.search(p.name) and rel > 0.6 and height > 0.05:
+            out.append(f"{p.name}: should be at the bottom but sits at {rel:.0%} of the height (upside down?)")
+        if HIGH_WORDS.search(p.name) and rel < 0.4 and height > 0.05:
+            out.append(f"{p.name}: should be at the top but sits at {rel:.0%} of the height (upside down?)")
+    out += _pistons_in_liners(model)
+    return out
+
+
+def _same_speed(p, q) -> bool:
+    sp = lambda x: next((float(m.get("speed", 1.0)) for m in _motions(x) if m.get("type") == "spin"), None)  # noqa: E731
+    a, b = sp(p), sp(q)
+    return a is not None and b is not None and abs(a - b) < 1e-6
+
+
+def _ax(v) -> str:
+    v = np.asarray(v, np.float64)
+    k = int(np.argmax(np.abs(v)))
+    return ("-" if v[k] < 0 else "") + "xyz"[k] if abs(v[k]) > 0.9 else "(" + ", ".join(f"{x:.1f}" for x in v) + ")"
+
+
+def _pistons_in_liners(model) -> list[str]:
+    """A part that slides (a piston, a plunger) inside a cylinder/liner stays inside it over a whole cycle."""
+    out = []
+    liners = [p for p in model.parts if LINER_WORDS.search(p.name) and p.geo.tris]
+    if not liners:
+        return out
+    for p in model.parts:
+        mos = [m for m in _motions(p) if m.get("type") in ("slide", "pump")]
+        if not mos or not re.search(r"piston|plunger", p.name):
+            continue
+        lo0, hi0 = p.geo.bounds()
+        c0 = (lo0 + hi0) / 2
+        host = None
+        for q in liners:
+            qlo, qhi = q.geo.bounds()
+            g = (qhi - qlo) * 0.08
+            if np.all(c0 >= qlo - g) and np.all(c0 <= qhi + g):
+                host = q
+                break
+        if host is None:
+            continue
+        qlo, qhi = host.geo.bounds()
+        g = (qhi - qlo) * 0.15 + 0.01
+        for th in np.linspace(0, 2 * math.pi, 9):
+            st = {"spin_on": True, "spin": th, "lift": 0.5, "open": 0.0, "opens": {}, "fills": {}, "fill": 1.0,
+                  "light": 1.0}
+            mm, _, _ = motion_mod.evaluate(p, st, 1.0, mos[0])
+            if mm is None:
+                continue
+            c = (mm @ np.append(c0, 1.0))[:3]
+            if np.any(c < qlo - g) or np.any(c > qhi + g):
+                out.append(f"{p.name}: slides out of its {host.name}")
+                break
+    return out
+
+
+# ------------------------------------------------------------------ housings
+def housing(model, name: str, tags) -> list[str]:
+    """Machines that have a casing in real life: their moving works sit inside a shell part (cut open, not missing)."""
+    tags = set(tags or [])
+    if name in OPEN or not ({"machine", "appliance"} & tags) or {"kit", "symbol", "imported", "set"} & tags:
+        return []
+    movers = [p for p in model.parts if _motions(p) and not any(m.get("type") in ("open", "pulse", "flicker")
+                                                                 for m in _motions(p))]
+    shells = [p for p in model.parts if p.shell]
+    if len(movers) < 2:
+        return []
+    if not shells:
+        return [f"{len(movers)} moving parts but no casing (shell) around them"]
+    slo = np.min([s.geo.bounds()[0] for s in shells], 0)
+    shi = np.max([s.geo.bounds()[1] for s in shells], 0)
+    g = (shi - slo) * 0.05
+    inside = sum(1 for p in movers if np.all((p.geo.bounds()[0] + p.geo.bounds()[1]) / 2 >= slo - g) and
+                 np.all((p.geo.bounds()[0] + p.geo.bounds()[1]) / 2 <= shi + g))
+    if inside < 0.6 * len(movers):
+        return [f"only {inside} of {len(movers)} moving parts are inside the casing"]
+    return []
+
+
+# ------------------------------------------------------------------ mesh
+def mesh_problems(model, name: str = "") -> list[str]:
+    out = []
+    for p in model.parts:
+        if not p.geo.tris:
+            continue
+        t = p.geo.pos.reshape(-1, 3, 3).astype(np.float64)
+        cr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        area = np.linalg.norm(cr, axis=1) / 2
+        ext = float(np.max(p.geo.bounds()[1] - p.geo.bounds()[0])) or 1.0
+        bad = float(np.mean(area < (ext * 1e-4) ** 2))
+        if bad > 0.02:
+            out.append(f"{p.name}: {bad:.0%} of its triangles have no area")
+        seg = int(getattr(p.geo, "seg", 0) or 0)
+        if seg >= 8 and seg < round_seg(p.geo.seg_r, 8):
+            out.append(f"{p.name}: only {seg} sides for a {p.geo.seg_r:.2f} m round part")
+        if p.geo.closed() and p.geo.nrm is None:
+            vol = float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum()) / 6
+            if vol < -1e-9 * ext ** 3:
+                out.append(f"{p.name}: its faces point inward (dark, inside-out)")
+    out += interpenetration(model)
+    return out
+
+
+FLOAT_OK = {"micro", "sky", "symbol", "particles", "weather"}  # things that really hang in the air or in a cell
+
+
+def loose_parts(model, tags) -> list[str]:
+    """Part groups that touch nothing (a rotor with no mast, skids with no struts, leaves above a pot): every piece of
+    an object must be held by another piece or stand on the floor. Cells, clouds and symbols are exempt."""
+    from . import sense  # noqa: PLC0415
+
+    if FLOAT_OK & set(tags or []):
+        return []
+    return [f"{g} touches nothing (add the bracket, mast or strut that holds it)" for g in sense.floating_parts(model)]
+
+
+CONTAINER_WORDS = re.compile(r"(^|_)(bucket|pail|tub|bathtub|bowl|cup|mug|basin|vat|trough|wheelbarrow|planter|"
+                             r"shot_glass|beaker|vase)(_|\d|$)")
+
+
+def _top_hit(geo, x: float, z: float) -> float | None:
+    """Height of the highest surface of a mesh straight above/below the point (x, z), or None."""
+    t = geo.pos.reshape(-1, 3, 3).astype(np.float64)
+    a, b, c = t[:, 0], t[:, 1], t[:, 2]
+    d = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
+    ok = np.abs(d) > 1e-12
+    d = np.where(ok, d, 1.0)
+    l1 = ((b[:, 2] - c[:, 2]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (z - c[:, 2])) / d
+    l2 = ((c[:, 2] - a[:, 2]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (z - c[:, 2])) / d
+    l3 = 1 - l1 - l2
+    inside = ok & (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
+    if not inside.any():
+        return None
+    return float((l1 * a[:, 1] + l2 * b[:, 1] + l3 * c[:, 1])[inside].max())
+
+
+def open_top(model, name: str) -> list[str]:
+    """A container (bucket, tub, bowl, cup…) must be OPEN: looking down into its middle you see its floor, not a lid
+    flush with the rim (a solid block reads as a stool, not a bucket)."""
+    if not CONTAINER_WORDS.search(name):
+        return []
+    walls = [p for p in model.parts if p.kind != "liquid" and p.material != "water" and p.geo.tris]
+    if not walls:
+        return []
+    big = [p for p in walls if CONTAINER_WORDS.search(p.name)] or \
+        [max(walls, key=lambda p: float(np.prod(np.maximum(p.geo.bounds()[1] - p.geo.bounds()[0], 1e-3))))]
+    out = []
+    for p in big:
+        lo, hi = p.geo.bounds()
+        h = float(hi[1] - lo[1])
+        y = _top_hit(p.geo, float(lo[0] + hi[0]) / 2, float(lo[2] + hi[2]) / 2)
+        if h > 0 and y is not None and y > hi[1] - 0.12 * h:
+            out.append(f"{p.name}: a container that is closed at the top (no opening to look into)")
+    return out
+
+
+ALLOWED_OVERLAP = re.compile(r"shaft|axle|rod|pin|bolt|hub|bearing|rope|cable|belt|chain|spring|hose|pipe|wire|"
+                             r"spindle|crank|cam|seal|gasket|ring|liner|bore|plug|nozzle|valve|stem|coil|"
+                             r"magnet|core|winding|filament|wick|axis")
+
+
+def buried(model) -> list[tuple[int, int]]:
+    """(moving part, solid part) pairs where a moving solid sits inside a solid block (not a shaft in its hub, not in
+    a casing): the moving part can never be seen, even in a cutaway (the cut opens shells only)."""
+    from scipy.spatial import ConvexHull, Delaunay  # noqa: PLC0415
+
+    out = []
+    parts = model.parts
+    solid = [k for k, p in enumerate(parts) if p.geo.tris and not p.shell and p.opacity > 0.6 and
+             p.kind not in ("liquid", "flame", "chamber", "light", "beam", "glow", "heater")]
+    hulls = {}
+    for k in solid:
+        p = parts[k]
+        if not _motions(p) or ALLOWED_OVERLAP.search(p.name):
+            continue
+        ppts = p.geo.pos.astype(np.float64)
+        plo, phi = ppts.min(0), ppts.max(0)
+        for j in solid:
+            q = parts[j]
+            if j == k or q.name == p.name or ALLOWED_OVERLAP.search(q.name) or _motions(q) == _motions(p):
+                continue
+            qlo, qhi = q.geo.bounds()
+            if np.any(phi < qlo) or np.any(plo > qhi) or not q.geo.closed() or q.hollow > 0:
+                continue
+            if float(np.prod(qhi - qlo)) < float(np.prod(phi - plo)) * 1.2:
+                continue
+            if j not in hulls:
+                try:
+                    qpts = np.unique(np.round(q.geo.pos.astype(np.float64), 5), axis=0)
+                    hull = ConvexHull(qpts)
+                    t = q.geo.pos.reshape(-1, 3, 3).astype(np.float64)
+                    vol = abs(float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum()) / 6)
+                    c = qpts.mean(0)  # not one solid block (rails, frames, merged pieces): can't bury anything
+                    hulls[j] = Delaunay(c + (qpts - c) * 0.9) if vol >= 0.6 * hull.volume else None
+                except Exception:  # noqa: BLE001  (flat or degenerate: can't hold anything)
+                    hulls[j] = None
+            if hulls[j] is None:
+                continue
+            sample = ppts[:: max(1, len(ppts) // 300)]
+            if float(np.mean(hulls[j].find_simplex(sample) >= 0)) > 0.9:
+                out.append((k, j))
+                break
+    return out
+
+
+def interpenetration(model) -> list[str]:
+    """A moving solid part buried inside a different solid part (not a shaft in its hub, not inside a casing)."""
+    return [f"{model.parts[k].name}: moves but is buried inside {model.parts[j].name}" for k, j in buried(model)]
+
+
+def open_buried(model) -> list[str]:
+    """(Build fix) a solid block that holds moving works (a microwave cavity, a washer tub) becomes a shell: a cutaway
+    opens it and the works show, instead of turning forever out of sight."""
+    names = []
+    for _, j in buried(model):
+        q = model.parts[j]
+        if not q.shell:
+            q.shell = True
+            names.append(q.name)
+    return names
+
+
+def ground(model, name: str) -> float:
+    """(Build fix) a thing that stands on a floor, counter or table touches it: lift or lower the whole model so its
+    lowest point is y = 0 (parts, pivots, anchors and paths together). Returns the shift (m)."""
+    from .mesh import Geo  # noqa: PLC0415
+
+    if rests_on(name) not in ("floor", "counter", "table"):
+        return 0.0
+    lo, hi = model.bounds()
+    tol = max(0.03, 0.02 * float(hi[1] - lo[1]))
+    dy = -float(lo[1])
+    if abs(dy) <= tol:
+        return 0.0
+    v = np.array([0.0, dy, 0.0], np.float32)
+    for p in model.parts:
+        p.geo = Geo(p.geo.pos + v, p.geo.nrm, p.geo.seg, p.geo.seg_r)
+        p.pivot = tuple(float(a + b) for a, b in zip(p.pivot, v))
+        p.boxes = [(np.asarray(b0) + v, np.asarray(b1) + v) for b0, b1 in p.boxes] if p.boxes else p.boxes
+    model.anchors = {k: (a[0], a[1] + dy, a[2]) if isinstance(a, (tuple, list)) and len(a) == 3 else a
+                     for k, a in model.anchors.items()}
+    model.paths = {k: [(q[0], q[1] + dy, q[2]) for q in pts] for k, pts in model.paths.items()}
+    return dy
+
+
+# ------------------------------------------------------------------ placement + real size
+def rests_on(name: str) -> str:
+    """What the object rests on: floor (default), counter, table, wall, ceiling, object (mounted), water, air."""
+    name = assets.resolve(name) if name not in assets.REGISTRY else name
+    info = assets.REGISTRY.get(name)
+    tags = set(info.tags) if info else set()
+    if name in RESTS:
+        return RESTS[name]
+    p = assets.placement(name)
+    if p != "floor":
+        return p
+    if {"terrain"} & tags:
+        return "ground"
+    if {"sky", "space"} & tags or name in ("cloud", "sun", "moon", "methane", "bird", "airplane", "helicopter",
+                                          "satellite", "planet", "star"):
+        return "air"
+    if {"micro", "body", "symbol"} & tags:
+        return "air"
+    if name in ("sea_surface", "boat", "ship", "reed_boat", "submarine", "fish", "buoy"):
+        return "water"
+    return "floor"
+
+
+def _sizes() -> dict:
+    cache = globals().setdefault("_SIZES", {})
+    if not cache and REAL_SIZES.exists():
+        cache.update(json.loads(REAL_SIZES.read_text(encoding="utf-8")))
+    return cache
+
+
+def real_size(name: str) -> float | None:
+    """The real size (largest side, metres) the object is meant to have: REAL_SIZE (things drawn far from life
+    size), else the library table (real_sizes.json, one entry per object), else a recipe's blueprint."""
+    name = assets.resolve(name) if name not in assets.REGISTRY else name
+    if name in assets.REAL_SIZE:
+        return float(assets.REAL_SIZE[name])
+    if name in _sizes():
+        return float(_sizes()[name])
+    info = assets.REGISTRY.get(name)
+    bp = getattr(info.fn, "recipe", {}).get("blueprint") if info else None
+    if isinstance(bp, dict) and isinstance(bp.get("size_m"), (list, tuple)) and bp["size_m"]:
+        try:
+            return float(max(bp["size_m"]))
+        except (TypeError, ValueError):
+            return None
+    return None
+
+
+def placement_problems(model, name: str) -> list[str]:
+    where = rests_on(name)
+    if where in ("air", "water", "wall", "ceiling", "object"):
+        return []
+    lo, hi = model.bounds()
+    tol = max(0.03, 0.02 * float(hi[1] - lo[1]))
+    if where == "ground":
+        return [f"floats {float(lo[1]):.2f} m above the ground"] if float(lo[1]) > tol else []
+    if float(lo[1]) > tol:
+        return [f"floats {float(lo[1]):.2f} m above what it stands on"]
+    if float(lo[1]) < -tol:
+        return [f"sinks {-float(lo[1]):.2f} m into what it stands on"]
+    return []
+
+
+def size_problems(model, name: str) -> list[str]:
+    want = real_size(name)
+    if want is None:
+        return ["no real size declared (real_sizes.json)"]
+    lo, hi = model.bounds()
+    got = float(np.max(hi - lo))
+    if name in assets.REAL_SIZE:  # drawn at another size on purpose; the world scales it (plan.validate)
+        return []
+    if got > want * 1.6 or got < want / 1.6:
+        return [f"built {got:.2f} m but the real thing is {want:.2f} m"]
+    return []
+
+
+# ------------------------------------------------------------------ all together
+def check(name: str, model=None) -> list[str]:
+    """Every rule for one library object: [] = fine."""
+    name = assets.resolve(name) if name not in assets.REGISTRY else name
+    info = assets.REGISTRY[name]
+    model = model if model is not None else assets.build(name)
+    out = [f"orientation: {x}" for x in orientation(model, name)]
+    out += [f"housing: {x}" for x in housing(model, name, info.tags)]
+    out += [f"shape: {x}" for x in open_top(model, name)]
+    out += [f"floats: {x}" for x in loose_parts(model, info.tags)]
+    out += [f"mesh: {x}" for x in mesh_problems(model, name)]
+    out += [f"placement: {x}" for x in placement_problems(model, name)]
+    out += [f"size: {x}" for x in size_problems(model, name)]
+    return out
+
+
+def write_sizes(names: list[str] | None = None) -> dict:
+    """(Maintenance) record the real size of every library object from what is built now. Review the table: it is
+    the reference the size check holds the library to from then on."""
+    out = dict(_sizes())
+    for n in names or sorted(assets.REGISTRY):
+        if n in assets.REAL_SIZE or n in out:
+            continue
+        lo, hi = assets.build(n).bounds()
+        out[n] = round(float(np.max(hi - lo)), 3)
+    REAL_SIZES.write_text(json.dumps(dict(sorted(out.items())), indent=0), encoding="utf-8")
+    globals()["_SIZES"] = out
+    return out
