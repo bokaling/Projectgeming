@@ -170,6 +170,8 @@ class Frame:
     cross: tuple | None = None  # (other Frame, weight 0-1): a short crossfade from the other picture (no flash)
     fade_col: tuple | None = None  # colour of `fade` (default: the background; the end card darkens instead)
     night: float = 0.0  # 0 = day, 1 = night: lit windows glow
+    inst: dict = field(default_factory=dict)  # instance data made THIS frame {key: (mats (N,4,4), colours (N,3))}
+    inst_static: dict = field(default_factory=dict)  # instance data that never changes (sent once per key)
 
 
 STYLE = {
@@ -189,6 +191,10 @@ GRADES = {
                        vignette=0.35, grain=0.0, ao=0.5, hfog=0.2),
     "space": dict(exposure=1.05, sat=1.05, contrast=1.1, lift=(0.0, 0.0, 0.01), gain=(1.0, 1.0, 1.02),
                   vignette=0.4, grain=0.0, ao=0.5, hfog=0.0),
+    "sunset": dict(exposure=1.08, sat=1.12, contrast=1.06, lift=(0.008, 0.004, 0.012), gain=(1.06, 0.99, 0.92),
+                   vignette=0.3, grain=0.0, ao=0.55, hfog=0.12),
+    "night": dict(exposure=1.25, sat=1.08, contrast=1.08, lift=(0.0, 0.006, 0.016), gain=(1.0, 0.99, 1.04),
+                  vignette=0.35, grain=0.0, ao=0.5, hfog=0.1),
 }
 
 VERT = """#version 330
@@ -715,7 +721,7 @@ class Renderer:
                 set_uniform(sp, "u_clip", tuple(float(x) for x in d.clip))
             if d.instances:
                 vao, n = self._inst_vao(sp, d.key, d.instances, False)
-                if vao is not None:
+                if vao is not None and n:
                     vao.render(instances=n)
             else:
                 self.meshes[d.key][1].render()
@@ -766,13 +772,47 @@ class Renderer:
         data = np.hstack([mats.transpose(0, 2, 1).reshape(-1, 16), cols]).astype(np.float32)  # columns, then colour
         self.instances[key] = (self.ctx.buffer(data.tobytes()), len(mats))
 
+    def drop_instances(self, prefix: str) -> None:
+        """Forget every instance buffer whose key starts with prefix (a new world with its own city)."""
+        for key in [k for k in self.instances if k.startswith(prefix)]:
+            for k in [k for k in self._inst_vaos if k[2] == key]:
+                self._inst_vaos.pop(k)[0].release()
+            self.instances.pop(key)[0].release()
+            getattr(self, "_inst_cap", {}).pop(key, None)
+
+    def set_instances(self, key: str, mats, colors) -> None:
+        """Instance data that changes every frame (moving cars, people, buildings sinking out of the way): written
+        into the same buffer (grown when needed), so the vertex arrays stay valid."""
+        mats = np.asarray(mats, np.float32).reshape(-1, 4, 4)
+        cols = np.asarray(colors, np.float32).reshape(-1, 3)
+        data = np.hstack([mats.transpose(0, 2, 1).reshape(-1, 16), cols]).astype(np.float32) if len(mats) else \
+            np.zeros((0, 19), np.float32)
+        old = self.instances.get(key)
+        cap = getattr(self, "_inst_cap", {})
+        self._inst_cap = cap
+        if old is not None and cap.get(key, 0) >= len(data) and len(data):
+            old[0].write(data.tobytes())
+            self.instances[key] = (old[0], len(data))
+            return
+        if old is not None:
+            for k in [k for k in self._inst_vaos if k[2] == key]:
+                self._inst_vaos.pop(k)[0].release()
+            old[0].release()
+        n_cap = max(16, int(len(data) * 1.5))
+        buf = self.ctx.buffer(reserve=n_cap * 19 * 4)
+        if len(data):
+            buf.write(data.tobytes())
+        self.instances[key] = (buf, len(data))
+        cap[key] = n_cap
+
     def _inst_vao(self, prog, mesh_key: str, inst_key: str, normals: bool = True):
         """A vertex array that reads the mesh per vertex and the matrix + colour per copy."""
         k = (id(prog), mesh_key, inst_key)
-        if k in self._inst_vaos:
-            return self._inst_vaos[k]
         if mesh_key not in self.meshes or inst_key not in self.instances:
             return None, 0
+        n_now = self.instances[inst_key][1]
+        if k in self._inst_vaos:
+            return self._inst_vaos[k][0], n_now
         vbo, svbo = self.meshes[mesh_key][2]
         ibuf, n = self.instances[inst_key]
         layout = [("3f", "in_pos"), ("3f", "in_nrm")] if normals else [("3f", "in_pos")]
@@ -860,6 +900,10 @@ class Renderer:
 
     def _render(self, fr: Frame) -> np.ndarray:
         ctx, mgl = self.ctx, self.mgl
+        for key, (mats, cols) in fr.inst_static.items():
+            self.upload_instances(key, mats, cols)
+        for key, (mats, cols) in fr.inst.items():
+            self.set_instances(key, mats, cols)
         st = {**self.style, **(fr.style or {})}
         self._st = st
         aspect = self.W / self.H
@@ -942,7 +986,7 @@ class Renderer:
                     set_uniform(p, "u_rim", float(max(0.002, dist * 0.004)))  # a thin rim, not a pink inside
                 if d.instances:
                     vao, n = self._inst_vao(p, d.key, d.instances)
-                    if vao is not None:
+                    if vao is not None and n:
                         vao.render(instances=n)
                 else:
                     self.meshes[d.key][3 if d.cap else 0].render()

@@ -9,7 +9,14 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+import re
+
 import numpy as np
+
+# Names of open containers (a bucket, a bowl, a bathtub): their top must stay open (quality.open_top) and a stand-in
+# for one must be an open vessel too (imported._fallback)
+CONTAINER_WORDS = re.compile(r"(^|_)(bucket|pail|tub|bathtub|bowl|cup|mug|basin|vat|trough|wheelbarrow|planter|"
+                             r"shot_glass|beaker|vase)(_|\d|$)")
 
 
 @dataclass

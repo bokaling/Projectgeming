@@ -10,3 +10,4 @@ kokoro-onnx>=0.4     # backup Kokoro voice (same voices, ONNX, runs on the CPU)
 arabic-reshaper
 python-bidi
 manifold3d>=3.0   # exact cuts (hero cutaways: clean halves, thin rims); light, Apache 2.0
+trimesh>=4.0      # reads other 3D model formats of the free CC0 packs (PLY, STL, DAE, 3MF); MIT

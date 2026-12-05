@@ -1,0 +1,19 @@
+[TITLE] How Your Kitchen Makes Cold and Heat
+[SCENE] a kitchen with a fridge and a microwave on the counter
+NARRATOR: Your kitchen hides two machines that do opposite jobs.
+[SCENE] the fridge cut open
+NARRATOR: The fridge does not make cold. It moves heat out of the box.
+[SCENE] close on the compressor
+NARRATOR: Down at the bottom, a compressor squeezes the refrigerant gas until it gets hot.
+[SCENE] the coils on the back
+NARRATOR: The coils on the back let that heat escape into your kitchen.
+[SCENE] the evaporator inside
+NARRATOR: Inside, the gas expands in the evaporator and soaks up the heat from your food.
+[SCENE] the microwave cut open
+NARRATOR: The microwave does the opposite. It pours energy straight into the food.
+[SCENE] close on the magnetron
+NARRATOR: Its magnetron turns electricity into microwaves.
+[SCENE] the food heats up on the turntable
+NARRATOR: The waves shake the water in the food, and the plate turns so no spot stays cold.
+[SCENE] the whole kitchen
+NARRATOR: So which one uses more power in a year?

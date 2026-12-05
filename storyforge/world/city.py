@@ -74,6 +74,33 @@ def _mat(x, y, z, sx=1.0, sy=1.0, sz=1.0, yaw=0.0) -> np.ndarray:
     return m
 
 
+def by_look(m, paint: bool = False):
+    """The same object with its parts merged by look (colour, glass, glow, material). The city draws every part of
+    every kind of object as ONE instanced draw, so a 33-part stand-in car would cost 33 draws: merged it is ~12. Lamps
+    stay apart (they glow at night). paint: the body's look (the colour of its biggest part) comes first, so the paint
+    of each car or person goes on all its body panels."""
+    def look(p):
+        lamp = p.kind in ("lamp", "light", "beam")
+        return str(p.color).lower(), round(float(p.opacity), 3), round(float(p.emissive), 3), p.material, lamp
+
+    parts = [p for p in m.parts if p.geo.tris]
+    body = max(parts, key=lambda p: p.geo.tris) if (paint and parts) else None
+    groups: dict = {}
+    if body is not None:
+        groups[look(body)] = []  # the body's look first: every panel of the body colour gets the car's paint
+    for p in parts:
+        groups.setdefault(look(p), []).append(p)
+    out = []
+    for ps in groups.values():
+        f = ps[0]
+        geo = M.merge(*[q.geo for q in ps]) if len(ps) > 1 else f.geo
+        out.append(M.Part(f.name, geo, f.color, f.emissive, f.opacity, False,
+                          kind=f.kind if f.kind in ("lamp", "light", "beam") else "", material=f.material))
+    mm = M.Model(parts=out, anchors=dict(m.anchors))
+    mm.body_first = body is not None
+    return mm
+
+
 def _rgb(h: str) -> tuple:
     h = h.lstrip("#")
     return tuple(int(h[k:k + 2], 16) / 255.0 for k in (0, 2, 4))
@@ -115,6 +142,10 @@ class City:
     def _add_box(self, cls: str, bid: int, x, z, w, d, y0, h, rgb) -> None:
         self.boxes.setdefault(cls, []).append((bid, float(x), float(z), float(w), float(d), float(y0), float(h), rgb))
 
+    def _ground(self, hex_: str):
+        """Paving colour: light concrete by day, darker at night (the street lamps make the bright pools)."""
+        return tuple(float(v) * (1.0 - 0.5 * self.night) for v in _rgb(hex_))
+
     def _static(self, kind: str, m: np.ndarray, rgb) -> None:
         self.static.setdefault(kind, []).append((m, rgb))
 
@@ -125,10 +156,10 @@ class City:
             for bj in range(n):
                 x0, z0 = self.block_origin(bi, bj)
                 if bi == mid and bj == mid:  # the plaza: paving at road level, the main object stands on it
-                    self._static("pave", _mat(x0 + B / 2, 0.0, z0 + B / 2, B, 0.03, B), _rgb("#cfcac0"))
+                    self._static("pave", _mat(x0 + B / 2, 0.0, z0 + B / 2, B, 0.03, B), self._ground("#cfcac0"))
                     self._plaza(x0, z0)
                     continue
-                self._static("walk", _mat(x0 + B / 2, 0.0, z0 + B / 2, B, CURB, B), _rgb("#b9b5ac"))
+                self._static("walk", _mat(x0 + B / 2, 0.0, z0 + B / 2, B, CURB, B), self._ground("#b9b5ac"))
                 self._lots(bi, bj, x0, z0)
                 self._sidewalk_props(bi, bj, x0, z0)
         self._roads()
@@ -141,6 +172,11 @@ class City:
             r = min(B / 2 - 3.0, max(hw + 4.0, B * 0.38))
             x, z = self.cx + r * math.cos(a), self.cz + r * math.sin(a)
             self.props.append(("tree" if k % 2 == 0 else "bench", x, 0.03, z, math.degrees(-a) + 90, "small", None))
+        for k in range(4):  # plaza lamps on the diagonals: at night the main object stands in warm pools of light
+            a = 2 * math.pi * k / 4 + math.pi / 4
+            r = min(B / 2 - 2.0, max(hw + 2.5, B * 0.3))
+            x, z = self.cx + r * math.cos(a), self.cz + r * math.sin(a)
+            self.props.append(("lamp_post", x, 0.03, z, math.degrees(-a) - 90, "small", None))
 
     def _lots(self, bi, bj, x0, z0) -> None:
         """Buildings on one block: 1 big, 2 or 4 lots; taller near the middle of the district."""
@@ -204,9 +240,14 @@ class City:
                 elif r < 0.28:
                     self.props.append(("dumpster" if r < 0.23 else "trash_bag", x + 2.0, CURB, z + 2.0, yaw, "small",
                                        None))
+                elif r < 0.4:
+                    self.props.append(("trash_can", x + 1.6, CURB, z + 1.6, yaw, "small", None))
         for cx_, cz_ in ((x0, z0), (x0 + B, z0 + B)):  # traffic lights on two corners of each block
             self.props.append(("traffic_light", cx_ + (1.2 if cx_ == x0 else -1.2), CURB,
                                cz_ + (1.2 if cz_ == z0 else -1.2), 45.0 if cx_ == x0 else 225.0, "tall", None))
+        for cx_, cz_ in ((x0 + B, z0), (x0, z0 + B)):  # street name signs on the other two corners
+            self.props.append(("street_sign", cx_ + (1.0 if cx_ == x0 else -1.0), CURB,
+                               cz_ + (1.0 if cz_ == z0 else -1.0), 135.0 if cx_ == x0 else -45.0, "tall", None))
 
     def _roads(self) -> None:
         """Lane markings and zebra crossings (the asphalt is the floor itself)."""
@@ -291,7 +332,8 @@ class City:
             names = {p[0] for p in self.props} | {c[4] for c in self.parked} | {c[4] for c in self.lanes} | {"person"}
             for a in sorted(names):
                 key, m = self.world._model(a, {})
-                self._models[a] = (key, m, self._front(m))
+                m = by_look(m, paint=a in CAR_ASSETS or a == "person")
+                self._models[a] = ("look:" + key, m, self._front(m))
         return self._models
 
     @staticmethod
@@ -301,6 +343,8 @@ class City:
         return -90.0 if (hi[0] - lo[0]) > 1.3 * (hi[2] - lo[2]) else 0.0
 
     def upload(self, renderer) -> None:
+        if hasattr(renderer, "drop_instances"):
+            renderer.drop_instances("city:")  # another world's city (other colours, other layout) is forgotten
         box = M.box(1.0, 1.0, 1.0, base=True)
         renderer.upload("city:box", box)
         self.models()
@@ -467,7 +511,8 @@ class City:
         for asset, rows in groups.items():
             key, m, _ = mods[asset]
             mats = np.array([r[0] for r in rows])
-            body = max(range(len(m.parts)), key=lambda k: m.parts[k].geo.tris) if m.parts else 0
+            body = 0 if getattr(m, "body_first", False) else \
+                max(range(len(m.parts)), key=lambda k: m.parts[k].geo.tris) if m.parts else 0
             for k, p in enumerate(m.parts):
                 if not p.geo.tris:
                     continue

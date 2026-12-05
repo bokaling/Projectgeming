@@ -47,6 +47,8 @@ def build() -> str:
              "`obj.part` (camera targets, actions, labels, mounts). Regenerate: `python -m storyforge.world.cheatsheet`.",
              "", "## Plan shape", "", "```", P.schema_text(), "```", "",
              "Areas: `{id, setting, look?, micro?}`. Settings: " + ", ".join(settings.SETTINGS) + ".",
+             "A city area also takes `time` (day, sunset, night), `blocks` (5-11, default 7) and `seed` (another "
+             "city layout): `{\"id\": \"a\", \"setting\": \"city\", \"time\": \"night\"}`.",
              "Presets (whole world): " + ", ".join(presets.PRESETS) + ". Looks (area or shot): " +
              ", ".join(presets.LOOKS) + ".", "",
              "## Camera moves", ""]

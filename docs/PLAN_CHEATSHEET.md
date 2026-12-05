@@ -13,8 +13,9 @@ Label/keyword kinds: problem (red), part (names of parts: small white labels), n
 Layouts for count > 1: row, column, grid, circle, scatter.
 ```
 
-Areas: `{id, setting, look?, micro?}`. Settings: studio, kitchen, bathroom, laundry, hangar, garage, street, living_room, office, lab, factory, outdoors, farm, desk, table, site, town.
-Presets (whole world): studio, farm, city, house_interior, factory, lab, hospital, space, planet_surface, ocean, body, desert, forest, snow, ancient, battlefield, highway, school, office. Looks (area or shot): studio_light, outdoor_day, macro_dark, documentary, underwater, space.
+Areas: `{id, setting, look?, micro?}`. Settings: studio, kitchen, bathroom, laundry, hangar, garage, street, city, living_room, office, lab, factory, outdoors, farm, desk, table, site, town.
+A city area also takes `time` (day, sunset, night), `blocks` (5-11, default 7) and `seed` (another city layout): `{"id": "a", "setting": "city", "time": "night"}`.
+Presets (whole world): studio, farm, city, house_interior, factory, lab, hospital, space, planet_surface, ocean, body, desert, forest, snow, ancient, battlefield, highway, school, office. Looks (area or shot): studio_light, outdoor_day, macro_dark, documentary, underwater, space, city_day, city_sunset, city_night.
 
 ## Camera moves
 
@@ -87,7 +88,8 @@ On the wall: `sofa` 2.1 m, `bed` 2.1 m, `bookshelf` 1.8 m, `cabinet` 0.9 m, `pic
   `kitchen_cabinet` 0.7 m, `worktop` 0.92 m, `kitchen_sink` 0.92 m, `extractor_hood` 0.9 m
 On the floor: `armchair` 0.95 m, `chair` 0.95 m, `footstool` 0.5 m, `dining_table` 1.8 m, `coffee_table` 1.1 m, `floor_lamp` 1.6 m, `cactus` 0.6 m
   `rug` 2.0 m, `kitchen_table` 1.4 m, `vegetable_crate` 0.6 m, `bush` 0.9 m, `apartment_building` 14.0 m, `shop_building` 8.0 m
-  `small_building` 6.0 m, `garage_building` 4.0 m, `fountain` 6.0 m
+  `small_building` 6.0 m, `garage_building` 4.0 m, `fountain` 6.0 m, `moon_lander` 4.5 m, `base_module` 9.0 m, `base_garage` 9.0 m
+  `landing_pad` 14.0 m, `drill_rig` 10.0 m, `space_truck` 6.0 m, `cargo_pod` 1.4 m, `planet_rocks` 3.0 m
 On the table: `table_lamp` 0.45 m, `books` 0.25 m, `plate` 0.26 m, `bowl` 0.18 m, `ketchup` 0.2 m, `burger` 0.12 m, `carrot` 0.18 m, `tomato` 0.08 m
   `onion` 0.08 m, `potato` 0.09 m, `cheese` 0.12 m, `lettuce` 0.16 m, `steak` 0.2 m, `stew` 0.18 m
 On the counter: `cutting_board` 0.4 m, `knife` 0.28 m, `frying_pan` 0.45 m, `cooking_pot` 0.38 m, `jar` 0.18 m, `paper_towel` 0.26 m

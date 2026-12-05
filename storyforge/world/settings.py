@@ -30,6 +30,8 @@ SETTINGS = {
               "engines, planes, helicopters)",
     "garage": "a car workshop: concrete floor, tool wall, workbench, tires, shelves",
     "street": "a city street: road, sidewalk, buildings behind, lamp posts, trees",
+    "city": "a BIG city district around the object (5x5+ blocks: roads, traffic, people, skyline); add \"time\": "
+            "\"day\" | \"sunset\" | \"night\" (lit windows, street lights) and \"blocks\": 5-11",
     "living_room": "a living room: wooden floor, sofa, rug, lamp, window",
     "office": "an office: carpet, desk with a computer, chair, plant, window",
     "lab": "a science lab: white floor, lab bench with glassware, shelves",
@@ -44,7 +46,7 @@ SETTINGS = {
 }
 OLD_STYLE = {"farm", "site", "town"}  # dressed by decor.py (pads, props along the edges, people, fences, lamps)
 ALIASES = {"home": "kitchen", "house": "living_room", "room": "living_room", "workshop": "garage",
-           "repair_shop": "garage", "road": "street", "city": "street", "town": "street", "toilet": "bathroom",
+           "repair_shop": "garage", "road": "street", "downtown": "city", "metropolis": "city", "town": "street", "toilet": "bathroom",
            "restroom": "bathroom", "laboratory": "lab", "plant": "factory", "industry": "factory", "park": "outdoors",
            "field": "outdoors", "nature": "outdoors", "tabletop": "table", "comparison": "table", "compare": "table",
            "floor": "table", "none": "studio",
@@ -309,6 +311,210 @@ def potted_plant(h=1.0):
     return m.add("leaves", M.merge(*leaves), "#3f9b4f")
 
 
+# ------------------------------------------------------------------ props that fill the rooms (Part 15)
+def _wheel(r, w, x, y, z, seg=16):
+    """A small wheel standing on the floor, axle along z."""
+    return M.xf(M.cylinder(r, w, seg), (x, y, z - w / 2), (90, 0, 0))
+
+
+@asset("toolbox", "a red metal toolbox with a handle", ["set", "tool"], ["tool_box"])
+def toolbox(color="#c0392b"):
+    c = col(color, "#c0392b")
+    m = Model().add("box", M.xf(M.box(0.5, 0.2, 0.24), (0, 0.1, 0)), c, material="paint")
+    m.add("lid", M.xf(M.box(0.5, 0.04, 0.24), (0, 0.22, 0)), c, material="paint")
+    m.add("handle", M.tube([(-0.14, 0.24, 0), (-0.14, 0.3, 0), (0.14, 0.3, 0), (0.14, 0.24, 0)], 0.012, 8),
+          "#2b2f36", material="metal")
+    m.add("latches", M.merge(M.xf(M.box(0.04, 0.05, 0.012), (-0.17, 0.19, 0.126)),
+                             M.xf(M.box(0.04, 0.05, 0.012), (0.17, 0.19, 0.126))), "#c9cfd4", material="metal")
+    return m
+
+
+@asset("tool_chest", "a rolling tool cabinet with drawers", ["set", "tool"], ["tool_cabinet", "tool_trolley"])
+def tool_chest(color="#c0392b"):
+    c = col(color, "#c0392b")
+    m = Model().add("cabinet", M.xf(M.box(0.72, 0.9, 0.46), (0, 0.55, 0)), c, material="paint")
+    m.add("top", M.xf(M.box(0.76, 0.03, 0.5), (0, 1.015, 0)), "#3a4048", material="rubber")
+    m.add("drawers", M.merge(*[M.xf(M.box(0.66, 0.15, 0.012), (0, 0.2 + k * 0.17, 0.236)) for k in range(5)]),
+          "#a83226", material="paint")
+    m.add("handles", M.merge(*[M.xf(M.box(0.4, 0.018, 0.02), (0, 0.24 + k * 0.17, 0.252)) for k in range(5)]),
+          "#d7dce0", material="metal")
+    m.add("caster_mounts", M.merge(*[M.xf(M.box(0.05, 0.03, 0.05), (x, 0.085, z)) for x in (-0.3, 0.3)
+                                     for z in (-0.17, 0.17)]), "#2b2f36", material="metal")
+    m.add("wheels", M.merge(*[_wheel(0.035, 0.03, x, 0.035, z) for x in (-0.3, 0.3) for z in (-0.17, 0.17)]),
+          "#1f2226", material="rubber")
+    return m
+
+
+@asset("traffic_cone", "an orange traffic cone", ["set", "street"], ["safety_cone", "road_cone"])
+def traffic_cone():
+    m = Model().add("base", M.xf(M.box(0.38, 0.03, 0.38), (0, 0.015, 0)), "#e8641e", material="rubber")
+    m.add("cone_low", M.xf(M.cylinder(0.15, 0.3, 18, r_top=0.098), (0, 0.03, 0)), "#f07a26", material="plastic")
+    m.add("stripe", M.xf(M.cylinder(0.098, 0.12, 18, r_top=0.077), (0, 0.33, 0)), "#f4f4ef", material="plastic")
+    m.add("cone_top", M.xf(M.cylinder(0.077, 0.29, 18, r_top=0.025), (0, 0.45, 0)), "#f07a26", material="plastic")
+    return m
+
+
+@asset("fire_extinguisher", "a red fire extinguisher", ["set"], ["extinguisher"])
+def fire_extinguisher():
+    m = Model().add("bottle", M.lathe([(0.0, 0.0), (0.08, 0.0), (0.08, 0.46), (0.06, 0.52), (0.022, 0.54),
+                                       (0.0, 0.54)], 18), "#c8231e", material="paint")
+    m.add("valve", M.xf(M.cylinder(0.022, 0.06, 12), (0, 0.54, 0)), "#2b2f36", material="metal")
+    m.add("handle", M.xf(M.box(0.16, 0.02, 0.03), (0.05, 0.6, 0)), "#2b2f36", material="metal")
+    m.add("hose", M.tube([(0.02, 0.57, 0.0), (0.09, 0.55, 0.05), (0.085, 0.3, 0.075)], 0.012, 8, joints=False),
+          "#1f2226", material="rubber")
+    m.add("label", M.xf(M.box(0.09, 0.14, 0.004), (0, 0.28, 0.081)), "#f4f4ef")
+    return m
+
+
+@asset("jerry_can", "a metal fuel can", ["set"], ["fuel_can", "gas_can", "petrol_can"])
+def jerry_can(color="#3f7a3a"):
+    c = col(color, "#3f7a3a")
+    m = Model().add("can", M.xf(M.box(0.34, 0.44, 0.16), (0, 0.22, 0)), c, material="paint")
+    m.add("handles", M.merge(*[M.xf(M.box(0.03, 0.045, 0.1), (x, 0.4625, 0)) for x in (-0.1, 0.0, 0.1)],
+                             M.xf(M.box(0.23, 0.02, 0.1), (0, 0.495, 0))), c, material="paint")
+    m.add("spout", M.xf(M.cylinder(0.025, 0.05, 12), (0.13, 0.44, 0)), "#2b2f36", material="metal")
+    return m
+
+
+def _pallet_geo(L=1.2, W=0.8):
+    slats = [M.xf(M.box(L, 0.022, 0.1), (0, 0.133, z)) for z in np.linspace(-W / 2 + 0.05, W / 2 - 0.05, 6)]
+    blocks = [M.xf(M.box(0.1, 0.1, 0.1), (x, 0.072, z)) for x in (-L / 2 + 0.05, 0.0, L / 2 - 0.05)
+              for z in (-W / 2 + 0.05, 0.0, W / 2 - 0.05)]
+    bottom = [M.xf(M.box(L, 0.022, 0.1), (0, 0.011, z)) for z in (-W / 2 + 0.05, 0.0, W / 2 - 0.05)]
+    return M.merge(*slats), M.merge(*blocks, *bottom)
+
+
+@asset("pallet", "a wooden shipping pallet", ["set"], ["skid"])
+def pallet():
+    deck, blocks = _pallet_geo()
+    return Model().add("deck", deck, "#c49a63").add("blocks", blocks, "#a77f4d")
+
+
+@asset("pallet_stack", "a pallet stacked with cardboard boxes", ["set"], ["pallet_of_boxes", "shipping_boxes"])
+def pallet_stack(seed=1):
+    rng = _rng("pallet_stack", seed)
+    deck, blocks = _pallet_geo()
+    m = Model().add("deck", deck, "#c49a63").add("blocks", blocks, "#a77f4d")
+    boxes, y0 = [], 0.144
+    layers = int(rng.integers(2, 4))
+    for k in range(layers):
+        bw, bd = (0.4, 0.4) if k % 2 == 0 else (0.6, 0.4)
+        for x in np.arange(-0.6 + bw / 2, 0.6 - bw / 2 + 1e-6, bw):
+            for z in np.arange(-0.4 + bd / 2, 0.4 - bd / 2 + 1e-6, bd):
+                boxes.append(M.xf(M.box(bw - 0.01, 0.3, bd - 0.01), (float(x), y0 + 0.15 + k * 0.3, float(z))))
+    m.add("boxes", M.merge(*boxes), "#c8a06a")
+    m.add("tape", M.merge(*[M.xf(M.box(0.06, 0.004, 0.79), (0, y0 + 0.302 + k * 0.3, 0)) for k in range(layers)]),
+          "#a57d48")
+    return m
+
+
+@asset("step_ladder", "a metal step ladder", ["set", "tool"], ["ladder", "stepladder"])
+def step_ladder(h=1.6):
+    h = float(h)
+    a = math.degrees(math.atan2(0.3 * h / 1.6, h))
+    rails = [M.xf(M.box(0.035, h * 1.02, 0.025), (x, h / 2, 0.15 * h / 1.6), (-a, 0, 0)) for x in (-0.22, 0.22)]
+    back = [M.xf(M.box(0.03, h * 1.02, 0.022), (x, h / 2, -0.15 * h / 1.6), (a, 0, 0)) for x in (-0.2, 0.2)]
+    m = Model().add("rails", M.merge(*rails), "#c9cfd4", material="metal")
+    m.add("back_legs", M.merge(*back), "#c9cfd4", material="metal")
+    f = 0.3 * h / 1.6  # the front feet stand this far in front of the top (the back legs as far behind)
+    steps = [M.xf(M.box(0.44, 0.03, 0.1), (0, h * k / 4.2, f * (1 - k / 4.2))) for k in range(1, 4)]
+    m.add("steps", M.merge(*steps), "#9aa3ab", material="metal")
+    m.add("top", M.xf(M.box(0.48, 0.04, 0.2), (0, h + 0.01, 0)), "#e3a21a", material="plastic")
+    m.add("feet", M.merge(*[M.xf(M.box(0.05, 0.03, 0.05), (x, 0.015, z)) for x in (-0.22, 0.22)
+                            for z in (-0.3 * h / 1.6, 0.3 * h / 1.6)]), "#1f2226", material="rubber")
+    return m
+
+
+@asset("trash_can", "a metal pedal bin with a lid", ["set"], ["trash_bin", "waste_bin", "garbage_can", "pedal_bin"])
+def trash_can():
+    m = Model().add("bin", M.cylinder(0.17, 0.56, 22), "#aeb6bd", material="metal")
+    m.add("lid", M.xf(M.cylinder(0.175, 0.035, 22, r_top=0.15), (0, 0.56, 0)), "#8e979f", material="metal")
+    m.add("pedal", M.xf(M.box(0.1, 0.02, 0.07), (0, 0.03, 0.2)), "#2b2f36", material="metal")
+    return m
+
+
+@asset("laundry_basket", "a laundry basket with clothes", ["set"], ["clothes_basket", "hamper"])
+def laundry_basket():
+    m = Model().add("basket", M.tray(0.55, 0.32, 0.38, 0.025), "#e9eef1", material="plastic")
+    m.add("clothes", M.merge(M.xf(M.box(0.24, 0.12, 0.3), (-0.12, 0.08, 0)), M.xf(M.box(0.22, 0.16, 0.28), (0.12, 0.1, 0)),
+                             M.xf(M.box(0.3, 0.08, 0.22), (0.0, 0.2, 0.0), (0, 20, 8))), "#6f9fd8")
+    return m
+
+
+@asset("ironing_board", "an ironing board with an iron", ["set"], ["iron_board"])
+def ironing_board():
+    poly = [(-0.6, -0.17), (0.45, -0.17), (0.6, 0.0), (0.45, 0.17), (-0.6, 0.17)]
+    board = M.xf(M.extrude(poly, 0.03, "z"), (0, 0.86, 0), (90, 0, 0))
+    m = Model().add("board", board, "#7fb0d6")
+    a = 32.0
+    legs = [M.xf(M.box(0.03, 1.0, 0.03), (0.0, 0.43, z), (0, 0, s * a)) for s in (-1, 1) for z in (-0.1, 0.1)]
+    m.add("legs", M.merge(*legs), "#c9cfd4", material="metal")
+    m.add("iron", M.merge(M.xf(M.box(0.24, 0.07, 0.11), (0.25, 0.91, 0)), M.xf(M.box(0.12, 0.05, 0.03), (0.24, 0.97, 0))),
+          "#2f6fb5", material="plastic")
+    return m
+
+
+@asset("detergent", "detergent bottles", ["set"], ["detergent_bottles", "washing_powder"])
+def detergent():
+    m = Model().add("bottles", M.merge(M.xf(M.box(0.16, 0.26, 0.1), (-0.1, 0.13, 0)),
+                                       M.xf(M.box(0.12, 0.2, 0.09), (0.08, 0.1, 0))), "#e9732b", material="plastic")
+    m.add("caps", M.merge(M.xf(M.cylinder(0.03, 0.04, 12), (-0.13, 0.26, 0)), M.xf(M.cylinder(0.025, 0.04, 12), (0.1, 0.2, 0))),
+          "#2f6fb5", material="plastic")
+    return m
+
+
+@asset("bath_mat", "a bath mat", ["set"], ["bathmat"])
+def bath_mat(color="#9fc7c4"):
+    return Model().add("mat", M.xf(M.box(0.8, 0.015, 0.5), (0, 0.0075, 0)), col(color, "#9fc7c4"))
+
+
+@asset("control_cabinet", "an electrical control cabinet with buttons", ["set", "machine"], ["control_panel",
+                                                                                              "electrical_cabinet"])
+def control_cabinet():
+    m = Model().add("cabinet", M.xf(M.box(0.8, 1.8, 0.4), (0, 1.0, 0)), "#d9dde0", material="paint")
+    m.add("plinth", M.xf(M.box(0.8, 0.1, 0.36), (0, 0.05, 0)), "#3a4048")
+    m.add("door_seam", M.xf(M.box(0.01, 1.7, 0.006), (0, 1.0, 0.203)), "#9aa3ab")
+    m.add("buttons", M.merge(*[M.xf(M.cylinder(0.025, 0.02, 12), (x, y, 0.2), (90, 0, 0)) for x in (-0.25, -0.15)
+                               for y in (1.3, 1.4, 1.5)]), "#2ecc71", emissive=0.6, kind="light")
+    m.add("stop_button", M.xf(M.cylinder(0.035, 0.025, 14), (0.22, 1.45, 0.2), (90, 0, 0)), "#e74c3c", emissive=0.3)
+    m.add("handle", M.xf(M.box(0.02, 0.18, 0.025), (0.33, 1.0, 0.212)), "#2b2f36", material="metal")
+    m.add("sign", M.xf(M.box(0.16, 0.14, 0.004), (-0.2, 0.75, 0.202)), "#f4c430")
+    return m
+
+
+@asset("pallet_rack", "a warehouse rack with pallets of boxes", ["set"], ["warehouse_rack", "pallet_racking"])
+def pallet_rack(length=2.7, levels=3, seed=1):
+    L, n = float(length), max(2, int(levels))
+    H = 1.1 * n + 0.1
+    m = Model().add("uprights", M.merge(*[M.xf(M.box(0.08, H, 0.08), (x, H / 2, z)) for x in (-L / 2, L / 2)
+                                          for z in (-0.5, 0.5)]), "#2f6fb5", material="paint")
+    m.add("beams", M.merge(*[M.xf(M.box(L, 0.1, 0.06), (0, 0.15 + k * 1.1, z)) for k in range(n) for z in (-0.5, 0.5)]),
+          "#e8641e", material="paint")
+    m.add("braces", M.merge(*[M.xf(M.box(0.04, 0.04, 1.0), (x, 0.4 + k * 1.1, 0)) for x in (-L / 2, L / 2)
+                              for k in range(n)]), "#2f6fb5", material="paint")
+    rng = _rng("pallet_rack", seed)
+    loads = []
+    for k in range(n):
+        for x in (-L / 4, L / 4):
+            if k > 0 and rng.random() < 0.25:
+                continue
+            bh = float(rng.uniform(0.45, 0.8))
+            loads.append(M.xf(M.box(1.1, bh, 0.9), (x, 0.2 + k * 1.1 + bh / 2, 0)))
+    m.add("loads", M.merge(*loads), "#c8a06a")
+    return m
+
+
+@asset("street_sign", "a street name sign on a pole at a corner", ["set", "street", "city"], ["street_name_sign",
+                                                                                            "road_sign"])
+def street_sign(color="#1f7a4d"):
+    c = col(color, "#1f7a4d")
+    m = Model().add("pole", M.cylinder(0.04, 3.0, 12), "#7d868e", material="metal")
+    m.add("plates", M.merge(M.xf(M.box(0.9, 0.2, 0.02), (0.35, 2.85, 0.0)),
+                            M.xf(M.box(0.02, 0.2, 0.9), (0.0, 2.62, 0.35))), c, material="paint")
+    m.add("cap", M.xf(M.cylinder(0.05, 0.04, 12), (0, 3.0, 0)), "#5b636b", material="metal")
+    return m
+
+
 @asset("city_block", "a simple building seen behind a street", ["set"])
 def city_block(w=6.0, h=12.0, color="#9fa8b3", seed=1):
     rng = _rng("block", seed)
@@ -373,7 +579,11 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
     size = float(max(hi[0] - lo[0], hi[2] - lo[2]))
     out: list[dict] = []
 
+    main_assets = {i.asset for i in insts}
+
     def put(a, x, z, elev=0.0, rot=0.0, **params):
+        if a in main_assets and a not in ("wall", "slab", "pad", "floor_tiles", "planks"):
+            return  # never a second copy of the machine the video is about (a toaster next to THE toaster)
         out.append({"asset": a, "area": aid, "at": (float(x), float(elev), float(z)), "rot": float(rot), "params": params})
 
     if any("cross_section" in getattr(assets_mod.REGISTRY.get(i.asset), "tags", []) for i in insts):
@@ -384,7 +594,7 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         return out
     if setting in ("kitchen", "bathroom", "garage", "living_room", "office", "lab", "laundry"):
         # a room corner: back wall behind the objects, a side wall on the left, the floor between
-        room_w = max(4.2, (hi[0] - lo[0]) + 3.6)
+        room_w = max(6.0 if setting == "garage" else 4.2, (hi[0] - lo[0]) + 3.6)  # a garage is roomier
         room_d = max(3.4, (hi[2] - lo[2]) + 2.6)
         bz = float(lo[2]) - max(0.12, min(0.25, size * 0.2))  # back wall face: close behind small things
         x0 = float(lo[0]) - 1.3
@@ -448,12 +658,16 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
                 put("upper_cabinets", right + L / 2, bz + 0.18, length=round(L, 2))
             if left - x0 > 0.9:
                 put("cactus" if _cc0("cactus") else "potted_plant", x0 + 0.45, bz + 0.4, h=0.9)
+                put("trash_can", x0 + 0.3, bz + 1.25)
         elif setting == "bathroom":
             if x1 - right > 1.0:
                 put("vanity", right + 0.55, bz + 0.25)
                 put("towel_rail", min(x1 - 0.4, right + 1.4), bz + 0.06)
-            if left - x0 > 1.0:
+            if x1 - right > 2.3:
+                put("laundry_basket", right + 1.95, bz + 0.3)
+            if left - x0 > 0.9:
                 put("bathtub", x0 + 0.4, (bz + fz) / 2 - 0.2, rot=90.0, length=1.6)
+                put("bath_mat", x0 + 0.95, (bz + fz) / 2 - 0.2, rot=90.0)
         elif setting == "garage":
             L = max(1.2, min(2.2, x1 - right - 0.3))
             put("workbench", right + L / 2, bz + 0.4, length=round(L, 2))
@@ -462,6 +676,13 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
                 put("tool_wall", cx, bz + 0.02, length=round(max(1.2, size * 2.2), 2), y=round(0.55 + size * 0.6, 2))
             put("tire_stack", x0 + 0.5, bz + 0.5, n=4)
             put("shelf", x0 + 0.25, bz + 1.6, rot=90.0, length=1.4)
+            put("jerry_can", x0 + 0.3, bz + 2.6, rot=90.0)
+            x = right + L + 0.15  # along the back wall after the workbench, while there is room
+            for a, w in (("tool_chest", 0.8), ("fire_extinguisher", 0.3), ("traffic_cone", 0.45)):
+                if x + w > x1 - 0.1:
+                    break
+                put(a, x + w / 2, bz + (0.3 if a == "tool_chest" else 0.2))
+                x += w + 0.1
         elif setting == "living_room":
             put("sofa", right + 1.1, bz + 0.5, color="#4f6d8f")
             if _cc0("coffee_table", "floor_lamp"):
@@ -480,8 +701,13 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
             put("bookshelf" if _cc0("bookshelf") else "potted_plant", x0 + 0.4, bz + 0.4, h=1.0)
         elif setting == "laundry":
             put("shelf", right + 0.7, bz + 0.2, length=1.2)
+            put("detergent", right + 0.7, bz + 0.2, elev=1.865)  # on the top shelf
             put("bucket", right + 0.5, bz + 0.8)
+            if x1 - right > 2.0:
+                put("laundry_basket", right + 1.75, bz + 0.35)
             put("potted_plant", x0 + 0.4, bz + 0.4, h=0.8)
+            if left - x0 > 0.6:
+                put("ironing_board", x0 + 0.35, bz + 1.7, rot=90.0)
         elif setting == "lab":
             put("kitchen_counter", right + 0.9, bz + 0.32, length=1.8, sink=True, stove=False, color="#e9eef1", top="#2f3438")
             put("shelf", x0 + 0.25, bz + 1.4, rot=90.0, length=1.2)
@@ -524,15 +750,32 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
             put("crate", cx + dx * (w / 2 - 1.2), cz - d / 2 + 1.0)
             put("barrel", cx + dx * (w / 2 - 2.2), cz - d / 2 + 0.9)
         put("person", cx + size / 2 + 1.6, cz + float(hi[2] - lo[2]) / 2 + 0.6, rot=-30.0)  # a person for scale
+        dz = float(hi[2] - lo[2])
+        # maintenance kit beside the machine and along the back wall (never in front: those are left out anyway)
+        put("tool_chest", cx + size / 2 + 1.5, cz - dz / 2 - 0.3, rot=-20.0)
+        put("step_ladder", cx - size / 2 - 1.3, cz - dz * 0.2, rot=75.0)
+        put("pallet_stack", cx - w / 2 + 3.6, cz - d / 2 + 1.0, seed=2)
+        put("fire_extinguisher", cx + w / 2 - 3.3, cz - d / 2 + 0.25)
+        for dx in (-1, 1):  # cones on the back corners of the yellow lines
+            put("traffic_cone", cx + dx * (size / 2 + 1.25), cz - dz / 2 - 1.25)
         return out
     if setting == "factory":
-        w, d = max(8.0, size + 6), max(6.0, size + 5)
+        w, d = max(11.0, size + 11), max(7.0, size + 6)  # room for racks beside the machine
         put("slab", cx, cz, w=round(w, 2), d=round(d, 2), color="#7c8187")
         put("pad", cx, cz, w=round(size + 1.6, 2), d=round(float(hi[2] - lo[2]) + 1.6, 2), color="#f4c430")
         put("slab", cx, cz, w=round(size + 1.3, 2), d=round(float(hi[2] - lo[2]) + 1.3, 2), h=0.035, color="#7c8187")
         for dx in (-1, 1):
             put("barrel", cx + dx * (w / 2 - 0.8), cz - d / 2 + 0.8)
             put("crate", cx + dx * (w / 2 - 1.8), cz - d / 2 + 0.7)
+        dz = float(hi[2] - lo[2])
+        # a working factory around the machine: racks of stock, pallets, the control cabinet, safety things
+        for dx in (-1, 1):
+            if w / 2 - (size / 2 + 2.4) > 1.4:
+                put("pallet_rack", cx + dx * (size / 2 + 2.4 + 1.4), cz - d / 2 + 0.7, seed=3 + dx)
+            put("traffic_cone", cx + dx * (size / 2 + 1.05), cz - dz / 2 - 1.05)
+        put("control_cabinet", cx + size / 2 + 1.0, cz - dz / 2 - 0.6)
+        put("fire_extinguisher", cx + size / 2 + 1.7, cz - dz / 2 - 0.55)
+        put("pallet_stack", cx - w / 2 + 1.0, cz + 0.2, rot=90.0, seed=4)
         return out
     if setting == "outdoors":
         put("slab", cx, cz, w=round(max(12.0, size * 3), 1), d=round(max(10.0, size * 2.5), 1), color="#6cae4f")

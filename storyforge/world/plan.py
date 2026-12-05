@@ -202,6 +202,12 @@ def _flow_target(src: str, objects: list, scene: dict, target) -> str:
     return ""
 
 
+CITY_WORDS = re.compile(r"\b(big city|the city|a city|cities|downtown|metropolis|skyline|city streets?|"
+                        r"new york|manhattan|tokyo|london|dubai)\b")
+NIGHT_WORDS = re.compile(r"\b(at night|night time|nighttime|midnight|after dark|in the dark city|by night)\b")
+SUNSET_WORDS = re.compile(r"\b(sunset|dusk|evening|golden hour|sundown)\b")
+
+
 def guess_setting(aid: str, objects: list, raw_scenes: list, texts: list | None) -> str:
     """farm / town / site (the old pads with props) for farms, towns and industrial sites; else from the words."""
     from .decor import FARM, TOWN  # noqa: PLC0415
@@ -264,6 +270,15 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
 
         if _pr.look(a.get("look")):
             area["look"] = _pr.look(a.get("look"))
+        if a.get("time"):  # a city by day, at sunset or at night (world/city.py)
+            from . import city as _city  # noqa: PLC0415
+
+            area["time"] = _city.options({"time": a.get("time")}, {})["time"]
+        if area.get("setting") == "city":
+            if isinstance(a.get("blocks"), NUM):
+                area["blocks"] = int(_num(a.get("blocks"), 7, 5, 11))
+            if isinstance(a.get("seed"), NUM):
+                area["seed"] = int(_num(a.get("seed"), 1, 1, 9999))
         areas.append(area)
     # objects
     objects, ids = [], set()
@@ -340,9 +355,19 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                         "scale": 1, "count": 1, "spacing": 0, "layout": "row", "params": {}, "color": "", "hidden": False})
         fixes.append("the plan had no objects: added a crate")
     out["areas"], out["objects"] = areas, objects
+    all_words = " ".join([out["title"]] + [str(t) for t in scenes_text or []] + [
+        str(s.get("text", "")) for s in (p.get("scenes") or []) if isinstance(s, dict)]).lower()
     for a in areas:  # the place around each area's machine (kitchen, bathroom, garage, street…), guessed if missing
         if not a.get("micro") and "setting" not in a:
             a["setting"] = guess_setting(a["id"], objects, p.get("scenes") or [], scenes_text)
+            if a["setting"] in ("street", "studio") and CITY_WORDS.search(all_words) and \
+                    any(o["area"] == a["id"] for o in objects):
+                a["setting"] = "city"  # "in a big city", "downtown": the whole district, not one street
+        if a.get("setting") == "city" and "time" not in a:  # the time of day the words name (else day)
+            if NIGHT_WORDS.search(all_words):
+                a["time"] = "night"
+            elif SUNSET_WORDS.search(all_words):
+                a["time"] = "sunset"
     ids = {o["id"] for o in objects}
     for o in objects:
         for k in ("from", "to"):

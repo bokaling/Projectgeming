@@ -132,11 +132,18 @@ LOOKS = {
                        ground_light="#1d5566", sun="#d8f6ff", fog=0.45, sky_mode=0, grade="underwater"),
     "space": dict(background="#03040c", horizon="#0b1236", floor="#03040c", grid="#000000", sky="#9fb4ff",
                   ground_light="#1a1f3a", sun="#fff8e8", fog=1.0, sky_mode=0, grade="space"),
+    # a city district (world/city.py): the floor is the asphalt, the fog melts the skyline away
+    "city_day": dict(background="#4a92d8", horizon="#d8e6ef", floor="#55595e", grid="#000000", sky="#d6ecff",
+                     ground_light="#6b6f73", sun="#fff3dc", fog=2.8, sky_mode=1, grade="bright", night=0.0),
+    "city_sunset": dict(background="#3d4f86", horizon="#f3a65e", floor="#4d4a4a", grid="#000000", sky="#ffc9a0",
+                        ground_light="#5b4a48", sun="#ffb272", fog=2.6, sky_mode=0, grade="sunset", night=0.4),
+    "city_night": dict(background="#050a1a", horizon="#1d2a4a", floor="#1d1f24", grid="#000000", sky="#2a3756",
+                       ground_light="#0d1016", sun="#4a5a7e", fog=2.4, sky_mode=0, grade="night", night=1.0),
 }
 LOOK_ALIASES = {"light": "studio_light", "studio": "studio_light", "clean": "studio_light", "white": "studio_light",
                 "outdoor": "outdoor_day", "outdoors": "outdoor_day", "day": "outdoor_day", "sunny": "outdoor_day",
                 "macro": "macro_dark", "dark": "macro_dark", "cinematic": "documentary", "ocean": "underwater"}
-OUTDOOR_SETTINGS = {"street", "outdoors", "farm", "site", "town"}
+OUTDOOR_SETTINGS = {"street", "outdoors", "farm", "site", "town", "city"}
 GRADE_OF = {"ocean": "underwater", "space": "space", "planet_surface": "space", "body": "dark", "battlefield": "documentary"}
 
 

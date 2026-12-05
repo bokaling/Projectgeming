@@ -1,0 +1,248 @@
+{
+ "title": "How Your Kitchen Makes Cold and Heat",
+ "preset": "studio",
+ "areas": [
+  {
+   "id": "kitchen",
+   "setting": "kitchen"
+  }
+ ],
+ "objects": [
+  {
+   "id": "fr1",
+   "asset": "fridge",
+   "area": "kitchen",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mw1",
+   "asset": "microwave",
+   "area": "kitchen",
+   "pos": [
+    1.3,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "mw1"
+   },
+   "actions": [
+    {
+     "do": "light_on",
+     "target": "mw1",
+     "at": 0.1
+    },
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "OPPOSITE JOBS",
+     "kind": "wow",
+     "at": "opposite"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "fr1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "fr1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "MOVES HEAT",
+     "kind": "wow",
+     "at": "moves"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.compressor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "loop",
+     "at": "squeezes",
+     "color": "#ff7a45",
+     "color2": "#53b4ff"
+    }
+   ],
+   "labels": [
+    {
+     "text": "compressor",
+     "target": "fr1.compressor",
+     "kind": "part"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "fr1.condenser"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "fr1.condenser",
+     "at": "heat"
+    }
+   ],
+   "labels": [
+    {
+     "text": "condenser coils",
+     "target": "fr1.condenser",
+     "kind": "part"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.evaporator"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "cold",
+     "at": "expands",
+     "color": "#53b4ff"
+    }
+   ],
+   "labels": [
+    {
+     "text": "evaporator",
+     "target": "fr1.evaporator",
+     "kind": "part"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "mw1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "mw1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "spin",
+     "target": "mw1",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "mw1.magnetron"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "mw1.magnetron",
+     "at": "magnetron"
+    }
+   ],
+   "labels": [
+    {
+     "text": "magnetron",
+     "target": "mw1.magnetron",
+     "kind": "part"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "mw1.turntable"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mw1",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "mw1",
+     "path": "waves",
+     "at": "waves",
+     "color": "#ffd166"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "SHAKES WATER",
+     "kind": "wow",
+     "at": "shake"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "fr1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mw1",
+     "at": 0.05
+    },
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

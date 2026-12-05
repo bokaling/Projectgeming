@@ -46,6 +46,9 @@ PACKS = {
                     "author": "Kenney (kenney.nl)", "home": "https://github.com/KenneyNL/Starter-Kit-City-Builder"},
     "kenney_racing": {"repo": "KenneyNL/Starter-Kit-Racing", "ref": "main", "dir": "models",
                       "author": "Kenney (kenney.nl)", "home": "https://github.com/KenneyNL/Starter-Kit-Racing"},
+    "kaykit_space": {"repo": "KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0", "ref": "main",
+                     "dir": "addons/kaykit_space_base_bits/Assets/gltf", "author": "Kay Lousberg (KayKit)",
+                     "home": "https://kaylousberg.itch.io/space-base-bits"},
 }
 
 
@@ -70,6 +73,7 @@ def _i(name, pack, file, about, size, tags=(), aliases=(), place="floor", replac
 
 
 F, R, CI, KC, KR = "kaykit_furniture", "kaykit_restaurant", "kaykit_city", "kenney_city", "kenney_racing"
+SP = "kaykit_space"
 CATALOG = [
     # living room, bedroom, office
     _i("sofa", F, "couch_pillows.gltf", "a sofa with cushions", ("l", 2.1), ["furniture", "home"], ["couch", "settee"],
@@ -161,6 +165,23 @@ CATALOG = [
        "street", dims=(2.0, 1.9, 5.5)),
     _i("motorcycle", KR, "vehicle-motorcycle.glb", "a motorcycle", ("l", 2.1), ["vehicle"], ["motorbike"],
        "street"),
+    # a base on the Moon or Mars (planet_surface / space worlds)
+    _i("moon_lander", SP, "lander_A.gltf", "a lander with legs that sets down on the Moon", ("h", 4.5),
+       ["space", "vehicle"], ["lunar_lander", "lander"]),
+    _i("base_module", SP, "basemodule_A.gltf", "a domed habitat module of a Moon or Mars base", ("l", 9.0),
+       ["space", "building"], ["habitat_module", "moon_base", "mars_base", "space_base"]),
+    _i("base_garage", SP, "basemodule_garage.gltf", "a base module with a big garage door", ("l", 9.0),
+       ["space", "building"], ["rover_garage"]),
+    _i("landing_pad", SP, "landingpad_large.gltf", "a round landing pad with lights", ("l", 14.0), ["space"],
+       ["launch_platform"]),
+    _i("drill_rig", SP, "drill_structure.gltf", "a mining drill tower on a planet", ("h", 10.0),
+       ["space", "machine"], ["mining_drill", "drill_tower"]),
+    _i("space_truck", SP, "spacetruck.gltf", "a small planet truck with a flat bed", ("l", 6.0), ["space", "vehicle"],
+       ["planet_rover", "moon_truck"]),
+    _i("cargo_pod", SP, "cargo_A.gltf", "a cargo container of a space base", ("h", 1.4), ["space"],
+       ["supply_pod", "cargo_canister"]),
+    _i("planet_rocks", SP, "rocks_A.gltf", "a group of orange-brown rocks on Mars", ("l", 3.0), ["space", "nature"],
+       ["mars_rocks", "martian_rocks"]),
 ]
 BY_NAME = {it.name: it for it in CATALOG}
 
@@ -429,7 +450,23 @@ def read_obj(path) -> list[dict]:
 
 
 def read_model(path) -> list[dict]:
-    return read_obj(path) if str(path).lower().endswith(".obj") else read_gltf(path)
+    """glTF/GLB/OBJ with our own reader; any other format (PLY, STL, DAE, 3MF…), or a file ours can't read, with
+    trimesh (packs.read_trimesh) when it is installed."""
+    low = str(path).lower()
+    if low.endswith((".gltf", ".glb", ".obj")):
+        try:
+            return read_obj(path) if low.endswith(".obj") else read_gltf(path)
+        except Exception:  # noqa: BLE001  (an odd file: try trimesh, else raise the first error)
+            from .packs import read_trimesh  # noqa: PLC0415
+
+            try:
+                return read_trimesh(path)
+            except Exception:  # noqa: BLE001
+                pass
+            raise
+    from .packs import read_trimesh  # noqa: PLC0415
+
+    return read_trimesh(path)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -628,9 +665,7 @@ def _fallback(it: Item):
     old = assets.REGISTRY.get(it.replaces) if it.replaces else None
     if old is not None:
         return old.fn
-    from .quality import CONTAINER_WORDS  # noqa: PLC0415
-
-    if CONTAINER_WORDS.search(it.name) and "bucket" in assets.REGISTRY:
+    if M.CONTAINER_WORDS.search(it.name) and "bucket" in assets.REGISTRY:
         return assets.REGISTRY["bucket"].fn  # a bowl, a tub, a cup: an open container (never a closed box)
     stand_in = {"vehicle": "car", "plant": "potted_plant", "food": "ball", "building": "house", "light": "lamp_post",
                 "furniture": "crate", "kitchen": "crate", "city": "crate"}
@@ -686,34 +721,15 @@ def available(name: str) -> bool:
 
 
 def scan_folders() -> list[str]:
-    """Any other CC0 pack you put in StoryForge/library/models/<pack>/ (Kenney zips, Quaternius, Poly Haven): each
-    model becomes `<pack>_<file>` (1 m tall unless the name says otherwise). A pack without a LICENSE file saying
-    CC0 is skipped (only CC0 here)."""
-    from . import assets  # noqa: PLC0415
+    """Any other CC0 pack in StoryForge/library/models/<pack>/ (Kenney zips, Quaternius, Poly Haven, packs fetched with
+    tools/fetch_assets.py): each checked model becomes `<pack>_<name>` with its tags, real size and resting place
+    (packs.register_all). A pack whose license file does not say CC0 is skipped."""
+    from .packs import register_all  # noqa: PLC0415
 
-    found = []
     try:
-        root = models_dir()
-    except Exception:  # noqa: BLE001
-        return found
-    if not root.exists():
-        return found
-    for pack in sorted(p for p in root.iterdir() if p.is_dir() and p.name not in PACKS):
-        lic = " ".join(f.read_text(encoding="utf-8", errors="ignore") for f in pack.glob("LICENSE*"))
-        if not re.search(r"CC0|public domain|creative commons zero", lic, re.I):
-            continue
-        for f in sorted(list(pack.rglob("*.glb")) + list(pack.rglob("*.gltf")) + list(pack.rglob("*.obj")))[:300]:
-            nm = re.sub(r"[^a-z0-9]+", "_", f"{pack.name}_{f.stem}".lower()).strip("_")
-            if nm in assets.REGISTRY:
-                continue
-
-            def fn(_f=f, **kw):
-                return to_model(read_model(_f), ("h", 1.0), _f.stem)
-
-            assets.REGISTRY[nm] = assets.AssetInfo(nm, fn, f"{f.stem.replace('_', ' ')} (CC0 model from {pack.name})",
-                                                   ["cc0", "imported"], {})
-            found.append(nm)
-    return found
+        return register_all()
+    except Exception:  # noqa: BLE001  (a broken pack never stops the app)
+        return []
 
 
 def fetch_polyhaven(asset_id: str, rep=None) -> Path:

@@ -131,7 +131,14 @@ def resolve(name: str) -> str:
                 return ALIASES[cand]
     import difflib  # noqa: PLC0415
 
-    close = difflib.get_close_matches(n, list(REGISTRY) + list(ALIASES), n=1, cutoff=0.6)
+    close = difflib.get_close_matches(n, list(REGISTRY) + list(ALIASES), n=5, cutoff=0.6)
+    if "_" in n:  # several words: the match must also be the same KIND of thing (its last word, the main noun):
+        # "space laser 3000" is not a "space base" or a "space truck" just because both start with "space"
+        def head(s: str) -> str:
+            ws = [w for w in s.split("_") if w.isalpha()]
+            return ws[-1] if ws else s
+
+        close = [c for c in close if difflib.SequenceMatcher(None, head(n), head(c)).ratio() >= 0.75]
     if close:
         return ALIASES.get(close[0], close[0])
     return "crate"

@@ -3,12 +3,18 @@
 ## CODE MAP (read this first, then open only the files you need)
 
 **Which files for which task**
-* Rendering / look / shadows / flicker: `world/gl.py` (shaders, shadow map, SSAO, bloom, grade), `world/scene.py`
-  (`World.frame` builds a `gl.Frame`: draws, lights, fade, shadow focus), `world/video.py` (frames → FFmpeg).
+* Rendering / look / shadows / flicker: `world/gl.py` (shaders, shadow map, SSAO, bloom, grade, instancing),
+  `world/scene.py` (`World.frame` builds a `gl.Frame`: draws, lights, crossfade, shadow focus; `_auto_frame` framing
+  fix), `world/video.py` (frames → FFmpeg), `world/checker.py` (`scan_video`, `brightness_jumps`: flicker check).
+* Big city district (roads, buildings, traffic, night): `world/city.py` (`City`, built by `World` for `setting: city`).
 * Objects / machines: `world/mesh.py` (shapes), `world/assets.py` + `world/assets_more.py` (library), `world/machines.py`
   (engine, car, elevator), `world/kit.py` (mechanism kit), `world/builder.py` (JSON recipes, AI design, self check),
   `world/cad.py` (build123d / bd_warehouse parts, manifold3d cuts), `world/imported.py` (CC0 glTF/OBJ models),
-  `world/recipes/*.json`, `world/sense.py` (physical sense check), `world/motion.py` (how parts move).
+  `world/recipes/*.json`, `world/sense.py` (physical sense check), `world/motion.py` (how parts move),
+  `world/quality.py` (checks EVERY object: orientation, housings, mesh, placement, real size; `real_sizes.json`),
+  `tools/asset_qa.py` (4-view contact sheets of every object → `docs/asset_qa/`).
+* Free model packs (CC0 only): `world/packs.py` (license check, name → size guess, trimesh reader, manifest,
+  `register_all`), `tools/fetch_assets.py` (download + `--licenses` → `LICENSES.md`), `world/imported.py` (curated list).
 * Planner (script → plan): `world/planner.py` (AI + offline), `world/plan.py` (validate/auto-fix), `world/examples.py`,
   `world/presets.py`, `world/settings.py` (rooms), `world/decor.py`, `world/logic.py` (ports, pipes, grounding),
   `world/checker.py` (quality check), `world/fixer.py` (fix one shot), `world/cheatsheet.py` → `docs/PLAN_CHEATSHEET.md`.
@@ -37,8 +43,11 @@
 | `render.py`, `media.py` | FFmpeg join (`-c copy`) + mux / ffprobe helpers |
 | `audio/music.py` | `generate_music`, `make_sfx` (short one-shots), `mix` (voice + ducked music + SFX), `loudnorm` |
 | `audio/tts.py`, `audio/align.py` | Kokoro → Kokoro ONNX → Edge → Piper → espeak / CTC + proportional word times |
-| `world/gl.py` | `Renderer.render(Frame)`: stable shadow map (`shadow_box`, texel snap), PCF, SSAO, bloom, DOF, ACES grade |
-| `world/scene.py` | `World`: layout, events (`state`), cameras (`camera`, `fit`, `flight`), `frame(T)`, labels, particles, hero/macro |
+| `world/gl.py` | `Renderer.render(Frame)`: stable shadow maps (`shadow_box`, texel snap), PCF, SSAO, bloom, DOF, ACES grade, `GRADES` (night, sunset…), instanced draws (`upload_instances`/`set_instances`, lit `windows`) |
+| `world/scene.py` | `World`: layout, events (`state`), cameras (`camera`, `fit`, `flight`, `framing_problems`, `_auto_frame`), `frame(T)` (+ `cross` crossfades, `_flight_vis`/`_path_through`), labels, particles, hero/macro, `cap_color` |
+| `world/city.py` | `City`: seeded 5-11 block district (roads, sidewalks, crossings, lane marks, street furniture, mixed buildings taller in the middle, skyline, parked/moving cars, people), `hide_set` (nothing blocks the subject), day/sunset/night |
+| `world/quality.py` | `check(name)`: orientation, housings, mesh (sides, empty/inward faces, buried parts), open containers, loose parts, placement, real size |
+| `world/packs.py` | CC0 packs: `license_ok`, `guess`, `read_trimesh`, `build_manifest` (manifest.json), `register_all`, `fetch_*` |
 | `world/video.py` | `make_renderer`, `render_span` (one clip), `render_still`, `RENDER_VERSION` |
 | `world/mesh.py` | `Geo`, shapes (box, cylinder, lathe, gear…), `Part`, `Model`, `section` (cut face) |
 | `world/assets.py` | `@asset` registry, `build`, `resolve`, `catalog`, `part_list`, `snap_part`, `REAL_SIZE`, core objects |
@@ -61,9 +70,10 @@
 | `forms.py` | backup Colab forms (no web app) |
 | `install.py` | Colab/Kaggle setup: packages, OpenGL/EGL, optional CAD tools (`setup_cad`) |
 | `docs/PLAN_CHEATSHEET.md` | generated list of assets with exact part names (`python -m storyforge.world.cheatsheet`) |
-| `LICENSES/assets.md` | every downloaded model pack with its license (CC0 only) |
+| `LICENSES.md` / `LICENSES/assets.md` | every model pack with its license (CC0 only; `tools/fetch_assets.py --licenses`) |
+| `tools/asset_qa.py` / `tools/fetch_assets.py` | contact sheets + report of every object / download and check CC0 packs |
 | `.claude/skills/build123d` | the rawwerks build123d skill (read before writing CAD code) |
-| `tests/` | CPU-only tests (`python -m pytest -q`); `tests/test_part14.py` = shadows, flicker, SFX, CAD, imports |
+| `tests/` | CPU-only tests (`python -m pytest -q`); `test_part14.py` = shadows, flicker, SFX, CAD, imports; `test_part15.py` = steady frames, sound chain, object quality, packs, city, framing |
 
 A **low poly 3D "how it works" explainer video maker** (how things work, what happens if, how things are
 made, inside machines, science, engineering, history of inventions). Example: how a dairy farm turns cow
@@ -402,6 +412,11 @@ tests/             CPU-only tests, network calls mocked; 3D tests draw with Mesa
       manifold3d cuts, 60 CC0 models, blueprint-first designer with a physical sense check, bevels and smooth round
       parts on every object, things on counters/desks/ceilings, 9 new designs (washer, microwave, jet engine,
       dishwasher, bicycle, toaster, ceiling fan, cordless drill, desk lamp); research: Hunyuan3D (not allowed), TripoSR
+- [x] Part 15 (see "Part 15" below): steady frames (shadow boxes fitted to the view, stable SSAO, crossfades, cut faces
+      in the part's own darker colour, casings cut open, flights never pass through walls), sound chain (loop crossfades,
+      fades, duck → compressor → limiter), quality check of EVERY object + contact sheets, CC0 pack importer (license
+      check, trimesh, manifest, LICENSES.md), big city district (day/sunset/night, instanced), fuller rooms, camera
+      framing auto-fix, 4 proof videos (docs/proof)
 
 ### Round 2 (what changed, how it works)
 * **AI chain** (`llm.py`): `providers(strong=True)` = Gemini's newest Flash with 3 retries (waits 5/15/30 s, log
@@ -626,6 +641,15 @@ the Colab port link (`serve_kernel_port_as_window`). Every one of these has a te
 * Additive light beams right at the lens white out the picture: draw only a few, never near the camera.
 * A stand-in object for a machine's own part ("doors" on "lift1.doors") must be folded into that part, never grounded.
 * GLSL: a local variable may not shadow another (`n` for the tap count clashed with the normal `n`).
+* A debug still needs `world.upload(renderer)` before `renderer.render(world.frame(T))`, or every mesh is missing and
+  the shot looks black (an empty frame and a "broken" shot look the same).
+* Anything that holds an object up (counter, desk, table, ceiling panel) is never left out of a shot or the ending,
+  even when it stands "in the way": a floating object looks worse than a busy picture (`World._holders`).
+* A see-through ghost near the lens is a white haze: cut ghosts with the hero plane instead of fading them.
+* Night looks need light ON the subject (a soft warm work light), not just a darker grade, or the subject turns into
+  the same dull blue as the city.
+* A renderer that keeps instance buffers by key must drop them when a new world brings its own city
+  (`Renderer.drop_instances("city:")`), or the second video keeps the first one's paving.
 
 ### Part 14: clean pictures, quiet sound, real objects (this round)
 **Part 1, shadows and shimmer (`world/gl.py`, `world/mesh.py`, `world/scene.py`).** The "dotted dark triangles" on the
@@ -775,3 +799,85 @@ sound and cuts every effect at `MAX_SFX_SECONDS` = 2 s with soft fades; effects 
   need its own permissively licensed model). If added later: run it as a `python -m` subprocess on the GPU, keep the
   results on Drive like the CC0 packs (`library/models/triposr/`), recolour with `to_model`, never for working parts.
   Sources: github.com/VAST-AI-Research/TripoSR, the TripoSR report (Tochilkin et al. 2024), cgchannel.com.
+
+### Part 15: mega upgrade (general fixes, never one-off)
+**Rule of this round:** every problem is fixed in the SYSTEM (a checker, a builder helper, a camera rule), so the same
+kind of problem can't come back with another object or topic. A fix for one object only is not allowed.
+
+**Part 1, steady pictures (`gl.py`, `scene.py`).** The wide shadow map is fitted once per shot around everything that
+shot's camera sees (`_view_cover`, `Frame.far_center`): walls near the lens get real shadows, nothing swims. A change
+into/out of the micro world (or after a dive into a tank) is a 0.45 s CROSSFADE of two rendered frames (`Frame.cross`,
+`XFADE`), never a dip to a colour. Cut faces use `cap_color(part colour)` (a darker, richer version of the part's
+own colour; never pink/red). The filmed machine's casing in front of the filmed part is CUT OPEN through the part
+(`_own_cut`, the plane sweeps in during the flight), never removed (the jet's nacelle stays around its fan). While the
+camera flies between shots, `_flight_vis` also hides every part whose box the camera PATH passes through
+(`_path_through`, 40 samples + a slab test): a thin wall crossed between two samples filled the frame for 3 frames.
+Test: 30 frames with a still camera change < 1 %; the brightness detector (`checker.brightness_jumps`) runs on a small
+world with sparks, glows, alarms, cutaways, a rope snap and flights.
+
+**Part 2, sound (`audio/music.py`).** `loop_to` crossfades every loop point (1 s, equal power), `fade_edges` on every
+effect, the mix chain is duck → `compress` (-16 dB, 2:1) → `limit` (-1 dBFS look-ahead): no clipping, no jumps between
+scenes. `repeated_noise` measures a repeating hiss/hum (auto-correlation of the high band); tests check the final mix.
+
+**Part 3, objects (`world/quality.py`, `tools/asset_qa.py`).** `quality.check(name)` for every library object:
+orientation (spinning discs turn about their face normal, blades face the airflow path, wheels touch the ground, legs
+low and lids high), housings, mesh quality (enough sides for the radius `round_seg`, no empty or inward faces, no
+parts buried in each other), open containers stay open (`CONTAINER_WORDS`), nothing loose (`sense.floating_parts`),
+placement (`rests_on`) and real size (`REAL_SIZE` → `real_sizes.json` → blueprint → a pack's `real_m`). New helpers:
+`mesh.sweep` (one continuous tube, parallel transport: springs, hoses, cables, no staircase joints), `smooth_path`,
+`vessel`/`tray` (open containers), `scale_model`. `python tools/asset_qa.py` draws 4 views of every object into
+`docs/asset_qa/sheet_*.jpg` + `report.md` (all objects pass). Without build123d, CAD parts fall back to mesh shapes.
+
+**Part 4, free model packs (`world/packs.py`, `tools/fetch_assets.py`).** Only CC0: the license file (or the repo's
+LICENSE + README) must say CC0 and nothing may say NC/BY/ND/"personal use"/"all rights reserved"; no license = not
+used; a non-CC0 download is deleted. Packs: KayKit City/Furniture/Restaurant/Space Base (GitHub), Kenney starter kits
+(GitHub) + Kenney City Roads/Commercial/Suburban/Industrial, Car, Furniture, Building kits (kenney.nl zips), Poly Haven
+(`--polyhaven N`), Quaternius or any CC0 zip (`--zip URL --pack name`). Every model: our reader (glTF/GLB/OBJ) or
+trimesh (PLY, STL, DAE, 3MF; z-up turned), sized from its name (`packs.guess`: "toaster" → 0.45 m on the counter),
+stood on the floor, recoloured toward our palette, checked (inward faces, floating) and listed in `manifest.json` (id,
+tags, real size, rests_on, pack, license). `register_all` adds them as `<pack>_<name>`. `LICENSES.md` lists every pack
+(`--licenses`). Stand-ins (no packs, offline, tests) are scaled to the real size, open containers stay open. Here
+(sandbox) GitHub worked (6 packs, 68 curated models incl. 8 KayKit Space Base models: lander, base modules, landing
+pad, drill rig, truck, cargo pod, rocks); kenney.nl, polyhaven.com and quaternius.com were blocked (403): run
+`python tools/fetch_assets.py` on Colab.
+
+**Part 5, a big city (`world/city.py`).** `{"setting": "city", "time": "day|sunset|night", "blocks": 5-11, "seed"}`
+(the planner and `plan.validate` guess city + time from "big city", "downtown", "at night", "sunset"). An odd grid of
+blocks (default 7×7) around a paved plaza with the subject in the middle: 14 m streets, curbs, sidewalks, yellow lane
+marks, zebra crossings at every junction, traffic lights, street signs, lamp posts, trees, hydrants, benches, bins,
+dumpsters; 1-4 buildings per block (tower/office/apartment/shop facades, taller toward the middle, setback crowns,
+roof boxes), windows on every side (a shader grid, `Draw.windows`), two skyline rings melting into the fog, parked and
+moving cars, walking people, all seeded (`zlib.crc32`). Everything is drawn INSTANCED (one buffer per class/part:
+~120 draws for thousands of pieces) with distance LOD. The subject is never blocked: per shot (`hide_set`) the
+buildings/props that sight lines to the subject pass through sink into the ground smoothly during the flight in.
+Night: dark sky, dim moonlight, darker paving, lit windows (fixed hash per window), the 4 nearest street lamps as warm
+point lights, car head/tail lights. Rooms got props (garage: tool chest, extinguisher, jerry can; hangar: ladder,
+pallets, cones, tool chest; factory: pallet racks, control cabinet; laundry: ironing board, basket, detergent;
+bathroom: bath mat, basket; kitchen: bin), never a second copy of the subject (`put` skips the main assets).
+
+**Part 6, framing (`scene.framing_problems`, `_auto_frame`).** Every shot's camera path is measured at 15/55/95 %
+(subject behind the camera, outside the safe area, under 30 % of the frame, camera under the floor, another solid
+object in the way) and fixed by small checked steps (further out / closer via `kfix`, higher, round to a clear side);
+`World.notes` says what changed. Tests: a badly framed shot is fixed; camera acceleration stays small except at cuts.
+
+**Part 7, proof videos (`docs/proof/`, CPU 480p, Kokoro ONNX voice, plans written as the planner prompt asks).**
+(a) elevator in a big city at night, (b) jet engine in a hangar, (c) car engine in a garage, (d) a kitchen with a
+fridge and a microwave; each `<name>.jpg` is the self-review contact sheet, `<name>.txt` + `_plan.json` remake it with
+`python -m storyforge.make` (~5 min each on 4 CPU cores). 3 rounds. Found and fixed in the SYSTEM:
+* night: the subject sank into the blue city → `World._night_key`, a soft warm work light near the subject on the
+  camera's side in every night-city shot (it stays night);
+* hero shots: the faint ghost of the machine in front of the hero part was a white haze at the lens → ghosts are cut
+  by the hero's own plane (`Draw.clip = hero_clip`);
+* a label on a part at the far side of a whole-machine shot (the jet's exhaust, filmed from the front) →
+  `World._label_part` + `_clear_side`: the camera turns to the side where the labelled part shows;
+* the ending overview left the kitchen counter out ("a wall in the way") and the microwave floated →
+  `World._holders`: the counter/desk/table/ceiling piece under (over) a placed object is never left out;
+* city objects are merged by look before instancing (`city.by_look`): without downloaded models the stand-in cars
+  (33 parts each) cost 165 draws, now ~12 per car type, and the paint goes on every body panel;
+* a renderer reused for a second world forgets the first city's instance buffers (`Renderer.drop_instances`);
+* `assets.resolve`: a fuzzy match of a name with several words must share its main noun ("space laser 3000" was a
+  "space base"); the KayKit lander is `moon_lander`.
+Not fixed (see `docs/proof/README.md`): the rope "snap" macro is mostly dark after the ropes whip away, the ghost
+BEHIND a hero part in a dense machine still stacks into a light haze, a long thin shaft filmed from the side is small
+in a tall frame, close shots in the elevator tower show big plain wall planes around thin ropes.
+

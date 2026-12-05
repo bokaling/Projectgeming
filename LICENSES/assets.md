@@ -10,6 +10,7 @@ Files are downloaded once into `MyDrive/StoryForge/library/models/<pack>/` (each
 | `kaykit_furniture` | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0 (https://kaylousberg.itch.io/furniture-bits) | CC0 1.0 |
 | `kaykit_restaurant` | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0 (https://kaylousberg.itch.io/restaurant-bits) | CC0 1.0 |
 | `kaykit_city` | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0 (https://kaylousberg.itch.io/city-builder-bits) | CC0 1.0 |
+| `kaykit_space` | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0 (https://kaylousberg.itch.io/space-base-bits) | CC0 1.0 |
 | `kenney_city` | Kenney (kenney.nl) | https://github.com/KenneyNL/Starter-Kit-City-Builder (https://github.com/KenneyNL/Starter-Kit-City-Builder) | CC0 1.0 |
 | `kenney_racing` | Kenney (kenney.nl) | https://github.com/KenneyNL/Starter-Kit-Racing (https://github.com/KenneyNL/Starter-Kit-Racing) | CC0 1.0 |
 | `polyhaven` (optional, `imported.fetch_polyhaven(id)`) | Poly Haven contributors | https://polyhaven.com/models | CC0 1.0 |
@@ -79,6 +80,14 @@ Files are downloaded once into `MyDrive/StoryForge/library/models/<pack>/` (each
 | fountain | kenney_city | pavement-fountain.glb |
 | pickup_truck | kenney_racing | vehicle-truck-red.glb |
 | motorcycle | kenney_racing | vehicle-motorcycle.glb |
+| moon_lander | kaykit_space | lander_A.gltf |
+| base_module | kaykit_space | basemodule_A.gltf |
+| base_garage | kaykit_space | basemodule_garage.gltf |
+| landing_pad | kaykit_space | landingpad_large.gltf |
+| drill_rig | kaykit_space | drill_structure.gltf |
+| space_truck | kaykit_space | spacetruck.gltf |
+| cargo_pod | kaykit_space | cargo_A.gltf |
+| planet_rocks | kaykit_space | rocks_A.gltf |
 
 ## Code libraries for objects
 

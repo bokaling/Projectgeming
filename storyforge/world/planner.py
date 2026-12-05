@@ -31,8 +31,10 @@ Rules:
 - Every other number becomes a visual: a counter, a stack of N things, a gauge, a balance scale, a bar chart.
 - Real scale: things keep their real size. Tiny things (molecules, bacteria, atoms) are a zoomed-in world ("micro": true).
 - The place fits the machine ("setting"): kitchen (fridge, oven), bathroom (toilet, shower), garage (car engine),
-  street (elevator building, cars, bright sunny day), living_room, office, desk (small things), lab, factory, outdoors
-  (sunny grass, trees, tiny people for scale), studio (clean light studio, when no place fits), table (comparisons).
+  street (elevator building, cars, bright sunny day), city (a big city district around the thing: buildings, roads,
+  traffic, people; elevators, skyscrapers, traffic lights, subways), living_room, office, desk (small things), lab,
+  factory, hangar (jet engines, planes), laundry (washers), outdoors (sunny grass, trees, tiny people for scale), studio
+  (clean light studio, when no place fits), table (comparisons).
 - Shot 1 shows the opening question directly (the gas pedal pressed, the elevator car rising), close and clear.
   The last shot shows the whole machine working.
 - Several lines about the same thing can share one picture: say "same as before" in "see" and keep the subject.
@@ -76,6 +78,9 @@ Rules:
   lamps and laptops on a desk, ceiling fans on the ceiling, washers and fridges on the floor against the back wall. Don't
   give them a "y": the settings put them on a counter/desk/ceiling automatically.
 - Outdoor places (street, outdoors, farm) are bright and sunny with tiny people for scale.
+- CITY: an area {"setting": "city", "time": "day"|"sunset"|"night", "blocks": 5-11} builds a whole district around
+  its object (night = dark sky, lit windows, street lights). Use "night" or "sunset" only when the script says so
+  (a city at night, the evening rush); buildings that would hide the object get out of the way by themselves.
 - Flows show cause and effect: a flow/sparks ALWAYS has "to" (object id) or "path" (one of the object's own [paths]).
 - PACING: shots last 4-8 seconds. Slow, eased camera moves: orbit, push_in, close_up, follow, static, reveal; no fast
   spins. The camera flies smoothly between places in the same world; "cut": true only for a big change of place or time

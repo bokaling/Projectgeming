@@ -178,6 +178,12 @@ class World:
         self._focus = [self.focus_ids(i) for i in range(len(self.scenes))]
         self._looks = [self.look_of(i) for i in range(len(self.scenes))]
         self._cams = [self._cam_spec(i) for i in range(len(self.scenes))]
+        city_area = next((a for a in self.plan["areas"] if a.get("setting") == "city" and not a.get("micro")), None)
+        if city_area is not None:
+            from . import city as city_mod  # noqa: PLC0415
+
+            self.city = city_mod.City(self, city_area)
+        self.notes += self._auto_frame()  # every shot: subject in the safe area, big enough, not hidden
 
     # ------------------------------------------------------------------ looks (per shot)
     def look_of(self, i: int) -> tuple[str, dict]:
@@ -198,6 +204,10 @@ class World:
             name = presets.look(area.get("look"))
         if not name and area.get("setting") == "table":
             name = "studio_light"
+        if not name and area.get("setting") == "city":  # a city by day, at sunset or at night
+            from . import city as city_mod  # noqa: PLC0415
+
+            name = "city_" + city_mod.options(area, self.plan)["time"]
         if not name and self.fmt == "documentary" and not area.get("micro"):
             name = "documentary"  # a true story: dark and cinematic everywhere (headlamps, dust, warm vs cold)
         if not name and area.get("setting") in presets.OUTDOOR_SETTINGS and not area.get("micro") and \
@@ -298,6 +308,10 @@ class World:
                 rad = float(max(hi[0] - lo[0], hi[2] - lo[2])) / 2 * o["scale"]
                 spread = o["spacing"] * (o["count"] - 1) / 2 if o["count"] > 1 else 0
                 r = max(r, math.hypot(*o["pos"]) + rad + spread)
+            if a.get("setting") == "city":  # a whole district (+ its skyline) around the object: room for it
+                from . import city as city_mod  # noqa: PLC0415
+
+                r = city_mod.half_size(city_mod.options(a, self.plan)["blocks"], max(40.0, 2 * r + 22.0)) + 200.0
             ext[a["id"]] = r
         self.area_xz, self.area_r = {}, ext
         right, prev = None, None  # the right edge of the areas placed so far
@@ -432,6 +446,8 @@ class World:
 
     def upload(self, renderer) -> None:
         renderer.style = {**renderer.style, **self.style}  # the preset's background, floor, light and fog
+        if self.city is not None:
+            self.city.upload(renderer)
         for key, m in self.models.items():
             for k, p in enumerate(m.parts):
                 renderer.upload(f"{key}:{k}", p.geo)
@@ -1008,12 +1024,26 @@ class World:
         room = area_of.get("setting") in ("kitchen", "bathroom", "garage", "living_room", "office", "lab", "laundry")
         if part and "angle" not in cam and cam["move"] not in ("hero", "macro"):  # film the part from its clear side
             az = self._clear_side(i, tgt, part, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
+        elif not part and "angle" not in cam and cam["move"] not in ("hero", "macro", "top_down"):
+            named = self._label_part(i, tgt)  # the whole machine, a label on one part: the side where it shows
+            if named:
+                az = self._clear_side(i, tgt, named, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
         prev_look = self._looks[i - 1][0] if i > 0 else self._looks[i][0]
         cut = bool(sc["plan"].get("cut")) or (i > 0 and (prev_look != self._looks[i][0] or self.isolated(i) or
                                                         self.isolated(i - 1)))
         return {"move": cam["move"], "target": tgt, "lo": lo, "hi": hi, "c": (lo + hi) / 2, "cut": cut, "room": room,
                 "r": max(1.2, float(np.linalg.norm(hi - lo)) / 2), "az": az, "el": el, "to_az": cam.get("to_angle"),
                 "fov": cam.get("fov", self.fov), "keys": keys, "micro": micro, "fill": min(1.0, fill)}
+
+    def _label_part(self, i: int, tgt: str) -> str:
+        """The first part of the filmed machine that this shot's labels point at ('' = none)."""
+        model = self.groups[tgt][0].model
+        for lab in self.scenes[i]["plan"].get("labels", []):
+            oid, _, sub = str(lab.get("target", "")).partition(".")
+            name = lab.get("part") or sub
+            if oid == tgt and name and self.part_names(model, name):
+                return name
+        return ""
 
     def _clear_side(self, i: int, tgt: str, part: str, lo, hi, az0: float, el: float, fov: float, fill: float,
                     room: bool) -> float:
@@ -1120,7 +1150,7 @@ class World:
             a = (az + 180.0) % 360.0 - 180.0
             az = min(95.0, max(-5.0, a))
         eye, tgt = self.fit(lo, hi, az, el, sp["fov"], sp["fill"])
-        eye = tgt + (eye - tgt) * k
+        eye = tgt + (eye - tgt) * k * sp.get("kfix", 1.0)  # (kfix: the framing check's own correction)
         if mv == "zoom_into":  # dive toward the cut-open tank at the end of the shot (stops before the wall; the
             q = 0.53 * ease(max(0.0, (u - 0.62) / 0.38))  # next shot crossfades in from here)
             inside = self.anchor(sp["target"], "inside", self.scenes[i]["start"] + t)
@@ -1129,6 +1159,99 @@ class World:
             tgt = tgt2
         eye[1] = max(eye[1], 0.35)
         return eye, tgt, sp["fov"]
+
+    # ------------------------------------------------------------------ framing check (Part 15)
+    def framing_problems(self, i: int) -> list[str]:
+        """How shot i frames what its line talks about, measured on the camera path itself (no picture needed), at
+        the start, middle and end of the shot: 'behind' (not in front of the camera), 'cut_off' (outside the safe
+        area: under the captions or the app buttons), 'small' (under 30 % of the frame), 'low' (camera under the
+        floor), 'blocked' (another solid object between the camera and the subject)."""
+        from .gl import project_points  # noqa: PLC0415
+        from .logic import CONNECTORS  # noqa: PLC0415
+
+        sp = self._cams[i]
+        if sp["move"] in ("hero", "macro", "zoom_into") or self.isolated(i) in ("hero", "macro"):
+            return []  # one part alone / a dive inside: framed on purpose
+        sc = self.scenes[i]
+        W, H = self.size
+        fl = self.flight(i)
+        out = set()
+        for u in (0.15, 0.55, 0.95):
+            t = fl + (sc["dur"] - fl) * u
+            eye, tgt, fov = self._cam_path(i, t)
+            lo, hi = (sp["lo"], sp["hi"]) if sp["move"] != "follow" else self.focus_box(i, sc["start"] + t)
+            corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+            pts = project_points(eye, tgt, fov, (W, H), corners)
+            front = pts[pts[:, 2] > 0.05]
+            if eye[1] < 0.3:
+                out.add("low")
+            if len(front) < 8:
+                out.add("behind")
+                continue
+            x0, x1 = float(front[:, 0].min()), float(front[:, 0].max())
+            y0, y1 = float(front[:, 1].min()), float(front[:, 1].max())
+            if max((x1 - x0) / W, (y1 - y0) / H) < 0.3:
+                out.add("small")
+            if sp["move"] != "close_up" and (x0 < -0.03 * W or x1 > 1.03 * W or y0 < (SAFE_TOP - 0.04) * H or
+                                             y1 > (1 - SAFE_BOTTOM + 0.04) * H):
+                out.add("cut_off")
+            if u == 0.55 and self._blocked(i, eye, tgt, sc["start"] + t, CONNECTORS):
+                out.add("blocked")
+        return sorted(out)
+
+    def _blocked(self, i: int, eye, tgt, T: float, connectors=()) -> bool:
+        parents = {self.mounts[f][0].oid for f in self._focus[i] if f in getattr(self, "mounts", {})}
+        self._aim_i = i
+        for inst in self.insts:
+            if inst.oid.startswith("_env") or inst.oid in self._focus[i] or inst.asset in connectors or \
+                    inst.oid in parents or any(p.shell for p in inst.model.parts):
+                continue  # props in front and walls in the way are left out of the picture anyway
+            st = self.state(inst, T)
+            if st["vis"] > 0.5 and self._blocks(inst, st, eye, tgt):
+                return True
+        return False
+
+    def _auto_frame(self) -> list[str]:
+        """Fix every shot's framing on its own camera (Part 15): further out when the subject is cut off, closer
+        when it is small, higher when the camera dips under the floor, round to a clear side when something
+        hides it. A few small steps, each checked again; plain-word notes of what changed."""
+        notes = []
+        for i in range(len(self.scenes)):
+            sp = self._cams[i]
+            sp["kfix"] = 1.0
+            did = []
+            for _ in range(5):
+                probs = self.framing_problems(i)
+                if not probs:
+                    break
+                if "blocked" in probs:
+                    az0, best = sp["az"], None
+                    for d in (35.0, -35.0, 70.0, -70.0, 110.0):
+                        sp["az"] = az0 + d
+                        if "blocked" not in self.framing_problems(i):
+                            best = sp["az"]
+                            break
+                    sp["az"] = best if best is not None else az0
+                    if best is None:
+                        sp["el"] = min(65.0, sp["el"] + 14.0)  # no clear side: look over it
+                    did.append("moved round so nothing hides the subject")
+                    continue
+                if "behind" in probs or "cut_off" in probs:
+                    if sp["kfix"] >= 1.7:
+                        break
+                    sp["kfix"] = min(1.7, sp["kfix"] * 1.12)
+                    did.append("further out so the whole subject is in the safe area")
+                elif "small" in probs:
+                    if sp["kfix"] <= 0.62:
+                        break
+                    sp["kfix"] = max(0.62, sp["kfix"] / 1.12)
+                    did.append("closer so the subject fills the frame")
+                if "low" in probs:
+                    sp["el"] = min(65.0, sp["el"] + 8.0)
+                    did.append("higher (it was under the floor)")
+            if did:
+                notes.append(f"shot {i + 1}: camera " + ", ".join(dict.fromkeys(did)))
+        return notes
 
     def _overview(self) -> tuple[np.ndarray, np.ndarray]:
         """The whole system, all normal areas at once (for the ending)."""
@@ -1520,8 +1643,9 @@ class World:
                 op = part.opacity * inst_k * (beam_ok if part.kind == "beam" else 1.0)
                 if k in fade_k and fade_k[k] < 0.999:  # fading out (left out / see-through here) or back in
                     op = min(op, fade_k[k])
-                if ghost:  # the rest of the machine: a faint ghost, so the hero part is clearly IN its machine
-                    draws.append(Draw(inst.keys[k], m, tuple(0.35 + 0.5 * c for c in color), 0.0, 0.3, None,
+                if ghost:  # the rest of the machine: a faint ghost, so the hero part is clearly IN its machine;
+                    # cut by the hero's own plane: nothing of it stands between the lens and the part (no white haze)
+                    draws.append(Draw(inst.keys[k], m, tuple(0.35 + 0.5 * c for c in color), 0.0, 0.3, hero_clip,
                                       inner, 0.8, shadow=False, shine=0.0))
                     continue
                 if hero is not None and inst.oid == hero[0] and hero_clip is not None and op > 0.6 and \
@@ -1588,13 +1712,43 @@ class World:
                    grid_center=(c[0], c[2]), fade=fade, sun=tuple(float(x) for x in sun),
                    bloom=0.9 if look_name == "macro_dark" else 0.6, lights=self._lights(c, T), style=style,
                    dof=dof, focus_dist=focus_d, time=float(T), dyn=dyn, night=float(style.get("night", 0.0)))
-        if self.city is not None and not iso and style.get("city", True):
+        if self.city is not None and not iso and self._city_shot(i, ending, t):
             self.city.add_draws(fr, i, T, self)
+            if fr.night > 0.3:  # street lamps light the street at night
+                fr.lights = sorted(fr.lights + self.city.lights(c, T),
+                                   key=lambda li: float(np.linalg.norm(np.asarray(li[0]) - c)))[:4]
+                if not ending:  # + a soft warm work light on what we film: the subject never sinks into the blue
+                    fr.lights = [self._night_key(eye, c, lo_hi=self._cams[i])] + fr.lights[:3]
         if cam is None and not ending and i > 0 and self.hard_change(i) and t < XFADE and _cross:
             # into / out of the micro world (or after a dive into a tank): a short crossfade from the last moment of
             # the previous shot, never a dip to a colour (that was a white flash on the light looks)
             fr.cross = (self.frame(sc["start"] - 1e-3, label_tex, _cross=False), 1.0 - smoother(t / XFADE))
         return fr
+
+    @staticmethod
+    def _night_key(eye, c, lo_hi: dict) -> tuple:
+        """A warm point light above the subject, on the camera's side (like a work lamp): at night the filmed thing
+        reads clearly against the dark blue city. Its reach follows the camera distance and the subject's size."""
+        c = np.asarray(c, np.float64)
+        to_cam = np.asarray(eye, np.float64) - c
+        dist = max(float(np.linalg.norm(to_cam)), 0.3)
+        size = float(np.max(np.asarray(lo_hi["hi"]) - np.asarray(lo_hi["lo"])))
+        up = min(0.3 * dist, 0.2 * dist + 0.25 * size)
+        pos = c + to_cam * 0.22 + np.array([0.0, up, 0.0])  # near the subject: walls by the lens stay dark
+        reach = 1.05 * float(np.linalg.norm(pos - c)) + 0.45 * dist + 0.3 * size
+        return tuple(float(x) for x in pos), (0.34, 0.27, 0.19), float(max(2.5, reach))
+
+    def _city_shot(self, i: int, ending: bool, t: float) -> bool:
+        """The city is drawn in shots of its area (and while flying out of one), and in the ending overview."""
+        aid = self.city.aid
+
+        def in_city(j):
+            tgt = self._target(j)
+            return bool(self.groups.get(tgt)) and self.groups[tgt][0].area == aid
+
+        if ending:
+            return in_city(0) or in_city(len(self.scenes) - 1)
+        return in_city(i) or (i > 0 and in_city(i - 1) and t < self.flight(i) + 0.05)
 
     def hard_change(self, i: int) -> bool:
         """Shot i can't be flown into: it starts in another world (micro ↔ normal) or after a dive into a tank."""
@@ -1603,11 +1757,35 @@ class World:
         prev = self._cams[i - 1]
         return prev["move"] == "zoom_into" or prev["micro"] != self._cams[i]["micro"]
 
+    def _holders(self) -> set:
+        """Set pieces that hold something up: the counter, desk or table top under an object placed on it, the
+        ceiling panel above one hung from it. A shot or the ending overview may leave walls and props out, never
+        these (or the object would float)."""
+        if "_holders_c" not in self.__dict__:
+            from .decor import inst_box  # noqa: PLC0415
+
+            out = set()
+            held = [x for x in self.insts if getattr(x, "support", "")]
+            env = [x for x in self.insts if x.oid in self.env_ids]
+            for obj in held:
+                lo, hi = inst_box(obj)
+                for e in env:
+                    elo, ehi = inst_box(e)
+                    if ehi[0] < lo[0] or elo[0] > hi[0] or ehi[2] < lo[2] or elo[2] > hi[2]:
+                        continue  # not under / over it
+                    if (obj.support != "ceiling" and abs(float(ehi[1] - lo[1])) < 0.12) or \
+                            (obj.support == "ceiling" and abs(float(elo[1] - hi[1])) < 0.12):
+                        out.add(e.oid)
+            self._holders_c = out
+        return self._holders_c
+
     def _vis_of(self, i: int, inst: Inst, st: dict, eye, tgt, fov: float, flying: bool = False) -> tuple:
         """(leave the whole object out?, parts left out, parts made see-through) for camera (eye, tgt) in shot i.
         flying: the camera is on its way into shot i; then even the filmed machine's own casing that comes right up
         to the lens fades out (the flight may pass through a wall of the building around it)."""
         focus_id = self._cams[i]["target"]
+        if inst.oid in self._holders():
+            return False, set(), set()  # the counter under a microwave stays: nothing ever floats in the air
         if inst.oid in self.env_ids and self._in_front_of_subject(inst, st, eye, tgt, fov, i):
             return True, set(), set()  # a prop drawn over the subject: leave it out (clean composition)
         hidden_parts = set()

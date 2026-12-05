@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 
 from . import assets, motion as motion_mod
-from .mesh import round_seg
+from .mesh import CONTAINER_WORDS as M_CONTAINER_WORDS, round_seg
 
 DISC_WORDS = re.compile(r"(^|_)(fan|blades?|propeller|prop|rotor|turbine|compressor|impeller|stage\d*|gear|wheel|"
                         r"pulley|sprocket|flywheel|disc|disk|cog|platter|turntable|sheave|drum)(_|\d|$)")
@@ -307,8 +307,7 @@ def loose_parts(model, tags) -> list[str]:
     return [f"{g} touches nothing (add the bracket, mast or strut that holds it)" for g in sense.floating_parts(model)]
 
 
-CONTAINER_WORDS = re.compile(r"(^|_)(bucket|pail|tub|bathtub|bowl|cup|mug|basin|vat|trough|wheelbarrow|planter|"
-                             r"shot_glass|beaker|vase)(_|\d|$)")
+CONTAINER_WORDS = M_CONTAINER_WORDS  # (mesh.py: shared with the stand-in rule in imported.py)
 
 
 def _top_hit(geo, x: float, z: float) -> float | None:
@@ -475,6 +474,8 @@ def real_size(name: str) -> float | None:
     if name in _sizes():
         return float(_sizes()[name])
     info = assets.REGISTRY.get(name)
+    if info is not None and getattr(info.fn, "real_m", None):  # a model from a downloaded pack (manifest.json)
+        return float(info.fn.real_m)
     bp = getattr(info.fn, "recipe", {}).get("blueprint") if info else None
     if isinstance(bp, dict) and isinstance(bp.get("size_m"), (list, tuple)) and bp["size_m"]:
         try:

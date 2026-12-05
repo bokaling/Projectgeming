@@ -175,6 +175,19 @@ No big AI models are downloaded at all: the voice model is ~350 MB once, kept on
 
 ---
 
+## 🏙️ Places and free 3D models
+
+- Every machine stands in a place that fits it: a kitchen, bathroom, laundry room, garage, hangar, factory, office…
+  StoryForge picks it from your words. Say **"in a big city"** and you get a whole city district around it (roads,
+  traffic, people, skyline). Add **"at night"** or **"at sunset"** and the city lights up.
+- Free ready-made 3D models (furniture, street things, cars, space base parts) come from **CC0** packs (public
+  domain, fine for monetized videos). StoryForge downloads the ones it needs to your Drive by itself (once). For the
+  bigger packs, run this in a Colab cell: `!cd /content/storyforge-app && python tools/fetch_assets.py` (see
+  `LICENSES.md`). Packs with any other license are refused and deleted. Without them everything still works:
+  StoryForge builds its own objects.
+
+---
+
 ## 🔑 Optional free keys (much better plans and scripts)
 
 Everything works **without keys**. With a free key, the AI parts are much better. In Colab click
