@@ -1,4 +1,5 @@
 """Setup prints the real error when the Kokoro voice can't be installed."""
+
 from storyforge import install
 
 

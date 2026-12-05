@@ -1,4 +1,5 @@
 """PART C: the live progress panel, step checklist, clean log, toasts and badges."""
+
 import time
 
 from storyforge.messages import Reporter

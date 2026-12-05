@@ -91,14 +91,20 @@ Rules:
 - Scene 1 shows the opening question directly (close_up or push_in on what it asks about, and it HAPPENS). Never start
   wide. The last scene shows the whole machine working.
 - Exactly one plan scene per script scene, same order. Don't invent facts in labels: only words from the narration.
-Reply with JSON only.""".replace("PRESETS", ", ".join(presets.PRESETS)).replace("SETTINGS", ", ".join(settings_mod.SETTINGS))
+Reply with JSON only.""".replace("PRESETS", ", ".join(presets.PRESETS)).replace(
+    "SETTINGS", ", ".join(settings_mod.SETTINGS)
+)
 
 
 def _scene_texts(script: dict) -> list[str]:
     from .. import paste  # noqa: PLC0415
 
-    return [" ".join(paste.PAUSE.sub(" ", " ".join(ln["text"] for ln in sc.get("lines", [])) or sc.get("narration", "")
-                                     ).split()) for sc in script["scenes"]]
+    return [
+        " ".join(
+            paste.PAUSE.sub(" ", " ".join(ln["text"] for ln in sc.get("lines", [])) or sc.get("narration", "")).split()
+        )
+        for sc in script["scenes"]
+    ]
 
 
 def _fingerprint(texts: list[str]) -> str:
@@ -129,18 +135,35 @@ def visual_ideas(script: dict, length: str, rep=None) -> list[dict] | None:
     out: list[dict] = []
     for a in range(0, len(texts), 30):
         b = min(len(texts), a + 30)
-        payload = {"title": script.get("title", ""), "format": "YouTube Short 9:16" if length == "short" else "16:9",
-                   "lines": [{"n": i + 1, "text": texts[i], "writer_hint": script["scenes"][i].get("visual", "")}
-                             for i in range(a, b)],
-                   "reply_format": {"machine": "…", "shots": [f"exactly {b - a}, n = {a + 1}..{b}"]}}
+        payload = {
+            "title": script.get("title", ""),
+            "format": "YouTube Short 9:16" if length == "short" else "16:9",
+            "lines": [
+                {"n": i + 1, "text": texts[i], "writer_hint": script["scenes"][i].get("visual", "")}
+                for i in range(a, b)
+            ],
+            "reply_format": {"machine": "…", "shots": [f"exactly {b - a}, n = {a + 1}..{b}"]},
+        }
 
         def validate(obj, n=b - a):
-            if not isinstance(obj, dict) or not isinstance(obj.get("shots"), list) or len(obj["shots"]) < max(1, n // 2):
+            if (
+                not isinstance(obj, dict)
+                or not isinstance(obj.get("shots"), list)
+                or len(obj["shots"]) < max(1, n // 2)
+            ):
                 raise ValueError(f"need {n} shots with what we see")
 
         try:
-            _, obj = llm.generate_json(VISUAL_SYSTEM, json.dumps(payload, ensure_ascii=False), validate=validate,
-                                       rep=rep, task="visual ideas", temperature=0.5, max_tokens=6000, strong=True)
+            _, obj = llm.generate_json(
+                VISUAL_SYSTEM,
+                json.dumps(payload, ensure_ascii=False),
+                validate=validate,
+                rep=rep,
+                task="visual ideas",
+                temperature=0.5,
+                max_tokens=6000,
+                strong=True,
+            )
         except Exception as exc:  # noqa: BLE001
             from ..messages import StopRequested  # noqa: PLC0415
 
@@ -155,16 +178,22 @@ def visual_ideas(script: dict, length: str, rep=None) -> list[dict] | None:
                 continue
         for i in range(a, b):
             sh = got.get(i) or {}
-            out.append({k: str(sh.get(k) or "")[:200] for k in ("see", "subject", "part", "number_visual", "setting",
-                                                                "shot")}
-                       | {"objects": [str(x)[:40] for x in (sh.get("objects") or [])][:6] if isinstance(
-                           sh.get("objects"), list) else [], "inside": bool(sh.get("inside")),
-                          "machine": str(obj.get("machine") or "")[:60]})
+            out.append(
+                {k: str(sh.get(k) or "")[:200] for k in ("see", "subject", "part", "number_visual", "setting", "shot")}
+                | {
+                    "objects": [str(x)[:40] for x in (sh.get("objects") or [])][:6]
+                    if isinstance(sh.get("objects"), list)
+                    else [],
+                    "inside": bool(sh.get("inside")),
+                    "machine": str(obj.get("machine") or "")[:60],
+                }
+            )
     return out
 
 
-def ai_plan(script: dict, length: str, rep=None, ideas: list | None = None, feedback: dict | None = None
-            ) -> tuple[str, dict]:
+def ai_plan(
+    script: dict, length: str, rep=None, ideas: list | None = None, feedback: dict | None = None
+) -> tuple[str, dict]:
     """Shorts: one request. Long videos: one request per CHUNK shots, every request sees the world so far."""
     texts = _scene_texts(script)
     if len(texts) <= CHUNK + 2:
@@ -195,19 +224,38 @@ def ai_plan(script: dict, length: str, rep=None, ideas: list | None = None, feed
     return " + ".join(names) + f" ({len(starts)} parts)", merged
 
 
-def _ai_request(script: dict, texts: list[str], a: int, b: int, world: dict | None, length: str, rep,
-                ideas: list | None = None, feedback: dict | None = None) -> tuple[str, dict]:
+def _ai_request(
+    script: dict,
+    texts: list[str],
+    a: int,
+    b: int,
+    world: dict | None,
+    length: str,
+    rep,
+    ideas: list | None = None,
+    feedback: dict | None = None,
+) -> tuple[str, dict]:
     n = b - a
     payload = {
         "title": script.get("title", ""),
-        "format": "YouTube Short, vertical 9:16 (keep the action narrow and tall)" if length == "short"
+        "format": "YouTube Short, vertical 9:16 (keep the action narrow and tall)"
+        if length == "short"
         else "long YouTube video, horizontal 16:9",
         "style": script.get("style", ""),
-        "scenes": [{"n": i + 1, "text": texts[i], "picture": script["scenes"][i].get("visual", ""),
-                    **({"visual_idea": {k: v for k, v in ideas[i].items() if v not in ("", [], False)}}
-                       if ideas and i < len(ideas) else {}),
-                    **({"chapter": script["scenes"][i]["chapter"]} if script["scenes"][i].get("chapter") else {})}
-                   for i in range(a, b)],
+        "scenes": [
+            {
+                "n": i + 1,
+                "text": texts[i],
+                "picture": script["scenes"][i].get("visual", ""),
+                **(
+                    {"visual_idea": {k: v for k, v in ideas[i].items() if v not in ("", [], False)}}
+                    if ideas and i < len(ideas)
+                    else {}
+                ),
+                **({"chapter": script["scenes"][i]["chapter"]} if script["scenes"][i].get("chapter") else {}),
+            }
+            for i in range(a, b)
+        ],
         "asset_catalog": assets.catalog(),
         "settings": settings_mod.SETTINGS,
         "schema": P.schema_text(),
@@ -221,17 +269,32 @@ def _ai_request(script: dict, texts: list[str], a: int, b: int, world: dict | No
     if world is not None:  # a later part of a long video
         payload["world_so_far"] = {
             "areas": [x["id"] + (" (micro)" if x.get("micro") else "") for x in world["areas"]],
-            "objects": [f"{o['id']}: {o['asset']} in {o.get('area', '')}" + (" ×" + str(o["count"]) if o.get("count", 1) > 1
-                                                                              else "") for o in world["objects"]],
-            "last_shots": [{"n": a - k, "text": texts[a - k - 1][:160],
-                            "camera": (world["scenes"][a - k - 1].get("camera") or {}) if a - k - 1 < len(world["scenes"])
-                            else {}} for k in range(min(2, a), 0, -1)],
+            "objects": [
+                f"{o['id']}: {o['asset']} in {o.get('area', '')}"
+                + (" ×" + str(o["count"]) if o.get("count", 1) > 1 else "")
+                for o in world["objects"]
+            ],
+            "last_shots": [
+                {
+                    "n": a - k,
+                    "text": texts[a - k - 1][:160],
+                    "camera": (world["scenes"][a - k - 1].get("camera") or {})
+                    if a - k - 1 < len(world["scenes"])
+                    else {},
+                }
+                for k in range(min(2, a), 0, -1)
+            ],
         }
-        payload["this_part"] = (f"Plan ONLY scenes {a + 1} to {b} ({n} scenes). REUSE objects from world_so_far by id "
-                                f"(don't repeat them). In 'areas' and 'objects' list ONLY NEW ones; new areas come after the "
-                                f"existing ones. Reply with exactly {n} scenes.")
-        payload["reply_format"] = {"areas": ["only new areas"], "objects": ["only new objects"],
-                                   "scenes": [f"exactly {n}, for scenes {a + 1}..{b}"]}
+        payload["this_part"] = (
+            f"Plan ONLY scenes {a + 1} to {b} ({n} scenes). REUSE objects from world_so_far by id "
+            f"(don't repeat them). In 'areas' and 'objects' list ONLY NEW ones; new areas come after the "
+            f"existing ones. Reply with exactly {n} scenes."
+        )
+        payload["reply_format"] = {
+            "areas": ["only new areas"],
+            "objects": ["only new objects"],
+            "scenes": [f"exactly {n}, for scenes {a + 1}..{b}"],
+        }
 
     def validate(obj):
         if not isinstance(obj, dict) or not isinstance(obj.get("scenes"), list):
@@ -243,8 +306,16 @@ def _ai_request(script: dict, texts: list[str], a: int, b: int, world: dict | No
         if len(obj["scenes"]) < max(1, n // 2):
             raise ValueError(f"need {n} scenes (one per script scene), got {len(obj['scenes'])}")
 
-    return llm.generate_json(PLAN_SYSTEM, json.dumps(payload, ensure_ascii=False), validate=validate, rep=rep,
-                             task="scene plan", temperature=0.6, max_tokens=12000, strong=True)
+    return llm.generate_json(
+        PLAN_SYSTEM,
+        json.dumps(payload, ensure_ascii=False),
+        validate=validate,
+        rep=rep,
+        task="scene plan",
+        temperature=0.6,
+        max_tokens=12000,
+        strong=True,
+    )
 
 
 def _prefixed(part: dict, pre: str) -> dict:
@@ -252,8 +323,9 @@ def _prefixed(part: dict, pre: str) -> dict:
     amap = {x["id"]: pre + x["id"] for x in part.get("areas", [])}
     omap = {o["id"]: pre + o["id"] for o in part.get("objects", [])}
     part["areas"] = [{**x, "id": amap[x["id"]]} for x in part.get("areas", [])]
-    part["objects"] = [{**o, "id": omap[o["id"]], "area": amap.get(o.get("area"), o.get("area"))}
-                       for o in part.get("objects", [])]
+    part["objects"] = [
+        {**o, "id": omap[o["id"]], "area": amap.get(o.get("area"), o.get("area"))} for o in part.get("objects", [])
+    ]
     _rename_refs(part.get("scenes", []), omap)
     return part
 
@@ -307,8 +379,9 @@ def merge_part(world: dict, part: dict, n: int) -> None:
     _rename_refs(scenes, omap)
     last = (world["scenes"][-1].get("camera") or {}).get("target") if world["scenes"] else None
     while len(scenes) < n:  # the AI forgot a shot: keep looking at the last thing
-        scenes.append({"camera": {"move": "orbit", "target": (scenes[-1].get("camera") or {}).get("target")
-                                  if scenes else last}})
+        scenes.append(
+            {"camera": {"move": "orbit", "target": (scenes[-1].get("camera") or {}).get("target") if scenes else last}}
+        )
     world["scenes"] += scenes
 
 
@@ -335,10 +408,13 @@ def make_plan(script: dict, length: str = "short", rep=None) -> tuple[dict, str,
             if isinstance(exc, StopRequested):
                 raise
             if rep is not None:
-                rep.warn("Gemini is busy, so I made the plan with the built-in planner (machines from the library). "
-                         "For AI shots, press 🧭 Plan again in a few minutes." if llm.all_busy(exc) else
-                         "No AI planner answered, so I made a plan from the words of your script "
-                         "(add a free GEMINI_API_KEY for much better scenes).")
+                rep.warn(
+                    "Gemini is busy, so I made the plan with the built-in planner (machines from the library). "
+                    "For AI shots, press 🧭 Plan again in a few minutes."
+                    if llm.all_busy(exc)
+                    else "No AI planner answered, so I made a plan from the words of your script "
+                    "(add a free GEMINI_API_KEY for much better scenes)."
+                )
             made = builder.compose(str(script.get("title") or ""), " ".join(texts[:3]), rep)  # a new machine: kit
             raw, provider = offline_plan(script), "Built-in planner (no AI)" + (f" + kit {made}" if made else "")
     if ideas:
@@ -360,8 +436,10 @@ def _second_try(script: dict, length: str, rep, ideas: list, raw: dict, texts: l
     if not bad:
         return raw
     if rep is not None:
-        rep.info(f"🔁 {len(bad)} shot(s) didn't show their line ({', '.join(str(k + 1) for k in sorted(bad))}): "
-                 "asking the AI to fix them")
+        rep.info(
+            f"🔁 {len(bad)} shot(s) didn't show their line ({', '.join(str(k + 1) for k in sorted(bad))}): "
+            "asking the AI to fix them"
+        )
     feedback = {f"shot {k + 1}": why for k, why in sorted(bad.items())}
     feedback["_plan"] = raw
     try:
@@ -385,8 +463,27 @@ def _second_try(script: dict, length: str, rep, ideas: list, raw: dict, texts: l
 MOVES = ["orbit", "push_in", "close_up", "orbit", "pull_out", "low_angle", "static", "push_in"]  # calm, eased moves
 PART_MOVES = ["close_up", "orbit", "push_in", "orbit", "low_angle", "push_in"]
 DRAMA = ("spark", "flame", "fire", "explod", "burn", "snap", "break", "bang", "boom", "lightning", "volts")
-GROUPS = {"house", "tree", "person", "bacteria", "methane", "manure", "car", "coin", "molecule", "blood_cell", "virus",
-          "cell", "solar_panel", "wind_turbine", "barrel", "rock", "cloud", "skyscraper", "atom"}
+GROUPS = {
+    "house",
+    "tree",
+    "person",
+    "bacteria",
+    "methane",
+    "manure",
+    "car",
+    "coin",
+    "molecule",
+    "blood_cell",
+    "virus",
+    "cell",
+    "solar_panel",
+    "wind_turbine",
+    "barrel",
+    "rock",
+    "cloud",
+    "skyscraper",
+    "atom",
+}
 
 
 VERBISH = {"lift", "scale", "display", "float", "sink", "drill", "tap", "run", "drive", "fan", "light"}  # usually
@@ -403,14 +500,23 @@ def find_assets(text: str) -> list[str]:
     while k < len(words):
         step = 1
         for n in (3, 2, 1):  # the longest name wins: "car engine" is the engine, not also a car
-            phrase = "_".join(words[k:k + n])
-            hit = next((c for c in (phrase, phrase.rstrip("s"), phrase[:-2] if phrase.endswith("es") else "")
-                        if c and c in names), None)
+            phrase = "_".join(words[k : k + n])
+            hit = next(
+                (
+                    c
+                    for c in (phrase, phrase.rstrip("s"), phrase[:-2] if phrase.endswith("es") else "")
+                    if c and c in names
+                ),
+                None,
+            )
             if hit:
                 name = assets.ALIASES.get(hit, hit)
                 tags = set(assets.REGISTRY[name].tags) if name in assets.REGISTRY else set()
-                if name not in found and name not in ("ground", "platform", "crate") and not tags & {
-                        "helper", "terrain", "set"}:
+                if (
+                    name not in found
+                    and name not in ("ground", "platform", "crate")
+                    and not tags & {"helper", "terrain", "set"}
+                ):
                     found.append(name)
                 step = n
                 break
@@ -426,11 +532,15 @@ def _strip_part_words(text: str, machines: list) -> str:
         names = list(assets.focus_points(m)) + [re.sub(r"\d+$", "", p.name) for p in model.parts]
         for f in names:
             words |= {w for w in f.split("_") if len(w) > 2}
-        words |= {"tube", "pipe", "coil", "wire", "cable"} if any("pipe" in n or "capillary" in n or "coil" in n
-                                                                  for n in names) else set()
+        words |= (
+            {"tube", "pipe", "coil", "wire", "cable"}
+            if any("pipe" in n or "capillary" in n or "coil" in n for n in names)
+            else set()
+        )
     words -= {"power", "light", "oil", "wall", "side", "top", "base", "floor"}
-    return " ".join(w for w in re.split(r"(\W+)", text or "") if w.lower().rstrip("s") not in words and
-                    w.lower() not in words)
+    return " ".join(
+        w for w in re.split(r"(\W+)", text or "") if w.lower().rstrip("s") not in words and w.lower() not in words
+    )
 
 
 def offline_plan(script: dict) -> dict:
@@ -439,12 +549,25 @@ def offline_plan(script: dict) -> dict:
     by_asset: dict[str, str] = {}
     shot_kinds: dict = {}  # how many hero / macro shots so far
     last = None
-    title_m = [a for a in find_assets(str(script.get("title") or "")) if {"machine", "cutaway"} &
-               set(assets.REGISTRY[a].tags) and not a.startswith("kit_")][:1]
+    title_m = [
+        a
+        for a in find_assets(str(script.get("title") or ""))
+        if {"machine", "cutaway"} & set(assets.REGISTRY[a].tags) and not a.startswith("kit_")
+    ][:1]
     if title_m:  # "How a washing machine works": the machine is there from the start ("the drum" = its drum)
         areas.append({"id": "area1"})
-        objects.append({"id": f"{title_m[0]}1", "asset": title_m[0], "area": "area1", "pos": [0.0, 0], "count": 1,
-                        "layout": "row", "y": 0, "params": {}})
+        objects.append(
+            {
+                "id": f"{title_m[0]}1",
+                "asset": title_m[0],
+                "area": "area1",
+                "pos": [0.0, 0],
+                "count": 1,
+                "layout": "row",
+                "y": 0,
+                "params": {},
+            }
+        )
         by_asset[title_m[0]] = f"{title_m[0]}1"
         last = f"{title_m[0]}1"
     for i, (sc, text) in enumerate(zip(script["scenes"], texts)):
@@ -466,9 +589,18 @@ def offline_plan(script: dict) -> dict:
                 oid = f"{a}{len(objects) + 1}"
                 info = assets.REGISTRY[a]
                 group = a in GROUPS or "animal" in info.tags
-                objects.append({"id": oid, "asset": a, "area": area, "pos": [(k - (len(new) - 1) / 2) * 7.0, 0],
-                                "count": 4 if group else 1, "layout": "scatter" if micro else "row",
-                                "y": 1.0 if micro else 0, "params": {}})
+                objects.append(
+                    {
+                        "id": oid,
+                        "asset": a,
+                        "area": area,
+                        "pos": [(k - (len(new) - 1) / 2) * 7.0, 0],
+                        "count": 4 if group else 1,
+                        "layout": "scatter" if micro else "row",
+                        "y": 1.0 if micro else 0,
+                        "params": {},
+                    }
+                )
                 by_asset[a] = oid
         ids = [by_asset[a] for a in found] or ([last] if last else [objects[0]["id"]])
         target = ids[0]
@@ -517,16 +649,19 @@ def offline_plan(script: dict) -> dict:
                 cam["move"] = "macro"
                 shot_kinds["macro"] = 1
                 actions.append({"do": "glow", "target": cam["target"], "at": _first_word(text)})
-            elif i > 0 and shot_kinds.get("hero", 0) < 3 and part not in shot_kinds.get("hero_parts", []) and \
-                    shot_kinds.get("since", 9) >= 2:  # a key part alone, big, cut in half
+            elif (
+                i > 0
+                and shot_kinds.get("hero", 0) < 3
+                and part not in shot_kinds.get("hero_parts", [])
+                and shot_kinds.get("since", 9) >= 2
+            ):  # a key part alone, big, cut in half
                 cam["move"] = "hero"
                 shot_kinds["hero"] = shot_kinds.get("hero", 0) + 1
                 shot_kinds.setdefault("hero_parts", []).append(part)
                 shot_kinds["since"] = 0
             shot_kinds["since"] = shot_kinds.get("since", 9) + 1
         labels = [{"target": target, "text": label, "kind": "part", "at": 0.2}]
-        scenes.append({"camera": cam,
-                       "actions": actions[:3], "labels": labels, "keywords": _keywords(text)})
+        scenes.append({"camera": cam, "actions": actions[:3], "labels": labels, "keywords": _keywords(text)})
     return {"title": script.get("title", ""), "areas": areas, "objects": objects, "scenes": scenes}
 
 
@@ -534,7 +669,7 @@ def _drives(model) -> set:
     """How a machine is worked: run (spin), lift (elevator) or open (doors, flappers)."""
     out = set()
     for p in model.parts:
-        for m in (p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []):
+        for m in p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []:
             t = m.get("type")
             if t in ("lift", "stretch") or m.get("drive") == "lift":
                 out.add("lift")
@@ -573,4 +708,3 @@ def _keywords(text: str) -> list[dict]:
     if bad and len(out) < 2:
         out.append({"text": bad[0], "kind": "problem", "at": bad[0]})
     return out
-

@@ -31,7 +31,9 @@ def test_ass_has_one_event_per_word_and_farsi_rules():
     assert len(events) == len(w)
     assert all(captions.RLE in e and captions.PDF in e for e in events)
     en = captions.build_ass(words_for("Run now"), (1920, 1080), "16x9", "en")
-    assert "RUN" in en and en.splitlines()[[i for i, ln in enumerate(en.splitlines()) if ln.startswith("Style:")][0]].endswith(",1")
+    assert "RUN" in en and en.splitlines()[
+        [i for i, ln in enumerate(en.splitlines()) if ln.startswith("Style:")][0]
+    ].endswith(",1")
 
 
 def test_karaoke_and_plain_styles():
@@ -51,8 +53,9 @@ def _yellow_position(png):
     return (np.where(yellow.any(0))[0].mean() - xs.min()) / (xs.max() - xs.min())
 
 
-@pytest.mark.parametrize("lang,text,expect_right", [("fa", "در سال ۱۴۰۵، میرا لا به", True),
-                                                     ("en", "In the year twenty, Mira ran", False)])
+@pytest.mark.parametrize(
+    "lang,text,expect_right", [("fa", "در سال ۱۴۰۵، میرا لا به", True), ("en", "In the year twenty, Mira ran", False)]
+)
 def test_burned_highlight_is_on_the_correct_side(tmp_path, lang, text, expect_right):
     """Regression: the 2nd word must be highlighted near the RIGHT edge in Farsi, LEFT in English."""
     w = words_for(text, 3.0)
@@ -60,7 +63,25 @@ def test_burned_highlight_is_on_the_correct_side(tmp_path, lang, text, expect_ri
     captions.write_ass(ass, w, (960, 540), "16x9", lang, total=3.0)
     t = (w[1]["s"] + w[1]["e"]) / 2
     png = tmp_path / "f.png"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0x203040:s=960x540:d=3",
-                    "-vf", captions.ass_filter(ass), "-ss", f"{t:.2f}", "-frames:v", "1", str(png)], check=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=0x203040:s=960x540:d=3",
+            "-vf",
+            captions.ass_filter(ass),
+            "-ss",
+            f"{t:.2f}",
+            "-frames:v",
+            "1",
+            str(png),
+        ],
+        check=True,
+    )
     pos = _yellow_position(png)
     assert (pos > 0.6) if expect_right else (pos < 0.4), pos

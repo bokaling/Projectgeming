@@ -32,14 +32,27 @@ import math
 import numpy as np
 
 from .gl import hex_rgb
-
 from .mesh import rot_matrix
 
 AXES = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}
 STROKE_COLORS = [(1.0, 0.55, 0.16), (0.55, 0.55, 0.58), (0.31, 0.7, 1.0), (0.5, 0.86, 1.0)]  # bang, out, in, squeeze
 STROKE_GLOW = [0.9, 0.05, 0.2, 0.28]  # the bang glows, gently
-TYPES = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "open", "lift", "stretch", "level", "flicker",
-         "squash", "pump"}
+TYPES = {
+    "spin",
+    "slide",
+    "rod",
+    "valve",
+    "swing",
+    "pulse",
+    "chamber",
+    "open",
+    "lift",
+    "stretch",
+    "level",
+    "flicker",
+    "squash",
+    "pump",
+}
 
 
 def _axis(m: dict) -> np.ndarray:
@@ -74,9 +87,17 @@ def check(m) -> dict | None:
     out = {"type": str(m["type"])}
     if m.get("axis") in AXES:
         out["axis"] = m["axis"]
-    for k, lo, hi in (("amp", -60.0, 60.0), ("phase", -720.0, 720.0), ("speed", 0.0, 8.0), ("len", 0.001, 60.0),
-                      ("r", 0.0, 30.0), ("deg", -360.0, 360.0), ("ratio", -40.0, 40.0), ("cycle", -720.0, 720.0),
-                      ("top", -60.0, 120.0)):
+    for k, lo, hi in (
+        ("amp", -60.0, 60.0),
+        ("phase", -720.0, 720.0),
+        ("speed", 0.0, 8.0),
+        ("len", 0.001, 60.0),
+        ("r", 0.0, 30.0),
+        ("deg", -360.0, 360.0),
+        ("ratio", -40.0, 40.0),
+        ("cycle", -720.0, 720.0),
+        ("top", -60.0, 120.0),
+    ):
         if isinstance(m.get(k), (int, float)) and not isinstance(m.get(k), bool):
             v = float(m[k])
             if v == v:
@@ -179,7 +200,9 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
         stroke = int(c // 90) % 4
         prev = (stroke - 1) % 4
         w = (c % 90.0) / 90.0
-        w = 1.0 if w >= 0.3 else (w / 0.3) * (w / 0.3) * (3 - 2 * (w / 0.3))  # colour and glow blend into the next stroke
+        w = (
+            1.0 if w >= 0.3 else (w / 0.3) * (w / 0.3) * (3 - 2 * (w / 0.3))
+        )  # colour and glow blend into the next stroke
         col = tuple(a0 + (b0 - a0) * w for a0, b0 in zip(STROKE_COLORS[prev], STROKE_COLORS[stroke]))
         return sm, STROKE_GLOW[prev] + (STROKE_GLOW[stroke] - STROKE_GLOW[prev]) * w, col
     if kind == "open":

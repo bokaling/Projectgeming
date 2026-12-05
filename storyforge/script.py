@@ -53,8 +53,15 @@ Long videos: [CHAPTER] name lines between parts.
 Reply with JSON only: {"script": "the full script text with \\n between lines"}"""
 
 
-def write_from_topic(topic: str, length: str = "short", language: str = "en", note: str = "", rep=None,
-                     video_format: str = "auto", seconds: int | float = 0) -> tuple[str, str]:
+def write_from_topic(
+    topic: str,
+    length: str = "short",
+    language: str = "en",
+    note: str = "",
+    rep=None,
+    video_format: str = "auto",
+    seconds: int | float = 0,
+) -> tuple[str, str]:
     """Topic → script text in our format. Returns (text, provider).
 
     The script must hit the target length (about 150 words a minute): a short reply is sent back once with the
@@ -69,14 +76,18 @@ def write_from_topic(topic: str, length: str = "short", language: str = "en", no
     words = paste.target_words(length, seconds, fkey)
     secs = paste.target_seconds(length, seconds, fkey)
     shots = max(5, round(words / paste.WORDS_PER_SCENE.get(length, 15)))
-    payload = {"topic": topic, "target_words": words,
-               "word_rule": f"The NARRATOR lines together must have {int(words * 0.95)}-{int(words * 1.1)} words "
-                            f"(about {secs} seconds at 150 words a minute). Count them before you answer.",
-               "shots": f"{max(4, shots - 2)}-{shots + 2}",
-               "language": "Persian (Farsi)" if language == "fa" else "English",
-               "length": f"about {secs} seconds" if secs < 240 else
-                         f"about {round(secs / 60)} minutes, a mini cliffhanger every 2 minutes, [CHAPTER] lines between parts",
-               "creator_note": note}
+    payload = {
+        "topic": topic,
+        "target_words": words,
+        "word_rule": f"The NARRATOR lines together must have {int(words * 0.95)}-{int(words * 1.1)} words "
+        f"(about {secs} seconds at 150 words a minute). Count them before you answer.",
+        "shots": f"{max(4, shots - 2)}-{shots + 2}",
+        "language": "Persian (Farsi)" if language == "fa" else "English",
+        "length": f"about {secs} seconds"
+        if secs < 240
+        else f"about {round(secs / 60)} minutes, a mini cliffhanger every 2 minutes, [CHAPTER] lines between parts",
+        "creator_note": note,
+    }
     payload["format"] = {"name": formats.get(fkey)["label"], "rules": formats.get(fkey)["rules"]}
     best = {"n": 0, "text": ""}
 
@@ -90,9 +101,11 @@ def write_from_topic(topic: str, length: str = "short", language: str = "en", no
         if said > best["n"]:
             best.update(n=said, text=text)
         if said < words * 0.85:
-            raise ValueError(f"the NARRATOR lines have only {said} words, but this {secs} s video needs about {words} "
-                             f"words. Keep every line and add {words - said} more words: more real steps, a "
-                             "comparison, a 'why'")
+            raise ValueError(
+                f"the NARRATOR lines have only {said} words, but this {secs} s video needs about {words} "
+                f"words. Keep every line and add {words - said} more words: more real steps, a "
+                "comparison, a 'why'"
+            )
         if said > words * 1.35:
             raise ValueError(f"the NARRATOR lines have {said} words, too long: it needs about {words} words")
 
@@ -103,16 +116,26 @@ def write_from_topic(topic: str, length: str = "short", language: str = "en", no
         return text
 
     try:
-        provider, obj = llm.generate_json(SCRIPT_SYSTEM, json.dumps(payload, ensure_ascii=False), validate=validate,
-                                          rep=rep, task="script", temperature=0.85, max_tokens=8000, strong=True)
+        provider, obj = llm.generate_json(
+            SCRIPT_SYSTEM,
+            json.dumps(payload, ensure_ascii=False),
+            validate=validate,
+            rep=rep,
+            task="script",
+            temperature=0.85,
+            max_tokens=8000,
+            strong=True,
+        )
         return finish(str(obj["script"])), provider
     except StopRequested:
         raise
     except Exception as exc:  # noqa: BLE001
         if best["n"] >= words * 0.6:  # close enough: better than no script
             if rep is not None:
-                rep.warn(f"The AI script has {best['n']} words (the target is {words}). The video will be a bit "
-                         "shorter; you can add lines on the Script step.")
+                rep.warn(
+                    f"The AI script has {best['n']} words (the target is {words}). The video will be a bit "
+                    "shorter; you can add lines on the Script step."
+                )
             return finish(best["text"]), "Gemini (shorter than asked)"
         if config.secret("GEMINI_API_KEY") and isinstance(exc, net.AllProvidersFailed):
             raise FriendlyError(*llm.BUSY_TEXT) from None
@@ -121,11 +144,19 @@ def write_from_topic(topic: str, length: str = "short", language: str = "en", no
         return template_script(topic), "Template (no AI)"
 
 
-VERBS = {"spin": "It turns, around and around.", "slide": "It slides up and down, again and again.",
-         "rod": "It turns pushing into spinning.", "valve": "It opens and closes at exactly the right moment.",
-         "pulse": "It fires a tiny spark.", "chamber": "Here gas is squeezed, burned and pushed out.",
-         "open": "It opens and closes.", "lift": "It travels up and down.", "stretch": "It holds the weight.",
-         "level": "It floats on the water and rises with it.", "swing": "It swings back and forth."}
+VERBS = {
+    "spin": "It turns, around and around.",
+    "slide": "It slides up and down, again and again.",
+    "rod": "It turns pushing into spinning.",
+    "valve": "It opens and closes at exactly the right moment.",
+    "pulse": "It fires a tiny spark.",
+    "chamber": "Here gas is squeezed, burned and pushed out.",
+    "open": "It opens and closes.",
+    "lift": "It travels up and down.",
+    "stretch": "It holds the weight.",
+    "level": "It floats on the water and rises with it.",
+    "swing": "It swings back and forth.",
+}
 
 
 def machine_template(topic: str) -> str | None:
@@ -139,17 +170,24 @@ def machine_template(topic: str) -> str | None:
     model = assets.build(name)
     t = topic.strip().rstrip("?.!")
     nice = name.replace("_", " ")
-    lines = [f"[TITLE] {t[:1].upper() + t[1:]}",
-             f"[SCENE] close on the {nice}", "NARRATOR: You use it all the time. But have you seen inside?",
-             f"[SCENE] the {nice} cut open", f"NARRATOR: Here is the {nice}, cut open."]
+    lines = [
+        f"[TITLE] {t[:1].upper() + t[1:]}",
+        f"[SCENE] close on the {nice}",
+        "NARRATOR: You use it all the time. But have you seen inside?",
+        f"[SCENE] the {nice} cut open",
+        f"NARRATOR: Here is the {nice}, cut open.",
+    ]
     if model.tour:  # the machine's own tour: its key parts in working order, one plain sentence each
         for part, sentence in model.tour[:9]:
             lines += [f"[SCENE] close on the {part.replace('_', ' ')}", f"NARRATOR: {sentence}"]
     else:
         done = 0
         for part in assets.focus_points(name):
-            ks = [p for p in model.parts if p.name == part or p.name.startswith(part + "_") or
-                  p.name.rstrip("0123456789") == part]
+            ks = [
+                p
+                for p in model.parts
+                if p.name == part or p.name.startswith(part + "_") or p.name.rstrip("0123456789") == part
+            ]
             mos = [m for p in ks for m in (p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else [])]
             kind = next((m.get("type") for m in mos if m.get("type") in VERBS and m.get("type") != "lift"), None)
             if kind is None or done >= 7:
@@ -157,8 +195,12 @@ def machine_template(topic: str) -> str | None:
             words = part.replace("_", " ")
             lines += [f"[SCENE] close on the {words}", f"NARRATOR: Here is the {words}. {VERBS[kind]}"]
             done += 1
-    lines += [f"[SCENE] the whole {nice} working", "NARRATOR: Every part works together, every single time.",
-              f"[SCENE] close on the {nice}", "NARRATOR: Next: what happens when one of these parts fails?"]
+    lines += [
+        f"[SCENE] the whole {nice} working",
+        "NARRATOR: Every part works together, every single time.",
+        f"[SCENE] close on the {nice}",
+        "NARRATOR: Next: what happens when one of these parts fails?",
+    ]
     return "\n".join(lines) + "\n"
 
 
@@ -168,36 +210,55 @@ def template_script(topic: str) -> str:
         return known
     t = topic.strip().rstrip("?.!")
     title = t[:1].upper() + t[1:]
-    return (f"[TITLE] {title}\n"
-            f"[SCENE] a wide shot of the whole thing\nNARRATOR: You use it every day. You've never seen inside it.\n"
-            f"[SCENE] the main machine, close\nNARRATOR: Here is {t.lower()}, step by step.\n"
-            f"[SCENE] the first part starts moving\nNARRATOR: First, everything starts here.\n"
-            f"[SCENE] a cutaway of the inside\nNARRATOR: Inside, the real work happens.\n"
-            f"[SCENE] the result, lights turn on\nNARRATOR: And that's the payoff.\n"
-            f"[SCENE] a dark close up\nNARRATOR: But one part of it is more dangerous than you think.\n")
+    return (
+        f"[TITLE] {title}\n"
+        f"[SCENE] a wide shot of the whole thing\nNARRATOR: You use it every day. You've never seen inside it.\n"
+        f"[SCENE] the main machine, close\nNARRATOR: Here is {t.lower()}, step by step.\n"
+        f"[SCENE] the first part starts moving\nNARRATOR: First, everything starts here.\n"
+        f"[SCENE] a cutaway of the inside\nNARRATOR: Inside, the real work happens.\n"
+        f"[SCENE] the result, lights turn on\nNARRATOR: And that's the payoff.\n"
+        f"[SCENE] a dark close up\nNARRATOR: But one part of it is more dangerous than you think.\n"
+    )
 
 
 def normalize_script(raw: dict, opts: EpisodeOptions) -> dict:
     scenes = []
     for i, sc in enumerate(raw.get("scenes") or []):
-        lines = [{"speaker": str(ln.get("speaker") or NARRATOR), "text": re.sub(r"\s+", " ", str(ln["text"])).strip()}
-                 for ln in sc.get("lines", []) if str(ln.get("text", "")).strip()]
+        lines = [
+            {"speaker": str(ln.get("speaker") or NARRATOR), "text": re.sub(r"\s+", " ", str(ln["text"])).strip()}
+            for ln in sc.get("lines", [])
+            if str(ln.get("text", "")).strip()
+        ]
         if not lines:
             continue
-        scenes.append({"id": f"s{len(scenes) + 1:02d}", "lines": lines, "narration": " ".join(x["text"] for x in lines),
-                       "visual": str(sc.get("visual") or "").strip(), "chapter": str(sc.get("chapter") or "").strip(),
-                       "kind": "hook" if i == 0 else "scene"})
+        scenes.append(
+            {
+                "id": f"s{len(scenes) + 1:02d}",
+                "lines": lines,
+                "narration": " ".join(x["text"] for x in lines),
+                "visual": str(sc.get("visual") or "").strip(),
+                "chapter": str(sc.get("chapter") or "").strip(),
+                "kind": "hook" if i == 0 else "scene",
+            }
+        )
     if scenes:
         scenes[-1]["kind"] = "cliffhanger" if len(scenes) > 1 else "hook"
     first = scenes[0]["narration"] if scenes else ""
-    return {"title": str(raw.get("title") or "Untitled").strip(), "language": raw.get("language", "en"),
-            "length": opts.length, "source": raw.get("source", "paste"), "provider": raw.get("provider", ""),
-            "style": str(raw.get("style") or "").strip(), "scenes": scenes,
-            "hook_text": beats.hook_text(first, raw.get("language", "en")),
-            "thumbnail_text": " ".join(str(raw.get("title") or "").split()[:4]),
-            "music_mood": _explainer_mood(" ".join(s["narration"] for s in scenes)),
-            "summary": " ".join(" ".join(s["narration"] for s in scenes).split()[:60]),
-            "cliffhanger": scenes[-1]["narration"] if scenes else "", "text": raw.get("text", "")}
+    return {
+        "title": str(raw.get("title") or "Untitled").strip(),
+        "language": raw.get("language", "en"),
+        "length": opts.length,
+        "source": raw.get("source", "paste"),
+        "provider": raw.get("provider", ""),
+        "style": str(raw.get("style") or "").strip(),
+        "scenes": scenes,
+        "hook_text": beats.hook_text(first, raw.get("language", "en")),
+        "thumbnail_text": " ".join(str(raw.get("title") or "").split()[:4]),
+        "music_mood": _explainer_mood(" ".join(s["narration"] for s in scenes)),
+        "summary": " ".join(" ".join(s["narration"] for s in scenes).split()[:60]),
+        "cliffhanger": scenes[-1]["narration"] if scenes else "",
+        "text": raw.get("text", ""),
+    }
 
 
 def _explainer_mood(text: str) -> str:
@@ -214,8 +275,10 @@ def script_from_text(series: Series, episode: Episode, opts: EpisodeOptions, tex
     with Timer():
         parsed = paste.parse_lines(text)
     if not parsed["blocks"]:
-        raise FriendlyError("I couldn't find any story lines in your script.",
-                            "Paste the text (NARRATOR: lines, with [SCENE] lines for the shots), then press Generate.")
+        raise FriendlyError(
+            "I couldn't find any story lines in your script.",
+            "Paste the text (NARRATOR: lines, with [SCENE] lines for the shots), then press Generate.",
+        )
     warning = paste.length_warning(text, opts.length)
     if warning:
         rep.warn("📏 " + warning)
@@ -228,8 +291,14 @@ def script_from_text(series: Series, episode: Episode, opts: EpisodeOptions, tex
     scenes = paste.to_scenes(parsed, opts.length)
     words = " ".join(ln["text"] for sc in scenes for ln in sc["lines"]).split()
     title = parsed["title"] or " ".join(words[:6]).rstrip(".,!?؟") + "…"
-    raw = {"title": title, "language": parsed["language"], "scenes": scenes, "source": opts.source,
-           "style": parsed.get("style", ""), "text": text}
+    raw = {
+        "title": title,
+        "language": parsed["language"],
+        "scenes": scenes,
+        "source": opts.source,
+        "style": parsed.get("style", ""),
+        "text": text,
+    }
     script = normalize_script(raw, opts)
     if parsed["language"] not in opts.languages:
         opts.languages = [parsed["language"]]

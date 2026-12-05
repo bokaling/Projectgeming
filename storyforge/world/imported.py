@@ -3,8 +3,8 @@
 Packs (all CC0 1.0: free for commercial use, no credit needed; listed in LICENSES/assets.md):
 * KayKit (Kay Lousberg) on GitHub: Furniture Bits, Restaurant Bits (a whole kitchen + food), City Builder Bits.
 * Kenney on GitHub (starter kits): small buildings, trees, trucks, a motorcycle.
-* Kenney zips from kenney.nl, Quaternius packs and Poly Haven models: any pack folder you (or `fetch_url`/
-  `fetch_polyhaven` on Colab) put in `StoryForge/library/models/<pack>/` with a LICENSE that says CC0 is read too
+* Kenney zips from kenney.nl, Quaternius packs and Poly Haven models: any pack folder put in
+  `StoryForge/library/models/<pack>/` with a LICENSE that says CC0 is read too
   (`scan_folders`): every model in it becomes an object `<pack>_<file name>`.
 
 Things that need cutaways and moving insides (engines, elevators, fridges with a compressor) stay our own machines.
@@ -33,28 +33,55 @@ GITHUB_RAW = "https://raw.githubusercontent.com/{repo}/{ref}/{path}"
 CC0 = "CC0 1.0 Universal (public domain): free for commercial use, no attribution required"
 
 PACKS = {
-    "kaykit_furniture": {"repo": "KayKit-Game-Assets/KayKit-Furniture-Bits-1.0", "ref": "main",
-                         "dir": "addons/kaykit_furniture_bits/Assets/gltf", "author": "Kay Lousberg (KayKit)",
-                         "home": "https://kaylousberg.itch.io/furniture-bits"},
-    "kaykit_restaurant": {"repo": "KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0", "ref": "main",
-                          "dir": "addons/kaykit_restaurant_bits/Assets/gltf", "author": "Kay Lousberg (KayKit)",
-                          "home": "https://kaylousberg.itch.io/restaurant-bits"},
-    "kaykit_city": {"repo": "KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0", "ref": "main",
-                    "dir": "addons/kaykit_city_builder_bits/Assets/gltf", "author": "Kay Lousberg (KayKit)",
-                    "home": "https://kaylousberg.itch.io/city-builder-bits"},
-    "kenney_city": {"repo": "KenneyNL/Starter-Kit-City-Builder", "ref": "main", "dir": "models",
-                    "author": "Kenney (kenney.nl)", "home": "https://github.com/KenneyNL/Starter-Kit-City-Builder"},
-    "kenney_racing": {"repo": "KenneyNL/Starter-Kit-Racing", "ref": "main", "dir": "models",
-                      "author": "Kenney (kenney.nl)", "home": "https://github.com/KenneyNL/Starter-Kit-Racing"},
-    "kaykit_space": {"repo": "KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0", "ref": "main",
-                     "dir": "addons/kaykit_space_base_bits/Assets/gltf", "author": "Kay Lousberg (KayKit)",
-                     "home": "https://kaylousberg.itch.io/space-base-bits"},
+    "kaykit_furniture": {
+        "repo": "KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+        "ref": "main",
+        "dir": "addons/kaykit_furniture_bits/Assets/gltf",
+        "author": "Kay Lousberg (KayKit)",
+        "home": "https://kaylousberg.itch.io/furniture-bits",
+    },
+    "kaykit_restaurant": {
+        "repo": "KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0",
+        "ref": "main",
+        "dir": "addons/kaykit_restaurant_bits/Assets/gltf",
+        "author": "Kay Lousberg (KayKit)",
+        "home": "https://kaylousberg.itch.io/restaurant-bits",
+    },
+    "kaykit_city": {
+        "repo": "KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+        "ref": "main",
+        "dir": "addons/kaykit_city_builder_bits/Assets/gltf",
+        "author": "Kay Lousberg (KayKit)",
+        "home": "https://kaylousberg.itch.io/city-builder-bits",
+    },
+    "kenney_city": {
+        "repo": "KenneyNL/Starter-Kit-City-Builder",
+        "ref": "main",
+        "dir": "models",
+        "author": "Kenney (kenney.nl)",
+        "home": "https://github.com/KenneyNL/Starter-Kit-City-Builder",
+    },
+    "kenney_racing": {
+        "repo": "KenneyNL/Starter-Kit-Racing",
+        "ref": "main",
+        "dir": "models",
+        "author": "Kenney (kenney.nl)",
+        "home": "https://github.com/KenneyNL/Starter-Kit-Racing",
+    },
+    "kaykit_space": {
+        "repo": "KayKit-Game-Assets/KayKit-Space-Base-Bits-1.0",
+        "ref": "main",
+        "dir": "addons/kaykit_space_base_bits/Assets/gltf",
+        "author": "Kay Lousberg (KayKit)",
+        "home": "https://kaylousberg.itch.io/space-base-bits",
+    },
 }
 
 
 @dataclass
 class Item:
     """One curated model: our name, where it comes from, its real size and how the planner finds it."""
+
     name: str
     pack: str
     file: str
@@ -76,41 +103,169 @@ F, R, CI, KC, KR = "kaykit_furniture", "kaykit_restaurant", "kaykit_city", "kenn
 SP = "kaykit_space"
 CATALOG = [
     # living room, bedroom, office
-    _i("sofa", F, "couch_pillows.gltf", "a sofa with cushions", ("l", 2.1), ["furniture", "home"], ["couch", "settee"],
-       "wall", replaces="sofa"),
+    _i(
+        "sofa",
+        F,
+        "couch_pillows.gltf",
+        "a sofa with cushions",
+        ("l", 2.1),
+        ["furniture", "home"],
+        ["couch", "settee"],
+        "wall",
+        replaces="sofa",
+    ),
     _i("armchair", F, "armchair_pillows.gltf", "an armchair", ("h", 0.95), ["furniture", "home"], ["easy_chair"]),
     _i("chair", F, "chair_A.gltf", "a chair", ("h", 0.95), ["furniture", "home", "office"], ["chairs"]),
     _i("footstool", F, "chair_stool.gltf", "a footstool", ("w", 0.5), ["furniture"], ["ottoman"]),
     _i("bed", F, "bed_double_A.gltf", "a double bed", ("l", 2.1), ["furniture", "home"], ["double_bed"], "wall"),
-    _i("dining_table", F, "table_medium_long.gltf", "a dining table", ("l", 1.8), ["furniture", "home"],
-       ["dinner_table"], dims=(1.8, 0.75, 1.0)),
-    _i("coffee_table", F, "table_low.gltf", "a low coffee table", ("l", 1.1), ["furniture", "home"], [], dims=(1.1, 0.42, 0.6)),
-    _i("bookshelf", F, "shelf_B_large_decorated.gltf", "a bookshelf with books", ("l", 1.8), ["furniture", "home",
-       "office"], ["bookcase", "books_shelf"], "wall", dims=(1.8, 1.2, 0.4)),
-    _i("cabinet", F, "cabinet_medium_decorated.gltf", "a cabinet with drawers", ("h", 0.9), ["furniture", "home"],
-       ["dresser"], "wall"),
-    _i("floor_lamp", F, "lamp_standing.gltf", "a standing lamp", ("h", 1.6), ["furniture", "home", "light"],
-       ["standing_lamp"]),
-    _i("table_lamp", F, "lamp_table.gltf", "a table lamp", ("h", 0.45), ["furniture", "home", "light"], ["desk_lamp"],
-       "table"),
+    _i(
+        "dining_table",
+        F,
+        "table_medium_long.gltf",
+        "a dining table",
+        ("l", 1.8),
+        ["furniture", "home"],
+        ["dinner_table"],
+        dims=(1.8, 0.75, 1.0),
+    ),
+    _i(
+        "coffee_table",
+        F,
+        "table_low.gltf",
+        "a low coffee table",
+        ("l", 1.1),
+        ["furniture", "home"],
+        [],
+        dims=(1.1, 0.42, 0.6),
+    ),
+    _i(
+        "bookshelf",
+        F,
+        "shelf_B_large_decorated.gltf",
+        "a bookshelf with books",
+        ("l", 1.8),
+        ["furniture", "home", "office"],
+        ["bookcase", "books_shelf"],
+        "wall",
+        dims=(1.8, 1.2, 0.4),
+    ),
+    _i(
+        "cabinet",
+        F,
+        "cabinet_medium_decorated.gltf",
+        "a cabinet with drawers",
+        ("h", 0.9),
+        ["furniture", "home"],
+        ["dresser"],
+        "wall",
+    ),
+    _i(
+        "floor_lamp",
+        F,
+        "lamp_standing.gltf",
+        "a standing lamp",
+        ("h", 1.6),
+        ["furniture", "home", "light"],
+        ["standing_lamp"],
+    ),
+    _i(
+        "table_lamp",
+        F,
+        "lamp_table.gltf",
+        "a table lamp",
+        ("h", 0.45),
+        ["furniture", "home", "light"],
+        ["desk_lamp"],
+        "table",
+    ),
     _i("cactus", F, "cactus_medium_A.gltf", "a cactus in a pot", ("h", 0.6), ["plant", "home"], ["cacti"]),
     _i("rug", F, "rug_rectangle_stripes_A.gltf", "a striped rug", ("l", 2.0), ["home"], ["carpet_rug"]),
     _i("picture_frame", F, "pictureframe_large_A.gltf", "a framed picture", ("h", 0.7), ["home"], ["picture"], "wall"),
     _i("books", F, "book_set.gltf", "a row of books", ("h", 0.25), ["home", "school"], [], "table"),
     # kitchen (KayKit Restaurant Bits)
-    _i("stove", R, "stove_single.gltf", "a kitchen stove with an oven", ("h", 0.92), ["kitchen", "appliance"],
-       ["cooker", "kitchen_stove"], "wall", dims=(0.62, 0.92, 0.62), fit=0.55),
-    _i("oven", R, "oven.gltf", "an oven", ("h", 0.92), ["kitchen", "appliance"], ["baking_oven"], "wall", dims=(0.6, 0.92, 0.62), fit=0.4),
-    _i("kitchen_cabinet", R, "kitchencabinet.gltf", "a wall cabinet", ("h", 0.7), ["kitchen"], ["wall_cabinet"],
-       "wall"),
-    _i("worktop", R, "kitchencounter_straight_A_backsplash.gltf", "a kitchen counter with drawers", ("h", 0.92),
-       ["kitchen"], ["countertop", "counter_top"], "wall", dims=(1.0, 0.92, 0.62), fit=0.5),
-    _i("kitchen_sink", R, "kitchencounter_sink_backsplash.gltf", "a kitchen counter with a sink", ("h", 0.92),
-       ["kitchen"], ["kitchen_sinks"], "wall", dims=(1.0, 0.92, 0.62), fit=0.4),
-    _i("extractor_hood", R, "extractorhood.gltf", "a cooker hood", ("w", 0.9), ["kitchen"], ["range_hood"], "wall", dims=(0.9, 0.7, 0.5)),
-    _i("kitchen_table", R, "kitchentable_A.gltf", "a kitchen work table", ("l", 1.4), ["kitchen"], [], dims=(1.4, 0.9, 0.8), fit=0.4),
-    _i("cutting_board", R, "cuttingboard.gltf", "a cutting board", ("l", 0.4), ["kitchen"], ["chopping_board"],
-       "counter"),
+    _i(
+        "stove",
+        R,
+        "stove_single.gltf",
+        "a kitchen stove with an oven",
+        ("h", 0.92),
+        ["kitchen", "appliance"],
+        ["cooker", "kitchen_stove"],
+        "wall",
+        dims=(0.62, 0.92, 0.62),
+        fit=0.55,
+    ),
+    _i(
+        "oven",
+        R,
+        "oven.gltf",
+        "an oven",
+        ("h", 0.92),
+        ["kitchen", "appliance"],
+        ["baking_oven"],
+        "wall",
+        dims=(0.6, 0.92, 0.62),
+        fit=0.4,
+    ),
+    _i(
+        "kitchen_cabinet", R, "kitchencabinet.gltf", "a wall cabinet", ("h", 0.7), ["kitchen"], ["wall_cabinet"], "wall"
+    ),
+    _i(
+        "worktop",
+        R,
+        "kitchencounter_straight_A_backsplash.gltf",
+        "a kitchen counter with drawers",
+        ("h", 0.92),
+        ["kitchen"],
+        ["countertop", "counter_top"],
+        "wall",
+        dims=(1.0, 0.92, 0.62),
+        fit=0.5,
+    ),
+    _i(
+        "kitchen_sink",
+        R,
+        "kitchencounter_sink_backsplash.gltf",
+        "a kitchen counter with a sink",
+        ("h", 0.92),
+        ["kitchen"],
+        ["kitchen_sinks"],
+        "wall",
+        dims=(1.0, 0.92, 0.62),
+        fit=0.4,
+    ),
+    _i(
+        "extractor_hood",
+        R,
+        "extractorhood.gltf",
+        "a cooker hood",
+        ("w", 0.9),
+        ["kitchen"],
+        ["range_hood"],
+        "wall",
+        dims=(0.9, 0.7, 0.5),
+    ),
+    _i(
+        "kitchen_table",
+        R,
+        "kitchentable_A.gltf",
+        "a kitchen work table",
+        ("l", 1.4),
+        ["kitchen"],
+        [],
+        dims=(1.4, 0.9, 0.8),
+        fit=0.4,
+    ),
+    _i(
+        "cutting_board",
+        R,
+        "cuttingboard.gltf",
+        "a cutting board",
+        ("l", 0.4),
+        ["kitchen"],
+        ["chopping_board"],
+        "counter",
+    ),
     _i("knife", R, "knife.gltf", "a kitchen knife", ("max", 0.28), ["kitchen", "tool"], [], "counter"),
     _i("frying_pan", R, "pan_A.gltf", "a frying pan", ("l", 0.45), ["kitchen"], ["skillet"], "counter"),
     _i("cooking_pot", R, "pot_A.gltf", "a cooking pot", ("l", 0.38), ["kitchen"], ["saucepan"], "counter"),
@@ -118,70 +273,239 @@ CATALOG = [
     _i("bowl", R, "bowl.gltf", "a bowl", ("l", 0.18), ["kitchen", "food"], ["bowls"], "table"),
     _i("jar", R, "jar_A_medium.gltf", "a glass jar", ("h", 0.18), ["kitchen"], ["jars"], "counter"),
     _i("ketchup", R, "ketchup.gltf", "a ketchup bottle", ("h", 0.2), ["kitchen", "food"], ["sauce_bottle"], "table"),
-    _i("paper_towel", R, "papertowel.gltf", "a kitchen paper roll", ("h", 0.26), ["kitchen"], ["kitchen_roll"],
-       "counter"),
+    _i(
+        "paper_towel",
+        R,
+        "papertowel.gltf",
+        "a kitchen paper roll",
+        ("h", 0.26),
+        ["kitchen"],
+        ["kitchen_roll"],
+        "counter",
+    ),
     _i("dish_rack", R, "dishrack_plates.gltf", "a dish rack with plates", ("l", 0.45), ["kitchen"], [], "counter"),
     _i("burger", R, "food_burger.gltf", "a burger", ("l", 0.12), ["food"], ["hamburger", "cheeseburger"], "table"),
-    _i("carrot", R, "food_ingredient_carrot.gltf", "a carrot", ("max", 0.18), ["food", "vegetable"], ["carrots"],
-       "table"),
-    _i("tomato", R, "food_ingredient_tomato.gltf", "a tomato", ("l", 0.08), ["food", "vegetable"], ["tomatoes"],
-       "table"),
+    _i(
+        "carrot",
+        R,
+        "food_ingredient_carrot.gltf",
+        "a carrot",
+        ("max", 0.18),
+        ["food", "vegetable"],
+        ["carrots"],
+        "table",
+    ),
+    _i(
+        "tomato",
+        R,
+        "food_ingredient_tomato.gltf",
+        "a tomato",
+        ("l", 0.08),
+        ["food", "vegetable"],
+        ["tomatoes"],
+        "table",
+    ),
     _i("onion", R, "food_ingredient_onion.gltf", "an onion", ("l", 0.08), ["food", "vegetable"], ["onions"], "table"),
-    _i("potato", R, "food_ingredient_potato.gltf", "a potato", ("l", 0.09), ["food", "vegetable"], ["potatoes"],
-       "table"),
+    _i(
+        "potato",
+        R,
+        "food_ingredient_potato.gltf",
+        "a potato",
+        ("l", 0.09),
+        ["food", "vegetable"],
+        ["potatoes"],
+        "table",
+    ),
     _i("cheese", R, "food_ingredient_cheese.gltf", "a block of cheese", ("l", 0.12), ["food"], [], "table"),
-    _i("lettuce", R, "food_ingredient_lettuce.gltf", "a lettuce", ("l", 0.16), ["food", "vegetable"], [],
-       "table"),
+    _i("lettuce", R, "food_ingredient_lettuce.gltf", "a lettuce", ("l", 0.16), ["food", "vegetable"], [], "table"),
     _i("steak", R, "food_ingredient_steak.gltf", "a raw steak", ("l", 0.2), ["food", "meat"], [], "table"),
     _i("stew", R, "food_stew.gltf", "a bowl of stew", ("l", 0.18), ["food"], [], "table"),
     _i("vegetable_crate", R, "crate_carrots.gltf", "a crate of carrots", ("l", 0.6), ["food", "farm"], ["veg_box"]),
     # street and town (KayKit City Builder Bits, Kenney)
     _i("taxi", CI, "car_taxi.gltf", "a taxi", ("l", 4.5), ["vehicle", "city"], [], "street", dims=(1.8, 1.5, 4.5)),
-    _i("police_car", CI, "car_police.gltf", "a police car", ("l", 4.6), ["vehicle", "city"], [], "street", dims=(1.85, 1.55, 4.6)),
-    _i("hatchback", CI, "car_hatchback.gltf", "a small hatchback car", ("l", 4.0), ["vehicle", "city"], ["small_car"],
-       "street", dims=(1.75, 1.5, 4.0)),
-    _i("station_wagon", CI, "car_stationwagon.gltf", "an estate car", ("l", 4.7), ["vehicle", "city"], ["estate_car"],
-       "street", dims=(1.85, 1.55, 4.7)),
-    _i("lamp_post", CI, "streetlight.gltf", "a street light", ("h", 4.5), ["city", "light"], ["streetlight",
-       "street_light", "street_lamp"], "street", replaces="lamp_post"),
-    _i("traffic_light", CI, "trafficlight_A.gltf", "a traffic light", ("h", 3.6), ["city"], ["traffic_signal"],
-       "street"),
+    _i(
+        "police_car",
+        CI,
+        "car_police.gltf",
+        "a police car",
+        ("l", 4.6),
+        ["vehicle", "city"],
+        [],
+        "street",
+        dims=(1.85, 1.55, 4.6),
+    ),
+    _i(
+        "hatchback",
+        CI,
+        "car_hatchback.gltf",
+        "a small hatchback car",
+        ("l", 4.0),
+        ["vehicle", "city"],
+        ["small_car"],
+        "street",
+        dims=(1.75, 1.5, 4.0),
+    ),
+    _i(
+        "station_wagon",
+        CI,
+        "car_stationwagon.gltf",
+        "an estate car",
+        ("l", 4.7),
+        ["vehicle", "city"],
+        ["estate_car"],
+        "street",
+        dims=(1.85, 1.55, 4.7),
+    ),
+    _i(
+        "lamp_post",
+        CI,
+        "streetlight.gltf",
+        "a street light",
+        ("h", 4.5),
+        ["city", "light"],
+        ["streetlight", "street_light", "street_lamp"],
+        "street",
+        replaces="lamp_post",
+    ),
+    _i(
+        "traffic_light",
+        CI,
+        "trafficlight_A.gltf",
+        "a traffic light",
+        ("h", 3.6),
+        ["city"],
+        ["traffic_signal"],
+        "street",
+    ),
     _i("fire_hydrant", CI, "firehydrant.gltf", "a fire hydrant", ("h", 0.75), ["city"], ["hydrant"], "street"),
-    _i("dumpster", CI, "dumpster.gltf", "a dumpster", ("h", 1.3), ["city"], ["skip_bin", "garbage_container"],
-       "street"),
+    _i(
+        "dumpster", CI, "dumpster.gltf", "a dumpster", ("h", 1.3), ["city"], ["skip_bin", "garbage_container"], "street"
+    ),
     _i("bench", CI, "bench.gltf", "a park bench", ("l", 1.8), ["city", "park"], ["park_bench"], "street"),
     _i("bush", CI, "bush.gltf", "a bush", ("h", 0.9), ["plant", "nature", "city"], ["shrub", "bushes"]),
     _i("trash_bag", CI, "trash_A.gltf", "a pile of trash bags", ("l", 1.0), ["city"], ["garbage_bags"], "street"),
-    _i("apartment_building", CI, "building_D_withoutBase.gltf", "an apartment building", ("h", 14.0), ["city",
-       "building"], ["apartments", "block_of_flats"]),
-    _i("shop_building", CI, "building_A_withoutBase.gltf", "a corner shop building", ("h", 8.0), ["city", "building"],
-       ["shop_front"]),
-    _i("small_building", KC, "building-small-a.glb", "a small town building", ("h", 6.0), ["city", "building"],
-       ["small_house_building"]),
+    _i(
+        "apartment_building",
+        CI,
+        "building_D_withoutBase.gltf",
+        "an apartment building",
+        ("h", 14.0),
+        ["city", "building"],
+        ["apartments", "block_of_flats"],
+    ),
+    _i(
+        "shop_building",
+        CI,
+        "building_A_withoutBase.gltf",
+        "a corner shop building",
+        ("h", 8.0),
+        ["city", "building"],
+        ["shop_front"],
+    ),
+    _i(
+        "small_building",
+        KC,
+        "building-small-a.glb",
+        "a small town building",
+        ("h", 6.0),
+        ["city", "building"],
+        ["small_house_building"],
+    ),
     _i("garage_building", KC, "building-garage.glb", "a garage building", ("h", 4.0), ["city", "building"], []),
-    _i("fountain", KC, "pavement-fountain.glb", "a fountain on a square", ("l", 6.0), ["city", "park"],
-       ["town_fountain"]),
-    _i("pickup_truck", KR, "vehicle-truck-red.glb", "a pickup truck", ("l", 5.5), ["vehicle"], ["pickup"],
-       "street", dims=(2.0, 1.9, 5.5)),
-    _i("motorcycle", KR, "vehicle-motorcycle.glb", "a motorcycle", ("l", 2.1), ["vehicle"], ["motorbike"],
-       "street"),
+    _i(
+        "fountain",
+        KC,
+        "pavement-fountain.glb",
+        "a fountain on a square",
+        ("l", 6.0),
+        ["city", "park"],
+        ["town_fountain"],
+    ),
+    _i(
+        "pickup_truck",
+        KR,
+        "vehicle-truck-red.glb",
+        "a pickup truck",
+        ("l", 5.5),
+        ["vehicle"],
+        ["pickup"],
+        "street",
+        dims=(2.0, 1.9, 5.5),
+    ),
+    _i("motorcycle", KR, "vehicle-motorcycle.glb", "a motorcycle", ("l", 2.1), ["vehicle"], ["motorbike"], "street"),
     # a base on the Moon or Mars (planet_surface / space worlds)
-    _i("moon_lander", SP, "lander_A.gltf", "a lander with legs that sets down on the Moon", ("h", 4.5),
-       ["space", "vehicle"], ["lunar_lander", "lander"]),
-    _i("base_module", SP, "basemodule_A.gltf", "a domed habitat module of a Moon or Mars base", ("l", 9.0),
-       ["space", "building"], ["habitat_module", "moon_base", "mars_base", "space_base"]),
-    _i("base_garage", SP, "basemodule_garage.gltf", "a base module with a big garage door", ("l", 9.0),
-       ["space", "building"], ["rover_garage"]),
-    _i("landing_pad", SP, "landingpad_large.gltf", "a round landing pad with lights", ("l", 14.0), ["space"],
-       ["launch_platform"]),
-    _i("drill_rig", SP, "drill_structure.gltf", "a mining drill tower on a planet", ("h", 10.0),
-       ["space", "machine"], ["mining_drill", "drill_tower"]),
-    _i("space_truck", SP, "spacetruck.gltf", "a small planet truck with a flat bed", ("l", 6.0), ["space", "vehicle"],
-       ["planet_rover", "moon_truck"]),
-    _i("cargo_pod", SP, "cargo_A.gltf", "a cargo container of a space base", ("h", 1.4), ["space"],
-       ["supply_pod", "cargo_canister"]),
-    _i("planet_rocks", SP, "rocks_A.gltf", "a group of orange-brown rocks on Mars", ("l", 3.0), ["space", "nature"],
-       ["mars_rocks", "martian_rocks"]),
+    _i(
+        "moon_lander",
+        SP,
+        "lander_A.gltf",
+        "a lander with legs that sets down on the Moon",
+        ("h", 4.5),
+        ["space", "vehicle"],
+        ["lunar_lander", "lander"],
+    ),
+    _i(
+        "base_module",
+        SP,
+        "basemodule_A.gltf",
+        "a domed habitat module of a Moon or Mars base",
+        ("l", 9.0),
+        ["space", "building"],
+        ["habitat_module", "moon_base", "mars_base", "space_base"],
+    ),
+    _i(
+        "base_garage",
+        SP,
+        "basemodule_garage.gltf",
+        "a base module with a big garage door",
+        ("l", 9.0),
+        ["space", "building"],
+        ["rover_garage"],
+    ),
+    _i(
+        "landing_pad",
+        SP,
+        "landingpad_large.gltf",
+        "a round landing pad with lights",
+        ("l", 14.0),
+        ["space"],
+        ["launch_platform"],
+    ),
+    _i(
+        "drill_rig",
+        SP,
+        "drill_structure.gltf",
+        "a mining drill tower on a planet",
+        ("h", 10.0),
+        ["space", "machine"],
+        ["mining_drill", "drill_tower"],
+    ),
+    _i(
+        "space_truck",
+        SP,
+        "spacetruck.gltf",
+        "a small planet truck with a flat bed",
+        ("l", 6.0),
+        ["space", "vehicle"],
+        ["planet_rover", "moon_truck"],
+    ),
+    _i(
+        "cargo_pod",
+        SP,
+        "cargo_A.gltf",
+        "a cargo container of a space base",
+        ("h", 1.4),
+        ["space"],
+        ["supply_pod", "cargo_canister"],
+    ),
+    _i(
+        "planet_rocks",
+        SP,
+        "rocks_A.gltf",
+        "a group of orange-brown rocks on Mars",
+        ("l", 3.0),
+        ["space", "nature"],
+        ["mars_rocks", "martian_rocks"],
+    ),
 ]
 BY_NAME = {it.name: it for it in CATALOG}
 
@@ -189,6 +513,7 @@ BY_NAME = {it.name: it for it in CATALOG}
 # ---------------------------------------------------------------------------------------------------------------
 # Where the files live (Drive) and how they get there
 # ---------------------------------------------------------------------------------------------------------------
+
 
 def models_dir() -> Path:
     from .. import config  # noqa: PLC0415
@@ -238,8 +563,10 @@ def fetch_item(item: Item) -> Path:
         tex = folder / "Textures" / "colormap.png"
         if not tex.exists():
             try:
-                _fetch(GITHUB_RAW.format(repo=pack["repo"], ref=pack["ref"], path=f"{pack['dir']}/Textures/colormap.png"),
-                       tex)
+                _fetch(
+                    GITHUB_RAW.format(repo=pack["repo"], ref=pack["ref"], path=f"{pack['dir']}/Textures/colormap.png"),
+                    tex,
+                )
             except Exception:  # noqa: BLE001  (some GLBs carry their texture inside)
                 pass
     return path
@@ -281,9 +608,13 @@ _NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 
 def _quat_matrix(q) -> np.ndarray:
     x, y, z, w = (float(v) for v in q)
-    return np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    return np.array(
+        [
+            [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+            [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+            [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+        ]
+    )
 
 
 def _node_matrix(n: dict) -> np.ndarray:
@@ -313,7 +644,7 @@ def read_gltf(path) -> list[dict]:
         off, g = 12, None
         while off < length:
             clen, ctype = struct.unpack_from("<II", data, off)
-            chunk = data[off + 8:off + 8 + clen]
+            chunk = data[off + 8 : off + 8 + clen]
             if ctype == 0x4E4F534A:
                 g = json.loads(chunk.decode("utf-8"))
             elif ctype == 0x004E4942:
@@ -335,7 +666,7 @@ def read_gltf(path) -> list[dict]:
         v = g["bufferViews"][vi]
         b = buffers[v["buffer"]]
         o = v.get("byteOffset", 0)
-        return b[o:o + v["byteLength"]]
+        return b[o : o + v["byteLength"]]
 
     def accessor(ai: int) -> np.ndarray:
         a = g["accessors"][ai]
@@ -385,11 +716,18 @@ def read_gltf(path) -> list[dict]:
                 tris = pos[idx].reshape(-1, 3, 3)
                 if np.linalg.det(m[:3, :3]) < 0:  # mirrored node: keep the faces facing out
                     tris = tris[:, ::-1]
-                out.append({"tris": tris, "uv": uv[idx].reshape(-1, 3, 2) if uv is not None else None,
-                            "vcol": vcol[idx].reshape(-1, 3, vcol.shape[1])[:, :, :3] if vcol is not None else None,
-                            "color": np.asarray(pbr.get("baseColorFactor", [1, 1, 1, 1]), np.float64),
-                            "texture": tex, "metal": float(pbr.get("metallicFactor", 0.0)),
-                            "name": mat.get("name", ""), "alpha": mat.get("alphaMode", "OPAQUE")})
+                out.append(
+                    {
+                        "tris": tris,
+                        "uv": uv[idx].reshape(-1, 3, 2) if uv is not None else None,
+                        "vcol": vcol[idx].reshape(-1, 3, vcol.shape[1])[:, :, :3] if vcol is not None else None,
+                        "color": np.asarray(pbr.get("baseColorFactor", [1, 1, 1, 1]), np.float64),
+                        "texture": tex,
+                        "metal": float(pbr.get("metallicFactor", 0.0)),
+                        "name": mat.get("name", ""),
+                        "alpha": mat.get("alphaMode", "OPAQUE"),
+                    }
+                )
         for c in n.get("children", []):
             walk(c, m)
 
@@ -436,16 +774,28 @@ def read_obj(path) -> list[dict]:
     VT = np.asarray(vts, np.float64) if vts else None
     out = []
     for name, faces in groups.items():
+
         def vi(s, n):
             i = int(s)
             return i - 1 if i > 0 else n + i
+
         tris = np.array([[V[vi(c[0], len(V))] for c in f] for f in faces])
         uv = None
         if VT is not None and all(len(c) > 1 and c[1] for f in faces for c in f):
             uv = np.array([[VT[vi(c[1], len(VT))] for c in f] for f in faces])
         m = mats.get(name, {"Kd": [0.8, 0.8, 0.8], "map": None})
-        out.append({"tris": tris, "uv": uv, "vcol": None, "color": np.array([*m["Kd"], 1.0]), "texture": m["map"],
-                    "metal": 0.0, "name": name, "alpha": "OPAQUE"})
+        out.append(
+            {
+                "tris": tris,
+                "uv": uv,
+                "vcol": None,
+                "color": np.array([*m["Kd"], 1.0]),
+                "texture": m["map"],
+                "metal": 0.0,
+                "name": name,
+                "alpha": "OPAQUE",
+            }
+        )
     return out
 
 
@@ -472,6 +822,7 @@ def read_model(path) -> list[dict]:
 # ---------------------------------------------------------------------------------------------------------------
 # Into our look: flat colours per part, our palette, real size, standing on the floor, front = +z
 # ---------------------------------------------------------------------------------------------------------------
+
 
 def _texture_colors(tex, uv: np.ndarray) -> np.ndarray:
     """The palette texture's colour at each triangle's centre (flat colours, like our own models)."""
@@ -541,8 +892,14 @@ def _color_groups(Cc: np.ndarray, tol: float = 0.075, most: int = 10) -> np.ndar
     return np.array([members[u] for u in inv])
 
 
-def to_model(prims: list[dict], size: tuple = ("h", 1.0), name: str = "model", max_tris: int = 6000,
-             dims: tuple = (), fit: float = 0.3) -> M.Model:
+def to_model(
+    prims: list[dict],
+    size: tuple = ("h", 1.0),
+    name: str = "model",
+    max_tris: int = 6000,
+    dims: tuple = (),
+    fit: float = 0.3,
+) -> M.Model:
     """Our Model from read triangles: one part per colour, real size, on the floor, centred."""
     tris, cols, metals, mnames = [], [], [], []
     for p in prims:
@@ -640,8 +997,23 @@ def load(name: str) -> M.Model:
         if "light" in it.tags:
             _light_parts(_CACHE[name])
     src = _CACHE[name]
-    return M.Model([M.Part(p.name, M.Geo(p.geo.pos.copy()), p.color, p.emissive, p.opacity, p.shell, kind=p.kind,
-                           material=p.material) for p in src.parts], dict(src.anchors), dict(src.paths))
+    return M.Model(
+        [
+            M.Part(
+                p.name,
+                M.Geo(p.geo.pos.copy()),
+                p.color,
+                p.emissive,
+                p.opacity,
+                p.shell,
+                kind=p.kind,
+                material=p.material,
+            )
+            for p in src.parts
+        ],
+        dict(src.anchors),
+        dict(src.paths),
+    )
 
 
 def at_size(model: M.Model, size: tuple, longest: float | None = None) -> M.Model:
@@ -667,8 +1039,16 @@ def _fallback(it: Item):
         return old.fn
     if M.CONTAINER_WORDS.search(it.name) and "bucket" in assets.REGISTRY:
         return assets.REGISTRY["bucket"].fn  # a bowl, a tub, a cup: an open container (never a closed box)
-    stand_in = {"vehicle": "car", "plant": "potted_plant", "food": "ball", "building": "house", "light": "lamp_post",
-                "furniture": "crate", "kitchen": "crate", "city": "crate"}
+    stand_in = {
+        "vehicle": "car",
+        "plant": "potted_plant",
+        "food": "ball",
+        "building": "house",
+        "light": "lamp_post",
+        "furniture": "crate",
+        "kitchen": "crate",
+        "city": "crate",
+    }
     for t in it.tags:
         if t in stand_in and stand_in[t] in assets.REGISTRY and stand_in[t] != it.name:
             return assets.REGISTRY[stand_in[t]].fn
@@ -696,10 +1076,16 @@ def register() -> list[str]:
 
         import inspect  # noqa: PLC0415
 
-        fb_params = {k: v.default for k, v in inspect.signature(fb).parameters.items()
-                     if v.default is not inspect.Parameter.empty and k != "_"}
-        tags = sorted(set(it.tags) | {"cc0", "imported"} | ({"set"} if it.replaces and "set" in getattr(
-            assets.REGISTRY.get(it.replaces), "tags", []) else set()))
+        fb_params = {
+            k: v.default
+            for k, v in inspect.signature(fb).parameters.items()
+            if v.default is not inspect.Parameter.empty and k != "_"
+        }
+        tags = sorted(
+            set(it.tags)
+            | {"cc0", "imported"}
+            | ({"set"} if it.replaces and "set" in getattr(assets.REGISTRY.get(it.replaces), "tags", []) else set())
+        )
         assets.REGISTRY[it.name] = assets.AssetInfo(it.name, fn, f"{it.about} (free CC0 model)", tags, fb_params)
         for a in it.aliases:
             assets.ALIASES.setdefault(a, it.name)
@@ -749,30 +1135,7 @@ def fetch_polyhaven(asset_id: str, rep=None) -> Path:
     return folder / f"{asset_id}.gltf"
 
 
-def fetch_url(pack: str, url: str, author: str) -> Path:
-    """A CC0 zip (a Kenney kit from kenney.nl, a Quaternius pack) unpacked into library/models/<pack>/."""
-    import zipfile  # noqa: PLC0415
-
-    folder = models_dir() / re.sub(r"[^a-z0-9_]+", "_", pack.lower())
-    z = folder / "pack.zip"
-    _fetch(url, z)
-    with zipfile.ZipFile(z) as zf:
-        for member in zf.namelist():
-            target = (folder / member).resolve()
-            if folder.resolve() in target.parents and re.search(r"\.(glb|gltf|bin|obj|mtl|png|jpg|txt)$", member, re.I):
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(zf.read(member))
-    (folder / "LICENSE.txt").write_text(f"{author}: {CC0}\nSource: {url}\n", encoding="utf-8")
-    z.unlink(missing_ok=True)
-    return folder
-
-
 def placement(name: str) -> str:
     """Where a thing normally stands: floor, counter, wall, table or street (used by the placement rules)."""
     it = BY_NAME.get(name)
     return it.place if it else ""
-
-
-def catalog_lines() -> list[str]:
-    return [f"{it.name} ({it.about}; {it.size[1]} m {'tall' if it.size[0] == 'h' else 'long'}; on the {it.place})"
-            for it in CATALOG]

@@ -14,8 +14,19 @@ GRADIENT = f"linear-gradient(100deg, {PINK} 0%, {VIOLET} 55%, {PURPLE} 100%)"
 def build_theme():
     import gradio as gr  # noqa: PLC0415
 
-    pink = gr.themes.Color(c50="#fff0f7", c100="#ffd6ea", c200="#ffadd5", c300="#ff7ab9", c400="#ff4fa3",
-                           c500=PINK, c600="#e0177d", c700="#b80f65", c800="#8f0b4f", c900="#66073a", c950="#3d0423")
+    pink = gr.themes.Color(
+        c50="#fff0f7",
+        c100="#ffd6ea",
+        c200="#ffadd5",
+        c300="#ff7ab9",
+        c400="#ff4fa3",
+        c500=PINK,
+        c600="#e0177d",
+        c700="#b80f65",
+        c800="#8f0b4f",
+        c900="#66073a",
+        c950="#3d0423",
+    )
     base = gr.themes.Base(
         primary_hue=pink,
         secondary_hue=gr.themes.colors.violet,
@@ -46,7 +57,7 @@ def build_theme():
         "input_radius": "14px",
         "input_placeholder_color": "#6f6a8a",
         "button_primary_background_fill": GRADIENT,
-        "button_primary_background_fill_hover": f"linear-gradient(100deg, #ff4fa3 0%, #c27aff 55%, #9d74ff 100%)",
+        "button_primary_background_fill_hover": "linear-gradient(100deg, #ff4fa3 0%, #c27aff 55%, #9d74ff 100%)",
         "button_primary_text_color": "#ffffff",
         "button_primary_border_color": "transparent",
         "button_secondary_background_fill": "rgba(255,255,255,0.06)",

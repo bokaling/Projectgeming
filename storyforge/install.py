@@ -19,7 +19,10 @@ REPO_DIR = Path(__file__).resolve().parent.parent
 # * misaki[en] pulls spacy-curated-transformers; its newest version needs thinc 9 while spacy needs
 #   thinc < 8.4. Without pins pip backtracks to an old spacy/thinc and tries to compile them (fails).
 KOKORO_PACKAGES = [
-    "kokoro>=0.9.4", "misaki[en]>=0.9.4", "spacy>=3.8,<3.9", "thinc>=8.3,<8.4",
+    "kokoro>=0.9.4",
+    "misaki[en]>=0.9.4",
+    "spacy>=3.8,<3.9",
+    "thinc>=8.3,<8.4",
     "spacy-curated-transformers>=0.2,<0.4",
 ]
 KOKORO_CHECK = (
@@ -70,16 +73,23 @@ NVIDIA_EGL = Path("/usr/share/glvnd/egl_vendor.d/10_nvidia.json")
 
 def setup_opengl() -> str:
     """OpenGL without a screen: the NVIDIA GPU through EGL when there is one, else Mesa on the CPU."""
-    _run(f"apt-get -qq install -y {GL_PACKAGES} > /dev/null 2>&1 || "
-         f"(apt-get -qq update > /dev/null 2>&1 && apt-get -qq install -y {GL_PACKAGES} > /dev/null 2>&1)")
+    _run(
+        f"apt-get -qq install -y {GL_PACKAGES} > /dev/null 2>&1 || "
+        f"(apt-get -qq update > /dev/null 2>&1 && apt-get -qq install -y {GL_PACKAGES} > /dev/null 2>&1)"
+    )
     if shutil.which("nvidia-smi") and not NVIDIA_EGL.exists():  # tell EGL where NVIDIA's driver is
         try:
             NVIDIA_EGL.parent.mkdir(parents=True, exist_ok=True)
             NVIDIA_EGL.write_text('{"file_format_version": "1.0.0", "ICD": {"library_path": "libEGL_nvidia.so.0"}}\n')
         except OSError:
             pass
-    ok, out = _run([sys.executable, "-c", "import moderngl; c = moderngl.create_standalone_context(backend='egl'); "
-                    "print(c.info['GL_RENDERER'])"])
+    ok, out = _run(
+        [
+            sys.executable,
+            "-c",
+            "import moderngl; c = moderngl.create_standalone_context(backend='egl'); print(c.info['GL_RENDERER'])",
+        ]
+    )
     return out.strip().splitlines()[-1] if ok and out.strip() else ""
 
 
@@ -90,12 +100,19 @@ def setup() -> bool:
     print("📦 1/4 System tools (FFmpeg, espeak-ng)…")
     if not shutil.which("espeak-ng") or not shutil.which("ffmpeg"):
         _run("apt-get -qq update && apt-get -qq install -y espeak-ng ffmpeg > /dev/null 2>&1")
-    print("   FFmpeg:", "✅" if shutil.which("ffmpeg") else "❌", "  espeak-ng:", "✅" if shutil.which("espeak-ng") else "⚠️ (optional)")
+    print(
+        "   FFmpeg:",
+        "✅" if shutil.which("ffmpeg") else "❌",
+        "  espeak-ng:",
+        "✅" if shutil.which("espeak-ng") else "⚠️ (optional)",
+    )
     print("📦 2/4 Python packages (about 1-2 minutes)…")
     good, out = _pip("-r", str(REPO_DIR / "requirements.txt"))
     if not good:
-        print("   ❌ Some packages failed to install. Run this cell again. If it keeps failing, "
-              "use Runtime → Disconnect and delete runtime, then start over.")
+        print(
+            "   ❌ Some packages failed to install. Run this cell again. If it keeps failing, "
+            "use Runtime → Disconnect and delete runtime, then start over."
+        )
         _show_error(out)
         ok = False
     else:
@@ -136,7 +153,10 @@ def setup_cad() -> bool:
         print("   ✅ CAD tools (build123d, bd_warehouse, manifold3d) for new objects")
     else:
         good2, _ = _pip("manifold3d>=3.0")
-        print("   ⚠️ CAD tools skipped (new objects are built from simple shapes)" +
-              (", clean cuts ✅" if good2 else "") + ":")
+        print(
+            "   ⚠️ CAD tools skipped (new objects are built from simple shapes)"
+            + (", clean cuts ✅" if good2 else "")
+            + ":"
+        )
         _show_error(out, 4)
     return good

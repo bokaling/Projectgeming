@@ -7,7 +7,7 @@ never stops the work, and the log is also printed in the Colab cell.
 from __future__ import annotations
 
 import threading
-from typing import Callable
+from collections.abc import Callable
 
 from ..messages import Reporter
 

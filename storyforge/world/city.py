@@ -60,8 +60,17 @@ def options(area: dict, plan: dict) -> dict:
     n = int(area.get("blocks") or 7)
     n = max(5, min(11, n + (1 - n % 2)))  # odd: the plaza is the middle block
     t = str(area.get("time") or plan.get("time") or "day").lower()
-    t = {"evening": "sunset", "dusk": "sunset", "dawn": "sunset", "sunrise": "sunset", "dark": "night",
-         "midnight": "night", "noon": "day", "morning": "day", "afternoon": "day"}.get(t, t)
+    t = {
+        "evening": "sunset",
+        "dusk": "sunset",
+        "dawn": "sunset",
+        "sunrise": "sunset",
+        "dark": "night",
+        "midnight": "night",
+        "noon": "day",
+        "morning": "day",
+        "afternoon": "day",
+    }.get(t, t)
     return {"blocks": n, "time": t if t in TIMES else "day", "seed": int(area.get("seed") or 1)}
 
 
@@ -79,6 +88,7 @@ def by_look(m, paint: bool = False):
     every kind of object as ONE instanced draw, so a 33-part stand-in car would cost 33 draws: merged it is ~12. Lamps
     stay apart (they glow at night). paint: the body's look (the colour of its biggest part) comes first, so the paint
     of each car or person goes on all its body panels."""
+
     def look(p):
         lamp = p.kind in ("lamp", "light", "beam")
         return str(p.color).lower(), round(float(p.opacity), 3), round(float(p.emissive), 3), p.material, lamp
@@ -94,8 +104,18 @@ def by_look(m, paint: bool = False):
     for ps in groups.values():
         f = ps[0]
         geo = M.merge(*[q.geo for q in ps]) if len(ps) > 1 else f.geo
-        out.append(M.Part(f.name, geo, f.color, f.emissive, f.opacity, False,
-                          kind=f.kind if f.kind in ("lamp", "light", "beam") else "", material=f.material))
+        out.append(
+            M.Part(
+                f.name,
+                geo,
+                f.color,
+                f.emissive,
+                f.opacity,
+                False,
+                kind=f.kind if f.kind in ("lamp", "light", "beam") else "",
+                material=f.material,
+            )
+        )
     mm = M.Model(parts=out, anchors=dict(m.anchors))
     mm.body_first = body is not None
     return mm
@@ -103,7 +123,7 @@ def by_look(m, paint: bool = False):
 
 def _rgb(h: str) -> tuple:
     h = h.lstrip("#")
-    return tuple(int(h[k:k + 2], 16) / 255.0 for k in (0, 2, 4))
+    return tuple(int(h[k : k + 2], 16) / 255.0 for k in (0, 2, 4))
 
 
 class City:
@@ -150,7 +170,7 @@ class City:
         self.static.setdefault(kind, []).append((m, rgb))
 
     def _layout(self) -> None:
-        n, B, rng = self.n, self.block, self.rng
+        n, B = self.n, self.block
         mid = n // 2
         for bi in range(n):
             for bj in range(n):
@@ -184,15 +204,19 @@ class City:
         inner = B - 2 * SIDEWALK
         d_mid = math.hypot((bi - self.n // 2), (bj - self.n // 2)) / max(1.0, self.n / 2)
         split = rng.choice([1, 2, 4], p=[0.25, 0.35, 0.4])
-        cells = [(0, 0, 1, 1)] if split == 1 else ([(0, 0, 0.5, 1), (0.5, 0, 0.5, 1)] if rng.random() < 0.5 else
-                                                     [(0, 0, 1, 0.5), (0, 0.5, 1, 0.5)]) if split == 2 else \
-            [(0, 0, 0.5, 0.5), (0.5, 0, 0.5, 0.5), (0, 0.5, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5)]
-        for (u, v, su, sv) in cells:
+        cells = (
+            [(0, 0, 1, 1)]
+            if split == 1
+            else ([(0, 0, 0.5, 1), (0.5, 0, 0.5, 1)] if rng.random() < 0.5 else [(0, 0, 1, 0.5), (0, 0.5, 1, 0.5)])
+            if split == 2
+            else [(0, 0, 0.5, 0.5), (0.5, 0, 0.5, 0.5), (0, 0.5, 0.5, 0.5), (0.5, 0.5, 0.5, 0.5)]
+        )
+        for u, v, su, sv in cells:
             gap = 1.2
             w, d = inner * su - gap, inner * sv - gap
             x = x0 + SIDEWALK + inner * (u + su / 2)
             z = z0 + SIDEWALK + inner * (v + sv / 2)
-            tall = 70.0 * math.exp(-(d_mid / 0.55) ** 2) + 14.0
+            tall = 70.0 * math.exp(-((d_mid / 0.55) ** 2)) + 14.0
             h = float(tall * rng.uniform(0.55, 1.25))
             cls = "tower" if h > 45 else "office" if h > 26 else ("apartment" if rng.random() < 0.65 else "shop")
             if cls == "shop":
@@ -230,24 +254,44 @@ class City:
                 else:
                     x, z, yaw = x0 + edge, z0 + B - s, -90.0
                 kind = "lamp_post" if k % 2 == 0 else "tree"
-                self.props.append((kind, x, CURB, z, yaw + 90.0 if kind == "lamp_post" else float(rng.uniform(0, 360)),
-                                   "tall", None))
+                self.props.append(
+                    (kind, x, CURB, z, yaw + 90.0 if kind == "lamp_post" else float(rng.uniform(0, 360)), "tall", None)
+                )
                 r = rng.random()
                 if r < 0.10:
                     self.props.append(("fire_hydrant", x + 1.5, CURB, z + 1.5, yaw, "small", None))
                 elif r < 0.2:
                     self.props.append(("bench", x + 2.5, CURB, z + 2.5, yaw, "small", None))
                 elif r < 0.28:
-                    self.props.append(("dumpster" if r < 0.23 else "trash_bag", x + 2.0, CURB, z + 2.0, yaw, "small",
-                                       None))
+                    self.props.append(
+                        ("dumpster" if r < 0.23 else "trash_bag", x + 2.0, CURB, z + 2.0, yaw, "small", None)
+                    )
                 elif r < 0.4:
                     self.props.append(("trash_can", x + 1.6, CURB, z + 1.6, yaw, "small", None))
         for cx_, cz_ in ((x0, z0), (x0 + B, z0 + B)):  # traffic lights on two corners of each block
-            self.props.append(("traffic_light", cx_ + (1.2 if cx_ == x0 else -1.2), CURB,
-                               cz_ + (1.2 if cz_ == z0 else -1.2), 45.0 if cx_ == x0 else 225.0, "tall", None))
+            self.props.append(
+                (
+                    "traffic_light",
+                    cx_ + (1.2 if cx_ == x0 else -1.2),
+                    CURB,
+                    cz_ + (1.2 if cz_ == z0 else -1.2),
+                    45.0 if cx_ == x0 else 225.0,
+                    "tall",
+                    None,
+                )
+            )
         for cx_, cz_ in ((x0 + B, z0), (x0, z0 + B)):  # street name signs on the other two corners
-            self.props.append(("street_sign", cx_ + (1.0 if cx_ == x0 else -1.0), CURB,
-                               cz_ + (1.0 if cz_ == z0 else -1.0), 135.0 if cx_ == x0 else -45.0, "tall", None))
+            self.props.append(
+                (
+                    "street_sign",
+                    cx_ + (1.0 if cx_ == x0 else -1.0),
+                    CURB,
+                    cz_ + (1.0 if cz_ == z0 else -1.0),
+                    135.0 if cx_ == x0 else -45.0,
+                    "tall",
+                    None,
+                )
+            )
 
     def _roads(self) -> None:
         """Lane markings and zebra crossings (the asphalt is the floor itself)."""
@@ -258,7 +302,10 @@ class City:
         for k in range(n + 1):  # road centres
             c = self.cx - self.half + STREET / 2 + k * (B + STREET)
             for t in np.arange(x_min + 3, x_max - 3, 6.0):
-                if any(abs(t - (self.cx - self.half + STREET / 2 + q * (B + STREET))) < STREET / 2 + 1 for q in range(n + 1)):
+                if any(
+                    abs(t - (self.cx - self.half + STREET / 2 + q * (B + STREET))) < STREET / 2 + 1
+                    for q in range(n + 1)
+                ):
                     continue  # no lines across the junctions
                 self._static("marks", _mat(t, 0.0, c + (self.cz - self.cx), 3.0, 0.02, 0.18), yellow)
                 self._static("marks", _mat(c, 0.0, t + (self.cz - self.cx), 0.18, 0.02, 3.0), yellow)
@@ -279,16 +326,26 @@ class City:
     def _skyline(self) -> None:
         """Two rings of tall buildings behind the district: silhouettes that melt into the fog (no shadows)."""
         rng = _rng("skyline", self.aid)
-        for ring, (r0, r1, hmin, hmax, count) in enumerate(((self.half + 18, self.half + 75, 25, 95, 70),
-                                                            (self.half + 95, self.half + 190, 45, 150, 90))):
+        for ring, (r0, r1, hmin, hmax, count) in enumerate(
+            ((self.half + 18, self.half + 75, 25, 95, 70), (self.half + 95, self.half + 190, 45, 150, 90))
+        ):
             for k in range(count):
                 a = 2 * math.pi * (k + float(rng.uniform(0, 0.8))) / count
                 r = float(rng.uniform(r0, r1))
                 w = float(rng.uniform(14, 30))
                 h = float(rng.uniform(hmin, hmax))
                 cols = FACADES["tower" if h > 70 else "office"][0]
-                self._add_box(f"sky{ring}", -1, self.cx + r * math.cos(a), self.cz + r * math.sin(a), w,
-                              w * float(rng.uniform(0.7, 1.3)), 0.0, h, _rgb(cols[int(rng.integers(len(cols)))]))
+                self._add_box(
+                    f"sky{ring}",
+                    -1,
+                    self.cx + r * math.cos(a),
+                    self.cz + r * math.sin(a),
+                    w,
+                    w * float(rng.uniform(0.7, 1.3)),
+                    0.0,
+                    h,
+                    _rgb(cols[int(rng.integers(len(cols)))]),
+                )
 
     def _traffic(self) -> None:
         """Parked cars along the curbs and lanes of moving cars; people walking on the sidewalks."""
@@ -307,19 +364,42 @@ class City:
                                 continue
                             off = side * (STREET / 2 - 1.3)
                             col = CAR_COLORS[int(rng.integers(len(CAR_COLORS)))]
-                            self.parked.append((axis, c + off, t, 90.0 if axis == "x" else 0.0,
-                                                CAR_ASSETS[int(rng.integers(len(CAR_ASSETS)))], col))
+                            self.parked.append(
+                                (
+                                    axis,
+                                    c + off,
+                                    t,
+                                    90.0 if axis == "x" else 0.0,
+                                    CAR_ASSETS[int(rng.integers(len(CAR_ASSETS)))],
+                                    col,
+                                )
+                            )
                     # moving: one lane each way, a few cars per road
-                    for q in range(int(rng.integers(2, 5))):
+                    for _q in range(int(rng.integers(2, 5))):
                         col = CAR_COLORS[int(rng.integers(len(CAR_COLORS)))]
-                        self.lanes.append((axis, c + side * 2.6, float(rng.uniform(0, L)), side * float(rng.uniform(7, 11)),
-                                           CAR_ASSETS[int(rng.integers(len(CAR_ASSETS) - 1))], col))
-        for k in range(int(n * n * 3)):  # people walking along the sidewalks
+                        self.lanes.append(
+                            (
+                                axis,
+                                c + side * 2.6,
+                                float(rng.uniform(0, L)),
+                                side * float(rng.uniform(7, 11)),
+                                CAR_ASSETS[int(rng.integers(len(CAR_ASSETS) - 1))],
+                                col,
+                            )
+                        )
+        for _ in range(int(n * n * 3)):  # people walking along the sidewalks
             axis = "x" if rng.random() < 0.5 else "z"
             road = int(rng.integers(0, n + 1))
             c = -self.half + STREET / 2 + road * (B + STREET) + (1 if rng.random() < 0.5 else -1) * (STREET / 2 + 2.2)
-            self.walkers.append((axis, c, float(rng.uniform(0, L)), float(rng.choice([-1, 1]) * rng.uniform(1.0, 1.5)),
-                                 CAR_COLORS[int(rng.integers(len(CAR_COLORS)))]))
+            self.walkers.append(
+                (
+                    axis,
+                    c,
+                    float(rng.uniform(0, L)),
+                    float(rng.choice([-1, 1]) * rng.uniform(1.0, 1.5)),
+                    CAR_COLORS[int(rng.integers(len(CAR_COLORS)))],
+                )
+            )
 
     def _in_junction(self, t: float) -> bool:
         k = (t + self.half - STREET / 2) / (self.block + STREET)
@@ -348,7 +428,7 @@ class City:
         box = M.box(1.0, 1.0, 1.0, base=True)
         renderer.upload("city:box", box)
         self.models()
-        for a, (key, m, _) in self._models.items():
+        for _a, (key, m, _) in self._models.items():
             for k, p in enumerate(m.parts):
                 renderer.upload(f"{key}:{k}", p.geo)
 
@@ -373,7 +453,7 @@ class City:
             if hits(lo - 0.5, hi + 0.5):
                 out.add(bid)
         c = np.array([self.cx, 0.0, self.cz])
-        for k, (asset, x, y, z, *_r) in enumerate(self.props):
+        for k, (asset, x, _y, z, *_r) in enumerate(self.props):
             if abs(x - c[0]) > 70 or abs(z - c[2]) > 70:
                 continue
             r = 0.9 if asset not in ("tree", "lamp_post", "traffic_light") else 1.6
@@ -398,8 +478,10 @@ class City:
             lo, hi = w.focus_box(i, sc["start"] + sc["dur"] / 2)
         lo, hi = np.asarray(lo, np.float64), np.asarray(hi, np.float64)
         mid = (lo + hi) / 2
-        pts = [mid] + [mid + (np.array(c) - 0.5) * (hi - lo) * 0.7 for c in
-                       ((0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1), (0, 1, 0), (1, 1, 0), (0, 1, 1), (1, 1, 1))]
+        pts = [mid] + [
+            mid + (np.array(c) - 0.5) * (hi - lo) * 0.7
+            for c in ((0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1), (0, 1, 0), (1, 1, 0), (0, 1, 1), (1, 1, 1))
+        ]
         for cam in cams:
             eye = np.asarray(cam[0], np.float64)
             for p in pts:
@@ -462,15 +544,38 @@ class City:
             fr.inst[key] = (np.array(mats), np.array(cols))
             spec = FACADES.get(cls if cls in FACADES else ("tower" if cls.startswith("sky") else "office"))
             win = None if cls == "roof" else (spec[1], spec[2], spec[3] * night, 0.0)
-            fr.draws.append(Draw("city:box", np.eye(4, dtype=np.float32), (0.7, 0.7, 0.7), 0.0, 1.0, None,
-                                 (0.3, 0.3, 0.3), shadow=not cls.startswith("sky"), shine=0.15 if cls == "tower" else 0.0,
-                                 instances=key, windows=win))
+            fr.draws.append(
+                Draw(
+                    "city:box",
+                    np.eye(4, dtype=np.float32),
+                    (0.7, 0.7, 0.7),
+                    0.0,
+                    1.0,
+                    None,
+                    (0.3, 0.3, 0.3),
+                    shadow=not cls.startswith("sky"),
+                    shine=0.15 if cls == "tower" else 0.0,
+                    instances=key,
+                    windows=win,
+                )
+            )
         for kind, rows in self.static.items():  # pavement, sidewalks, lane markings (static: sent once)
             key = f"city:{kind}"
             if key not in fr.inst_static:
                 fr.inst_static[key] = (np.array([r[0] for r in rows]), np.array([r[1] for r in rows]))
-            fr.draws.append(Draw("city:box", np.eye(4, dtype=np.float32), (0.7, 0.7, 0.7), 0.0, 1.0, None,
-                                 (0.3, 0.3, 0.3), shadow=kind != "marks", instances=key))
+            fr.draws.append(
+                Draw(
+                    "city:box",
+                    np.eye(4, dtype=np.float32),
+                    (0.7, 0.7, 0.7),
+                    0.0,
+                    1.0,
+                    None,
+                    (0.3, 0.3, 0.3),
+                    shadow=kind != "marks",
+                    instances=key,
+                )
+            )
         # props, parked and moving cars, people: per library object, one instanced draw per part
         groups: dict = {}
 
@@ -511,8 +616,13 @@ class City:
         for asset, rows in groups.items():
             key, m, _ = mods[asset]
             mats = np.array([r[0] for r in rows])
-            body = 0 if getattr(m, "body_first", False) else \
-                max(range(len(m.parts)), key=lambda k: m.parts[k].geo.tris) if m.parts else 0
+            body = (
+                0
+                if getattr(m, "body_first", False)
+                else max(range(len(m.parts)), key=lambda k: m.parts[k].geo.tris)
+                if m.parts
+                else 0
+            )
             for k, p in enumerate(m.parts):
                 if not p.geo.tris:
                     continue
@@ -523,8 +633,19 @@ class City:
                 fr.inst[ikey] = (mats, cols)
                 lamp = p.kind in ("lamp", "light", "beam")
                 emi = p.emissive + (1.2 * night if lamp else 0.0)
-                fr.draws.append(Draw(f"{key}:{k}", np.eye(4, dtype=np.float32), base, emi, 1.0, None, (0.3, 0.3, 0.3),
-                                     shadow=asset != "person", instances=ikey))
+                fr.draws.append(
+                    Draw(
+                        f"{key}:{k}",
+                        np.eye(4, dtype=np.float32),
+                        base,
+                        emi,
+                        1.0,
+                        None,
+                        (0.3, 0.3, 0.3),
+                        shadow=asset != "person",
+                        instances=ikey,
+                    )
+                )
         if heads:  # head and tail lights at night
             hm, hc = [], []
             for x, z, yaw in heads:
@@ -537,8 +658,19 @@ class City:
                     hm.append(_mat(x - fx * 2.25 + px, 0.75, z - fz * 2.25 + pz, 0.3, 0.12, 0.08, yaw))
                     hc.append((0.95, 0.12, 0.1))
             fr.inst["city:carlights"] = (np.array(hm), np.array(hc))
-            fr.draws.append(Draw("city:box", np.eye(4, dtype=np.float32), (1.0, 1.0, 1.0), 1.6 * night, 1.0, None,
-                                 (0.3, 0.3, 0.3), shadow=False, instances="city:carlights"))
+            fr.draws.append(
+                Draw(
+                    "city:box",
+                    np.eye(4, dtype=np.float32),
+                    (1.0, 1.0, 1.0),
+                    1.6 * night,
+                    1.0,
+                    None,
+                    (0.3, 0.3, 0.3),
+                    shadow=False,
+                    instances="city:carlights",
+                )
+            )
 
     def lights(self, c, T: float) -> list:
         """At night: the street lamps nearest to what we look at light the street (warm pools, max 4)."""

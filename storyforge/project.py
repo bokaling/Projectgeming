@@ -140,7 +140,9 @@ class EpisodeOptions:
     creator_note: str = ""
     quick_test: bool = False
     end_card: bool = False  # "Part X 👀" is for story series; explainers end on an overview that loops
-    video_format: str = "how_it_works"  # the channel's format (default); auto, what_if, how_made, history, top_list, story
+    video_format: str = (
+        "how_it_works"  # the channel's format (default); auto, what_if, how_made, history, top_list, story
+    )
     final_episode: bool = False  # end card says "The End" instead
     quality_check: bool = True  # check one still per scene (Gemini vision if you have a key) and fix
 
@@ -150,7 +152,7 @@ class EpisodeOptions:
         self.formats = ["16x9"] if self.length == "long" else ["9x16"]  # short = 9:16, long = 16:9
 
     @classmethod
-    def from_dict(cls, d: dict | None) -> "EpisodeOptions":
+    def from_dict(cls, d: dict | None) -> EpisodeOptions:
         d = d or {}
         known = {f.name for f in fields(cls)}
         opts = cls(**{k: v for k, v in d.items() if k in known})
@@ -162,10 +164,6 @@ class EpisodeOptions:
 
     def to_dict(self) -> dict:
         return asdict(self)
-
-    @property
-    def primary_format(self) -> str:
-        return self.formats[0]
 
 
 # ---------------------------------------------------------------------------
@@ -192,7 +190,7 @@ class Series:
 
     # ---- basics ---------------------------------------------------------
     @classmethod
-    def create(cls, name: str, root: Path | None = None) -> "Series":
+    def create(cls, name: str, root: Path | None = None) -> Series:
         s = cls(slugify(name), root)
         s.data["name"] = name.strip() or s.slug
         s.save()
@@ -216,9 +214,6 @@ class Series:
                 return c
         return None
 
-    def char_dir(self, name: str) -> Path:
-        return self.dir / "characters" / slugify(name, "character")
-
     # ---- episodes -------------------------------------------------------
     def episode_numbers(self) -> list[int]:
         nums = []
@@ -234,7 +229,7 @@ class Series:
         nums = self.episode_numbers()
         return (nums[-1] + 1) if nums else 1
 
-    def episode(self, number: int) -> "Episode":
+    def episode(self, number: int) -> Episode:
         return Episode(self, int(number))
 
     def previous_summaries(self, before: int, limit: int = 3) -> list[dict]:
@@ -288,11 +283,6 @@ class Episode:
     @property
     def export_dir(self) -> Path:
         d = self.dir / "export"
-        d.mkdir(parents=True, exist_ok=True)
-        return d
-
-    def scene_dir(self, sid: str) -> Path:
-        d = self.dir / "scenes" / sid
         d.mkdir(parents=True, exist_ok=True)
         return d
 

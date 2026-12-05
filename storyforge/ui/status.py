@@ -21,8 +21,11 @@ STEPS = [
     ("export", "📦 Exporting", ("Thumbnail",)),
 ]
 ICONS = {"waiting": "⏳", "running": "🔄", "done": "✅", "failed": "❌", "skipped": "⏭️"}
-NOISE = re.compile(r"Traceback|Warning:|warnings\.warn|^\s*File \"|DeprecationWarning|UserWarning|FutureWarning|"
-                   r"^\s*\^+\s*$|site-packages", re.I)
+NOISE = re.compile(
+    r"Traceback|Warning:|warnings\.warn|^\s*File \"|DeprecationWarning|UserWarning|FutureWarning|"
+    r"^\s*\^+\s*$|site-packages",
+    re.I,
+)
 TOASTS = [
     (re.compile(r"Script ready"), "📝 Script ready"),
     (re.compile(r"Plan by"), "🧭 Scene plan ready"),
@@ -65,7 +68,7 @@ def friendly_step(rep) -> str:
     m = re.search(r"3D render (\d+)/(\d+)", label)
     if m:
         return f"🎬 Rendering shot {m.group(1)} of {m.group(2)}"
-    for key, name, words in STEPS:
+    for _key, name, words in STEPS:
         if any(w.lower() in label.lower() for w in words):
             return name
     return label.split("(")[0].strip() or "Working…"
@@ -99,10 +102,12 @@ def eta_text(rep) -> str:
 def panel(job) -> str:
     """The progress panel at the top: step, bar, %, time passed and left, checklist, short log."""
     if job is None:
-        return ('<div class="sf-progress idle"><div class="sf-progress-top"><span>✨ Ready</span>'
-                '<span class="sf-progress-pct"></span></div><div class="sf-bar"><div class="sf-fill" style="width:0%">'
-                '</div></div><div class="sf-progress-sub">Nothing is running. Type a topic or paste a script, then press '
-                '🚀.</div></div>')
+        return (
+            '<div class="sf-progress idle"><div class="sf-progress-top"><span>✨ Ready</span>'
+            '<span class="sf-progress-pct"></span></div><div class="sf-bar"><div class="sf-fill" style="width:0%">'
+            '</div></div><div class="sf-progress-sub">Nothing is running. Type a topic or paste a script, then press '
+            "🚀.</div></div>"
+        )
     rep = job.rep
     pct = 100 if rep.finished and not rep.failed else int(round(rep.fraction * 100))
     if rep.failed:
@@ -112,23 +117,29 @@ def panel(job) -> str:
     else:
         cls, title = "", f"{html.escape(friendly_step(rep))}"
     times = f"⏱ {rep.elapsed()}" + (f" · {eta_text(rep)}" if eta_text(rep) else "")
-    chips = "".join(f'<span class="sf-step {state}">{ICONS[state]} {html.escape(label)}</span>'
-                    for label, state in checklist(rep))
+    chips = "".join(
+        f'<span class="sf-step {state}">{ICONS[state]} {html.escape(label)}</span>' for label, state in checklist(rep)
+    )
     err = ""
     if rep.failed:
         what, todo = error_of(rep)
-        err = (f'<div class="sf-error"><b>❌ {html.escape(what or "Something went wrong.")}</b>'
-               + (f'<br>👉 {html.escape(todo)}' if todo else "") + "</div>")
+        err = (
+            f'<div class="sf-error"><b>❌ {html.escape(what or "Something went wrong.")}</b>'
+            + (f"<br>👉 {html.escape(todo)}" if todo else "")
+            + "</div>"
+        )
     done = ""
     if rep.finished and not rep.failed and isinstance(rep.result, dict) and rep.result.get("videos"):
         done = '<div class="sf-donebox">🎉 Your video is ready: see step 4 · 🎬 Export (it is saved in Google Drive).</div>'
     log = "".join(f"<div>{html.escape(ln[:150])}</div>" for ln in clean_log(rep))
-    return (f'<div class="sf-progress {cls}"><div class="sf-progress-top"><span>{title}</span>'
-            f'<span class="sf-progress-pct">{pct}%</span></div>'
-            f'<div class="sf-bar"><div class="sf-fill" style="width:{pct}%;height:10px;'
-            f'background:linear-gradient(90deg,#ff2e97,#a855f7,#7c3aed)"></div></div>'
-            f'<div class="sf-progress-sub">{times}</div><div class="sf-steps-live">{chips}</div>{err}{done}'
-            f'<div class="sf-minilog">{log}</div></div>')
+    return (
+        f'<div class="sf-progress {cls}"><div class="sf-progress-top"><span>{title}</span>'
+        f'<span class="sf-progress-pct">{pct}%</span></div>'
+        f'<div class="sf-bar"><div class="sf-fill" style="width:{pct}%;height:10px;'
+        f'background:linear-gradient(90deg,#ff2e97,#a855f7,#7c3aed)"></div></div>'
+        f'<div class="sf-progress-sub">{times}</div><div class="sf-steps-live">{chips}</div>{err}{done}'
+        f'<div class="sf-minilog">{log}</div></div>'
+    )
 
 
 def badges() -> str:

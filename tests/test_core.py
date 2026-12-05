@@ -61,7 +61,7 @@ def test_series_and_episodes(sf_root):
     s = project.Series.create("My Show")
     assert s.next_episode_number() == 1
     ep = s.episode(1)
-    ep2 = s.episode(2)
+    s.episode(2)
     assert s.next_episode_number() == 3 and s.episode_numbers() == [1, 2]
     assert ep.still_path("s01", "9x16").name == "s01_9x16.jpg" and ep.clip_path("s01", "9x16", "en").suffix == ".mp4"
     assert project.dims("9x16") == (1080, 1920) and project.dims("16x9", "720p") == (1280, 720)

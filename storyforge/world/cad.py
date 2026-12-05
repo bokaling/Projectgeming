@@ -47,7 +47,7 @@ SHAPES = {
     "box": "size [x, y, z]; fillet r (round edges) or chamfer c",
     "cylinder": "size [r, h] along axis x/y/z (default y); fillet/chamfer on the rims; bore r = a thick tube",
     "revolve": "profile [[radius, height], …] spun around y: drums, bowls, nozzles, domes, bottles, cones; ring: true = "
-               "the profile is a closed loop away from the axis (a hollow cowling, a nacelle, a tyre)",
+    "the profile is a closed loop away from the axis (a hollow cowling, a nacelle, a tyre)",
     "loft": "sections [{y, size [w, d]} or {y, r}, …] joined smoothly: cowlings, hoods, casings",
     "sweep": "path [[x, y, z], …] with r: hoses, bent pipes, handles, cables; bore r = hollow",
     "extrude": "poly [[x, y], …] (front view) pushed back by size [depth] along z: brackets, plates, levers; fillet",
@@ -55,12 +55,15 @@ SHAPES = {
     "sprocket": "teeth n, pitch p, thickness t, bore r: a chain sprocket (spins about z)",
     "bearing": "od, width: a real ball bearing (rings + balls), axis z",
     "bolt": "d, length: a hex head bolt (along y, head on top)",
-    "nut": "d: a hex nut", "washer": "d: a flat washer",
+    "nut": "d: a hex nut",
+    "washer": "d: a flat washer",
     "flange": "nps ('2', '4'…), kind slip_on / weld_neck / blind: a pipe flange (real size)",
     "pipe": "nps, path [[x, y, z], …]: a steel pipe along the path (real size)",
 }
-MODIFIERS = ("holes [{at, r, axis, depth?, grid [nx, ny, spacing]?}], windows [{at, size}], hollow t (walls t thick), "
-             "open top/front/… (the side a hollow shell leaves open)")
+MODIFIERS = (
+    "holes [{at, r, axis, depth?, grid [nx, ny, spacing]?}], windows [{at, size}], hollow t (walls t thick), "
+    "open top/front/… (the side a hollow shell leaves open)"
+)
 _STATE: dict = {}
 _MEM: dict = {}  # meshes already built or loaded in this session
 
@@ -89,8 +92,25 @@ def manifold_available() -> bool:
 
 
 def _key(spec: dict) -> str:
-    keep = {k: v for k, v in spec.items() if k not in ("name", "color", "material", "kind", "motion", "pivot", "axis_spin",
-                                                     "pos", "rot", "shell", "opacity", "emissive")}
+    keep = {
+        k: v
+        for k, v in spec.items()
+        if k
+        not in (
+            "name",
+            "color",
+            "material",
+            "kind",
+            "motion",
+            "pivot",
+            "axis_spin",
+            "pos",
+            "rot",
+            "shell",
+            "opacity",
+            "emissive",
+        )
+    }
     ver = CAD_VERSION + ("-centred" if spec.get("cad") in ("bearing", "flange") else "")  # were off-centre before
     return hashlib.sha1((ver + json.dumps(keep, sort_keys=True, default=str)).encode()).hexdigest()[:16]
 
@@ -163,6 +183,7 @@ def shape(spec: dict, builtin: bool = False) -> M.Geo:
 # build123d (millimetres inside: the kernel's tolerances suit mm; our axes: y up → build123d z up)
 # ---------------------------------------------------------------------------------------------------------------
 
+
 def _mm(v) -> float:
     return float(v) * 1000.0
 
@@ -178,18 +199,15 @@ def _to_b(p):
     return (_mm(x), -_mm(z), _mm(y))
 
 
-def _axis_b(a: str):
-    from build123d import Axis  # noqa: PLC0415
-
-    return {"x": Axis.X, "y": Axis.Z, "z": Axis.Y}.get(str(a or "y").lower(), Axis.Z)
-
-
 def _build_cad(spec: dict) -> M.Geo:
     import build123d as bd  # noqa: PLC0415
 
     kind = str(spec.get("cad", "box")).lower()
-    size = [float(x) for x in (spec.get("size") or [0.1])] if isinstance(spec.get("size"), (list, tuple)) else \
-        [float(spec.get("size", 0.1))]
+    size = (
+        [float(x) for x in (spec.get("size") or [0.1])]
+        if isinstance(spec.get("size"), (list, tuple))
+        else [float(spec.get("size", 0.1))]
+    )
     while len(size) < 3:
         size.append(size[-1])
     part = None
@@ -265,8 +283,14 @@ def _build_cad(spec: dict) -> M.Geo:
     if spec.get("hollow"):
         t = _mm(spec["hollow"])
         side = str(spec.get("open", "")).lower()
-        dirs = {"top": bd.Axis.Z, "bottom": bd.Axis.Z, "front": bd.Axis.Y, "back": bd.Axis.Y, "left": bd.Axis.X,
-                "right": bd.Axis.X}
+        dirs = {
+            "top": bd.Axis.Z,
+            "bottom": bd.Axis.Z,
+            "front": bd.Axis.Y,
+            "back": bd.Axis.Y,
+            "left": bd.Axis.X,
+            "right": bd.Axis.X,
+        }
         openings = None
         if side in dirs:
             faces = part.faces().sort_by(dirs[side])
@@ -334,8 +358,13 @@ def _warehouse(kind: str, spec: dict):
         from bd_warehouse.sprocket import Sprocket  # noqa: PLC0415
 
         p = _mm(spec.get("pitch", 0.0127))
-        s = Sprocket(num_teeth=int(min(80, max(8, spec.get("teeth", 18)))), chain_pitch=p, roller_diameter=p * 0.625,
-                     thickness=_mm(spec.get("thickness", 0.004)), bore_diameter=_mm(spec.get("bore", 0.0)) * 2)
+        s = Sprocket(
+            num_teeth=int(min(80, max(8, spec.get("teeth", 18)))),
+            chain_pitch=p,
+            roller_diameter=p * 0.625,
+            thickness=_mm(spec.get("thickness", 0.004)),
+            bore_diameter=_mm(spec.get("bore", 0.0)) * 2,
+        )
         return bd.Rot(90, 0, 0) * s
     if kind == "bearing":
         from bd_warehouse.bearing import SingleRowDeepGrooveBallBearing  # noqa: PLC0415
@@ -431,6 +460,7 @@ def _tessellate(part, tol: float, ang: float):
 # Without the CAD kernel: the same shapes from our own mesh pieces
 # ---------------------------------------------------------------------------------------------------------------
 
+
 def rounded_box(w: float, h: float, d: float, r: float) -> M.Geo:
     """A box with bevelled edges (a chamfer the size of the fillet): close to a filleted box in low poly."""
     r = min(r, w * 0.45, h * 0.45, d * 0.45)
@@ -449,27 +479,51 @@ def rounded_box(w: float, h: float, d: float, r: float) -> M.Geo:
         for s1 in (-1, 1):
             for s2 in (-1, 1):
                 if ax == 0:
-                    parts.append(M.xf(M.cylinder(r, w - 2 * r, 8, base=False), (0, s1 * (h / 2 - r), s2 * (d / 2 - r)), (0, 0, 90)))
+                    parts.append(
+                        M.xf(
+                            M.cylinder(r, w - 2 * r, 8, base=False), (0, s1 * (h / 2 - r), s2 * (d / 2 - r)), (0, 0, 90)
+                        )
+                    )
                 elif ax == 1:
                     parts.append(M.xf(M.cylinder(r, h - 2 * r, 8, base=False), (s1 * (w / 2 - r), 0, s2 * (d / 2 - r))))
                 else:
-                    parts.append(M.xf(M.cylinder(r, d - 2 * r, 8, base=False), (s1 * (w / 2 - r), s2 * (h / 2 - r), 0), (90, 0, 0)))
+                    parts.append(
+                        M.xf(
+                            M.cylinder(r, d - 2 * r, 8, base=False), (s1 * (w / 2 - r), s2 * (h / 2 - r), 0), (90, 0, 0)
+                        )
+                    )
     return M.merge(*parts)
 
 
 def fallback(spec: dict) -> M.Geo:
     kind = str(spec.get("cad", "box")).lower()
-    size = [float(x) for x in (spec.get("size") or [0.1])] if isinstance(spec.get("size"), (list, tuple)) else \
-        [float(spec.get("size", 0.1))]
+    size = (
+        [float(x) for x in (spec.get("size") or [0.1])]
+        if isinstance(spec.get("size"), (list, tuple))
+        else [float(spec.get("size", 0.1))]
+    )
     while len(size) < 3:
         size.append(size[-1])
     if kind == "box":
         g = rounded_box(size[0], size[1], size[2], float(spec.get("fillet") or spec.get("chamfer") or 0.0))
     elif kind == "cylinder":
         r, h = size[0], size[1]
-        g = M.cylinder(r, h, 24, base=False) if not spec.get("bore") else \
-            M.lathe([(float(spec["bore"]), -h / 2), (r, -h / 2), (r, h / 2), (float(spec["bore"]), h / 2),
-                     (float(spec["bore"]), -h / 2)], 24, close_bottom=False, close_top=False)
+        g = (
+            M.cylinder(r, h, 24, base=False)
+            if not spec.get("bore")
+            else M.lathe(
+                [
+                    (float(spec["bore"]), -h / 2),
+                    (r, -h / 2),
+                    (r, h / 2),
+                    (float(spec["bore"]), h / 2),
+                    (float(spec["bore"]), -h / 2),
+                ],
+                24,
+                close_bottom=False,
+                close_top=False,
+            )
+        )
         ax = str(spec.get("axis", "y")).lower()
         if ax == "x":
             g = M.xf(g, (0, 0, 0), (0, 0, 90))
@@ -480,8 +534,11 @@ def fallback(spec: dict) -> M.Geo:
         ring = bool(spec.get("ring"))
         if ring and len(prof) >= 3:
             prof = prof + [prof[0]]
-        g = M.lathe(prof, 24, close_bottom=not ring and prof[0][0] > 0, close_top=not ring and prof[-1][0] > 0) \
-            if len(prof) >= 2 else M.box(0.1, 0.1, 0.1)
+        g = (
+            M.lathe(prof, 24, close_bottom=not ring and prof[0][0] > 0, close_top=not ring and prof[-1][0] > 0)
+            if len(prof) >= 2
+            else M.box(0.1, 0.1, 0.1)
+        )
     elif kind == "loft":
         secs = spec.get("sections") or []
         prof = [(float(s.get("r", max(_vec(s.get("size"), 2, 0.1)) / 2)), float(s.get("y", 0.0))) for s in secs]
@@ -501,10 +558,16 @@ def fallback(spec: dict) -> M.Geo:
     elif kind == "bearing":
         od = float(spec.get("od", 0.022))
         w = float(spec.get("width", od * 0.3))
-        ring = lambda ro, ri: M.lathe([(ri, -w / 2), (ro, -w / 2), (ro, w / 2), (ri, w / 2), (ri, -w / 2)], 24,  # noqa: E731
-                                      close_bottom=False, close_top=False)
-        g = M.merge(M.xf(ring(od / 2, od * 0.38), (0, 0, 0), (90, 0, 0)), M.xf(ring(od * 0.27, od * 0.18), (0, 0, 0),
-                                                                                   (90, 0, 0)))
+        ring = lambda ro, ri: M.lathe(
+            [(ri, -w / 2), (ro, -w / 2), (ro, w / 2), (ri, w / 2), (ri, -w / 2)],
+            24,  # noqa: E731
+            close_bottom=False,
+            close_top=False,
+        )
+        g = M.merge(
+            M.xf(ring(od / 2, od * 0.38), (0, 0, 0), (90, 0, 0)),
+            M.xf(ring(od * 0.27, od * 0.18), (0, 0, 0), (90, 0, 0)),
+        )
     elif kind in ("bolt", "nut", "washer"):
         d = float(spec.get("d", 0.008))
         if kind == "bolt":
@@ -529,6 +592,7 @@ def fallback(spec: dict) -> M.Geo:
 # ---------------------------------------------------------------------------------------------------------------
 # manifold3d: exact booleans on meshes (holes without CAD, clean cuts for hero shots)
 # ---------------------------------------------------------------------------------------------------------------
+
 
 def _weld(tris: np.ndarray, digits: int = 6):
     q = np.round(np.asarray(tris, np.float64).reshape(-1, 3), digits)

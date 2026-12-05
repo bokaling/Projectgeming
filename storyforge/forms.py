@@ -7,7 +7,6 @@ sound, export. Several scripts separated by a line of ===== are made one after a
 
 from __future__ import annotations
 
-
 from . import config, pipeline
 from .messages import Reporter, explain
 from .project import EpisodeOptions, Series, sfx_level
@@ -40,8 +39,10 @@ def _show_images(paths, labels, width=180) -> None:
             buf = io.BytesIO()
             im.save(buf, format="JPEG", quality=80)
             b64 = base64.b64encode(buf.getvalue()).decode()
-            cells.append(f"<div style='width:{width}px;text-align:center;font:13px sans-serif'>"
-                         f"<img src='data:image/jpeg;base64,{b64}' style='width:100%;border-radius:10px'><br>{label}</div>")
+            cells.append(
+                f"<div style='width:{width}px;text-align:center;font:13px sans-serif'>"
+                f"<img src='data:image/jpeg;base64,{b64}' style='width:100%;border-radius:10px'><br>{label}</div>"
+            )
         display(HTML("<div style='display:flex;flex-wrap:wrap;gap:10px'>" + "".join(cells) + "</div>"))
     except Exception:
         for p, label in zip(paths, labels):
@@ -60,11 +61,25 @@ def _show_videos(paths) -> None:
             print(f"🎬 {p}")
 
 
-def run(action: str, script_text: str = "", series_name: str = "My Series", episode: int = 0, length: str = "Short",
-        languages: str = "English", quality: str = "1080p", narrator_en: str = "kokoro:am_fenrir",
-        narrator_fa: str = "edge:fa-IR-FaridNeural", sound_effects="subtle", topic: str = "",
-        end_card: bool = False, final_episode: bool = False, shot: int = 0, fix: str = "",
-        video_format: str = "auto", seconds: int = 0) -> None:
+def run(
+    action: str,
+    script_text: str = "",
+    series_name: str = "My Series",
+    episode: int = 0,
+    length: str = "Short",
+    languages: str = "English",
+    quality: str = "1080p",
+    narrator_en: str = "kokoro:am_fenrir",
+    narrator_fa: str = "edge:fa-IR-FaridNeural",
+    sound_effects="subtle",
+    topic: str = "",
+    end_card: bool = False,
+    final_episode: bool = False,
+    shot: int = 0,
+    fix: str = "",
+    video_format: str = "auto",
+    seconds: int = 0,
+) -> None:
     s = config.init(root=None) if config._SETTINGS is None else config.get()
     found = config.load_secrets()
     prof = config.gpu_profile()
@@ -76,13 +91,21 @@ def run(action: str, script_text: str = "", series_name: str = "My Series", epis
     rep = Reporter(echo=True)
     try:
         ai = action.startswith("✍️")
-        opts = EpisodeOptions.from_dict({
-            "script_text": script_text, "idea": topic, "languages": _langs(languages),
-            "length": "long" if str(length).lower().startswith("long") else "short", "resolution": quality,
-            "sfx": sfx_level(sound_effects), "source": "ai" if ai else "paste", "end_card": bool(end_card),
-            "final_episode": bool(final_episode), "video_format": video_format or "auto",
-            "seconds": int(seconds or 0),
-        })
+        opts = EpisodeOptions.from_dict(
+            {
+                "script_text": script_text,
+                "idea": topic,
+                "languages": _langs(languages),
+                "length": "long" if str(length).lower().startswith("long") else "short",
+                "resolution": quality,
+                "sfx": sfx_level(sound_effects),
+                "source": "ai" if ai else "paste",
+                "end_card": bool(end_card),
+                "final_episode": bool(final_episode),
+                "video_format": video_format or "auto",
+                "seconds": int(seconds or 0),
+            }
+        )
         if action.startswith("⚡"):
             res = pipeline.quick_test(rep, script_text, opts.languages, opts.length)
             _show_videos(res["videos"])
@@ -91,8 +114,11 @@ def run(action: str, script_text: str = "", series_name: str = "My Series", epis
         series = pipeline.auto_series(opts, script_text) if auto else Series.create(series_name.strip())
         series.data.setdefault("voices", {}).update({"en": narrator_en, "fa": narrator_fa})
         series.save()
-        number = None if auto else pipeline.episode_number(series, int(episode) if episode and int(episode) > 0
-                                                            else None, opts)
+        number = (
+            None
+            if auto
+            else pipeline.episode_number(series, int(episode) if episode and int(episode) > 0 else None, opts)
+        )
         if action.startswith("🔧"):  # change one shot of an episode you already made, render only what changed
             nums = series.episode_numbers()
             if not nums:

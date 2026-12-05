@@ -31,8 +31,16 @@ def turntable(renderer, model, size: int) -> list[np.ndarray]:
     lo, hi = model.bounds()
     c = (lo + hi) / 2
     rad = float(np.linalg.norm(hi - lo)) / 2 + 1e-3
-    st = {"spin_on": True, "spin": 0.7 * 2 * math.pi, "lift": 0.5, "open": 0.0, "opens": {}, "fills": {}, "fill": 1.0,
-          "light": 1.0}
+    st = {
+        "spin_on": True,
+        "spin": 0.7 * 2 * math.pi,
+        "lift": 0.5,
+        "open": 0.0,
+        "opens": {},
+        "fills": {},
+        "fill": 1.0,
+        "light": 1.0,
+    }
     keys = []
     for i, p in enumerate(model.parts):
         k = f"qa{id(model)}_{i}"
@@ -41,21 +49,43 @@ def turntable(renderer, model, size: int) -> list[np.ndarray]:
     draws = []
     for i, p in enumerate(model.parts):
         mat = np.eye(4, dtype=np.float32)
-        for mo in (p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []):
+        for mo in p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []:
             mm, _, _ = motion.evaluate(p, st, 0.7, mo)
             if mm is not None:
                 mat = mm @ mat
-        draws.append(gl.Draw(keys[i], mat, gl.hex_rgb(p.color), p.emissive, p.opacity, None,
-                             tuple(max(0.05, x * 0.45) for x in gl.hex_rgb(p.color)), False,
-                             shine=SHINE.get(p.material, 0.0), additive=p.kind == "beam"))
+        draws.append(
+            gl.Draw(
+                keys[i],
+                mat,
+                gl.hex_rgb(p.color),
+                p.emissive,
+                p.opacity,
+                None,
+                tuple(max(0.05, x * 0.45) for x in gl.hex_rgb(p.color)),
+                False,
+                shine=SHINE.get(p.material, 0.0),
+                additive=p.kind == "beam",
+            )
+        )
     out = []
     for az, el in VIEWS:
         ra, re_ = math.radians(az), math.radians(el)
         v = np.array([math.sin(ra) * math.cos(re_), math.sin(re_), math.cos(ra) * math.cos(re_)])
         eye = c + v * (rad / math.sin(math.radians(17)))
-        out.append(renderer.render(gl.Frame(eye=tuple(eye), target=tuple(c), fov=36.0, draws=draws, focus=tuple(c),
-                                            focus_radius=rad * 1.6, grid_center=(c[0], c[2]),
-                                            style=dict(presets.LOOKS["studio_light"]))))
+        out.append(
+            renderer.render(
+                gl.Frame(
+                    eye=tuple(eye),
+                    target=tuple(c),
+                    fov=36.0,
+                    draws=draws,
+                    focus=tuple(c),
+                    focus_radius=rad * 1.6,
+                    grid_center=(c[0], c[2]),
+                    style=dict(presets.LOOKS["studio_light"]),
+                )
+            )
+        )
     return out
 
 

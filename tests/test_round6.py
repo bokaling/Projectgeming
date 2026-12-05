@@ -1,4 +1,5 @@
 """Round 6: bugs from the real Colab T4 test, and the "How it works" planning / visual quality rules."""
+
 import numpy as np
 import pytest
 
@@ -21,8 +22,9 @@ def test_attrs_of_keeps_every_attribute_that_exists():
     prog = FakeProgram(in_pos=1, in_nrm=1, in_col=1, in_emi=1)
     fmt, names = gl.attrs_of(prog, [("3f", "in_pos"), ("3f", "in_nrm"), ("3f", "in_col"), ("1f", "in_emi")])
     assert fmt == "3f 3f 3f 1f" and names == ["in_pos", "in_nrm", "in_col", "in_emi"]
-    fmt, names = gl.attrs_of(FakeProgram(in_pos=1, in_col=1), [("3f", "in_pos"), ("3f", "in_nrm"), ("3f", "in_col"),
-                                                                 ("1f", "in_emi")])
+    fmt, names = gl.attrs_of(
+        FakeProgram(in_pos=1, in_col=1), [("3f", "in_pos"), ("3f", "in_nrm"), ("3f", "in_col"), ("1f", "in_emi")]
+    )
     assert fmt == "3f 3x4 3f 1x4" and names == ["in_pos", "in_col"]
 
 
@@ -46,10 +48,12 @@ def test_real_program_without_the_normal_input_still_draws(needs_gl):
     """The T4 crash, on Mesa: a shader that never reads in_nrm, bound through the renderer's helper."""
     r = gl.Renderer((64, 64), msaa=0, shadow_size=256)
     try:
-        prog = r.ctx.program(vertex_shader="""#version 330
+        prog = r.ctx.program(
+            vertex_shader="""#version 330
 in vec3 in_pos; in vec3 in_nrm; void main(){ gl_Position = vec4(in_pos, 1.0); }""",
-                             fragment_shader="""#version 330
-out vec4 f; void main(){ f = vec4(1.0); }""")
+            fragment_shader="""#version 330
+out vec4 f; void main(){ f = vec4(1.0); }""",
+        )
         assert "in_nrm" not in prog  # the compiler removed it, like NVIDIA does
         vbo = r.ctx.buffer(np.zeros((3, 6), np.float32).tobytes())
         with pytest.raises(KeyError):
@@ -67,9 +71,14 @@ def test_every_shader_of_the_renderer_binds(needs_gl):
     r = gl.Renderer((96, 160), msaa=2, shadow_size=256)
     try:
         r.upload("box", mesh.box(1, 1, 1))
-        img = r.render(gl.Frame(eye=(3, 2, 4), target=(0, 0.5, 0), draws=[gl.Draw("box", np.eye(4, dtype=np.float32),
-                                                                                   (0.8, 0.3, 0.2))],
-                                particles=np.array([[0, 1, 0, 0.2, 1, 1, 1, 1]], np.float32)))
+        img = r.render(
+            gl.Frame(
+                eye=(3, 2, 4),
+                target=(0, 0.5, 0),
+                draws=[gl.Draw("box", np.eye(4, dtype=np.float32), (0.8, 0.3, 0.2))],
+                particles=np.array([[0, 1, 0, 0.2, 1, 1, 1, 1]], np.float32),
+            )
+        )
         assert img.shape == (160, 96, 3) and img.std() > 1
     finally:
         r.release()
@@ -77,10 +86,15 @@ def test_every_shader_of_the_renderer_binds(needs_gl):
 
 # ---------------------------------------------------------------- 1b: a flow must say where it goes
 def _flow_plan(actions, extra_objects=()):
-    return {"areas": [{"id": "a"}], "objects": [
-        {"id": "tank1", "asset": "tank", "area": "a", "pos": [0, 0]},
-        {"id": "dig1", "asset": "digester", "area": "a", "pos": [9, 0]}, *extra_objects],
-        "scenes": [{"camera": {"move": "orbit", "target": "tank1"}, "actions": actions}]}
+    return {
+        "areas": [{"id": "a"}],
+        "objects": [
+            {"id": "tank1", "asset": "tank", "area": "a", "pos": [0, 0]},
+            {"id": "dig1", "asset": "digester", "area": "a", "pos": [9, 0]},
+            *extra_objects,
+        ],
+        "scenes": [{"camera": {"move": "orbit", "target": "tank1"}, "actions": actions}],
+    }
 
 
 def test_flow_without_to_goes_to_a_thing_the_shot_names():
@@ -99,8 +113,11 @@ def test_flow_without_to_uses_the_nearest_inlet_or_is_removed():
     p, _ = plan.validate(_flow_plan([{"do": "flow", "target": "tank1"}]), ["x"])
     flow = [a for a in p["scenes"][0]["actions"] if a["do"] == "flow"]
     assert flow and flow[0]["to"] == "dig1"  # the digester has an inlet
-    lonely = {"areas": [{"id": "a"}], "objects": [{"id": "c1", "asset": "cow", "area": "a", "pos": [0, 0]}],
-              "scenes": [{"camera": {"move": "orbit", "target": "c1"}, "actions": [{"do": "sparks", "target": "c1"}]}]}
+    lonely = {
+        "areas": [{"id": "a"}],
+        "objects": [{"id": "c1", "asset": "cow", "area": "a", "pos": [0, 0]}],
+        "scenes": [{"camera": {"move": "orbit", "target": "c1"}, "actions": [{"do": "sparks", "target": "c1"}]}],
+    }
     p, fixes = plan.validate(lonely, ["x"])
     assert not p["scenes"][0]["actions"] and any("removed" in f for f in fixes)
 
@@ -116,8 +133,9 @@ def test_auto_series_is_made_from_the_format_and_files_are_named_by_title(sf_roo
     opts = project.EpisodeOptions(idea="How an elevator works", source="ai")
     s = pipeline.auto_series(opts)
     assert s.slug == "how-it-works" and s.data["voices"]["en"] == "kokoro:am_fenrir"  # voice carried over
-    story = pipeline.auto_series(project.EpisodeOptions(idea="A story about a lost robot", source="ai",
-                                                        video_format="auto"))  # (the default format is How it works)
+    story = pipeline.auto_series(
+        project.EpisodeOptions(idea="A story about a lost robot", source="ai", video_format="auto")
+    )  # (the default format is How it works)
     assert story.slug.startswith("a-story-about")
     ep = s.episode(1)
     ep.save_script({"title": "How an Elevator Works", "scenes": []})
@@ -143,7 +161,9 @@ def test_vision_tries_the_next_model_and_says_why_it_failed(sf_root, monkeypatch
     from storyforge.messages import Reporter
 
     monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(llm, "_list_models", lambda *a: ["gemma-3-27b-it", "gemini-flash-lite-latest", "gemini-2.5-flash"])
+    monkeypatch.setattr(
+        llm, "_list_models", lambda *a: ["gemma-3-27b-it", "gemini-flash-lite-latest", "gemini-2.5-flash"]
+    )
     calls = []
 
     def fake_chat(base, key, model, messages, json_mode, temperature, max_tokens):
@@ -199,8 +219,12 @@ def test_quality_check_sends_real_stills_from_the_renderer(offline, needs_gl, mo
 # ---------------------------------------------------------------- Part 2/3: machines with real working parts
 def _tl(n, dur=4.0):
     words = []
-    return {"scenes": [{"start": i * dur, "dur": dur, "voice": dur - 0.3} for i in range(n)], "words": words,
-            "total": n * dur + 3.6, "end": {"start": n * dur, "dur": 3.6, "kind": "overview"}}
+    return {
+        "scenes": [{"start": i * dur, "dur": dur, "voice": dur - 0.3} for i in range(n)],
+        "words": words,
+        "total": n * dur + 3.6,
+        "end": {"start": n * dur, "dur": 3.6, "kind": "overview"},
+    }
 
 
 def test_crank_slider_and_rod_keep_the_piston_on_its_line():
@@ -242,9 +266,18 @@ def _world(plan, n=None, size=(180, 320)):
 
 
 def test_engine_parts_move_from_one_crank_angle():
-    w, p, _ = _world({"areas": [{"id": "a"}], "objects": [{"id": "eng", "asset": "car_engine", "area": "a"}],
-                      "scenes": [{"camera": {"move": "orbit", "target": "eng.piston"},
-                                  "actions": [{"do": "spin", "target": "eng", "at": 0.0}]}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "a"}],
+            "objects": [{"id": "eng", "asset": "car_engine", "area": "a"}],
+            "scenes": [
+                {
+                    "camera": {"move": "orbit", "target": "eng.piston"},
+                    "actions": [{"do": "spin", "target": "eng", "at": 0.0}],
+                }
+            ],
+        }
+    )
     inst = w.groups["eng"][0]
     keys = {inst.keys[k]: pt.name for k, pt in enumerate(inst.model.parts)}
 
@@ -260,9 +293,18 @@ def test_engine_parts_move_from_one_crank_angle():
 
 
 def test_elevator_lift_moves_car_up_and_counterweight_down():
-    w, p, _ = _world({"areas": [{"id": "b"}], "objects": [{"id": "lift1", "asset": "elevator", "area": "b"}],
-                      "scenes": [{"camera": {"move": "follow", "target": "lift1.car"},
-                                  "actions": [{"do": "lift", "target": "lift1", "to": 1, "at": 0.0}]}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "b"}],
+            "objects": [{"id": "lift1", "asset": "elevator", "area": "b"}],
+            "scenes": [
+                {
+                    "camera": {"move": "follow", "target": "lift1.car"},
+                    "actions": [{"do": "lift", "target": "lift1", "to": 1, "at": 0.0}],
+                }
+            ],
+        }
+    )
     lo0, hi0 = w.part_box("lift1", "car", 0.01, margin=False)
     lo1, hi1 = w.part_box("lift1", "car", 3.9, margin=False)
     assert lo1[1] - lo0[1] > 8.0  # up 3 floors
@@ -272,14 +314,21 @@ def test_elevator_lift_moves_car_up_and_counterweight_down():
     lo, hi = w.part_box("lift1", "ropes", 0.01)  # a 10 m rope: the camera frames the piece at the car
     assert (hi - lo)[1] < 5.0 and lo[1] < hi0[1] + 0.5
     assert w.part_names(w.groups["lift1"][0].model, "governor") == [
-        k for k, pt in enumerate(w.groups["lift1"][0].model.parts) if pt.name == "governor"]  # not its 16 m rope
+        k for k, pt in enumerate(w.groups["lift1"][0].model.parts) if pt.name == "governor"
+    ]  # not its 16 m rope
 
 
 def test_mounted_engine_sits_in_the_car_and_is_not_grounded():
-    w, p, _ = _world({"areas": [{"id": "g", "setting": "garage"}], "objects": [
-        {"id": "car1", "asset": "car", "area": "g", "pos": [0, 0]},
-        {"id": "eng", "asset": "car_engine", "area": "g", "mount": "car1.engine_bay"}],
-        "scenes": [{"camera": {"move": "orbit", "target": "car1"}}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "g", "setting": "garage"}],
+            "objects": [
+                {"id": "car1", "asset": "car", "area": "g", "pos": [0, 0]},
+                {"id": "eng", "asset": "car_engine", "area": "g", "mount": "car1.engine_bay"},
+            ],
+            "scenes": [{"camera": {"move": "orbit", "target": "car1"}}],
+        }
+    )
     e = w.groups["eng"][0].pos
     assert e[0] > 1.0 and 0.2 < e[1] < 0.6  # in the engine bay at the front, above the floor
     assert p["objects"][1]["mount"] == "car1.engine_bay"
@@ -288,12 +337,27 @@ def test_mounted_engine_sits_in_the_car_and_is_not_grounded():
 def test_settings_build_rooms_and_never_grey_pads_for_machines():
     from storyforge.world import settings
 
-    for name, want in (("kitchen", "kitchen_counter"), ("bathroom", "vanity"), ("garage", "workbench"),
-                       ("street", "street_road"), ("studio", "turntable")):
-        asset = {"kitchen": "car_engine", "bathroom": "car_engine", "garage": "car_engine", "street": "elevator",
-                 "studio": "car_engine"}[name]
-        w, p, _ = _world({"areas": [{"id": "a", "setting": name}], "objects": [{"id": "m", "asset": asset, "area": "a"}],
-                          "scenes": [{"camera": {"move": "orbit", "target": "m"}}]})
+    for name, want in (
+        ("kitchen", "kitchen_counter"),
+        ("bathroom", "vanity"),
+        ("garage", "workbench"),
+        ("street", "street_road"),
+        ("studio", "turntable"),
+    ):
+        asset = {
+            "kitchen": "car_engine",
+            "bathroom": "car_engine",
+            "garage": "car_engine",
+            "street": "elevator",
+            "studio": "car_engine",
+        }[name]
+        w, p, _ = _world(
+            {
+                "areas": [{"id": "a", "setting": name}],
+                "objects": [{"id": "m", "asset": asset, "area": "a"}],
+                "scenes": [{"camera": {"move": "orbit", "target": "m"}}],
+            }
+        )
         assets_ = {i.asset for i in w.insts if i.oid.startswith("_env")}
         assert want in assets_ and "pad" not in assets_, (name, assets_)
     assert settings.guess(["fridge", "the compressor squeezes"]) == "kitchen"
@@ -303,9 +367,18 @@ def test_settings_build_rooms_and_never_grey_pads_for_machines():
 def test_real_size_bottle_and_phone():
     from storyforge.world import plan as P
 
-    p, fixes = P.validate({"areas": [{"id": "a"}], "objects": [
-        {"id": "b", "asset": "bottle", "area": "a"}, {"id": "ph", "asset": "phone", "area": "a", "scale": 5},
-        {"id": "man", "asset": "person", "area": "a", "pos": [2, 0]}], "scenes": [{"camera": {"target": "b"}}]}, ["x"])
+    p, fixes = P.validate(
+        {
+            "areas": [{"id": "a"}],
+            "objects": [
+                {"id": "b", "asset": "bottle", "area": "a"},
+                {"id": "ph", "asset": "phone", "area": "a", "scale": 5},
+                {"id": "man", "asset": "person", "area": "a", "pos": [2, 0]},
+            ],
+            "scenes": [{"camera": {"target": "b"}}],
+        },
+        ["x"],
+    )
     sc = {o["id"]: o["scale"] for o in p["objects"]}
     from storyforge.world import assets
 
@@ -318,12 +391,23 @@ def test_real_size_bottle_and_phone():
 def test_literal_check_aims_the_camera_at_what_the_line_is_about():
     from storyforge.world import plan as P
 
-    plan = {"areas": [{"id": "b"}], "objects": [{"id": "lift1", "asset": "elevator", "area": "b"},
-                                                 {"id": "man", "asset": "person", "area": "b", "pos": [5, 2]}],
-            "scenes": [{"camera": {"move": "orbit", "target": "lift1"}}, {"camera": {"move": "orbit", "target": "lift1"}},
-                       {"camera": {"move": "orbit", "target": "man"}}],
-            "ideas": [{"subject": "counterweight", "part": "counterweight"}, {"subject": "the average human"},
-                      {"subject": "a recycling plant", "see": "a big recycling plant"}]}
+    plan = {
+        "areas": [{"id": "b"}],
+        "objects": [
+            {"id": "lift1", "asset": "elevator", "area": "b"},
+            {"id": "man", "asset": "person", "area": "b", "pos": [5, 2]},
+        ],
+        "scenes": [
+            {"camera": {"move": "orbit", "target": "lift1"}},
+            {"camera": {"move": "orbit", "target": "lift1"}},
+            {"camera": {"move": "orbit", "target": "man"}},
+        ],
+        "ideas": [
+            {"subject": "counterweight", "part": "counterweight"},
+            {"subject": "the average human"},
+            {"subject": "a recycling plant", "see": "a big recycling plant"},
+        ],
+    }
     p, _ = P.validate(plan, ["a", "b", "c"])
     probs = P.literal_problems(p)
     assert 1 in probs and 2 in probs and 0 not in probs  # the elevator matches; the person shot doesn't
@@ -338,23 +422,36 @@ def test_two_step_planner_asks_for_visual_ideas_then_the_plan_then_retries(sf_ro
     from storyforge.world import planner
 
     calls = []
-    script = {"title": "How an elevator works", "scenes": [
-        {"lines": [{"text": "The counterweight goes down."}], "visual": ""},
-        {"lines": [{"text": "A person waits."}], "visual": ""}]}
+    script = {
+        "title": "How an elevator works",
+        "scenes": [
+            {"lines": [{"text": "The counterweight goes down."}], "visual": ""},
+            {"lines": [{"text": "A person waits."}], "visual": ""},
+        ],
+    }
 
     def fake(system, user, validate=None, rep=None, task="", **kw):
         calls.append(task)
         if task == "visual ideas":
-            obj = {"machine": "elevator", "shots": [{"n": 1, "subject": "counterweight", "part": "counterweight"},
-                                                    {"n": 2, "subject": "person"}]}
+            obj = {
+                "machine": "elevator",
+                "shots": [{"n": 1, "subject": "counterweight", "part": "counterweight"}, {"n": 2, "subject": "person"}],
+            }
         elif "fix_these_shots" in user:
-            obj = {"objects": [{"id": "lift1", "asset": "elevator", "area": "b"},
-                               {"id": "guy", "asset": "person", "area": "b", "pos": [5, 2]}],
-                   "areas": [{"id": "b"}], "scenes": [{"camera": {"target": "lift1.counterweight"}},
-                                                      {"camera": {"target": "guy"}}]}
+            obj = {
+                "objects": [
+                    {"id": "lift1", "asset": "elevator", "area": "b"},
+                    {"id": "guy", "asset": "person", "area": "b", "pos": [5, 2]},
+                ],
+                "areas": [{"id": "b"}],
+                "scenes": [{"camera": {"target": "lift1.counterweight"}}, {"camera": {"target": "guy"}}],
+            }
         else:
-            obj = {"objects": [{"id": "lift1", "asset": "elevator", "area": "b"}], "areas": [{"id": "b"}],
-                   "scenes": [{"camera": {"target": "lift1"}}, {"camera": {"target": "lift1"}}]}
+            obj = {
+                "objects": [{"id": "lift1", "asset": "elevator", "area": "b"}],
+                "areas": [{"id": "b"}],
+                "scenes": [{"camera": {"target": "lift1"}}, {"camera": {"target": "lift1"}}],
+            }
         if validate:
             validate(obj)
         return "Gemini", obj
@@ -385,10 +482,27 @@ def test_builder_recipes_carry_motions_materials_and_paths():
 
 
 def test_flows_follow_a_machine_path_with_arrows():
-    w, p, _ = _world({"areas": [{"id": "a"}], "objects": [{"id": "eng", "asset": "car_engine", "area": "a"}],
-                      "scenes": [{"camera": {"move": "orbit", "target": "eng"},
-                                  "actions": [{"do": "flow", "target": "eng", "path": "intake", "at": 0.0,
-                                               "color": "#4fb3ff", "color2": "#ffffff"}]}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "a"}],
+            "objects": [{"id": "eng", "asset": "car_engine", "area": "a"}],
+            "scenes": [
+                {
+                    "camera": {"move": "orbit", "target": "eng"},
+                    "actions": [
+                        {
+                            "do": "flow",
+                            "target": "eng",
+                            "path": "intake",
+                            "at": 0.0,
+                            "color": "#4fb3ff",
+                            "color2": "#ffffff",
+                        }
+                    ],
+                }
+            ],
+        }
+    )
     assert p["scenes"][0]["actions"][0]["path"] == "intake"
     fr = w.frame(2.0)
     assert any(d.key == "__arrow" for d in fr.draws)  # arrows show the direction
@@ -396,9 +510,18 @@ def test_flows_follow_a_machine_path_with_arrows():
 
 
 def test_labels_point_at_their_part():
-    w, p, _ = _world({"areas": [{"id": "b"}], "objects": [{"id": "lift1", "asset": "elevator", "area": "b"}],
-                      "scenes": [{"camera": {"move": "orbit", "target": "lift1.sheave"},
-                                  "labels": [{"target": "lift1", "text": "Sheave", "kind": "part"}]}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "b"}],
+            "objects": [{"id": "lift1", "asset": "elevator", "area": "b"}],
+            "scenes": [
+                {
+                    "camera": {"move": "orbit", "target": "lift1.sheave"},
+                    "labels": [{"target": "lift1", "text": "Sheave", "kind": "part"}],
+                }
+            ],
+        }
+    )
     pt = w.label_point(0, p["scenes"][0]["labels"][0], 1.0)
     top = w.anchor("lift1", "label", 1.0)
     assert pt[1] < top[1] - 1.0  # at the sheave, not above the roof
@@ -428,8 +551,10 @@ def test_offline_plan_aims_at_machine_parts_and_adds_no_strays():
     txt = script.template_script("How an elevator works")
     assert "sheave" in txt and "counterweight" in txt  # the machine's own tour, not a generic template
     parsed = paste.parse_lines(txt)
-    sc = script.normalize_script({"title": parsed["title"], "language": "en",
-                                  "scenes": paste.to_scenes(parsed, "short")}, project.EpisodeOptions())
+    sc = script.normalize_script(
+        {"title": parsed["title"], "language": "en", "scenes": paste.to_scenes(parsed, "short")},
+        project.EpisodeOptions(),
+    )
     p, _ = P.validate(planner.offline_plan(sc), [s["narration"] for s in sc["scenes"]])
     assert [o["asset"] for o in p["objects"]] == ["elevator"]  # its motor is its own, not a new electric motor
     parts = [s["camera"].get("part") for s in p["scenes"]]
@@ -449,9 +574,18 @@ def test_fridge_and_toilet_are_library_machines_with_tours():
 
 
 def test_visible_changes_finish_inside_their_shot():
-    w, p, _ = _world({"areas": [{"id": "g"}], "objects": [{"id": "car1", "asset": "car", "area": "g"}],
-                      "scenes": [{"camera": {"move": "orbit", "target": "car1"},
-                                  "actions": [{"do": "open", "target": "car1", "at": 0.99}]}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "g"}],
+            "objects": [{"id": "car1", "asset": "car", "area": "g"}],
+            "scenes": [
+                {
+                    "camera": {"move": "orbit", "target": "car1"},
+                    "actions": [{"do": "open", "target": "car1", "at": 0.99}],
+                }
+            ],
+        }
+    )
     ev = next(e for e in w.events if e.do == "open")
     assert ev.start + ev.dur <= w.scenes[0]["end"] - 0.3  # said on the last word, still seen finishing
 
@@ -460,10 +594,18 @@ def test_cut_goes_through_the_filmed_part_and_water_turns_see_through():
     from storyforge.world import builder
 
     builder.load_all()
-    w, p, _ = _world({"areas": [{"id": "b", "setting": "bathroom"}], "objects": [
-        {"id": "t1", "asset": "toilet", "area": "b"}],
-        "scenes": [{"camera": {"move": "close_up", "target": "t1.flapper"},
-                    "actions": [{"do": "cutaway", "target": "t1", "at": 0.0, "keep": True}]}]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "b", "setting": "bathroom"}],
+            "objects": [{"id": "t1", "asset": "toilet", "area": "b"}],
+            "scenes": [
+                {
+                    "camera": {"move": "close_up", "target": "t1.flapper"},
+                    "actions": [{"do": "cutaway", "target": "t1", "at": 0.0, "keep": True}],
+                }
+            ],
+        }
+    )
     fr = w.frame(3.5)
     inst = w.groups["t1"][0]
     by = {inst.keys[k]: pt for k, pt in enumerate(inst.model.parts)}
@@ -474,9 +616,15 @@ def test_cut_goes_through_the_filmed_part_and_water_turns_see_through():
 
 
 def test_ending_shows_the_main_machine_not_its_car():
-    w, p, _ = _world({"areas": [{"id": "g"}], "objects": [
-        {"id": "car1", "asset": "car", "area": "g"},
-        {"id": "eng", "asset": "car_engine", "area": "g", "mount": "car1.engine_bay"}],
-        "scenes": [{"camera": {"move": "orbit", "target": "eng"}} for _ in range(4)]})
+    w, p, _ = _world(
+        {
+            "areas": [{"id": "g"}],
+            "objects": [
+                {"id": "car1", "asset": "car", "area": "g"},
+                {"id": "eng", "asset": "car_engine", "area": "g", "mount": "car1.engine_bay"},
+            ],
+            "scenes": [{"camera": {"move": "orbit", "target": "eng"}} for _ in range(4)],
+        }
+    )
     eye, tgt = w._overview()
     assert float(np.linalg.norm(eye - tgt)) < 4.0  # close on the 0.6 m engine, not 10 m away for the whole car

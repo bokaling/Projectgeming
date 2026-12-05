@@ -27,27 +27,49 @@ from . import align
 SR = 44100
 
 KOKORO_VOICES = {
-    "af_heart": "Heart (US woman, warm)", "af_bella": "Bella (US woman)", "af_nicole": "Nicole (US woman, soft)",
-    "bf_emma": "Emma (UK woman)", "am_michael": "Michael (US man)", "am_fenrir": "Fenrir (US man, deep)",
-    "am_puck": "Puck (US man, lively)", "bm_george": "George (UK man)", "bm_fable": "Fable (UK man, storyteller)",
+    "af_heart": "Heart (US woman, warm)",
+    "af_bella": "Bella (US woman)",
+    "af_nicole": "Nicole (US woman, soft)",
+    "bf_emma": "Emma (UK woman)",
+    "am_michael": "Michael (US man)",
+    "am_fenrir": "Fenrir (US man, deep)",
+    "am_puck": "Puck (US man, lively)",
+    "bm_george": "George (UK man)",
+    "bm_fable": "Fable (UK man, storyteller)",
 }
 EDGE_VOICES = {
-    "en": {"en-US-AndrewMultilingualNeural": "Andrew (US man)", "en-US-AvaMultilingualNeural": "Ava (US woman)",
-           "en-US-GuyNeural": "Guy (US man)", "en-GB-RyanNeural": "Ryan (UK man)", "en-GB-SoniaNeural": "Sonia (UK woman)"},
+    "en": {
+        "en-US-AndrewMultilingualNeural": "Andrew (US man)",
+        "en-US-AvaMultilingualNeural": "Ava (US woman)",
+        "en-US-GuyNeural": "Guy (US man)",
+        "en-GB-RyanNeural": "Ryan (UK man)",
+        "en-GB-SoniaNeural": "Sonia (UK woman)",
+    },
     "fa": {"fa-IR-FaridNeural": "Farid (man)", "fa-IR-DilaraNeural": "Dilara (woman)"},
 }
 PIPER_VOICES = {
-    "en": {"en_US-ryan-high": "en/en_US/ryan/high", "en_GB-alan-medium": "en/en_GB/alan/medium",
-           "en_US-lessac-medium": "en/en_US/lessac/medium"},
+    "en": {
+        "en_US-ryan-high": "en/en_US/ryan/high",
+        "en_GB-alan-medium": "en/en_GB/alan/medium",
+        "en_US-lessac-medium": "en/en_US/lessac/medium",
+    },
     "fa": {"fa_IR-amir-medium": "fa/fa_IR/amir/medium", "fa_IR-gyro-medium": "fa/fa_IR/gyro/medium"},
 }
 FEMALE = {"en-US-AvaMultilingualNeural", "en-GB-SoniaNeural", "fa-IR-DilaraNeural", "en_US-lessac-medium"}
 # Backups keep the same gender, so a video never switches from a man's voice to a woman's.
 FALLBACKS = {
-    ("en", "male"): [("kokoro", "am_fenrir"), ("kokoro_onnx", "am_fenrir"), ("edge", "en-US-AndrewMultilingualNeural"),
-                     ("piper", "en_US-ryan-high")],
-    ("en", "female"): [("kokoro", "af_heart"), ("kokoro_onnx", "af_heart"), ("edge", "en-US-AvaMultilingualNeural"),
-                       ("piper", "en_US-lessac-medium")],
+    ("en", "male"): [
+        ("kokoro", "am_fenrir"),
+        ("kokoro_onnx", "am_fenrir"),
+        ("edge", "en-US-AndrewMultilingualNeural"),
+        ("piper", "en_US-ryan-high"),
+    ],
+    ("en", "female"): [
+        ("kokoro", "af_heart"),
+        ("kokoro_onnx", "af_heart"),
+        ("edge", "en-US-AvaMultilingualNeural"),
+        ("piper", "en_US-lessac-medium"),
+    ],
     ("fa", "male"): [("edge", "fa-IR-FaridNeural"), ("piper", "fa_IR-amir-medium")],
     ("fa", "female"): [("edge", "fa-IR-DilaraNeural")],
 }
@@ -163,8 +185,11 @@ def kokoro(text: str, voice: str, speed: float = 1.0):
     lang_code = "b" if voice.startswith("b") else "a"
     if "model" not in _kokoro:
         folder = Path(ensure_model("kokoro", allow_patterns=["config.json", "kokoro-v1_0.pth"]))  # real, checked files
-        _kokoro["model"] = KModel(repo_id=repo, config=str(folder / "config.json"),
-                                  model=str(folder / "kokoro-v1_0.pth")).to("cuda" if s.gpu.available else "cpu").eval()
+        _kokoro["model"] = (
+            KModel(repo_id=repo, config=str(folder / "config.json"), model=str(folder / "kokoro-v1_0.pth"))
+            .to("cuda" if s.gpu.available else "cpu")
+            .eval()
+        )
     if lang_code not in _kokoro:
         _kokoro[lang_code] = KPipeline(lang_code=lang_code, repo_id=repo, model=_kokoro["model"])
     if voice not in _kokoro:
@@ -283,8 +308,9 @@ def espeak(text: str, lang: str, speed: float = 1.0, variant: str = "m3"):
     out = config.get().temp_dir / "espeak.wav"
     out.parent.mkdir(parents=True, exist_ok=True)
     v = ("fa" if lang == "fa" else "en-us") + ("+f3" if variant == "f3" else "+m3")
-    subprocess.run([exe, "-v", v, "-s", str(int(150 * speed)), "-w", str(out), text],
-                   check=True, capture_output=True, timeout=120)
+    subprocess.run(
+        [exe, "-v", v, "-s", str(int(150 * speed)), "-w", str(out), text], check=True, capture_output=True, timeout=120
+    )
     tmp = out.with_name("espeak16.wav")
     to_wav(out, tmp)
     x, sr = read_wav(tmp)
@@ -358,15 +384,19 @@ def resolve(lang: str, choice: dict, rep=None) -> tuple[str, str]:
             if errors and rep is not None:
                 for e in errors:  # the REAL reason, so it can be fixed
                     rep.warn(f"🔧 {e}")
-                rep.warn(f"Your chosen voice isn't available right now, so the whole video uses "
-                         f"{ENGINE_NAMES[eng]} ({voice}) instead.")
+                rep.warn(
+                    f"Your chosen voice isn't available right now, so the whole video uses "
+                    f"{ENGINE_NAMES[eng]} ({voice}) instead."
+                )
             return eng, voice
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{ENGINE_NAMES[eng]} ({voice}) didn't work: {error_text(exc)}")
     if rep is not None:
         for e in errors:
             rep.warn(f"🔧 {e}")
-    raise FriendlyError("No voice engine worked.", "Check the internet, run the Setup cell again, or upload your own recording.")
+    raise FriendlyError(
+        "No voice engine worked.", "Check the internet, run the Setup cell again, or upload your own recording."
+    )
 
 
 def _synth(eng: str, voice: str, text: str, lang: str, speed: float):
@@ -381,8 +411,13 @@ def _synth(eng: str, voice: str, text: str, lang: str, speed: float):
     return espeak(text, lang, speed, variant=voice)
 
 
-ENGINE_NAMES = {"kokoro": "Kokoro", "kokoro_onnx": "Kokoro (ONNX)", "edge": "Edge TTS", "piper": "Piper",
-                "espeak": "espeak-ng (robotic, emergency)"}
+ENGINE_NAMES = {
+    "kokoro": "Kokoro",
+    "kokoro_onnx": "Kokoro (ONNX)",
+    "edge": "Edge TTS",
+    "piper": "Piper",
+    "espeak": "espeak-ng (robotic, emergency)",
+}
 
 
 RETRY_WAITS = (2.0, 4.0)  # seconds between the 3 tries of one piece of text
@@ -411,9 +446,13 @@ def _speak_samples(text: str, lang: str, eng: str, voice: str, speed: float, ret
         for key in [k for k, v in _resolved.items() if v == (eng, voice)]:  # next time: look for a working voice again
             _resolved.pop(key, None)
         _broken.add((eng, voice))
-        raise VoiceFailed(f"The voice ({ENGINE_NAMES[eng]}) stopped working in the middle "
-                          f"({error_text(last) if last else 'no audio'}).",
-                          "Press Generate again in a minute: finished scenes are kept.", eng, voice) from last
+        raise VoiceFailed(
+            f"The voice ({ENGINE_NAMES[eng]}) stopped working in the middle "
+            f"({error_text(last) if last else 'no audio'}).",
+            "Press Generate again in a minute: finished scenes are kept.",
+            eng,
+            voice,
+        ) from last
     x, cut = trim_silence(x, SR)
     ew = [(s - cut, e - cut, t) for s, e, t in ew]
     total = len(x) / SR
@@ -438,7 +477,9 @@ def speak(text: str, lang: str, choice: dict, out_wav: Path, rep=None) -> tuple[
     return label(eng, voice), words
 
 
-def speak_lines(lines: list[tuple], lang: str, out_wav: Path, rep=None, gap: float = 0.2) -> tuple[list[str], list[dict]]:
+def speak_lines(
+    lines: list[tuple], lang: str, out_wav: Path, rep=None, gap: float = 0.2
+) -> tuple[list[str], list[dict]]:
     """A scene with several parts: [(text, voice_choice) or (text, voice_choice, pause_before), ...] → one WAV.
 
     pause_before: a short dramatic pause (e.g. before a reveal). Word times include every pause, so the
@@ -465,7 +506,9 @@ def speak_lines(lines: list[tuple], lang: str, out_wav: Path, rep=None, gap: flo
     return engines, words
 
 
-def split_own_recording(recording: Path, texts: list[str], lang: str, out_dir: Path) -> tuple[str, list[tuple[Path, list[dict]]]]:
+def split_own_recording(
+    recording: Path, texts: list[str], lang: str, out_dir: Path
+) -> tuple[str, list[tuple[Path, list[dict]]]]:
     """Cut one recording of the whole episode into scenes using forced alignment.
 
     Returns (method, [(scene_wav, words_relative_to_scene), ...]).
@@ -479,7 +522,7 @@ def split_own_recording(recording: Path, texts: list[str], lang: str, out_dir: P
     results, idx = [], 0
     bounds = []
     for c in counts:
-        seg = words[idx: idx + c]
+        seg = words[idx : idx + c]
         bounds.append((seg[0]["s"] if seg else (bounds[-1][1] if bounds else 0.0), seg[-1]["e"] if seg else 0.0))
         idx += c
     cuts = [0.0]
@@ -492,8 +535,10 @@ def split_own_recording(recording: Path, texts: list[str], lang: str, out_dir: P
         a, b = int(cuts[k] * sr), int(cuts[k + 1] * sr)
         seg_audio, trimmed = trim_silence(x[a:b], sr)
         offset = a / sr + trimmed
-        seg_words = [{"w": w["w"], "s": round(max(0.0, w["s"] - offset), 3), "e": round(max(0.05, w["e"] - offset), 3)}
-                     for w in words[idx: idx + c]]
+        seg_words = [
+            {"w": w["w"], "s": round(max(0.0, w["s"] - offset), 3), "e": round(max(0.05, w["e"] - offset), 3)}
+            for w in words[idx : idx + c]
+        ]
         idx += c
         wav = out_dir / f"own_{k:02d}.wav"
         write_wav(wav, _resample(seg_audio, sr))

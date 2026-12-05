@@ -1,5 +1,6 @@
 """Round 2 (mega prompt): busy Gemini, real part names, lengths, looks, hero / macro shots, rope snap, two-layer
 captions, the StoryForge Videos folder, the plan cheatsheet and the CLI."""
+
 import json
 
 import numpy as np
@@ -21,13 +22,21 @@ def test_explainers_never_get_a_part_x_card_and_never_sad_music():
 def test_unknown_mounts_snap_to_real_parts_not_the_ground():
     from storyforge.world import plan as P
 
-    raw = {"areas": [{"id": "a"}], "objects": [
-        {"id": "elevator1", "asset": "elevator", "area": "a"},
-        {"id": "doors", "asset": "elevator_doors", "mount": "elevator1.doors", "area": "a"},
-        {"id": "box1", "asset": "crate", "mount": "elevator1.safety_brake", "area": "a"}],
-        "scenes": [{"camera": {"move": "close_up", "target": "doors"},
-                    "actions": [{"do": "open", "target": "doors", "at": 0.2}]},
-                   {"camera": {"move": "close_up", "target": "elevator1.cables"}}]}
+    raw = {
+        "areas": [{"id": "a"}],
+        "objects": [
+            {"id": "elevator1", "asset": "elevator", "area": "a"},
+            {"id": "doors", "asset": "elevator_doors", "mount": "elevator1.doors", "area": "a"},
+            {"id": "box1", "asset": "crate", "mount": "elevator1.safety_brake", "area": "a"},
+        ],
+        "scenes": [
+            {
+                "camera": {"move": "close_up", "target": "doors"},
+                "actions": [{"do": "open", "target": "doors", "at": 0.2}],
+            },
+            {"camera": {"move": "close_up", "target": "elevator1.cables"}},
+        ],
+    }
     p, fixes = P.validate(raw, ["the doors open", "the cables hold it"])
     ids = {o["id"]: o for o in p["objects"]}
     assert "doors" not in ids  # the elevator already HAS doors: the stand-in object is folded into its real part
@@ -76,25 +85,26 @@ def test_lengths_speed_and_pauses():
     assert paste.target_seconds("short", 999) == 180 and paste.target_seconds("long", 540) == 540
     assert paste.narrator_speed("how_it_works") == 1.0 and paste.narrator_speed("story") == 1.1
     assert paste.count_words("It doesn't. [PAUSE] It lets in air.") == 6
-    parsed = paste.parse_lines("[SCENE] a\nNARRATOR: What lifts an elevator?\n[SCENE] b\nNARRATOR: Ropes.\n"
-                               "[SCENE] c\nNARRATOR: They go up over a wheel and down to a counterweight.\n"
-                               "[SCENE] d\nNARRATOR: The end of this story is here now.")
+    parsed = paste.parse_lines(
+        "[SCENE] a\nNARRATOR: What lifts an elevator?\n[SCENE] b\nNARRATOR: Ropes.\n"
+        "[SCENE] c\nNARRATOR: They go up over a wheel and down to a counterweight.\n"
+        "[SCENE] d\nNARRATOR: The end of this story is here now."
+    )
     scenes = paste.to_scenes(parsed)
     assert len(scenes) == 3 and "Ropes." in " ".join(ln["text"] for ln in scenes[1]["lines"])  # tiny shots merge
 
 
 def test_pause_marks_become_real_pauses(offline):
-    from storyforge import pipeline
-
-    from storyforge import script
+    from storyforge import pipeline, script
 
     series = project.Series.create("P")
     ep = series.episode(1)
     opts = project.EpisodeOptions()
     script.script_from_text(series, ep, opts, "NARRATOR: It doesn't. [PAUSE] It lets in air.", Reporter(echo=False))
     pipe = pipeline.Pipeline(series, ep, Reporter(echo=False), opts)
-    parts = pipe.scene_speech({"lines": [{"speaker": "NARRATOR", "text": "It doesn't. [PAUSE] It lets in air."}],
-                               "narration": ""}, "en")
+    parts = pipe.scene_speech(
+        {"lines": [{"speaker": "NARRATOR", "text": "It doesn't. [PAUSE] It lets in air."}], "narration": ""}, "en"
+    )
     assert [t for t, _, _ in parts] == ["It doesn't.", "It lets in air."] and parts[1][2] == paste.PAUSE_SECONDS
 
 
@@ -109,9 +119,18 @@ def test_two_layer_captions():
 def test_one_wow_keyword_per_shot_and_new_fields():
     from storyforge.world import plan as P
 
-    raw = {"areas": [{"id": "a", "look": "outdoor"}], "objects": [{"id": "e", "asset": "car_engine", "area": "a"}],
-           "scenes": [{"camera": {"move": "hero", "target": "e.piston"}, "look": "macro", "cut": True,
-                       "keywords": [{"text": "piston", "kind": "part"}, {"text": "MORE AIR", "kind": "wow"}]}]}
+    raw = {
+        "areas": [{"id": "a", "look": "outdoor"}],
+        "objects": [{"id": "e", "asset": "car_engine", "area": "a"}],
+        "scenes": [
+            {
+                "camera": {"move": "hero", "target": "e.piston"},
+                "look": "macro",
+                "cut": True,
+                "keywords": [{"text": "piston", "kind": "part"}, {"text": "MORE AIR", "kind": "wow"}],
+            }
+        ],
+    }
     p, _ = P.validate(raw, ["x"])
     sc = p["scenes"][0]
     assert sc["keywords"] == [{"text": "MORE AIR", "kind": "wow"}] and sc["look"] == "macro_dark" and sc["cut"]
@@ -127,9 +146,12 @@ def _world(scenes, objects, areas=None):
     raw = {"areas": areas or [{"id": "a", "setting": "studio"}], "objects": objects, "scenes": scenes}
     plan, _ = P.validate(raw, None)
     freeze_layout(plan)
-    tl = {"scenes": [{"id": s["id"], "start": 5.0 * k, "dur": 5.0, "voice": 4.5} for k, s in enumerate(plan["scenes"])],
-          "words": [], "total": 5.0 * len(plan["scenes"]) + 3.6,
-          "end": {"start": 5.0 * len(plan["scenes"]), "dur": 3.6, "kind": "overview"}}
+    tl = {
+        "scenes": [{"id": s["id"], "start": 5.0 * k, "dur": 5.0, "voice": 4.5} for k, s in enumerate(plan["scenes"])],
+        "words": [],
+        "total": 5.0 * len(plan["scenes"]) + 3.6,
+        "end": {"start": 5.0 * len(plan["scenes"]), "dur": 3.6, "kind": "overview"},
+    }
     return World(plan, tl, (270, 480))
 
 
@@ -139,9 +161,10 @@ from storyforge.world.gl import hex_rgb as gl_rgb  # noqa: E402
 def test_hero_shot_shows_one_part_cut_with_its_own_dark_faces_inside_its_ghost_machine():
     from storyforge.world.scene import cap_color
 
-    w = _world([{"camera": {"move": "orbit", "target": "e"}},
-                {"camera": {"move": "hero", "target": "e.piston"}}],
-               [{"id": "e", "asset": "car_engine", "area": "a"}, {"id": "c", "asset": "crate", "area": "a", "pos": [3, 0]}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "e"}}, {"camera": {"move": "hero", "target": "e.piston"}}],
+        [{"id": "e", "asset": "car_engine", "area": "a"}, {"id": "c", "asset": "crate", "area": "a", "pos": [3, 0]}],
+    )
     assert w._looks[1][0] == "studio_light" and w._cams[1]["cut"]  # a clean cut into the hero shot
     fr = w.frame(7.5)
     assert not any(d.key.startswith("crate") for d in fr.draws)  # other objects are left out
@@ -158,9 +181,15 @@ def test_hero_shot_shows_one_part_cut_with_its_own_dark_faces_inside_its_ghost_m
 
 
 def test_rope_snap_whips_and_brakes_spark():
-    w = _world([{"camera": {"move": "close_up", "target": "lift1.ropes"},
-                 "actions": [{"do": "snap", "target": "lift1.ropes", "at": 0.1}]}],
-               [{"id": "lift1", "asset": "elevator", "area": "a"}])
+    w = _world(
+        [
+            {
+                "camera": {"move": "close_up", "target": "lift1.ropes"},
+                "actions": [{"do": "snap", "target": "lift1.ropes", "at": 0.1}],
+            }
+        ],
+        [{"id": "lift1", "asset": "elevator", "area": "a"}],
+    )
     inst = w.groups["lift1"][0]
     st = w.state(inst, 3.0)
     assert st["snaps"] and st["sag"] > 0.4
@@ -169,11 +198,15 @@ def test_rope_snap_whips_and_brakes_spark():
 
 
 def test_outdoor_settings_are_sunny_and_comparisons_frame_the_whole_table():
-    w = _world([{"camera": {"move": "orbit", "target": "car1"}}, {"camera": {"move": "push_in", "target": "b"},
-                                                                  "cut": True}],
-               [{"id": "car1", "asset": "car", "area": "street"}, {"id": "b", "asset": "bottle", "area": "t"},
-                {"id": "g", "asset": "shot_glass", "area": "t", "pos": [0.2, 0]}],
-               [{"id": "street", "setting": "street"}, {"id": "t", "setting": "table"}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "car1"}}, {"camera": {"move": "push_in", "target": "b"}, "cut": True}],
+        [
+            {"id": "car1", "asset": "car", "area": "street"},
+            {"id": "b", "asset": "bottle", "area": "t"},
+            {"id": "g", "asset": "shot_glass", "area": "t", "pos": [0.2, 0]},
+        ],
+        [{"id": "street", "setting": "street"}, {"id": "t", "setting": "table"}],
+    )
     assert w._looks[0][0] == "outdoor_day" and w._looks[0][1]["sky_mode"] == 1
     assert w._looks[1][0] == "studio_light" and set(w._focus[1]) == {"b", "g"}
 
@@ -181,8 +214,10 @@ def test_outdoor_settings_are_sunny_and_comparisons_frame_the_whole_table():
 def test_new_renderer_effects_draw(needs_gl):
     from storyforge.world import gl
 
-    w = _world([{"camera": {"move": "macro", "target": "e.spark"}, "actions": [{"do": "glow", "target": "e.spark"}]}],
-               [{"id": "e", "asset": "car_engine", "area": "a"}])
+    w = _world(
+        [{"camera": {"move": "macro", "target": "e.spark"}, "actions": [{"do": "glow", "target": "e.spark"}]}],
+        [{"id": "e", "asset": "car_engine", "area": "a"}],
+    )
     r = gl.Renderer((90, 160), msaa=0, shadow_size=512)
     try:
         w.upload(r)
@@ -202,8 +237,11 @@ def test_videos_folder_names_captions_and_posted(sf_root, tmp_path):
     v.write_bytes(b"video")
     th = tmp_path / "t.jpg"
     th.write_bytes(b"jpg")
-    meta = {"titles": ["How an elevator works"], "description": "Ropes and a counterweight.",
-            "hashtags": {"youtube": ["#shorts"], "tiktok": ["#elevator"], "instagram": ["#howitworks"]}}
+    meta = {
+        "titles": ["How an elevator works"],
+        "description": "Ropes and a counterweight.",
+        "hashtags": {"youtube": ["#shorts"], "tiktok": ["#elevator"], "instagram": ["#howitworks"]},
+    }
     out = videos.add(v, "How an elevator works?", "9x16", "en", meta, th)
     assert out.parent.name == "StoryForge Videos" and out.name.endswith("How an elevator works (Short 9x16).mp4")
     txt = out.with_suffix(".txt").read_text(encoding="utf-8")

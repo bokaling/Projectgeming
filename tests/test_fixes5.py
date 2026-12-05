@@ -1,4 +1,5 @@
 """T4 test round 5: model files on Google Drive, voices, keys, word count, quiet log."""
+
 import json
 import struct
 import warnings
@@ -18,8 +19,12 @@ def _safetensors(path, n_bytes=16):
     path.write_bytes(struct.pack("<Q", len(header)) + header + b"\1" * n_bytes)
 
 
-REPO_FILES = ["model_index.json", "transformer/diffusion_pytorch_model.safetensors", "vae/diffusion_pytorch_model.safetensors",
-              "text_encoder/model.safetensors"]
+REPO_FILES = [
+    "model_index.json",
+    "transformer/diffusion_pytorch_model.safetensors",
+    "vae/diffusion_pytorch_model.safetensors",
+    "text_encoder/model.safetensors",
+]
 
 
 def _old_drive_cache(cache, repo):
@@ -43,7 +48,7 @@ def _old_drive_cache(cache, repo):
 
 @pytest.fixture()
 def fake_hub(monkeypatch):
-    import huggingface_hub
+    huggingface_hub = pytest.importorskip("huggingface_hub")
 
     calls = {"snapshot": 0, "files": []}
 
@@ -182,9 +187,15 @@ def test_voice_that_breaks_halfway_switches_the_whole_video(offline, monkeypatch
     opts = project.EpisodeOptions(length="short", resolution="480p")
     from storyforge import script
 
-    script.script_from_text(series, ep, opts, "NARRATOR: One. Two.\n[SCENE] x\nNARRATOR: Three, and then the next "
-                            "part of the story starts.\n[SCENE] y\nNARRATOR: Four, and this is the very last part "
-                            "of it.", Reporter(echo=False))
+    script.script_from_text(
+        series,
+        ep,
+        opts,
+        "NARRATOR: One. Two.\n[SCENE] x\nNARRATOR: Three, and then the next "
+        "part of the story starts.\n[SCENE] y\nNARRATOR: Four, and this is the very last part "
+        "of it.",
+        Reporter(echo=False),
+    )
     rep = Reporter(echo=False)
     pipeline.Pipeline(series, ep, rep, opts).voices("en")
     text = rep.text(200)
@@ -195,7 +206,9 @@ def test_voice_that_breaks_halfway_switches_the_whole_video(offline, monkeypatch
 
 def test_punctuation_only_pieces_are_skipped(sf_root, monkeypatch, tmp_path):
     said = []
-    monkeypatch.setattr(tts, "kokoro", lambda text, voice, speed=1.0: (said.append(text) or (np.ones(tts.SR // 2, np.float32), [])))
+    monkeypatch.setattr(
+        tts, "kokoro", lambda text, voice, speed=1.0: said.append(text) or (np.ones(tts.SR // 2, np.float32), [])
+    )
     choice = {"engine": "kokoro", "voice": "am_fenrir"}
     tts.speak_lines([("Hello there.", choice), ("…", choice, 0.4), ("—", choice)], "en", tmp_path / "x.wav")
     assert said[-1] == "Hello there." and "…" not in said
@@ -231,7 +244,7 @@ def test_gemini_key_is_first_and_improve_prefers_the_bigger_free_model(monkeypat
 
 
 # ---------------------------------------------------------------- word count
-SCRIPT = '''[TITLE] Count me
+SCRIPT = """[TITLE] Count me
 [CHARACTER] MIRA: woman
 NARRATOR: "Don't open it," she whispered—then stopped.
 MIRA (whispering): Who's there?
@@ -240,18 +253,27 @@ MIRA (whispering): Who's there?
 Dr. Shaw: Run!
 Dr. Shaw: Now, Mira!
 NARRATOR: Wait...what?
-'''
+"""
 
 
 def test_word_count_counts_every_spoken_line():
     assert paste.count_words("whispered—then Wait...what don't 3:15 …") == 6
     parsed = paste.parse_lines(SCRIPT)
     lines = [ln for b in parsed["blocks"] for ln in b["lines"]]
-    assert [ln["speaker"] for ln in lines] == ["NARRATOR", "MIRA", "NARRATOR", "NARRATOR", "DR. SHAW", "DR. SHAW",
-                                              "NARRATOR"]
+    assert [ln["speaker"] for ln in lines] == [
+        "NARRATOR",
+        "MIRA",
+        "NARRATOR",
+        "NARRATOR",
+        "DR. SHAW",
+        "DR. SHAW",
+        "NARRATOR",
+    ]
     assert lines[1]["text"] == "Who's there?" and lines[2]["text"].startswith("It was 3:15")  # labels not read aloud
-    spoken = "Don't open it she whispered then stopped Who's there It was 3:15 a.m. when the radio spoke " \
-             "I know your name said the voice Run Now Mira Wait what"
+    spoken = (
+        "Don't open it she whispered then stopped Who's there It was 3:15 a.m. when the radio spoke "
+        "I know your name said the voice Run Now Mira Wait what"
+    )
     r = doctor.score(SCRIPT)
     assert r.words == len(spoken.split()) == 29 and r.lines == 7
     assert "29 spoken words in 7 lines" in doctor.report_html(r)

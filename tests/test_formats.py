@@ -1,13 +1,13 @@
 """Short/long formats, per-shot clips with resume, chapters, batch mode."""
+
 from storyforge import media, pipeline, project, publish, render
 from storyforge.messages import Reporter
 
 STORY = " ".join(f"Part {i}: the tank filled and the pipe carried gas to the generator." for i in range(5))
 
 
-def test_snap_and_ranges():
-    assert render.snap(1.234) == 37 / 30 and render.TRANSITION == 0.0  # hard cuts
-    assert render.chunk_ranges(10, 4) == [(0, 4), (4, 8), (8, 10)]
+def test_snap():
+    assert render.snap(1.234) == 37 / 30
 
 
 def test_clips_joined_without_reencoding_and_resumed_per_clip(offline, needs_gl):
@@ -32,9 +32,11 @@ def test_clips_joined_without_reencoding_and_resumed_per_clip(offline, needs_gl)
 def test_long_format_has_chapters(offline, needs_gl):
     series = project.Series.create("Long one")
     opts = project.EpisodeOptions(length="long", resolution="480p", end_card=False)
-    marked = ("[CHAPTER] The tank\nNARRATOR: The tank fills with slurry.\nNARRATOR: It takes all night.\n"
-              "[CHAPTER] The pipe\nNARRATOR: A pipe carries the gas away.\nNARRATOR: It hisses.\n"
-              "[CHAPTER] The power\nNARRATOR: The generator hums.\nNARRATOR: The houses light up.")
+    marked = (
+        "[CHAPTER] The tank\nNARRATOR: The tank fills with slurry.\nNARRATOR: It takes all night.\n"
+        "[CHAPTER] The pipe\nNARRATOR: A pipe carries the gas away.\nNARRATOR: It hisses.\n"
+        "[CHAPTER] The power\nNARRATOR: The generator hums.\nNARRATOR: The houses light up."
+    )
     res = pipeline.generate(series, opts, marked, Reporter(echo=False))
     assert media.video_size(res["videos"][0]) == (854, 480)  # 16:9
     meta = project.read_json(series.episode(1).export_dir / "metadata.json")
@@ -56,8 +58,10 @@ def test_auto_chapters_every_90_seconds():
 def test_batch_makes_every_script_and_survives_a_bad_one(offline, needs_gl):
     series = project.Series.create("Batch")
     opts = project.EpisodeOptions(length="short", resolution="480p", end_card=False)
-    text = "[TITLE] One\nNARRATOR: The first story starts.\n=====\n[TITLE] Two\n[SCENE] x\n=====\n" \
-           "[TITLE] Three\nNARRATOR: The third story ends."
+    text = (
+        "[TITLE] One\nNARRATOR: The first story starts.\n=====\n[TITLE] Two\n[SCENE] x\n=====\n"
+        "[TITLE] Three\nNARRATOR: The third story ends."
+    )
     rep = Reporter(echo=False)
     res = pipeline.generate(series, opts, text, rep)
     assert res["episodes"] == [1, 3] and res["failed"] == [2]  # script 2 has no lines

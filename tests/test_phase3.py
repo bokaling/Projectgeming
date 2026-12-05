@@ -1,12 +1,13 @@
 """Phase 3 polish: seamless horizon, camera drift, explainer music, bigger keyword captions, more action sounds."""
+
 import numpy as np
+from test_world import fake_timeline, make_script
 
 from storyforge import captions, script
 from storyforge.audio import music
 from storyforge.world import examples
 from storyforge.world import plan as P
 from storyforge.world.scene import World, freeze_layout
-from test_world import fake_timeline, make_script
 
 
 def _cow_world(size=(180, 320)):
@@ -21,8 +22,16 @@ def test_no_hard_horizon_line(needs_gl):
 
     r = gl.Renderer((180, 320), msaa=2, shadow_size=256)
     try:
-        img = r.render(gl.Frame(eye=(0.0, 3.0, 0.0), target=(0.0, 2.0, -30.0), draws=[], focus=(0.0, 0.0, -30.0),
-                                focus_radius=8.0, grid_center=(9000.0, 9000.0))).astype(np.float32)
+        img = r.render(
+            gl.Frame(
+                eye=(0.0, 3.0, 0.0),
+                target=(0.0, 2.0, -30.0),
+                draws=[],
+                focus=(0.0, 0.0, -30.0),
+                focus_radius=8.0,
+                grid_center=(9000.0, 9000.0),
+            )
+        ).astype(np.float32)
     finally:
         r.release()
     rows = img.mean(axis=(1, 2))  # brightness of every row, top to bottom

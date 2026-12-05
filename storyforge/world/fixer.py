@@ -24,16 +24,56 @@ Rules:
 - Keep labels 1-3 words and keywords max 3 words.
 Reply with JSON only: {"scene": {the full new shot}, "objects": [only objects you changed or added, full objects], "changes": ["short notes"]}"""
 
-COLORS = {"red": "#d9534f", "blue": "#3d8fd6", "green": "#4aa564", "yellow": "#f4c430", "orange": "#f28c28",
-          "purple": "#9a6ad6", "pink": "#f2a7b5", "white": "#f4f1ea", "black": "#2a2a2e", "gray": "#9aa3ab",
-          "grey": "#9aa3ab", "brown": "#7a5232", "teal": "#2cc7b8", "gold": "#f6c445", "silver": "#c7cfd6"}
-CAMERA_WORDS = [("top down", "top_down"), ("from above", "top_down"), ("bird", "top_down"), ("overhead", "top_down"),
-                ("fly over", "fly_over"), ("flyover", "fly_over"), ("low angle", "low_angle"), ("from below", "low_angle"),
-                ("orbit", "orbit"), ("circle around", "orbit"), ("go around", "orbit"), ("follow", "follow"),
-                ("push in", "push_in"), ("pull out", "pull_out"), ("pull back", "pull_out"), ("reveal", "reveal"),
-                ("static", "static"), ("still camera", "static"), ("close up", "close_up"), ("close-up", "close_up")]
-FLOW_COLORS = {"gas": "#9fe870", "biogas": "#9fe870", "water": "#3aa6d9", "steam": "#dfe6ea", "oil": "#3b3f46",
-               "manure": "#6b4a2c", "slurry": "#6b4a2c", "blood": "#c0392b", "air": "#bfe9ff"}
+COLORS = {
+    "red": "#d9534f",
+    "blue": "#3d8fd6",
+    "green": "#4aa564",
+    "yellow": "#f4c430",
+    "orange": "#f28c28",
+    "purple": "#9a6ad6",
+    "pink": "#f2a7b5",
+    "white": "#f4f1ea",
+    "black": "#2a2a2e",
+    "gray": "#9aa3ab",
+    "grey": "#9aa3ab",
+    "brown": "#7a5232",
+    "teal": "#2cc7b8",
+    "gold": "#f6c445",
+    "silver": "#c7cfd6",
+}
+CAMERA_WORDS = [
+    ("top down", "top_down"),
+    ("from above", "top_down"),
+    ("bird", "top_down"),
+    ("overhead", "top_down"),
+    ("fly over", "fly_over"),
+    ("flyover", "fly_over"),
+    ("low angle", "low_angle"),
+    ("from below", "low_angle"),
+    ("orbit", "orbit"),
+    ("circle around", "orbit"),
+    ("go around", "orbit"),
+    ("follow", "follow"),
+    ("push in", "push_in"),
+    ("pull out", "pull_out"),
+    ("pull back", "pull_out"),
+    ("reveal", "reveal"),
+    ("static", "static"),
+    ("still camera", "static"),
+    ("close up", "close_up"),
+    ("close-up", "close_up"),
+]
+FLOW_COLORS = {
+    "gas": "#9fe870",
+    "biogas": "#9fe870",
+    "water": "#3aa6d9",
+    "steam": "#dfe6ea",
+    "oil": "#3b3f46",
+    "manure": "#6b4a2c",
+    "slurry": "#6b4a2c",
+    "blood": "#c0392b",
+    "air": "#bfe9ff",
+}
 
 
 def ai_fix(plan: dict, i: int, instruction: str, scene_text: str, rep=None, quick: bool = False) -> tuple[str, dict]:
@@ -53,8 +93,16 @@ def ai_fix(plan: dict, i: int, instruction: str, scene_text: str, rep=None, quic
         if not isinstance(obj.get("objects", []), list):
             raise ValueError("'objects' must be a list")
 
-    return llm.generate_json(FIX_SYSTEM, json.dumps(payload, ensure_ascii=False), validate=validate, rep=rep,
-                             task="fix a shot", temperature=0.4, max_tokens=6000, strong=not quick)
+    return llm.generate_json(
+        FIX_SYSTEM,
+        json.dumps(payload, ensure_ascii=False),
+        validate=validate,
+        rep=rep,
+        task="fix a shot",
+        temperature=0.4,
+        max_tokens=6000,
+        strong=not quick,
+    )
 
 
 def apply_ai(plan: dict, i: int, reply: dict) -> tuple[dict, list[str]]:
@@ -163,8 +211,11 @@ def rule_fix(plan: dict, i: int, instruction: str, scene_text: str = "") -> tupl
     if has("flow", "flowing", "flows", "pour", "pump", "pumping", "moving through"):
         tgt = target
         if "flow" not in assets.build(obj["asset"], **obj.get("params", {})).paths:
-            pipes = [o["id"] for o in plan["objects"] if "flow" in assets.build(o["asset"]).paths
-                     and o["area"] == obj["area"]] or [o["id"] for o in plan["objects"] if o["asset"] == "pipe"]
+            pipes = [
+                o["id"]
+                for o in plan["objects"]
+                if "flow" in assets.build(o["asset"]).paths and o["area"] == obj["area"]
+            ] or [o["id"] for o in plan["objects"] if o["asset"] == "pipe"]
             tgt = pipes[0] if pipes else target
         color = next((c for k, c in FLOW_COLORS.items() if has(k)), None)
         add_action("flow", tgt, at=0.1, **({"color": color} if color else {}))
@@ -200,16 +251,28 @@ def rule_fix(plan: dict, i: int, instruction: str, scene_text: str = "") -> tupl
     if has("appear", "pop in", "show up"):
         add_action("appear")
     # add a new object: "add a pump", "put 3 trees next to the barn"
-    m = re.search(r"\b(?:add|put|place)\s+(?:a |an |some |(\d{1,2}) )?([a-z ]+?)(?:\s+(?:next to|near|by|beside|"
-                  r"behind|in front of|on|to)\b|$)", text.strip())
+    m = re.search(
+        r"\b(?:add|put|place)\s+(?:a |an |some |(\d{1,2}) )?([a-z ]+?)(?:\s+(?:next to|near|by|beside|"
+        r"behind|in front of|on|to)\b|$)",
+        text.strip(),
+    )
     if m and not has("label", "keyword", "caption"):
         key = m.group(2).strip().replace(" ", "_")
         if any(k in assets.REGISTRY or k in assets.ALIASES for k in (key, key.rstrip("s"))):
             name = assets.resolve(key)
             nid = f"{name}_{len(plan['objects']) + 1}"
             pos = obj.get("pos", [0, 0])
-            plan["objects"].append({"id": nid, "asset": name, "area": obj["area"], "pos": [pos[0] + 5, pos[1] + 2],
-                                    "count": int(m.group(1) or 1), "layout": "row", "hidden": True})
+            plan["objects"].append(
+                {
+                    "id": nid,
+                    "asset": name,
+                    "area": obj["area"],
+                    "pos": [pos[0] + 5, pos[1] + 2],
+                    "count": int(m.group(1) or 1),
+                    "layout": "row",
+                    "hidden": True,
+                }
+            )
             sc["actions"].append({"do": "appear", "target": nid, "at": 0.1})
             changes.append(f"added {nid}")
     # labels and keywords
@@ -220,7 +283,8 @@ def rule_fix(plan: dict, i: int, instruction: str, scene_text: str = "") -> tupl
         else:
             txt = _quoted(instruction, "label") or obj["asset"].replace("_", " ")
             sc["labels"] = [lb for lb in sc["labels"] if lb["target"] != target][:3] + [
-                {"target": target, "text": txt, "kind": "part", "at": 0.2}]
+                {"target": target, "text": txt, "kind": "part", "at": 0.2}
+            ]
             changes.append(f"label “{txt}”")
     if has("keyword", "keywords", "caption", "captions", "title text"):
         if has("remove", "no", "hide", "delete", "without"):
@@ -240,8 +304,9 @@ def _first_long_word(text: str):
     return words[0] if words else 0.15
 
 
-def fix(plan: dict, i: int, instruction: str, scene_text: str, rep=None, quick: bool = False,
-        use_ai: bool = True) -> tuple[dict, list[str], str]:
+def fix(
+    plan: dict, i: int, instruction: str, scene_text: str, rep=None, quick: bool = False, use_ai: bool = True
+) -> tuple[dict, list[str], str]:
     """→ (new plan, changes, who did it). Raises ValueError if nothing could be understood.
     quick: the light Gemini model first, no long waits (automatic checks); use_ai=False: only the simple rules."""
     try:
@@ -250,8 +315,10 @@ def fix(plan: dict, i: int, instruction: str, scene_text: str, rep=None, quick: 
         provider, reply = ai_fix(plan, i, instruction, scene_text, rep, quick)
         new, changes = apply_ai(plan, i, reply)
         checked, _ = P.validate(new, None)
-        if checked["scenes"][i] != P.validate(plan, None)[0]["scenes"][i] or checked["objects"] != \
-                P.validate(plan, None)[0]["objects"]:
+        if (
+            checked["scenes"][i] != P.validate(plan, None)[0]["scenes"][i]
+            or checked["objects"] != P.validate(plan, None)[0]["objects"]
+        ):
             return new, changes, provider
     except Exception as exc:  # noqa: BLE001
         from ..messages import StopRequested  # noqa: PLC0415

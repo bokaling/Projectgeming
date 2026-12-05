@@ -9,65 +9,413 @@ from __future__ import annotations
 
 import re
 
-STOP = set("""a an the and or but if of to in on at by for with from as is are was were be been being it its this that
+STOP = set(
+    """a an the and or but if of to in on at by for with from as is are was were be been being it its this that
 these those he she they them his her their him i you we me my your our us not no so do does did have has had will would
 can could just then than there here what when where who why how which into out up down over under again very really
-very also only about all any some one two""".split())
+very also only about all any some one two""".split()
+)
 
 SLOW_INTRO = re.compile(
     r"^\s*(at\s+(\d|exactly|around|about|midnight|night|dawn|noon|three|two|four|one|five|six|seven|eight|nine|ten|"
     r"eleven|twelve)|once upon a time|one day|long ago|years ago|a long time ago|it was (a|an|the|just)\b|this is the "
     r"story|this is a story|in this video|hi\b|hello\b|hey (guys|everyone|there)|let me tell you|there (was|once was|"
     r"lived)\b|my name is|today (i|we)\b|welcome\b|so,? (one|this|there)|it all (started|began)|"
-    r"روزی روزگاری|یک روز|سال‌ها پیش|سلام)", re.I)
-SHOCK = ["never", "nobody", "no one", "dead", "died", "death", "killed", "kill", "murder", "murdered", "vanished",
-         "disappeared", "missing", "secret", "impossible", "last", "blood", "scream", "screamed", "warning", "buried",
-         "alive", "wrong", "lie", "lied", "truth", "only", "real", "body", "bodies", "ghost", "stranger", "trapped",
-         "gone", "erased", "strange", "deadly", "evil", "cursed", "forbidden", "terrifying", "worst",
-         "مرده", "مرگ", "خون", "هیچ‌کس", "هرگز", "ناپدید", "راز", "جیغ", "زنده", "دروغ"]
-STAKES = ["die", "dies", "death", "dead", "kill", "killed", "lose", "lost", "forever", "never", "last", "only",
-          "trapped", "missing", "gone", "too late", "before", "or else", "life", "lives", "family", "child", "children",
-          "daughter", "son", "wife", "husband", "mother", "father", "danger", "dangerous", "deadly", "risk", "survive",
-          "escape", "hunt", "hunted", "chase", "police", "prison", "debt", "fired", "everything", "minutes", "hours",
-          "seconds", "countdown", "bomb", "poison", "sick", "save",
-          "مرگ", "بمیرد", "خانواده", "دختر", "پسر", "مادر", "پدر", "خطر", "فرار", "نجات", "زندان", "دقیقه"]
-CURIOSITY = ["?", "but", "until", "what", "why", "who", "how", "nobody knew", "no one knew", "secret", "the reason",
-             "turns out", "little did", "something", "someone", "somewhere", "strange", "weird", "didn't know",
-             "wasn't", "couldn't explain", "mystery", "except", "the problem", "here's", "wonder", "unknown",
-             "چرا", "چه", "کی", "اما", "ولی", "تا اینکه", "راز", "عجیب", "کسی", "چیزی"]
-REVEAL = ["turns out", "turned out", "realized", "realised", "was actually", "the truth", "revealed", "that's when",
-          "that is when", "it was him", "it was her", "it was me", "it wasn't", "the real", "all along", "found out",
-          "discovered", "recognized", "recognised", "was never", "was already", "had been", "was dead", "was alive",
-          "instead", "suddenly", "and then", "it was", "saw", "behind her", "behind him", "behind me",
-          "فهمید", "حقیقت", "ناگهان", "معلوم شد", "در واقع", "پشت سرش"]
-TWIST = ["but", "then", "suddenly", "until", "that's when", "instead", "except", "however", "and then", "turns out",
-         "turned out", "realized", "only to", "اما", "ولی", "ناگهان", "تا اینکه", "بعد"]
-SCARY = ["scream", "screamed", "screaming", "blood", "bloody", "dead", "body", "corpse", "behind", "knock", "knocked",
-         "knocking", "bang", "gun", "gunshot", "shot", "crash", "crashed", "slammed", "grabbed", "monster", "demon",
-         "ghost", "footsteps", "killer", "knife", "explosion", "exploded", "attack", "attacked", "fell", "fall", "run",
-         "ran", "dark figure", "shadow", "whisper", "whispered", "growl", "thunder",
-         "جیغ", "خون", "جسد", "پشت", "تفنگ", "شلیک", "انفجار", "سایه", "زمزمه", "در زد"]
-RESOLVED_END = re.compile(r"(happily|the end\b|lived (on|happily)|everything (was|is) (fine|okay|ok|alright)|safe at "
-                          r"last|finally safe|and that'?s (how|why|it)|they were (fine|safe)|all was well|پایان|"
-                          r"خوشبخت)", re.I)
-VAGUE = ["very", "really", "thing", "things", "stuff", "a lot", "kind of", "sort of", "somehow", "nice", "good", "bad",
-         "big", "some kind", "basically", "pretty", "lots of", "many", "actually", "just"]
-LIGHT_HINTS = {"neon": "neon signs", "candle": "candlelight", "fire": "firelight", "flashlight": "flashlight beams",
-               "torch": "torchlight", "moon": "moonlight", "screen": "screen glow", "lamp": "lamp light",
-               "lantern": "lantern light", "glow": "", "radio": "", "headlight": "headlights", "lightning": "lightning"}
-PLACES = ["laboratory", "lab", "lighthouse", "house", "forest", "woods", "city", "street", "taxi", "car", "school",
-          "hospital", "ship", "sea", "ocean", "desert", "cave", "castle", "office", "apartment", "church", "village",
-          "mountain", "road", "highway", "motel", "hotel", "basement", "attic", "bunker", "station", "train", "subway",
-          "plane", "island", "jungle", "prison", "farm", "cabin", "bridge", "tunnel", "mine", "space station",
-          "spaceship", "museum", "library", "mall", "hallway", "kitchen", "bedroom", "bathroom", "garage", "lake",
-          "river", "beach", "graveyard", "cemetery", "factory", "warehouse", "asylum", "camp", "tent", "bar", "diner"]
-TIMES = [("night", r"\b(night|midnight|\d\s?a\.?m\b|[1-4] in the morning|three in the morning|dark|moon|stars)\b|شب"),
-         ("dawn", r"\b(dawn|sunrise|early morning)\b|سحر|طلوع"),
-         ("dusk", r"\b(sunset|dusk|evening|twilight)\b|غروب|عصر"),
-         ("daytime", r"\b(noon|afternoon|sunny|daylight|morning|day)\b|روز|ظهر")]
-WEATHER = [("heavy rain", r"\b(rain|raining|rainy|downpour)\b|باران"), ("storm", r"\b(storm|stormy|lightning|thunder)\b|طوفان"),
-           ("snow", r"\b(snow|snowing|blizzard)\b|برف"), ("fog", r"\b(fog|foggy|mist|misty|haze)\b|مه"),
-           ("wind", r"\b(wind|windy|gust)\b|باد")]
+    r"روزی روزگاری|یک روز|سال‌ها پیش|سلام)",
+    re.I,
+)
+SHOCK = [
+    "never",
+    "nobody",
+    "no one",
+    "dead",
+    "died",
+    "death",
+    "killed",
+    "kill",
+    "murder",
+    "murdered",
+    "vanished",
+    "disappeared",
+    "missing",
+    "secret",
+    "impossible",
+    "last",
+    "blood",
+    "scream",
+    "screamed",
+    "warning",
+    "buried",
+    "alive",
+    "wrong",
+    "lie",
+    "lied",
+    "truth",
+    "only",
+    "real",
+    "body",
+    "bodies",
+    "ghost",
+    "stranger",
+    "trapped",
+    "gone",
+    "erased",
+    "strange",
+    "deadly",
+    "evil",
+    "cursed",
+    "forbidden",
+    "terrifying",
+    "worst",
+    "مرده",
+    "مرگ",
+    "خون",
+    "هیچ‌کس",
+    "هرگز",
+    "ناپدید",
+    "راز",
+    "جیغ",
+    "زنده",
+    "دروغ",
+]
+STAKES = [
+    "die",
+    "dies",
+    "death",
+    "dead",
+    "kill",
+    "killed",
+    "lose",
+    "lost",
+    "forever",
+    "never",
+    "last",
+    "only",
+    "trapped",
+    "missing",
+    "gone",
+    "too late",
+    "before",
+    "or else",
+    "life",
+    "lives",
+    "family",
+    "child",
+    "children",
+    "daughter",
+    "son",
+    "wife",
+    "husband",
+    "mother",
+    "father",
+    "danger",
+    "dangerous",
+    "deadly",
+    "risk",
+    "survive",
+    "escape",
+    "hunt",
+    "hunted",
+    "chase",
+    "police",
+    "prison",
+    "debt",
+    "fired",
+    "everything",
+    "minutes",
+    "hours",
+    "seconds",
+    "countdown",
+    "bomb",
+    "poison",
+    "sick",
+    "save",
+    "مرگ",
+    "بمیرد",
+    "خانواده",
+    "دختر",
+    "پسر",
+    "مادر",
+    "پدر",
+    "خطر",
+    "فرار",
+    "نجات",
+    "زندان",
+    "دقیقه",
+]
+CURIOSITY = [
+    "?",
+    "but",
+    "until",
+    "what",
+    "why",
+    "who",
+    "how",
+    "nobody knew",
+    "no one knew",
+    "secret",
+    "the reason",
+    "turns out",
+    "little did",
+    "something",
+    "someone",
+    "somewhere",
+    "strange",
+    "weird",
+    "didn't know",
+    "wasn't",
+    "couldn't explain",
+    "mystery",
+    "except",
+    "the problem",
+    "here's",
+    "wonder",
+    "unknown",
+    "چرا",
+    "چه",
+    "کی",
+    "اما",
+    "ولی",
+    "تا اینکه",
+    "راز",
+    "عجیب",
+    "کسی",
+    "چیزی",
+]
+REVEAL = [
+    "turns out",
+    "turned out",
+    "realized",
+    "realised",
+    "was actually",
+    "the truth",
+    "revealed",
+    "that's when",
+    "that is when",
+    "it was him",
+    "it was her",
+    "it was me",
+    "it wasn't",
+    "the real",
+    "all along",
+    "found out",
+    "discovered",
+    "recognized",
+    "recognised",
+    "was never",
+    "was already",
+    "had been",
+    "was dead",
+    "was alive",
+    "instead",
+    "suddenly",
+    "and then",
+    "it was",
+    "saw",
+    "behind her",
+    "behind him",
+    "behind me",
+    "فهمید",
+    "حقیقت",
+    "ناگهان",
+    "معلوم شد",
+    "در واقع",
+    "پشت سرش",
+]
+TWIST = [
+    "but",
+    "then",
+    "suddenly",
+    "until",
+    "that's when",
+    "instead",
+    "except",
+    "however",
+    "and then",
+    "turns out",
+    "turned out",
+    "realized",
+    "only to",
+    "اما",
+    "ولی",
+    "ناگهان",
+    "تا اینکه",
+    "بعد",
+]
+SCARY = [
+    "scream",
+    "screamed",
+    "screaming",
+    "blood",
+    "bloody",
+    "dead",
+    "body",
+    "corpse",
+    "behind",
+    "knock",
+    "knocked",
+    "knocking",
+    "bang",
+    "gun",
+    "gunshot",
+    "shot",
+    "crash",
+    "crashed",
+    "slammed",
+    "grabbed",
+    "monster",
+    "demon",
+    "ghost",
+    "footsteps",
+    "killer",
+    "knife",
+    "explosion",
+    "exploded",
+    "attack",
+    "attacked",
+    "fell",
+    "fall",
+    "run",
+    "ran",
+    "dark figure",
+    "shadow",
+    "whisper",
+    "whispered",
+    "growl",
+    "thunder",
+    "جیغ",
+    "خون",
+    "جسد",
+    "پشت",
+    "تفنگ",
+    "شلیک",
+    "انفجار",
+    "سایه",
+    "زمزمه",
+    "در زد",
+]
+RESOLVED_END = re.compile(
+    r"(happily|the end\b|lived (on|happily)|everything (was|is) (fine|okay|ok|alright)|safe at "
+    r"last|finally safe|and that'?s (how|why|it)|they were (fine|safe)|all was well|پایان|"
+    r"خوشبخت)",
+    re.I,
+)
+VAGUE = [
+    "very",
+    "really",
+    "thing",
+    "things",
+    "stuff",
+    "a lot",
+    "kind of",
+    "sort of",
+    "somehow",
+    "nice",
+    "good",
+    "bad",
+    "big",
+    "some kind",
+    "basically",
+    "pretty",
+    "lots of",
+    "many",
+    "actually",
+    "just",
+]
+LIGHT_HINTS = {
+    "neon": "neon signs",
+    "candle": "candlelight",
+    "fire": "firelight",
+    "flashlight": "flashlight beams",
+    "torch": "torchlight",
+    "moon": "moonlight",
+    "screen": "screen glow",
+    "lamp": "lamp light",
+    "lantern": "lantern light",
+    "glow": "",
+    "radio": "",
+    "headlight": "headlights",
+    "lightning": "lightning",
+}
+PLACES = [
+    "laboratory",
+    "lab",
+    "lighthouse",
+    "house",
+    "forest",
+    "woods",
+    "city",
+    "street",
+    "taxi",
+    "car",
+    "school",
+    "hospital",
+    "ship",
+    "sea",
+    "ocean",
+    "desert",
+    "cave",
+    "castle",
+    "office",
+    "apartment",
+    "church",
+    "village",
+    "mountain",
+    "road",
+    "highway",
+    "motel",
+    "hotel",
+    "basement",
+    "attic",
+    "bunker",
+    "station",
+    "train",
+    "subway",
+    "plane",
+    "island",
+    "jungle",
+    "prison",
+    "farm",
+    "cabin",
+    "bridge",
+    "tunnel",
+    "mine",
+    "space station",
+    "spaceship",
+    "museum",
+    "library",
+    "mall",
+    "hallway",
+    "kitchen",
+    "bedroom",
+    "bathroom",
+    "garage",
+    "lake",
+    "river",
+    "beach",
+    "graveyard",
+    "cemetery",
+    "factory",
+    "warehouse",
+    "asylum",
+    "camp",
+    "tent",
+    "bar",
+    "diner",
+]
+TIMES = [
+    ("night", r"\b(night|midnight|\d\s?a\.?m\b|[1-4] in the morning|three in the morning|dark|moon|stars)\b|شب"),
+    ("dawn", r"\b(dawn|sunrise|early morning)\b|سحر|طلوع"),
+    ("dusk", r"\b(sunset|dusk|evening|twilight)\b|غروب|عصر"),
+    ("daytime", r"\b(noon|afternoon|sunny|daylight|morning|day)\b|روز|ظهر"),
+]
+WEATHER = [
+    ("heavy rain", r"\b(rain|raining|rainy|downpour)\b|باران"),
+    ("storm", r"\b(storm|stormy|lightning|thunder)\b|طوفان"),
+    ("snow", r"\b(snow|snowing|blizzard)\b|برف"),
+    ("fog", r"\b(fog|foggy|mist|misty|haze)\b|مه"),
+    ("wind", r"\b(wind|windy|gust)\b|باد"),
+]
 MOOD_LIGHT = {
     "dark": ("cold blue shadows with sickly green accents", "horror"),
     "tense": ("cold blue and amber light, deep shadows", "thriller"),
@@ -81,26 +429,6 @@ MOOD_LIGHT = {
     "playful": ("bright saturated colors", "comedy"),
 }
 # facial expression from the words (never smiling unless the script clearly says so)
-EXPRESSIONS = [
-    ("smiling warmly", r"\b(smile[sd]?|smiling|laugh(s|ed|ing)?|grin(s|ned)?|happy|joy(ful)?|delighted|cheer(ed|ful)?)\b"
-                       r"|لبخند|خندید|خوشحال"),
-    ("terrified, wide eyes, mouth slightly open", r"\b(scream(s|ed|ing)?|terrified|afraid|scared|fear|horror|panic(ked)?"
-                                                  r"|trembl(e|ed|ing)|shaking|monster|ghost|blood)\b|ترس|جیغ|وحشت|خون"),
-    ("shocked, wide eyes, eyebrows raised", r"\b(shock(ed)?|gasp(ed)?|froze|frozen|realized|realised|couldn't believe|"
-                                            r"stunned|impossible|no way)\b|شوکه|باورش نمی|فهمید"),
-    ("angry, clenched jaw, furrowed brows", r"\b(angry|furious|rage|yell(ed)?|shout(ed)?|hate[sd]?|slammed|fight)\b"
-                                           r"|عصبانی|فریاد زد|خشم"),
-    ("sad, teary eyes, looking down", r"\b(cr(y|ied|ies|ying)|tears?|sad|grief|sorry|alone|goodbye|mourn|lost)\b"
-                                      r"|گریه|اشک|غمگین|تنها|خداحافظ"),
-    ("tense, alert, worried frown", r"\b(whisper(ed)?|quiet|listen(ed)?|careful|watch(ing|ed)?|someone|footsteps|"
-                                    r"knock(ed|ing)?|wait(ed)?|behind)\b|زمزمه|صدای پا|در زد"),
-    ("determined, focused stare", r"\b(must|decided|determined|no choice|fight back|will find|promise[sd]?)\b|تصمیم"),
-    ("confused, frowning", r"\b(confused|strange|weird|why|how|didn't understand|doesn't make sense)\b|عجیب|چرا"),
-]
-MOOD_EXPRESSION = {"dark": "grim, serious", "tense": "tense, worried", "mysterious": "curious, uneasy",
-                   "sad": "sad, serious", "action": "intense, determined", "hopeful": "hopeful, serious",
-                   "epic": "determined, serious", "calm": "calm, serious", "romantic": "tender, serious",
-                   "playful": "curious, serious"}
 
 
 def norm(word: str) -> str:
@@ -128,14 +456,6 @@ def count_any(text: str, words: list[str]) -> int:
         else:
             n += len(re.findall(r"(?<![\w'])" + re.escape(w) + r"(?![\w'])", low))
     return n
-
-
-def expression(text: str, mood: str = "") -> str:
-    """Facial expression for a character in this moment. Not smiling unless the words clearly say so."""
-    for expr, pattern in EXPRESSIONS:
-        if re.search(pattern, text or "", re.I):
-            return expr if expr.startswith("smiling") else expr + ", not smiling"
-    return MOOD_EXPRESSION.get(mood, "serious") + ", not smiling"
 
 
 def auto_mood_lock(text: str, mood: str = "mysterious") -> str:
@@ -166,7 +486,7 @@ def hook_text(first_line: str, lang: str = "en", max_words: int = 7) -> str:
     s = SLOW_INTRO.sub("", s).strip(" ,.-") if SLOW_INTRO.match(s) and len(s.split()) > 4 else s
     words = s.split()
     if len(words) > max_words:
-        s = " ".join(words[:max_words - 1]).rstrip(",;:،") + "…"
+        s = " ".join(words[: max_words - 1]).rstrip(",;:،") + "…"
     return s[:1].upper() + s[1:] if lang != "fa" else s
 
 
@@ -206,7 +526,7 @@ def phrase_times(words: list[dict], phrases: list[str]) -> list[float]:
         parts = [norm(x) for x in ph.split()]
         n = len(parts)
         for i in range(len(toks) - n + 1):
-            if toks[i:i + n] == parts:
+            if toks[i : i + n] == parts:
                 out.append(words[i]["s"])
     return sorted(set(round(t, 3) for t in out))
 
@@ -220,49 +540,64 @@ def thin(times: list[float], gap: float) -> list[float]:
     return out
 
 
-STRONG_REVEAL = ["turns out", "turned out", "realized", "realised", "was actually", "the truth", "revealed",
-                 "that's when", "all along", "found out", "discovered", "recognized", "it was him", "it was her",
-                 "it wasn't", "was dead", "was alive", "was never", "had been", "فهمید", "حقیقت", "معلوم شد"]
+STRONG_REVEAL = [
+    "turns out",
+    "turned out",
+    "realized",
+    "realised",
+    "was actually",
+    "the truth",
+    "revealed",
+    "that's when",
+    "all along",
+    "found out",
+    "discovered",
+    "recognized",
+    "it was him",
+    "it was her",
+    "it wasn't",
+    "was dead",
+    "was alive",
+    "was never",
+    "had been",
+    "فهمید",
+    "حقیقت",
+    "معلوم شد",
+]
 
 
 def find_beats(words: list[dict], total: float, length: str = "short") -> dict:
     """Times (seconds) of reveals (white flash + boom + music drop), scary words (shake), hook words (punch-in)."""
     reveal = phrase_times(words, STRONG_REVEAL)
     if len(reveal) < 2:  # few strong reveals: use twist words in the second half too
-        extra = [t for t in phrase_times(words, ["suddenly", "and then", "but then", "instead", "until", "ناگهان"])
-                 if t > total * 0.3]
+        extra = [
+            t
+            for t in phrase_times(words, ["suddenly", "and then", "but then", "instead", "until", "ناگهان"])
+            if t > total * 0.3
+        ]
         reveal = sorted(set(reveal + extra))
     reveal = thin(reveal, 8.0 if length == "short" else 20.0)
     scary = thin(phrase_times(words, SCARY), 2.5)
     return {"reveal": reveal, "scary": scary}
 
 
-def hook_word_times(words: list[dict], start: float, end: float, n: int = 2) -> list[float]:
-    """The 1-2 strongest words of the hook line (punch-in zoom on them)."""
-    inside = [w for w in words if start <= w["s"] < end]
-    if not inside:
-        return []
-    ranked = sorted(range(len(inside)), key=lambda i: -_strength(inside[i]["w"], i))
-    picks = sorted(inside[i]["s"] for i in ranked[:n])
-    return thin(picks, 0.6)
-
-
-def _strength(word: str, i: int) -> float:
-    n = norm(word)
-    s = 0.0
-    if n in set(SHOCK + STAKES + SCARY):
-        s += 5
-    if re.search(r"\d", n):
-        s += 3
-    if n not in STOP:
-        s += min(len(n), 10) / 3
-    return s - i * 0.05
-
-
 # moods (music and the automatic style line)
 MOOD_WORDS = {
     "dark": ["blood", "dead", "death", "kill", "grave", "corpse", "shadow", "demon", "مرگ", "خون", "مرده", "سایه"],
-    "tense": ["run", "scream", "afraid", "fear", "danger", "knock", "heart", "suddenly", "ترس", "فریاد", "ناگهان", "خطر"],
+    "tense": [
+        "run",
+        "scream",
+        "afraid",
+        "fear",
+        "danger",
+        "knock",
+        "heart",
+        "suddenly",
+        "ترس",
+        "فریاد",
+        "ناگهان",
+        "خطر",
+    ],
     "mysterious": ["secret", "strange", "mystery", "whisper", "unknown", "fog", "راز", "عجیب", "زمزمه", "مه"],
     "sad": ["cry", "tears", "lost", "alone", "goodbye", "sorry", "گریه", "اشک", "تنها", "خداحافظ"],
     "hopeful": ["hope", "smile", "sunlight", "sun", "home", "safe", "امید", "لبخند", "خورشید"],

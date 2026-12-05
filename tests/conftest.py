@@ -42,20 +42,52 @@ def fresh_services(monkeypatch):
 
 
 SCRIPT = {
-    "title": "The Signal", "style": "moody painting",
+    "title": "The Signal",
+    "style": "moody painting",
     "characters": [{"name": "Mira", "description": "short silver hair, yellow raincoat", "gender": "female"}],
     "scenes": [
-        {"narration": "At midnight the radio spoke.", "visual": "Mira and a glowing radio", "characters": ["Mira"],
-         "camera": "push_in", "effects": ["dust"], "sfx": ["impact"], "mood": "tense", "hero": True},
-        {"narration": "It knew her name.", "visual": "storm over a lighthouse", "camera": "pan_left",
-         "effects": ["rain"], "sfx": ["whoosh"], "mood": "dark"},
-        {"narration": "Don't open the door.", "visual": "a door with light under it", "characters": ["Mira"],
-         "camera": "dolly_zoom", "effects": ["fog"], "sfx": [], "mood": "tense"},
+        {
+            "narration": "At midnight the radio spoke.",
+            "visual": "Mira and a glowing radio",
+            "characters": ["Mira"],
+            "camera": "push_in",
+            "effects": ["dust"],
+            "sfx": ["impact"],
+            "mood": "tense",
+            "hero": True,
+        },
+        {
+            "narration": "It knew her name.",
+            "visual": "storm over a lighthouse",
+            "camera": "pan_left",
+            "effects": ["rain"],
+            "sfx": ["whoosh"],
+            "mood": "dark",
+        },
+        {
+            "narration": "Don't open the door.",
+            "visual": "a door with light under it",
+            "characters": ["Mira"],
+            "camera": "dolly_zoom",
+            "effects": ["fog"],
+            "sfx": [],
+            "mood": "tense",
+        },
     ],
-    "cliffhanger": "Who knocks?", "summary": "Mira got a warning.", "thumbnail_text": "DON'T OPEN IT", "music_mood": "mysterious",
+    "cliffhanger": "Who knocks?",
+    "summary": "Mira got a warning.",
+    "thumbnail_text": "DON'T OPEN IT",
+    "music_mood": "mysterious",
 }
-FA = {"title": "سیگنال", "thumbnail_text": "باز نکن", "lines": [
-    {"id": "s01", "text": "نیمه‌شب رادیو حرف زد."}, {"id": "s02", "text": "اسمش را می‌دانست."}, {"id": "s03", "text": "در را باز نکن!"}]}
+FA = {
+    "title": "سیگنال",
+    "thumbnail_text": "باز نکن",
+    "lines": [
+        {"id": "s01", "text": "نیمه‌شب رادیو حرف زد."},
+        {"id": "s02", "text": "اسمش را می‌دانست."},
+        {"id": "s03", "text": "در را باز نکن!"},
+    ],
+}
 
 
 @pytest.fixture()
@@ -106,5 +138,3 @@ def gl_available() -> bool:
 def needs_gl():
     if not gl_available():
         pytest.skip("no OpenGL on this machine (install libegl1 libgl1-mesa-dri)")
-
-

@@ -27,55 +27,137 @@ from . import assets
 from . import settings as settings_mod
 
 CAMERA_MOVES = {
-    "orbit": "circle slowly around the target", "push_in": "move closer to the target",
-    "pull_out": "move back to reveal more", "fly_over": "glide over the target from one side to the other",
-    "top_down": "look down from above", "close_up": "very close on the target",
-    "low_angle": "low, looking up (big and dramatic)", "follow": "follow a moving target",
-    "zoom_into": "dive into the target (then the next scene is inside it)", "cutaway": "orbit while it is cut open",
-    "static": "almost still", "reveal": "start close and pull far back",
+    "orbit": "circle slowly around the target",
+    "push_in": "move closer to the target",
+    "pull_out": "move back to reveal more",
+    "fly_over": "glide over the target from one side to the other",
+    "top_down": "look down from above",
+    "close_up": "very close on the target",
+    "low_angle": "low, looking up (big and dramatic)",
+    "follow": "follow a moving target",
+    "zoom_into": "dive into the target (then the next scene is inside it)",
+    "cutaway": "orbit while it is cut open",
+    "static": "almost still",
+    "reveal": "start close and pull far back",
     "hero": "HERO PART CUTAWAY: target 'obj.part' (one piston, one valve): that ONE part alone, big, cut in half "
-            "(cut faces in deep red), inside its machine (shown as a faint ghost) on its floor",
+    "(cut faces in deep red), inside its machine (shown as a faint ghost) on its floor",
     "macro": "extreme close-up on a dark background with glow and shallow depth of field (the most dramatic "
-             "moment: add glow / sparks / flow)",
+    "moment: add glow / sparks / flow)",
 }
 ACTIONS = {
-    "appear": "pop in", "disappear": "shrink away", "grow": "grow (from → to size)", "move": "move to a place",
-    "spin": "run the machine: engines, motors, compressors, pumps, fans and wheels move (speed 0.3-2)", "fill": "liquid level rises (from → to)",
-    "drain": "liquid level falls", "flow": "particles flow from the target to 'to' (REQUIRED: the object id it goes into, or a pipe id)",
-    "bubbles": "bubbles rise from it", "smoke": "smoke puffs rise", "sparks": "electric sparks travel from the target to 'to' (REQUIRED: an object id)",
-    "light_on": "lights/windows/screens turn on", "light_off": "lights turn off", "glow": "pulse with light",
-    "alarm": "pulse red (danger)", "shake": "shake", "cutaway": "cut it open to show the inside",
-    "xray": "make the outside see-through", "float": "gently bob and turn (micro world, space)",
-    "show_part": "make a hidden part appear (e.g. 'crust')", "hide_part": "hide a part", "count_up": "a number counts up",
+    "appear": "pop in",
+    "disappear": "shrink away",
+    "grow": "grow (from → to size)",
+    "move": "move to a place",
+    "spin": "run the machine: engines, motors, compressors, pumps, fans and wheels move (speed 0.3-2)",
+    "fill": "liquid level rises (from → to)",
+    "drain": "liquid level falls",
+    "flow": "particles flow from the target to 'to' (REQUIRED: the object id it goes into, or a pipe id)",
+    "bubbles": "bubbles rise from it",
+    "smoke": "smoke puffs rise",
+    "sparks": "electric sparks travel from the target to 'to' (REQUIRED: an object id)",
+    "light_on": "lights/windows/screens turn on",
+    "light_off": "lights turn off",
+    "glow": "pulse with light",
+    "alarm": "pulse red (danger)",
+    "shake": "shake",
+    "cutaway": "cut it open to show the inside",
+    "xray": "make the outside see-through",
+    "float": "gently bob and turn (micro world, space)",
+    "show_part": "make a hidden part appear (e.g. 'crust')",
+    "hide_part": "hide a part",
+    "count_up": "a number counts up",
     "drop": "fall from above and land with a plop (a poop, a box, a coin…); 'from' = height in m",
     "open": "open the machine's doors / lid / valve / flapper (whole object, or one part: 'fridge1.door')",
     "close": "close them again",
     "snap": "a rope/cable SNAPS (target 'lift1.ropes'): it breaks, the loose ends whip back, the car drops a little "
-            "and the safety brakes clamp onto the rails with sparks",
+    "and the safety brakes clamp onto the rails with sparks",
     "clamp": "brakes clamp shut with a shower of sparks (target 'lift1.safety_brakes')",
     "lift": "move the machine's lifting part to a level: 'to': 1 = top, 0 = bottom (an elevator car rises, its "
-            "counterweight goes down, the ropes and pulley follow)",
+    "counterweight goes down, the ropes and pulley follow)",
 }
 WIDE_MOVES = {"fly_over", "pull_out", "top_down", "reveal"}
 KINDS = {"problem": "red", "part": "orange", "number": "white", "info": "teal", "wow": "yellow"}
 LAYOUTS = {"grid", "row", "circle", "scatter", "column"}
 ALIASES = {
-    "rotate": "spin", "turn": "spin", "run": "spin", "start": "spin", "turn_on": "light_on", "light": "light_on",
-    "lights_on": "light_on", "fill_up": "fill", "pour": "flow", "particles": "flow", "travel": "move",
-    "drive": "move", "slide": "move", "pop_in": "appear", "show": "appear", "fade_in": "appear", "hide": "disappear",
-    "fade_out": "disappear", "explode": "shake", "highlight": "glow", "pulse": "glow", "cut": "cutaway",
-    "section": "cutaway", "cross_section": "cutaway", "see_through": "xray", "x_ray": "xray", "electricity": "sparks",
-    "bob": "float", "wobble": "float", "warn": "alarm", "danger": "alarm", "empty": "drain", "steam": "smoke",
-    "raise": "lift", "go_up": "lift", "rise": "lift", "lower": "lift", "go_down": "lift", "ascend": "lift",
-    "descend": "lift", "unlock": "open", "shut": "close", "operate": "spin", "work": "spin", "break": "snap",
-    "snaps": "snap", "cut_rope": "snap", "rope_break": "snap", "grip": "clamp", "brake": "clamp", "clamps": "clamp",
+    "rotate": "spin",
+    "turn": "spin",
+    "run": "spin",
+    "start": "spin",
+    "turn_on": "light_on",
+    "light": "light_on",
+    "lights_on": "light_on",
+    "fill_up": "fill",
+    "pour": "flow",
+    "particles": "flow",
+    "travel": "move",
+    "drive": "move",
+    "slide": "move",
+    "pop_in": "appear",
+    "show": "appear",
+    "fade_in": "appear",
+    "hide": "disappear",
+    "fade_out": "disappear",
+    "explode": "shake",
+    "highlight": "glow",
+    "pulse": "glow",
+    "cut": "cutaway",
+    "section": "cutaway",
+    "cross_section": "cutaway",
+    "see_through": "xray",
+    "x_ray": "xray",
+    "electricity": "sparks",
+    "bob": "float",
+    "wobble": "float",
+    "warn": "alarm",
+    "danger": "alarm",
+    "empty": "drain",
+    "steam": "smoke",
+    "raise": "lift",
+    "go_up": "lift",
+    "rise": "lift",
+    "lower": "lift",
+    "go_down": "lift",
+    "ascend": "lift",
+    "descend": "lift",
+    "unlock": "open",
+    "shut": "close",
+    "operate": "spin",
+    "work": "spin",
+    "break": "snap",
+    "snaps": "snap",
+    "cut_rope": "snap",
+    "rope_break": "snap",
+    "grip": "clamp",
+    "brake": "clamp",
+    "clamps": "clamp",
 }
-CAM_ALIASES = {"zoom_in": "push_in", "zoom": "push_in", "dolly_in": "push_in", "zoom_out": "pull_out",
-               "aerial": "fly_over", "flyover": "fly_over", "fly_through": "fly_over", "track": "follow",
-               "overhead": "top_down", "birds_eye": "top_down", "closeup": "close_up", "close": "close_up",
-               "dive": "zoom_into", "into": "zoom_into", "x_ray": "cutaway", "cross_section": "cutaway",
-               "still": "static", "circle": "orbit", "rotate": "orbit", "hero_cutaway": "hero", "hero_part": "hero",
-               "extreme_close_up": "macro", "macro_shot": "macro", "detail": "macro"}
+CAM_ALIASES = {
+    "zoom_in": "push_in",
+    "zoom": "push_in",
+    "dolly_in": "push_in",
+    "zoom_out": "pull_out",
+    "aerial": "fly_over",
+    "flyover": "fly_over",
+    "fly_through": "fly_over",
+    "track": "follow",
+    "overhead": "top_down",
+    "birds_eye": "top_down",
+    "closeup": "close_up",
+    "close": "close_up",
+    "dive": "zoom_into",
+    "into": "zoom_into",
+    "x_ray": "cutaway",
+    "cross_section": "cutaway",
+    "still": "static",
+    "circle": "orbit",
+    "rotate": "orbit",
+    "hero_cutaway": "hero",
+    "hero_part": "hero",
+    "extreme_close_up": "macro",
+    "macro_shot": "macro",
+    "detail": "macro",
+}
 NUM = (int, float)
 
 
@@ -143,8 +225,10 @@ def auto_cutaway(i: int, camera: dict, actions: list, objects: list, done: set) 
     if i == 0:  # the hook shows the outside, unless it is about a part hidden inside (a spark in a cylinder)
         if not camera.get("part") or not _inner_part(o, camera["part"]):
             return None
-    working = any(a["target"].split(".")[0] == tgt and a["do"] in ("spin", "lift", "open", "flow", "fill", "drain")
-                  for a in actions)
+    working = any(
+        a["target"].split(".")[0] == tgt and a["do"] in ("spin", "lift", "open", "flow", "fill", "drain")
+        for a in actions
+    )
     if not working and not camera.get("part"):
         return None
     return {"do": "cutaway", "target": tgt, "at": 0.0, "keep": True}
@@ -160,7 +244,10 @@ def _inner_part(o: dict, name: str) -> bool:
     if not ks or any(model.parts[k].shell for k in ks) or not shells:
         return False
     slo, shi = np.min([b[0] for b in shells], 0), np.max([b[1] for b in shells], 0)
-    lo, hi = np.min([model.parts[k].geo.bounds()[0] for k in ks], 0), np.max([model.parts[k].geo.bounds()[1] for k in ks], 0)
+    lo, hi = (
+        np.min([model.parts[k].geo.bounds()[0] for k in ks], 0),
+        np.max([model.parts[k].geo.bounds()[1] for k in ks], 0),
+    )
     c, pad = (lo + hi) / 2, (shi - slo) * 0.15  # well inside the casing, not a handle on its face
     return bool(np.all(c > slo + pad) and np.all(c < shi - pad))
 
@@ -202,8 +289,10 @@ def _flow_target(src: str, objects: list, scene: dict, target) -> str:
     return ""
 
 
-CITY_WORDS = re.compile(r"\b(big city|the city|a city|cities|downtown|metropolis|skyline|city streets?|"
-                        r"new york|manhattan|tokyo|london|dubai)\b")
+CITY_WORDS = re.compile(
+    r"\b(big city|the city|a city|cities|downtown|metropolis|skyline|city streets?|"
+    r"new york|manhattan|tokyo|london|dubai)\b"
+)
 NIGHT_WORDS = re.compile(r"\b(at night|night time|nighttime|midnight|after dark|in the dark city|by night)\b")
 SUNSET_WORDS = re.compile(r"\b(sunset|dusk|evening|golden hour|sundown)\b")
 
@@ -226,29 +315,52 @@ def guess_setting(aid: str, objects: list, raw_scenes: list, texts: list | None)
         if tgt in ids and texts and k < len(texts):
             words.append(str(texts[k]))
     found = settings_mod.guess(words, names)
-    if found == "studio" and any({"industry", "energy"} & set(assets.REGISTRY[o["asset"]].tags) and "machine" not in
-                                 assets.REGISTRY[o["asset"]].tags for o in mine):
+    if found == "studio" and any(
+        {"industry", "energy"} & set(assets.REGISTRY[o["asset"]].tags)
+        and "machine" not in assets.REGISTRY[o["asset"]].tags
+        for o in mine
+    ):
         return "site"
     return found
 
 
-PART_WORDS = {"cable": "rope", "cables": "ropes", "wire_rope": "ropes", "hoist_cable": "ropes", "button": "panel",
-              "buttons": "car_panel", "button_panel": "car_panel", "lamp": "light", "elevator_car": "car", "cabin": "car",
-              "brakes": "safety_brakes", "pulley": "sheave", "spark_plug": "plug", "valves": "intake_valves",
-              "cylinder": "liner", "crank": "crankshaft"}
+PART_WORDS = {
+    "cable": "rope",
+    "cables": "ropes",
+    "wire_rope": "ropes",
+    "hoist_cable": "ropes",
+    "button": "panel",
+    "buttons": "car_panel",
+    "button_panel": "car_panel",
+    "lamp": "light",
+    "elevator_car": "car",
+    "cabin": "car",
+    "brakes": "safety_brakes",
+    "pulley": "sheave",
+    "spark_plug": "plug",
+    "valves": "intake_valves",
+    "cylinder": "liner",
+    "crank": "crankshaft",
+}
 
 
 def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, list[str]]:
     """Clean and repair a plan. Returns (plan, fixes). Never raises for bad content."""
     fixes: list[str] = []
     p = copy.deepcopy(plan) if isinstance(plan, dict) else {}
-    out = {"title": str(p.get("title") or "").strip(), "style": p.get("style") if isinstance(p.get("style"), dict) else {}}
+    out = {
+        "title": str(p.get("title") or "").strip(),
+        "style": p.get("style") if isinstance(p.get("style"), dict) else {},
+    }
     if isinstance(p.get("format"), str) and p["format"]:
         out["format"] = p["format"]  # how_it_works, documentary, story…: how the world moves the camera
     from . import presets  # noqa: PLC0415
 
-    out["preset"] = presets.resolve(p.get("preset")) or presets.guess([out["title"]] + list(scenes_text or []) + [
-        str(s.get("text", "")) for s in (p.get("scenes") or []) if isinstance(s, dict)])
+    out["preset"] = presets.resolve(p.get("preset")) or presets.guess(
+        [out["title"]]
+        + list(scenes_text or [])
+        + [str(s.get("text", "")) for s in (p.get("scenes") or []) if isinstance(s, dict)]
+    )
     # areas
     areas, seen = [], set()
     for a in p.get("areas") or []:
@@ -287,7 +399,10 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             continue
         raw = o.get("asset") or o.get("type") or o.get("kind") or "crate"
         name = assets.resolve(raw)
-        if name != str(raw).lower().replace(" ", "_") and assets.ALIASES.get(str(raw).lower().replace(" ", "_")) != name:
+        if (
+            name != str(raw).lower().replace(" ", "_")
+            and assets.ALIASES.get(str(raw).lower().replace(" ", "_")) != name
+        ):
             fixes.append(f"object {o.get('id', raw)}: asset '{raw}' → '{name}'")
         oid = slug(o.get("id") or name)
         while oid in ids:
@@ -299,14 +414,25 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             seen.add(area)
             fixes.append(f"added missing area '{area}'")
         info = assets.REGISTRY[name]
-        params = {k: v for k, v in (o.get("params") or {}).items() if k in info.params} \
-            if isinstance(o.get("params"), dict) else {}
+        params = (
+            {k: v for k, v in (o.get("params") or {}).items() if k in info.params}
+            if isinstance(o.get("params"), dict)
+            else {}
+        )
         obj = {
-            "id": oid, "asset": name, "area": area, "pos": _xy(o.get("pos")), "y": _num(o.get("y"), 0, 0, 40),
-            "rot": _num(o.get("rot"), 0, -360, 360), "scale": _num(o.get("scale"), 1, 0.05, 25),
-            "count": int(_num(o.get("count"), 1, 1, 60)), "spacing": _num(o.get("spacing"), 0, 0, 30),
-            "layout": o.get("layout") if o.get("layout") in LAYOUTS else "row", "params": params,
-            "color": str(o.get("color") or "").strip(), "hidden": bool(o.get("hidden", False)),
+            "id": oid,
+            "asset": name,
+            "area": area,
+            "pos": _xy(o.get("pos")),
+            "y": _num(o.get("y"), 0, 0, 40),
+            "rot": _num(o.get("rot"), 0, -360, 360),
+            "scale": _num(o.get("scale"), 1, 0.05, 25),
+            "count": int(_num(o.get("count"), 1, 1, 60)),
+            "spacing": _num(o.get("spacing"), 0, 0, 30),
+            "layout": o.get("layout") if o.get("layout") in LAYOUTS else "row",
+            "params": params,
+            "color": str(o.get("color") or "").strip(),
+            "hidden": bool(o.get("hidden", False)),
         }
         if obj["color"] and "color" in info.params:
             obj["params"].setdefault("color", obj["color"])
@@ -330,8 +456,11 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
     raw_scale = {slug(o.get("id") or ""): o.get("scale") for o in (p.get("objects") or []) if isinstance(o, dict)}
     for obj in objects:  # real size: a bottle is never bigger than the person holding it
         info = assets.REGISTRY[obj["asset"]]
-        if obj["area"] in micro_areas or ("symbol" in info.tags and obj["asset"] not in assets.REAL_SIZE) or \
-                out["preset"] in ("body", "space"):
+        if (
+            obj["area"] in micro_areas
+            or ("symbol" in info.tags and obj["asset"] not in assets.REAL_SIZE)
+            or out["preset"] in ("body", "space")
+        ):
             continue  # tiny worlds, the inside of the body and space are drawn zoomed
         if obj["area"] in tables and isinstance(raw_scale.get(obj["id"]), NUM):
             continue  # a comparison: your sizes (a droplet as thin as a hair), side by side on the table
@@ -351,17 +480,38 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             obj["scale"] = round(min(real * 1.6, max(real * 0.6, obj["scale"])), 4)
             fixes.append(f"object {obj['id']}: size kept close to real ({assets.REAL_SIZE[obj['asset']]} m)")
     if not objects:
-        objects.append({"id": "crate", "asset": "crate", "area": areas[0]["id"], "pos": [0, 0], "y": 0, "rot": 0,
-                        "scale": 1, "count": 1, "spacing": 0, "layout": "row", "params": {}, "color": "", "hidden": False})
+        objects.append(
+            {
+                "id": "crate",
+                "asset": "crate",
+                "area": areas[0]["id"],
+                "pos": [0, 0],
+                "y": 0,
+                "rot": 0,
+                "scale": 1,
+                "count": 1,
+                "spacing": 0,
+                "layout": "row",
+                "params": {},
+                "color": "",
+                "hidden": False,
+            }
+        )
         fixes.append("the plan had no objects: added a crate")
     out["areas"], out["objects"] = areas, objects
-    all_words = " ".join([out["title"]] + [str(t) for t in scenes_text or []] + [
-        str(s.get("text", "")) for s in (p.get("scenes") or []) if isinstance(s, dict)]).lower()
+    all_words = " ".join(
+        [out["title"]]
+        + [str(t) for t in scenes_text or []]
+        + [str(s.get("text", "")) for s in (p.get("scenes") or []) if isinstance(s, dict)]
+    ).lower()
     for a in areas:  # the place around each area's machine (kitchen, bathroom, garage, street…), guessed if missing
         if not a.get("micro") and "setting" not in a:
             a["setting"] = guess_setting(a["id"], objects, p.get("scenes") or [], scenes_text)
-            if a["setting"] in ("street", "studio") and CITY_WORDS.search(all_words) and \
-                    any(o["area"] == a["id"] for o in objects):
+            if (
+                a["setting"] in ("street", "studio")
+                and CITY_WORDS.search(all_words)
+                and any(o["area"] == a["id"] for o in objects)
+            ):
                 a["setting"] = "city"  # "in a big city", "downtown": the whole district, not one street
         if a.get("setting") == "city" and "time" not in a:  # the time of day the words name (else day)
             if NIGHT_WORDS.search(all_words):
@@ -384,6 +534,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
 
     def o_asset(oid):
         return next((x["asset"] for x in objects if x["id"] == oid), "")
+
     for o in objects:  # a mount names another object and one of its anchor points or REAL parts (snapped)
         if "mount" in o:
             base, _, anchor = o["mount"].partition(".")
@@ -394,14 +545,23 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 continue
             if anchor and anchor not in built[base].anchors:
                 snapped = assets.snap_part(built[base], PART_WORDS.get(anchor, anchor))
-                fixes.append(f"{o['id']}: mount '{o['mount']}' → " + (f"{base}.{snapped} (the closest real part)"
-                                                                        if snapped else f"{base} (its top)"))
+                fixes.append(
+                    f"{o['id']}: mount '{o['mount']}' → "
+                    + (f"{base}.{snapped} (the closest real part)" if snapped else f"{base} (its top)")
+                )
                 anchor = snapped or ""
-            raw_known = slug(o.get("_raw_asset", "")) in assets.REGISTRY or slug(o.get("_raw_asset", "")) in \
-                assets.ALIASES
+            raw_known = (
+                slug(o.get("_raw_asset", "")) in assets.REGISTRY or slug(o.get("_raw_asset", "")) in assets.ALIASES
+            )
             stems = set(assets.part_list(o_asset(base))[0]) if o_asset(base) else set()
-            own = [x for x in (assets.snap_part(built[base], PART_WORDS.get(w, w)) for w in
-                               (slug(o["id"]).rstrip("0123456789_"), o.get("_raw_asset", ""))) if x in stems]
+            own = [
+                x
+                for x in (
+                    assets.snap_part(built[base], PART_WORDS.get(w, w))
+                    for w in (slug(o["id"]).rstrip("0123456789_"), o.get("_raw_asset", ""))
+                )
+                if x in stems
+            ]
             if not raw_known and (anchor in own or own):  # "doors" on "lift1.doors": the elevator HAS its doors
                 part = anchor if anchor in own else own[0]
                 merged[o["id"]] = f"{base}.{part}"
@@ -477,8 +637,14 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 camera["part"] = part  # aim at one part of the machine (lift1.car, eng1.piston)
             else:
                 fixes.append(f"scene {i + 1}: camera part '{part}' is not a part of {tgt}: the whole object")
-        for k, lo, hi in (("angle", -720, 720), ("to_angle", -720, 720), ("height", -5, 89), ("distance", 0.5, 300),
-                          ("zoom", 0.2, 5), ("fov", 15, 80)):
+        for k, lo, hi in (
+            ("angle", -720, 720),
+            ("to_angle", -720, 720),
+            ("height", -5, 89),
+            ("distance", 0.5, 300),
+            ("zoom", 0.2, 5),
+            ("fov", 15, 80),
+        ):
             if isinstance(cam.get(k), NUM):
                 camera[k] = _num(cam[k], 0, lo, hi)
         actions = []
@@ -508,10 +674,15 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                     tt = target(to, "")
                     if tt and tt.split(".")[0] != tg.split(".")[0]:  # a flow into itself goes nowhere
                         act["to"] = tt
-                if do in ("flow", "sparks") and "to" not in act and not (
-                        isinstance(a.get("path"), str) and a["path"] in _paths_of(
-                            next(o for o in objects if o["id"] == tg.split(".")[0]))) and not _has_path(next(
-                        o["asset"] for o in objects if o["id"] == tg.split(".")[0])):
+                if (
+                    do in ("flow", "sparks")
+                    and "to" not in act
+                    and not (
+                        isinstance(a.get("path"), str)
+                        and a["path"] in _paths_of(next(o for o in objects if o["id"] == tg.split(".")[0]))
+                    )
+                    and not _has_path(next(o["asset"] for o in objects if o["id"] == tg.split(".")[0]))
+                ):
                     to = _flow_target(tg.split(".")[0], objects, s, target)
                     if not to:
                         fixes.append(f"scene {i + 1}: '{do}' from {tg} has no 'to' (where does it go?): removed")
@@ -523,7 +694,9 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             if do in ("flow", "sparks"):
                 own = _paths_of(next(o for o in objects if o["id"] == tg.split(".")[0]))
                 if isinstance(a.get("path"), str) and a["path"] in own:
-                    act["path"] = a["path"]  # along one of the machine's own paths (an engine's intake, a fridge's loop)
+                    act["path"] = a[
+                        "path"
+                    ]  # along one of the machine's own paths (an engine's intake, a fridge's loop)
                 for k in ("color2",):
                     if isinstance(a.get(k), str) and a[k].strip():
                         act[k] = a[k].strip()
@@ -561,8 +734,11 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 item["at"] = lb["at"] if isinstance(lb["at"], NUM) else str(lb["at"])
             if isinstance(lb.get("from"), NUM) and isinstance(lb.get("to"), NUM):
                 item["count"] = [float(lb["from"]), float(lb["to"])]  # "{n} homes" counts up
-            elif isinstance(lb.get("count"), (list, tuple)) and len(lb["count"]) == 2 and \
-                    all(isinstance(v, NUM) for v in lb["count"]):  # a plan that was checked before
+            elif (
+                isinstance(lb.get("count"), (list, tuple))
+                and len(lb["count"]) == 2
+                and all(isinstance(v, NUM) for v in lb["count"])
+            ):  # a plan that was checked before
                 item["count"] = [float(lb["count"][0]), float(lb["count"][1])]
             labels.append(item)
         keywords = []
@@ -571,8 +747,10 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 kw = {"text": kw}
             if not isinstance(kw, dict) or not str(kw.get("text", "")).strip():
                 continue
-            item = {"text": _short(kw["text"], 4, words_only=True),
-                    "kind": kw.get("kind") if kw.get("kind") in KINDS else "info"}
+            item = {
+                "text": _short(kw["text"], 4, words_only=True),
+                "kind": kw.get("kind") if kw.get("kind") in KINDS else "info",
+            }
             if kw.get("at") is not None:
                 item["at"] = kw["at"] if isinstance(kw["at"], NUM) else str(kw["at"])
             keywords.append(item)
@@ -600,8 +778,12 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             scene["stat"] = {"big": _short(str(st["big"]), 4), "small": _short(str(st.get("small") or ""), 5)}
         mp = s.get("map")
         if isinstance(mp, dict) and isinstance(mp.get("lat"), NUM) and isinstance(mp.get("lon"), NUM):
-            scene["map"] = {"lat": _num(mp["lat"], 0, -90, 90), "lon": _num(mp["lon"], 0, -180, 180),
-                            "place": _short(str(mp.get("place") or ""), 4), "region": str(mp.get("region") or "")[:20]}
+            scene["map"] = {
+                "lat": _num(mp["lat"], 0, -90, 90),
+                "lon": _num(mp["lon"], 0, -180, 180),
+                "place": _short(str(mp.get("place") or ""), 4),
+                "region": str(mp.get("region") or "")[:20],
+            }
         if scenes_text is not None and i < len(scenes_text):
             scene["text"] = scenes_text[i]
         elif s.get("text"):
@@ -609,10 +791,20 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         scenes.append(scene)
     out["scenes"] = scenes
     if isinstance(p.get("ideas"), list):  # step 1 of the AI planner: what every shot must show (kept for the checks)
-        out["ideas"] = [{k: (str(d.get(k) or "")[:200] if k != "objects" else
-                             [str(x)[:40] for x in (d.get(k) or [])][:6] if isinstance(d.get(k), list) else [])
-                         for k in ("see", "subject", "part", "number_visual", "setting", "objects")}
-                        for d in p["ideas"] if isinstance(d, dict)]
+        out["ideas"] = [
+            {
+                k: (
+                    str(d.get(k) or "")[:200]
+                    if k != "objects"
+                    else [str(x)[:40] for x in (d.get(k) or [])][:6]
+                    if isinstance(d.get(k), list)
+                    else []
+                )
+                for k in ("see", "subject", "part", "number_visual", "setting", "objects")
+            }
+            for d in p["ideas"]
+            if isinstance(d, dict)
+        ]
     return out, fixes
 
 
@@ -620,14 +812,85 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
 # Does every shot literally show its line?
 # ---------------------------------------------------------------------------------------------------------------
 
-STOP = {"the", "and", "its", "his", "her", "this", "that", "with", "into", "from", "for", "are", "was", "has", "have",
-        "inside", "close", "view", "shot", "big", "small", "huge", "giant", "tiny", "part", "parts", "one", "two",
-        "real", "whole", "every", "all", "our", "your", "their", "out", "off", "over", "under", "then", "when", "how",
-        "what", "why", "who", "which", "very", "more", "most", "it's", "thing", "things", "way", "like", "just"}
-SYNONYMS = {"human": "person", "people": "person", "man": "person", "woman": "person", "worker": "person",
-            "passenger": "person", "driver": "person", "kid": "person", "child": "person", "cabin": "car",
-            "cable": "rope", "cables": "rope", "refrigerator": "fridge", "lavatory": "toilet", "wc": "toilet",
-            "automobile": "car", "motor": "motor", "germ": "bacteria", "microbe": "bacteria", "lift": "elevator"}
+STOP = {
+    "the",
+    "and",
+    "its",
+    "his",
+    "her",
+    "this",
+    "that",
+    "with",
+    "into",
+    "from",
+    "for",
+    "are",
+    "was",
+    "has",
+    "have",
+    "inside",
+    "close",
+    "view",
+    "shot",
+    "big",
+    "small",
+    "huge",
+    "giant",
+    "tiny",
+    "part",
+    "parts",
+    "one",
+    "two",
+    "real",
+    "whole",
+    "every",
+    "all",
+    "our",
+    "your",
+    "their",
+    "out",
+    "off",
+    "over",
+    "under",
+    "then",
+    "when",
+    "how",
+    "what",
+    "why",
+    "who",
+    "which",
+    "very",
+    "more",
+    "most",
+    "it's",
+    "thing",
+    "things",
+    "way",
+    "like",
+    "just",
+}
+SYNONYMS = {
+    "human": "person",
+    "people": "person",
+    "man": "person",
+    "woman": "person",
+    "worker": "person",
+    "passenger": "person",
+    "driver": "person",
+    "kid": "person",
+    "child": "person",
+    "cabin": "car",
+    "cable": "rope",
+    "cables": "rope",
+    "refrigerator": "fridge",
+    "lavatory": "toilet",
+    "wc": "toilet",
+    "automobile": "car",
+    "motor": "motor",
+    "germ": "bacteria",
+    "microbe": "bacteria",
+    "lift": "elevator",
+}
 
 
 def _stem(w: str) -> str:
@@ -643,7 +906,9 @@ def _stem(w: str) -> str:
 
 
 def words_of(text: str) -> set:
-    return {_stem(w) for w in re.split(r"[^A-Za-z0-9']+", str(text or "")) if len(w) > 2 and w.lower() not in STOP} - {""}
+    return {_stem(w) for w in re.split(r"[^A-Za-z0-9']+", str(text or "")) if len(w) > 2 and w.lower() not in STOP} - {
+        ""
+    }
 
 
 @functools.lru_cache(maxsize=512)
@@ -690,11 +955,15 @@ def literal_problems(plan: dict, texts: list | None = None) -> dict:
         idea = (plan.get("ideas") or [{}] * (i + 1))[i]
         match = best_match(plan, want)
         if match:
-            out[i] = (f"the camera looks at {o['id']} ({o['asset']}), but the shot is about "
-                      f"'{idea.get('subject', '')}': aim at {match[0]}" + (f".{match[1]}" if match[1] else ""))
+            out[i] = (
+                f"the camera looks at {o['id']} ({o['asset']}), but the shot is about "
+                f"'{idea.get('subject', '')}': aim at {match[0]}" + (f".{match[1]}" if match[1] else "")
+            )
         else:
-            out[i] = (f"the shot is about '{idea.get('subject', '')}' ({idea.get('see', '')[:80]}) but no object shows "
-                      f"it: add one (a catalog asset, or a new asset with 'about' and its working parts)")
+            out[i] = (
+                f"the shot is about '{idea.get('subject', '')}' ({idea.get('see', '')[:80]}) but no object shows "
+                f"it: add one (a catalog asset, or a new asset with 'about' and its working parts)"
+            )
     return out
 
 
@@ -713,8 +982,12 @@ def best_match(plan: dict, want: set) -> tuple[str, str] | None:
         for stem in stems:
             pw = words_of(stem.replace("_", " "))
             n = len(want & pw)
-            if n and n * 2 + (1 if want & ow else 0) > score and World.part_names(model, stem) or (
-                    n and stem in model.anchors and n * 2 > score):
+            if (
+                n
+                and n * 2 + (1 if want & ow else 0) > score
+                and World.part_names(model, stem)
+                or (n and stem in model.anchors and n * 2 > score)
+            ):
                 best, score = (o["id"], stem), n * 2 + (1 if want & ow else 0)
         n = len(want & ow)
         if n and n * 2 + 1 > score:  # a thing that IS what the line names beats a machine part with that name
@@ -736,7 +1009,9 @@ def fix_literal(plan: dict, texts: list | None = None) -> tuple[dict, list[str]]
             cam["part"] = m[1]
         else:
             cam.pop("part", None)
-        fixes.append(f"scene {i + 1}: the camera now shows {m[0]}" + (f".{m[1]}" if m[1] else "") + " (what the line is about)")
+        fixes.append(
+            f"scene {i + 1}: the camera now shows {m[0]}" + (f".{m[1]}" if m[1] else "") + " (what the line is about)"
+        )
     ideas = plan.get("ideas") or []
     for i, sc in enumerate(plan["scenes"]):  # the idea names a part of the machine the camera looks at: aim at it
         cam = sc["camera"]
@@ -750,9 +1025,16 @@ def fix_literal(plan: dict, texts: list | None = None) -> tuple[dict, list[str]]
 
         for want in (ideas[i].get("part", ""), ideas[i].get("subject", "")):
             ws = words_of(want)
-            hit = next((n for n in sorted({re.sub(r"\d+$", "", p.name) for p in model.parts} | set(model.anchors))
-                        if ws & words_of(n.replace("_", " ")) and (World.part_names(model, n) or n in model.anchors)
-                        and n not in ("label", "top", "center")), None)
+            hit = next(
+                (
+                    n
+                    for n in sorted({re.sub(r"\d+$", "", p.name) for p in model.parts} | set(model.anchors))
+                    if ws & words_of(n.replace("_", " "))
+                    and (World.part_names(model, n) or n in model.anchors)
+                    and n not in ("label", "top", "center")
+                ),
+                None,
+            )
             if hit:
                 cam["part"] = hit
                 fixes.append(f"scene {i + 1}: the camera aims at {o['id']}.{hit} (the part the shot is about)")
@@ -763,22 +1045,32 @@ def fix_literal(plan: dict, texts: list | None = None) -> tuple[dict, list[str]]
 def summary(plan: dict, timeline: dict | None = None) -> str:
     """The plan in plain words (shown in the app)."""
     objs = {o["id"]: o for o in plan.get("objects", [])}
-    lines = [f"### {plan.get('title') or 'Scene plan'}",
-             f"**World:** {len(plan.get('areas', []))} areas ({', '.join(a['id'] for a in plan.get('areas', []))}), "
-             f"{sum(o['count'] for o in plan.get('objects', []))} objects."]
+    lines = [
+        f"### {plan.get('title') or 'Scene plan'}",
+        f"**World:** {len(plan.get('areas', []))} areas ({', '.join(a['id'] for a in plan.get('areas', []))}), "
+        f"{sum(o['count'] for o in plan.get('objects', []))} objects.",
+    ]
     for i, s in enumerate(plan.get("scenes", [])):
         dur = ""
         if timeline and i < len(timeline.get("scenes", [])):
             dur = f" · {timeline['scenes'][i]['dur']:.1f} s"
         cam = s["camera"]
         tgt = objs.get(cam["target"], {})
-        acts = ", ".join(f"{a['do'].replace('_', ' ')} {a['target']}" + (f" (on “{a['at']}”)" if isinstance(a.get('at'), str) else "")
-                         for a in s["actions"]) or "—"
+        acts = (
+            ", ".join(
+                f"{a['do'].replace('_', ' ')} {a['target']}"
+                + (f" (on “{a['at']}”)" if isinstance(a.get("at"), str) else "")
+                for a in s["actions"]
+            )
+            or "—"
+        )
         labels = ", ".join(f"“{lb['text']}”" for lb in s["labels"]) or "—"
         keys = ", ".join(f"{k['text']} ({k['kind']})" for k in s["keywords"]) or "—"
-        lines.append(f"\n**Scene {i + 1}**{dur} — *{s.get('text', '')}*\n"
-                     f"- 🎥 {cam['move'].replace('_', ' ')} → {cam['target']} ({tgt.get('asset', '?')})\n"
-                     f"- ⚙️ {acts}\n- 🏷️ {labels}\n- 🔑 {keys}")
+        lines.append(
+            f"\n**Scene {i + 1}**{dur} — *{s.get('text', '')}*\n"
+            f"- 🎥 {cam['move'].replace('_', ' ')} → {cam['target']} ({tgt.get('asset', '?')})\n"
+            f"- ⚙️ {acts}\n- 🏷️ {labels}\n- 🔑 {keys}"
+        )
     return "\n".join(lines)
 
 

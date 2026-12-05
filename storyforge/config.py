@@ -29,7 +29,7 @@ SECRET_NAMES = [
     "FREESOUND_API_KEY",  # freesound.org     (CC0 sound effects)
 ]
 
-# Model ids (all permissive licenses, see research.md section 14).
+# Model ids (all permissive licenses).
 MODELS = {
     "kokoro": "hexgrad/Kokoro-82M",  # Apache 2.0
     "align_en": "facebook/wav2vec2-base-960h",  # Apache 2.0
@@ -81,7 +81,7 @@ def _workers() -> int:
     return 1 if cpu <= 2 else min(6, cpu - 1)
 
 
-def gpu_profile(gpu: "GPUInfo | None" = None) -> GPUProfile:
+def gpu_profile(gpu: GPUInfo | None = None) -> GPUProfile:
     gpu = gpu or get().gpu
     w = _workers()
     if not gpu.available:
@@ -89,8 +89,12 @@ def gpu_profile(gpu: "GPUInfo | None" = None) -> GPUProfile:
     name, vram = gpu.name.upper(), gpu.vram_gb
     if "A100" in name or "H100" in name or vram >= 38:
         big = vram >= 70
-        return GPUProfile(name="A100 80GB" if big else ("H100" if "H100" in name else "A100"), dtype="bf16",
-                          cu_per_hour=7.5 if big else 5.4, workers=w)
+        return GPUProfile(
+            name="A100 80GB" if big else ("H100" if "H100" in name else "A100"),
+            dtype="bf16",
+            cu_per_hour=7.5 if big else 5.4,
+            workers=w,
+        )
     if "L4" in name or vram >= 21:
         return GPUProfile(name="L4", dtype="bf16", cu_per_hour=1.7, workers=w)
     return GPUProfile(name="T4" if "T4" in name else gpu.name, dtype="fp16", cu_per_hour=1.2, workers=w)
@@ -239,7 +243,7 @@ def detect_gpu() -> GPUInfo:
 # What each free key turns on (shown in the log and in the app).
 KEY_FEATURES = {
     "GEMINI_API_KEY": "Gemini (free): writes scripts from a topic, ✨ Improve script, the 3D scene plans, "
-                      "the quality check of each scene, scene fixes, titles and descriptions",
+    "the quality check of each scene, scene fixes, titles and descriptions",
     "GROQ_API_KEY": "Groq (free): backup AI writer when Gemini is busy",
     "OPENROUTER_API_KEY": "OpenRouter free models: second backup AI writer",
     "HF_TOKEN": "Hugging Face: faster, more reliable voice model downloads (Kokoro, word timing)",
@@ -313,8 +317,10 @@ def key_lines() -> list[str]:
         if status == "found":
             lines.append(f"   ✅ {name} → {what}")
         elif status == "no_access":
-            lines.append(f"   ⚠️ {name} is in Colab Secrets but 'Notebook access' is OFF: switch it on (🔑 on the left), "
-                         "then run cell 2️⃣ again")
+            lines.append(
+                f"   ⚠️ {name} is in Colab Secrets but 'Notebook access' is OFF: switch it on (🔑 on the left), "
+                "then run cell 2️⃣ again"
+            )
         elif name in ("GEMINI_API_KEY", "HF_TOKEN"):
             lines.append(f"   ➖ {name} not set (optional) → would turn on: {what}")
     return lines
@@ -342,8 +348,19 @@ def video_encoder() -> str:
     """'h264_nvenc' if it really works on this machine, else 'libx264'."""
     try:
         cmd = [
-            ffmpeg_path(), "-hide_banner", "-loglevel", "error", "-f", "lavfi",
-            "-i", "color=c=black:s=256x256:d=0.2", "-c:v", "h264_nvenc", "-f", "null", "-",
+            ffmpeg_path(),
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=256x256:d=0.2",
+            "-c:v",
+            "h264_nvenc",
+            "-f",
+            "null",
+            "-",
         ]
         if subprocess.run(cmd, capture_output=True, timeout=30).returncode == 0:
             return "h264_nvenc"
@@ -362,11 +379,39 @@ def encoder_args(quality: str = "final") -> list[str]:
     gop = ["-g", "60", "-bf", "2"]
     if enc == "h264_nvenc":
         cq = "20" if quality == "final" else "21"
-        return ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", cq, "-b:v", "0", *gop,
-                "-profile:v", "high", "-pix_fmt", "yuv420p"]
+        return [
+            "-c:v",
+            "h264_nvenc",
+            "-preset",
+            "p4",
+            "-rc",
+            "vbr",
+            "-cq",
+            cq,
+            "-b:v",
+            "0",
+            *gop,
+            "-profile:v",
+            "high",
+            "-pix_fmt",
+            "yuv420p",
+        ]
     if quality == "final":
-        return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", *gop, "-profile:v", "high",
-                "-x264-params", "stitchable=1", "-pix_fmt", "yuv420p"]
+        return [
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "19",
+            *gop,
+            "-profile:v",
+            "high",
+            "-x264-params",
+            "stitchable=1",
+            "-pix_fmt",
+            "yuv420p",
+        ]
     return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p"]
 
 
@@ -377,11 +422,13 @@ def encoder_args(quality: str = "final") -> list[str]:
 _SETTINGS: Settings | None = None
 
 
-NOISE = re.compile(r"torchao|serve_kernel_port_as_iframe|cpp extensions|TRANSFORMERS_CACHE|symlinks|"
-                   r"resume_download|torch\.utils\._pytree|weight_norm|dropout option adds dropout|"
-                   r"upgrade_state_dict|`torch_dtype` is deprecated|Torch was not compiled with flash attention|"
-                   r"words count mismatch|HF_TOKEN|unauthenticated requests to the HF Hub|TypedStorage|"
-                   r"torch\.nn\.utils|Defaulting repo_id|torch\.load|weights_only|lang_code")
+NOISE = re.compile(
+    r"torchao|serve_kernel_port_as_iframe|cpp extensions|TRANSFORMERS_CACHE|symlinks|"
+    r"resume_download|torch\.utils\._pytree|weight_norm|dropout option adds dropout|"
+    r"upgrade_state_dict|`torch_dtype` is deprecated|Torch was not compiled with flash attention|"
+    r"words count mismatch|HF_TOKEN|unauthenticated requests to the HF Hub|TypedStorage|"
+    r"torch\.nn\.utils|Defaulting repo_id|torch\.load|weights_only|lang_code"
+)
 
 
 class _QuietFilter:
@@ -401,20 +448,44 @@ def quiet_warnings() -> None:
 
     warnings.filterwarnings("ignore", category=FutureWarning)
     warnings.filterwarnings("ignore", category=DeprecationWarning)
-    for mod in ("torch", "torchvision", "torchaudio", "torchao", "diffusers", "transformers", "huggingface_hub",
-                "kokoro", "misaki", "spacy", "thinc", "gradio", "google.colab", "accelerate", "librosa", "phonemizer"):
+    for mod in (
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "torchao",
+        "diffusers",
+        "transformers",
+        "huggingface_hub",
+        "kokoro",
+        "misaki",
+        "spacy",
+        "thinc",
+        "gradio",
+        "google.colab",
+        "accelerate",
+        "librosa",
+        "phonemizer",
+    ):
         warnings.filterwarnings("ignore", category=UserWarning, module=mod.replace(".", r"\.") + r"(\.|$)")
     warnings.filterwarnings("ignore", message=r".*(torchao|serve_kernel_port_as_iframe|symlink).*")
     # by message too: the module a warning names is often the caller (kokoro, our own code), not torch / HF
-    warnings.filterwarnings("ignore", message=r"(?s).*(HF_TOKEN|unauthenticated requests|words count mismatch|"
-                                              r"dropout option|weight_norm|TypedStorage|torch\.load|weights_only).*")
+    warnings.filterwarnings(
+        "ignore",
+        message=r"(?s).*(HF_TOKEN|unauthenticated requests|words count mismatch|"
+        r"dropout option|weight_norm|TypedStorage|torch\.load|weights_only).*",
+    )
     warnings.filterwarnings("ignore", category=UserWarning, message=r"(?s).*\btorch\b.*")
     for name in ("torchao", "diffusers", "transformers", "huggingface_hub", "accelerate", "httpx", "phonemizer"):
         logging.getLogger(name).setLevel(logging.ERROR)
     logging.getLogger("phonemizer").disabled = True  # phonemizer resets its own level; "disabled" stays
     flt = _QuietFilter()
-    for lg in (logging.getLogger(), logging.getLogger("torchao"), logging.getLogger("py.warnings"),
-               logging.getLogger("phonemizer"), logging.getLogger("huggingface_hub")):
+    for lg in (
+        logging.getLogger(),
+        logging.getLogger("torchao"),
+        logging.getLogger("py.warnings"),
+        logging.getLogger("phonemizer"),
+        logging.getLogger("huggingface_hub"),
+    ):
         lg.addFilter(flt)
         for h in lg.handlers:
             h.addFilter(flt)

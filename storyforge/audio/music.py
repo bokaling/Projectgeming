@@ -33,29 +33,120 @@ CHORDS = {"M": [0, 4, 7], "m": [0, 3, 7], "sus": [0, 2, 7], "dim": [0, 3, 6], "m
 # No bells, hi-hats, ticks, snares or bright arpeggios (they sounded sharp under a voice).
 PRESETS = {
     # how-it-works videos: curious and steady, a soft muffled pulse that keeps things moving under the voice
-    "explainer": dict(root=50, bpm=84, prog=[(0, "sus"), (5, "M"), (9, "m"), (7, "M")], layers=["pad", "sub", "piano"], wet=0.38, cutoff=1300),
-    "tense": dict(root=45, bpm=92, prog=[(0, "m"), (8, "M"), (5, "m"), (7, "M")], layers=["pad", "sub"], wet=0.35, cutoff=1100),
-    "mysterious": dict(root=50, bpm=66, prog=[(0, "m"), (1, "M"), (0, "m7"), (10, "M")], layers=["pad", "sub", "piano"], wet=0.45, cutoff=1000),
-    "sad": dict(root=48, bpm=62, prog=[(0, "m"), (8, "M"), (3, "M"), (10, "M")], layers=["pad", "piano"], wet=0.45, cutoff=1200),
-    "hopeful": dict(root=48, bpm=76, prog=[(0, "M"), (7, "M"), (9, "m"), (5, "M")], layers=["pad", "piano", "sub"], wet=0.4, cutoff=1600),
-    "epic": dict(root=50, bpm=80, prog=[(0, "m"), (8, "M"), (3, "M"), (10, "M")], layers=["strings", "sub", "taiko"], wet=0.4, cutoff=1500),
-    "calm": dict(root=53, bpm=60, prog=[(0, "M7"), (9, "m"), (5, "M"), (7, "sus")], layers=["pad", "piano"], wet=0.5, cutoff=1300),
-    "dark": dict(root=47, bpm=58, prog=[(0, "m"), (1, "M"), (0, "m"), (6, "dim")], layers=["pad", "sub"], wet=0.45, cutoff=800),
-    "action": dict(root=52, bpm=104, prog=[(0, "m"), (8, "M"), (10, "M"), (7, "m")], layers=["strings", "sub", "pulse", "taiko"], wet=0.3, cutoff=1500),
-    "romantic": dict(root=55, bpm=68, prog=[(0, "M"), (4, "m"), (9, "m"), (5, "M")], layers=["pad", "piano"], wet=0.5, cutoff=1400),
-    "playful": dict(root=55, bpm=96, prog=[(0, "M"), (5, "M"), (7, "M"), (0, "M")], layers=["pad", "piano", "sub"], wet=0.35, cutoff=1700),
+    "explainer": dict(
+        root=50,
+        bpm=84,
+        prog=[(0, "sus"), (5, "M"), (9, "m"), (7, "M")],
+        layers=["pad", "sub", "piano"],
+        wet=0.38,
+        cutoff=1300,
+    ),
+    "tense": dict(
+        root=45, bpm=92, prog=[(0, "m"), (8, "M"), (5, "m"), (7, "M")], layers=["pad", "sub"], wet=0.35, cutoff=1100
+    ),
+    "mysterious": dict(
+        root=50,
+        bpm=66,
+        prog=[(0, "m"), (1, "M"), (0, "m7"), (10, "M")],
+        layers=["pad", "sub", "piano"],
+        wet=0.45,
+        cutoff=1000,
+    ),
+    "sad": dict(
+        root=48, bpm=62, prog=[(0, "m"), (8, "M"), (3, "M"), (10, "M")], layers=["pad", "piano"], wet=0.45, cutoff=1200
+    ),
+    "hopeful": dict(
+        root=48,
+        bpm=76,
+        prog=[(0, "M"), (7, "M"), (9, "m"), (5, "M")],
+        layers=["pad", "piano", "sub"],
+        wet=0.4,
+        cutoff=1600,
+    ),
+    "epic": dict(
+        root=50,
+        bpm=80,
+        prog=[(0, "m"), (8, "M"), (3, "M"), (10, "M")],
+        layers=["strings", "sub", "taiko"],
+        wet=0.4,
+        cutoff=1500,
+    ),
+    "calm": dict(
+        root=53, bpm=60, prog=[(0, "M7"), (9, "m"), (5, "M"), (7, "sus")], layers=["pad", "piano"], wet=0.5, cutoff=1300
+    ),
+    "dark": dict(
+        root=47, bpm=58, prog=[(0, "m"), (1, "M"), (0, "m"), (6, "dim")], layers=["pad", "sub"], wet=0.45, cutoff=800
+    ),
+    "action": dict(
+        root=52,
+        bpm=104,
+        prog=[(0, "m"), (8, "M"), (10, "M"), (7, "m")],
+        layers=["strings", "sub", "pulse", "taiko"],
+        wet=0.3,
+        cutoff=1500,
+    ),
+    "romantic": dict(
+        root=55, bpm=68, prog=[(0, "M"), (4, "m"), (9, "m"), (5, "M")], layers=["pad", "piano"], wet=0.5, cutoff=1400
+    ),
+    "playful": dict(
+        root=55,
+        bpm=96,
+        prog=[(0, "M"), (5, "M"), (7, "M"), (0, "M")],
+        layers=["pad", "piano", "sub"],
+        wet=0.35,
+        cutoff=1700,
+    ),
 }
-SFX_GAIN = {"whoosh": 0.35, "impact": 0.5, "riser": 0.3, "heartbeat": 0.5, "wind": 0.18, "rain": 0.16,
-            "thunder": 0.4, "sting": 0.35, "low_whoosh": 0.13, "boom": 0.42, "soft_riser": 0.24,
-            "hum": 0.12, "pour": 0.12, "bubbles": 0.14, "zap": 0.1, "click": 0.16, "pop": 0.12, "alarm_hum": 0.1,
-            "rumble": 0.14, "steam": 0.07, "snap": 0.2, "clamp": 0.18, "thud": 0.16}
+SFX_GAIN = {
+    "whoosh": 0.35,
+    "impact": 0.5,
+    "riser": 0.3,
+    "heartbeat": 0.5,
+    "wind": 0.18,
+    "rain": 0.16,
+    "thunder": 0.4,
+    "sting": 0.35,
+    "low_whoosh": 0.13,
+    "boom": 0.42,
+    "soft_riser": 0.24,
+    "hum": 0.12,
+    "pour": 0.12,
+    "bubbles": 0.14,
+    "zap": 0.1,
+    "click": 0.16,
+    "pop": 0.12,
+    "alarm_hum": 0.1,
+    "rumble": 0.14,
+    "steam": 0.07,
+    "snap": 0.2,
+    "clamp": 0.18,
+    "thud": 0.16,
+}
 MAX_SFX_SECONDS = 2.0  # no sound effect lasts (or loops) longer than this: nothing hums under the voice
 MUSIC_LOWPASS = 8000  # Hz: nothing sharp above this
 SFX_LOWPASS = 6000
-AMBIENT = {"wind", "rain"}
-DESIGN_SFX = {"low_whoosh", "boom", "soft_riser", "hum", "pour", "bubbles", "zap", "click", "pop", "alarm_hum",
-              "rumble", "steam"}
-LOOPED = {"hum", "pour", "bubbles", "alarm_hum", "rumble", "steam"}  # last as long as the action (machines running, liquid flowing)
+DESIGN_SFX = {
+    "low_whoosh",
+    "boom",
+    "soft_riser",
+    "hum",
+    "pour",
+    "bubbles",
+    "zap",
+    "click",
+    "pop",
+    "alarm_hum",
+    "rumble",
+    "steam",
+}
+LOOPED = {
+    "hum",
+    "pour",
+    "bubbles",
+    "alarm_hum",
+    "rumble",
+    "steam",
+}  # last as long as the action (machines running, liquid flowing)
 
 
 def midi_hz(m: float) -> float:
@@ -75,7 +166,12 @@ def _wavetable(harmonics: int, rolloff: float) -> np.ndarray:
     return (w / np.abs(w).max()).astype(np.float32)
 
 
-_TABLES = {"saw": _wavetable(10, 0.82), "warm": _wavetable(6, 0.6), "sine": _wavetable(1, 1.0), "soft": _wavetable(3, 0.4)}
+_TABLES = {
+    "saw": _wavetable(10, 0.82),
+    "warm": _wavetable(6, 0.6),
+    "sine": _wavetable(1, 1.0),
+    "soft": _wavetable(3, 0.4),
+}
 
 
 def osc(freq: float, n: int, shape: str = "saw", phase: float = 0.0) -> np.ndarray:
@@ -125,10 +221,10 @@ def _add(track: np.ndarray, start: float, sig: np.ndarray, gain: float = 1.0, pa
     sig = sig[: len(track) - i]
     if sig.ndim == 1:
         left, right = np.sqrt(0.5 * (1 - pan)), np.sqrt(0.5 * (1 + pan))
-        track[i: i + len(sig), 0] += sig * gain * left * 1.41
-        track[i: i + len(sig), 1] += sig * gain * right * 1.41
+        track[i : i + len(sig), 0] += sig * gain * left * 1.41
+        track[i : i + len(sig), 1] += sig * gain * right * 1.41
     else:
-        track[i: i + len(sig)] += sig * gain
+        track[i : i + len(sig)] += sig * gain
 
 
 def kick(rng) -> np.ndarray:
@@ -238,8 +334,13 @@ def generate_music(mood: str, seconds: float, seed: int = 0) -> np.ndarray:
             bt = t + b * beat
             if "piano" in layers and (b % 2 == 0 or r.random() < 0.3):
                 note = notes[(b // 2 + r.randrange(2)) % len(notes)]  # same octave as the chord: low and soft
-                _add(track, bt + r.choice([0, 0.5]) * beat, soft_piano(midi_hz(note), beat * 3.5), 0.18,
-                     pan=r.uniform(-0.25, 0.25))
+                _add(
+                    track,
+                    bt + r.choice([0, 0.5]) * beat,
+                    soft_piano(midi_hz(note), beat * 3.5),
+                    0.18,
+                    pan=r.uniform(-0.25, 0.25),
+                )
             if "pulse" in layers and b % 2 == 0:
                 _add(track, bt, pulse, 0.32)
                 _add(track, bt + beat * 0.3, pulse, 0.2)
@@ -322,8 +423,9 @@ def _apply_blocks(x: np.ndarray, gb: np.ndarray) -> np.ndarray:
     return x * (g[:, None] if x.ndim > 1 else g)
 
 
-def compress(x: np.ndarray, threshold_db: float = -16.0, ratio: float = 2.0, attack: float = 0.012,
-             release: float = 0.2) -> np.ndarray:
+def compress(
+    x: np.ndarray, threshold_db: float = -16.0, ratio: float = 2.0, attack: float = 0.012, release: float = 0.2
+) -> np.ndarray:
     """A light bus compressor (Part 15): loud moments come down a little (2:1 above -16 dBFS), so a loud line, a
     music swell or a hit can't jump out between shots. Smooth gain (attack/release), no pumping."""
     from scipy.ndimage import uniform_filter1d  # noqa: PLC0415
@@ -395,7 +497,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
         x = np.zeros(n, np.float32)
         for k, (lo, hi) in enumerate(((200, 900), (500, 2000), (1200, 4000))):
             peak = 0.35 + 0.12 * k
-            shape = np.exp(-(((np.arange(n) / SR) - peak) / 0.16) ** 2)
+            shape = np.exp(-((((np.arange(n) / SR) - peak) / 0.16) ** 2))
             x += _bandpass(noise(0.9), lo, hi) * shape
         pan = np.linspace(-0.8, 0.8, n)
         out = np.stack([x * np.sqrt(0.5 * (1 - pan)), x * np.sqrt(0.5 * (1 + pan))], 1)
@@ -418,7 +520,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
         x = np.zeros(int(1.8 * SR), np.float32)
         for st, g in ((0.0, 1.0), (0.24, 0.7), (0.9, 1.0), (1.14, 0.7)):
             i = int(st * SR)
-            x[i: i + len(beat)] += _lowpass(beat, 160)[: len(x) - i] * g
+            x[i : i + len(beat)] += _lowpass(beat, 160)[: len(x) - i] * g
         out = np.stack([x, x], 1)
     elif name == "wind":
         n = int(5 * SR)
@@ -429,7 +531,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
         bed = _bandpass(noise(5), 300, 2800) * 0.35
         drops = np.zeros(n, np.float32)
         for i in rng.integers(0, n - 2000, 260):
-            drops[i: i + 400] += rng.normal(0, 1, 400).astype(np.float32) * decay(400, 0.002) * rng.uniform(0.2, 0.8)
+            drops[i : i + 400] += rng.normal(0, 1, 400).astype(np.float32) * decay(400, 0.002) * rng.uniform(0.2, 0.8)
         out = np.stack([bed + drops, bed + np.roll(drops, 777)], 1)
     elif name == "thunder":
         n = int(4.5 * SR)
@@ -439,7 +541,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
     elif name == "low_whoosh":  # soft air movement on a scene change (no hiss)
         n = int(0.7 * SR)
         t = np.arange(n) / SR
-        shape = np.exp(-((t - 0.3) / 0.13) ** 2)
+        shape = np.exp(-(((t - 0.3) / 0.13) ** 2))
         x = _bandpass(noise(0.7), 120, 1400) * shape
         pan = np.linspace(-0.6, 0.6, n)
         out = np.stack([x * np.sqrt(0.5 * (1 - pan)), x * np.sqrt(0.5 * (1 + pan))], 1)
@@ -458,7 +560,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
         tone = np.sin(2 * np.pi * np.cumsum(70 * 2 ** (t * 0.75)) / SR) * 0.5
         air = _bandpass(noise(2.6), 200, 1800) * 0.35
         x = (tone + air) * (t / t[-1]) ** 2.2
-        x[-int(0.05 * SR):] *= np.linspace(1, 0, int(0.05 * SR))
+        x[-int(0.05 * SR) :] *= np.linspace(1, 0, int(0.05 * SR))
         out = np.stack([x, x * 0.96], 1)
         out = _lowpass(out, 3000)
     elif name == "hum":  # a machine running: low motor hum with a slow wobble (loops)
@@ -497,7 +599,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
             tt = np.arange(ln) / SR
             f = rng.uniform(180, 420) * (1 + 3 * tt)
             i = int(st * SR)
-            x[i: i + ln] += (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.03))[: n - i] * rng.uniform(0.4, 1)
+            x[i : i + ln] += (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.03))[: n - i] * rng.uniform(0.4, 1)
         out = np.stack([x, np.roll(x, 900)], 1)
         out = _lowpass(out, 2000)
     elif name == "zap":  # electricity: a soft low crackle (no hiss)
@@ -584,7 +686,7 @@ def ensure_library_readme() -> None:
         "Add one line per track to licenses.csv so credits go into your video descriptions automatically:\n"
         "file,title,artist,source,url,license,credit\n"
         "tense/Cipher.mp3,Cipher,Kevin MacLeod,Incompetech,https://incompetech.com,CC BY 4.0,"
-        "\"Cipher\" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0\n",
+        '"Cipher" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0\n',
         encoding="utf-8",
     )
     lic = s.music_dir / "licenses.csv"
@@ -609,8 +711,13 @@ def choose_music(mood: str, seed: int, avoid: list[str] = ()) -> dict:
         lic = read_licenses(config.get().music_dir)
         rel = str(pick.relative_to(config.get().music_dir)).replace("\\", "/")
         row = lic.get(rel) or lic.get(pick.name) or {}
-        return {"kind": "library", "path": str(pick), "name": pick.name, "credit": row.get("credit", ""),
-                "license": row.get("license", "")}
+        return {
+            "kind": "library",
+            "path": str(pick),
+            "name": pick.name,
+            "credit": row.get("credit", ""),
+            "license": row.get("license", ""),
+        }
     return {"kind": "generated", "name": f"generated-{mood}-{seed % 1000}", "mood": mood, "seed": seed, "credit": ""}
 
 
@@ -637,17 +744,32 @@ def freesound_sfx(name: str) -> tuple[np.ndarray, str] | None:
     audio_path = folder / f"{name}.mp3"
     try:
         if not audio_path.exists():
-            res = net.request("GET", "https://freesound.org/apiv2/search/text/", timeout=30, retries=1, params={
-                "query": name, "filter": 'license:"Creative Commons 0" duration:[0.3 TO 6]',
-                "fields": "id,name,username,license,previews", "page_size": 5, "token": key,
-            }).json().get("results", [])
+            res = (
+                net.request(
+                    "GET",
+                    "https://freesound.org/apiv2/search/text/",
+                    timeout=30,
+                    retries=1,
+                    params={
+                        "query": name,
+                        "filter": 'license:"Creative Commons 0" duration:[0.3 TO 6]',
+                        "fields": "id,name,username,license,previews",
+                        "page_size": 5,
+                        "token": key,
+                    },
+                )
+                .json()
+                .get("results", [])
+            )
             if not res:
                 return None
             hit = res[0]
             net.download(hit["previews"]["preview-hq-mp3"], audio_path, params={"token": key})
-            meta_path.write_text(json.dumps({"name": hit["name"], "by": hit["username"], "license": "CC0"}), encoding="utf-8")
+            meta_path.write_text(
+                json.dumps({"name": hit["name"], "by": hit["username"], "license": "CC0"}), encoding="utf-8"
+            )
         meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-        return load_audio(audio_path), f"\"{meta.get('name', name)}\" by {meta.get('by', '?')} (Freesound, CC0)"
+        return load_audio(audio_path), f'"{meta.get("name", name)}" by {meta.get("by", "?")} (Freesound, CC0)'
     except Exception:
         return None
 
@@ -701,9 +823,17 @@ def tension_envelope(total: float, reveals: list[float], hits: bool = False) -> 
     return env, (list(reveals) if hits else [])
 
 
-def mix(voice: np.ndarray, total: float, music: np.ndarray | None, music_volume: float,
-        sfx_events: list[tuple[float, np.ndarray, float, float]], music_env: np.ndarray | None = None,
-        sfx_lowpass: float = MUSIC_LOWPASS, sfx_duck: float = 0.75, parts: dict | None = None) -> np.ndarray:
+def mix(
+    voice: np.ndarray,
+    total: float,
+    music: np.ndarray | None,
+    music_volume: float,
+    sfx_events: list[tuple[float, np.ndarray, float, float]],
+    music_env: np.ndarray | None = None,
+    sfx_lowpass: float = MUSIC_LOWPASS,
+    sfx_duck: float = 0.75,
+    parts: dict | None = None,
+) -> np.ndarray:
     """voice: mono at SR. sfx_events: (time, audio, gain, max_seconds). Returns stereo float32.
 
     The chain (Part 15): music (crossfaded at every loop point) and effects (soft edges, ≤ MAX_SFX_SECONDS, never
@@ -761,12 +891,17 @@ def loudnorm(src: Path, dst: Path, target: float = -14.0) -> None:
     """Two-pass FFmpeg loudness normalization (YouTube/TikTok level)."""
     ff = config.ffmpeg_path()
     af = f"loudnorm=I={target}:TP=-2.0:LRA=11"  # 0.5 dB spare: the AAC encoder adds a little
-    p1 = subprocess.run([ff, "-hide_banner", "-i", str(src), "-af", af + ":print_format=json", "-f", "null", "-"],
-                        capture_output=True, text=True)
+    p1 = subprocess.run(
+        [ff, "-hide_banner", "-i", str(src), "-af", af + ":print_format=json", "-f", "null", "-"],
+        capture_output=True,
+        text=True,
+    )
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr or "", re.S)
     if m:
         js = json.loads(m.group(0))
-        af = (f"{af}:measured_I={js['input_i']}:measured_TP={js['input_tp']}:measured_LRA={js['input_lra']}:"
-              f"measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true")
+        af = (
+            f"{af}:measured_I={js['input_i']}:measured_TP={js['input_tp']}:measured_LRA={js['input_lra']}:"
+            f"measured_thresh={js['input_thresh']}:offset={js['target_offset']}:linear=true"
+        )
     af += ",alimiter=limit=0.79:level=false"  # safety: about -2 dB here, so the final AAC file stays under -1.5 dB
     media.run_ffmpeg(["-i", src, "-af", af, "-ar", SR, "-ac", 2, "-sample_fmt", "s16", dst], "balance the loudness")

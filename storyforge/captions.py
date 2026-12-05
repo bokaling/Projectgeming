@@ -1,6 +1,6 @@
 """Word-by-word TikTok style captions as an ASS subtitle file (burned in by FFmpeg/libass).
 
-Farsi rules from research.md section 8:
+Farsi rules (libass):
 * logical-order Unicode (no arabic-reshaper for libass),
 * each RTL line wrapped in U+202B … U+202C,
 * Vazirmatn font, Spacing 0 (letter spacing breaks Persian),
@@ -15,10 +15,14 @@ from pathlib import Path
 from . import config
 
 RLE, PDF = "‫", "‬"
-ACCENTS = {"yellow": (255, 230, 0), "pink": (255, 46, 151), "green": (57, 255, 136), "cyan": (0, 229, 255),
-           "purple": (176, 92, 255), "red": (255, 59, 48)}
-STYLES = {"pop": "Big pop words (1-3 at a time, key word highlighted)", "highlight": "Word highlight (TikTok)",
-          "karaoke": "Karaoke fill", "plain": "Simple lines"}
+ACCENTS = {
+    "yellow": (255, 230, 0),
+    "pink": (255, 46, 151),
+    "green": (57, 255, 136),
+    "cyan": (0, 229, 255),
+    "purple": (176, 92, 255),
+    "red": (255, 59, 48),
+}
 HOOK_SECONDS = 3.0  # on-screen hook text at the top
 FONT_EN = "Montserrat ExtraBold"
 FONT_FA = "Vazirmatn"
@@ -44,7 +48,7 @@ def group_lines(words: list[dict], fmt: str, lang: str) -> list[list[dict]]:
     if is_rtl(lang):
         max_chars += 4
     lines, cur = [], []
-    for i, w in enumerate(words):
+    for _i, w in enumerate(words):
         text = w["w"]
         if cur:
             length = sum(len(x["w"]) + 1 for x in cur) + len(text)
@@ -61,10 +65,14 @@ def group_lines(words: list[dict], fmt: str, lang: str) -> list[list[dict]]:
     # don't leave one word alone: join it to the line before if it still fits
     merged: list[list[dict]] = []
     for line in lines:
-        if (merged and len(line) == 1 and len(merged[-1]) <= max_words
-                and merged[-1][-1]["w"][-1:] not in ".!?؟…"
-                and sum(len(x["w"]) + 1 for x in merged[-1]) + len(line[0]["w"]) <= max_chars + 6
-                and line[0]["s"] - merged[-1][-1]["e"] < 0.6):
+        if (
+            merged
+            and len(line) == 1
+            and len(merged[-1]) <= max_words
+            and merged[-1][-1]["w"][-1:] not in ".!?؟…"
+            and sum(len(x["w"]) + 1 for x in merged[-1]) + len(line[0]["w"]) <= max_chars + 6
+            and line[0]["s"] - merged[-1][-1]["e"] < 0.6
+        ):
             merged[-1] = merged[-1] + line
         else:
             merged.append(line)
@@ -113,8 +121,14 @@ def header(size: tuple[int, int], fmt: str, lang: str, style: str = "highlight",
     hook_size = int(base * (0.07 if fmt == "9x16" else 0.056) * (1.1 if rtl else 1.0))
     enc = -1 if rtl else 1
     return [
-        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0",
-        "ScaledBorderAndShadow: yes", "YCbCr Matrix: TV.709", "",
+        "[Script Info]",
+        "ScriptType: v4.00+",
+        f"PlayResX: {W}",
+        f"PlayResY: {H}",
+        "WrapStyle: 0",
+        "ScaledBorderAndShadow: yes",
+        "YCbCr Matrix: TV.709",
+        "",
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
         "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
@@ -128,7 +142,9 @@ def header(size: tuple[int, int], fmt: str, lang: str, style: str = "highlight",
         f"Style: Hook,{font},{hook_size},{ass_color((10, 10, 14))},{ass_color((10, 10, 14))},{ass_color((255, 255, 255))},"
         f"{ass_color((0, 0, 0), 0xFF)},-1,0,0,0,100,100,0,0,3,{max(8, hook_size // 4)},0,8,"
         f"{int(W * 0.08)},{int(W * 0.08)},{int(H * (0.11 if fmt == '9x16' else 0.07))},{enc}",
-        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+        "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
 
 
@@ -140,9 +156,17 @@ def hook_event(text: str, lang: str, seconds: float = HOOK_SECONDS) -> tuple[flo
     return (0.0, seconds, "Hook", pop + _wrap(t, rtl))
 
 
-def caption_events(words: list[dict], size: tuple[int, int], fmt: str, lang: str, style: str = "highlight",
-                   accent: str = "yellow", uppercase: bool = True, total: float | None = None,
-                   single: bool = False) -> list[tuple]:
+def caption_events(
+    words: list[dict],
+    size: tuple[int, int],
+    fmt: str,
+    lang: str,
+    style: str = "highlight",
+    accent: str = "yellow",
+    uppercase: bool = True,
+    total: float | None = None,
+    single: bool = False,
+) -> list[tuple]:
     """Caption events: (start, end, style name, text). single = one big word at a time (story format)."""
     rtl = is_rtl(lang)
     acc = ACCENTS.get(accent, ACCENTS["yellow"])
@@ -204,8 +228,17 @@ def to_text(head: list[str], events: list[tuple]) -> str:
     return "\n".join(head + body) + "\n"
 
 
-def build_ass(words: list[dict], size: tuple[int, int], fmt: str, lang: str, style: str = "highlight",
-              accent: str = "yellow", uppercase: bool = True, total: float | None = None, hook: str = "") -> str:
+def build_ass(
+    words: list[dict],
+    size: tuple[int, int],
+    fmt: str,
+    lang: str,
+    style: str = "highlight",
+    accent: str = "yellow",
+    uppercase: bool = True,
+    total: float | None = None,
+    hook: str = "",
+) -> str:
     events = caption_events(words, size, fmt, lang, style, accent, uppercase, total)
     if hook:
         events = [hook_event(hook, lang)] + events
@@ -228,8 +261,9 @@ def _wrap(text: str, rtl: bool) -> str:
     return f"{RLE}{text}{PDF}" if rtl else text
 
 
-def write_ass(path: Path, words: list[dict], size, fmt, lang, style="highlight", accent="yellow", total=None,
-              hook: str = "") -> Path:
+def write_ass(
+    path: Path, words: list[dict], size, fmt, lang, style="highlight", accent="yellow", total=None, hook: str = ""
+) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(build_ass(words, size, fmt, lang, style, accent, total=total, hook=hook), encoding="utf-8")
     return path
@@ -248,8 +282,13 @@ def ass_filter(ass_path: Path) -> str:
 # 3D explainer: small keyword captions at the top, colored by meaning
 # ---------------------------------------------------------------------------
 
-KEY_COLORS = {"problem": (255, 92, 92), "part": (255, 170, 60), "number": (255, 255, 255), "info": (120, 235, 225),
-              "wow": (255, 214, 10)}
+KEY_COLORS = {
+    "problem": (255, 92, 92),
+    "part": (255, 170, 60),
+    "number": (255, 255, 255),
+    "info": (120, 235, 225),
+    "wow": (255, 214, 10),
+}
 
 
 def keyword_header(size: tuple[int, int], fmt: str, lang: str) -> list[str]:
@@ -261,16 +300,27 @@ def keyword_header(size: tuple[int, int], fmt: str, lang: str) -> list[str]:
     outline = max(5, fs // 8)
     margin = int(H * (0.055 if fmt == "9x16" else 0.045))  # inside the top 15 % (the safe area for captions)
     enc = -1 if rtl else 1
-    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0",
-             "ScaledBorderAndShadow: yes", "YCbCr Matrix: TV.709", "", "[V4+ Styles]",
-             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
-             "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
-             "MarginR, MarginV, Encoding"]
+    lines = [
+        "[Script Info]",
+        "ScriptType: v4.00+",
+        f"PlayResX: {W}",
+        f"PlayResY: {H}",
+        "WrapStyle: 0",
+        "ScaledBorderAndShadow: yes",
+        "YCbCr Matrix: TV.709",
+        "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+        "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+        "MarginR, MarginV, Encoding",
+    ]
     for kind, rgb in KEY_COLORS.items():
         # Spacing must stay 0 (non-zero letter spacing reverses Persian letters in libass)
-        lines.append(f"Style: Key_{kind},{font},{fs},{ass_color(rgb)},{ass_color(rgb)},{ass_color((6, 20, 24))},"
-                     f"{ass_color((0, 0, 0), 0x90)},{-1 if rtl else 0},0,0,0,100,100,0,0,1,{outline},{max(1, outline // 2)},"
-                     f"8,{int(W * 0.08)},{int(W * 0.08)},{margin},{enc}")
+        lines.append(
+            f"Style: Key_{kind},{font},{fs},{ass_color(rgb)},{ass_color(rgb)},{ass_color((6, 20, 24))},"
+            f"{ass_color((0, 0, 0), 0x90)},{-1 if rtl else 0},0,0,0,100,100,0,0,1,{outline},{max(1, outline // 2)},"
+            f"8,{int(W * 0.08)},{int(W * 0.08)},{margin},{enc}"
+        )
     lines += ["", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
     return lines
 
@@ -305,9 +355,11 @@ def two_layer_header(size: tuple[int, int], fmt: str, lang: str) -> list[str]:
     margin = int(H * (0.215 if fmt == "9x16" else 0.075))  # above the app buttons (bottom 20 %)
     enc = -1 if rtl else 1
     font = FONT_FA if rtl else FONT_EN
-    sub = (f"Style: Sub,{font},{fs},{ass_color((255, 255, 255))},{ass_color((255, 255, 255))},"
-           f"{ass_color((0, 0, 0), 0x50)},{ass_color((0, 0, 0), 0x70)},{-1 if rtl else 0},0,0,0,100,100,0,0,1,"
-           f"{max(2, fs // 16)},{max(2, fs // 11)},2,{int(W * 0.1)},{int(W * 0.1)},{margin},{enc}")
+    sub = (
+        f"Style: Sub,{font},{fs},{ass_color((255, 255, 255))},{ass_color((255, 255, 255))},"
+        f"{ass_color((0, 0, 0), 0x50)},{ass_color((0, 0, 0), 0x70)},{-1 if rtl else 0},0,0,0,100,100,0,0,1,"
+        f"{max(2, fs // 16)},{max(2, fs // 11)},2,{int(W * 0.1)},{int(W * 0.1)},{margin},{enc}"
+    )
     k = head.index("[Events]") - 1
     return head[:k] + [sub] + head[k:]
 
@@ -353,9 +405,11 @@ def karaoke_header(size: tuple[int, int], fmt: str, lang: str) -> list[str]:
     fs = int(min(W, H) * (0.052 if fmt == "9x16" else 0.04) * (1.1 if rtl else 1.0))
     margin = int(H * (0.215 if fmt == "9x16" else 0.08))
     font = FONT_FA if rtl else FONT_EN
-    kara = (f"Style: Kara,{font},{fs},{ass_color((200, 204, 210))},{ass_color((255, 255, 255))},"
-            f"{ass_color((0, 0, 0), 0x40)},{ass_color((0, 0, 0), 0x60)},{-1 if rtl else 0},0,0,0,100,100,0,0,1,"
-            f"{max(2, fs // 16)},{max(1, fs // 14)},2,{int(W * 0.08)},{int(W * 0.08)},{margin},{-1 if rtl else 1}")
+    kara = (
+        f"Style: Kara,{font},{fs},{ass_color((200, 204, 210))},{ass_color((255, 255, 255))},"
+        f"{ass_color((0, 0, 0), 0x40)},{ass_color((0, 0, 0), 0x60)},{-1 if rtl else 0},0,0,0,100,100,0,0,1,"
+        f"{max(2, fs // 16)},{max(1, fs // 14)},2,{int(W * 0.08)},{int(W * 0.08)},{margin},{-1 if rtl else 1}"
+    )
     k = head.index("[Events]") - 1
     return head[:k] + [kara] + head[k:]
 
@@ -365,8 +419,9 @@ def _is_key_word(w: str, keys: set) -> bool:
     return bool(core) and (any(ch.isdigit() for ch in core) or core in keys)
 
 
-def karaoke_events(words: list[dict], fmt: str, lang: str, total: float | None = None,
-                   keys: set | None = None) -> list[tuple]:
+def karaoke_events(
+    words: list[dict], fmt: str, lang: str, total: float | None = None, keys: set | None = None
+) -> list[tuple]:
     """One event per spoken word: the whole line stays, the current word turns bold white, key words get a box."""
     rtl = is_rtl(lang)
     keys = {re.sub(r"[^\w%]", "", k.lower()) for k in (keys or set())}
@@ -374,8 +429,11 @@ def karaoke_events(words: list[dict], fmt: str, lang: str, total: float | None =
     max_words, max_chars = (7, 30) if fmt == "9x16" else (11, 52)
     lines, cur = [], []
     for w in words:
-        if cur and (len(cur) >= max_words or sum(len(x["w"]) + 1 for x in cur) + len(w["w"]) > max_chars
-                    or w["s"] - cur[-1]["e"] > 0.6):
+        if cur and (
+            len(cur) >= max_words
+            or sum(len(x["w"]) + 1 for x in cur) + len(w["w"]) > max_chars
+            or w["s"] - cur[-1]["e"] > 0.6
+        ):
             lines.append(cur)
             cur = []
         cur.append(w)

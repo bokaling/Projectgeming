@@ -1,14 +1,6 @@
-# For running the tests on a normal computer (no GPU needed).
-numpy
-scipy
-pillow
-opencv-python-headless
-requests
-moderngl>=5.10   # the 3D renderer (tests draw small frames with Mesa on the CPU)
-soundfile
-gradio>=6.0,<7
-edge-tts>=7.2
-arabic-reshaper
-python-bidi
-pytest
-manifold3d>=3.0
+# Tests and code checks (pinned).
+pytest==9.1.1
+pytest-xdist==3.8.0
+ruff==0.17.6
+vulture==2.16
+deadcode==2.7.0

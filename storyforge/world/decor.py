@@ -13,12 +13,27 @@ import zlib
 
 import numpy as np
 
-from . import assets, settings
+from . import settings
 
 FARM = {"cow", "pig", "sheep", "chicken", "horse", "barn", "manure", "tractor", "scraper", "hay_bale", "crops", "silo"}
 TOWN = {"house", "skyscraper", "tree", "car", "bus"}
-NO_PAD = {"pad", "ground", "terrain", "water", "platform", "wire", "power_line", "cloud", "sun", "planet", "pipe",
-          "cable", "chain", "belt", "sea_surface"}
+NO_PAD = {
+    "pad",
+    "ground",
+    "terrain",
+    "water",
+    "platform",
+    "wire",
+    "power_line",
+    "cloud",
+    "sun",
+    "planet",
+    "pipe",
+    "cable",
+    "chain",
+    "belt",
+    "sea_surface",
+}
 FLOATERS = {"fish", "blood_cell", "cell", "glucose", "insulin", "smoke_cloud"}  # props that hang in the water/air
 PROPS = {
     "farm": [("hay_bale", {}), ("bucket", {}), ("hay_bale", {}), ("bucket", {"color": "#d9534f"}), ("crate", {})],
@@ -49,8 +64,10 @@ def inst_box(inst, pos=None, yaw=None, scale=1.0) -> tuple[np.ndarray, np.ndarra
         for z in (lo[2], hi[2]):
             xs.append(x * ca + z * sa)
             zs.append(-x * sa + z * ca)
-    return (np.array([pos[0] + min(xs), pos[1] + lo[1], pos[2] + min(zs)]),
-            np.array([pos[0] + max(xs), pos[1] + hi[1], pos[2] + max(zs)]))
+    return (
+        np.array([pos[0] + min(xs), pos[1] + lo[1], pos[2] + min(zs)]),
+        np.array([pos[0] + max(xs), pos[1] + hi[1], pos[2] + max(zs)]),
+    )
 
 
 def dress(world) -> list[dict]:
@@ -65,22 +82,45 @@ def dress(world) -> list[dict]:
             if not insts:
                 continue
             c = np.mean([i.pos for i in insts], 0)
-            out.append({"asset": "pad", "area": aid, "at": (float(c[0]), 0.0, float(c[2])),
-                        "params": {"w": 26.0, "d": 26.0, "color": "#3b2a1c"}})
+            out.append(
+                {
+                    "asset": "pad",
+                    "area": aid,
+                    "at": (float(c[0]), 0.0, float(c[2])),
+                    "params": {"w": 26.0, "d": 26.0, "color": "#3b2a1c"},
+                }
+            )
             rng = _rng(aid, "micro")
             for k in range(34):
                 a, r = rng.uniform(0, 2 * math.pi), rng.uniform(2.0, 9.0)
-                out.append({"asset": "ball", "area": aid, "rot": float(rng.uniform(0, 360)),
-                            "at": (float(c[0] + r * math.cos(a)), float(rng.uniform(0.3, 4.5)), float(c[2] + r * math.sin(a))),
-                            "params": {"r": round(float(rng.uniform(0.12, 0.45)), 2),
-                                       "color": ["#6b4a2c", "#8a6a3c", "#4f3a22", "#a08050"][k % 4]}})
+                out.append(
+                    {
+                        "asset": "ball",
+                        "area": aid,
+                        "rot": float(rng.uniform(0, 360)),
+                        "at": (
+                            float(c[0] + r * math.cos(a)),
+                            float(rng.uniform(0.3, 4.5)),
+                            float(c[2] + r * math.sin(a)),
+                        ),
+                        "params": {
+                            "r": round(float(rng.uniform(0.12, 0.45)), 2),
+                            "color": ["#6b4a2c", "#8a6a3c", "#4f3a22", "#a08050"][k % 4],
+                        },
+                    }
+                )
             continue
         insts = [i for i in world.insts if i.area == aid and i.asset not in NO_PAD]
         if not insts:
             continue
         setting = area.get("setting")
         look0 = getattr(world, "look", {}) or {}
-        if setting and setting not in settings.OLD_STYLE and not look0.get("natural") and look0.get("base", "x") is not None:
+        if (
+            setting
+            and setting not in settings.OLD_STYLE
+            and not look0.get("natural")
+            and look0.get("base", "x") is not None
+        ):
             # a real place around the machine (kitchen, garage…); open nature (sea floor, sand, flesh) stays as it is
             out += settings.dress(world, area, setting, insts)
             continue
@@ -100,8 +140,14 @@ def dress(world) -> list[dict]:
         if getattr(world, "preset", "studio") not in ("studio", "farm") and look.get("pad"):
             pad_color = look["pad"]
         if not look.get("natural"):  # open ground (sand, sea floor…) needs no pad, plate or roads
-            out.append({"asset": "pad", "area": aid, "at": (cx, 0.0, cz),
-                        "params": {"w": round(w, 2), "d": round(d, 2), "color": pad_color}})
+            out.append(
+                {
+                    "asset": "pad",
+                    "area": aid,
+                    "at": (cx, 0.0, cz),
+                    "params": {"w": round(w, 2), "d": round(d, 2), "color": pad_color},
+                }
+            )
             rects.append((cx, cz, w, d, kind))
         rng = _rng(aid, kind)
 
@@ -129,14 +175,16 @@ def dress(world) -> list[dict]:
         for k, (x, z) in enumerate(spots[:5]):
             asset, params = props[k % len(props)]
             y = float(rng.uniform(1.2, 4.5)) if asset in FLOATERS else 0.0
-            out.append({"asset": asset, "area": aid, "at": (x, y, z), "rot": float(rng.uniform(0, 360)),
-                        "params": params})
+            out.append(
+                {"asset": asset, "area": aid, "at": (x, y, z), "rot": float(rng.uniform(0, 360)), "params": params}
+            )
         themed = getattr(world, "preset", "studio") not in ("studio", "farm")
         people = look["people"] if themed and "people" in look else PEOPLE[kind]
-        for k, (x, z) in enumerate(spots[5:5 + len(people)]):
+        for k, (x, z) in enumerate(spots[5 : 5 + len(people)]):
             yaw = math.degrees(math.atan2(-(cz - z), cx - x))  # look toward the middle of the area
-            out.append({"asset": "person", "area": aid, "at": (x, 0.0, z), "rot": yaw,
-                        "params": {**people[k], "seed": k + 1}})
+            out.append(
+                {"asset": "person", "area": aid, "at": (x, 0.0, z), "rot": yaw, "params": {**people[k], "seed": k + 1}}
+            )
         fence = "fence" if kind == "farm" else "railing"
         if themed and "fence" in look:
             fence = look["fence"]
@@ -145,11 +193,14 @@ def dress(world) -> list[dict]:
             for k in range(n):
                 x = cx - w / 2 + 3 + k * 6
                 if free(x, cz - d / 2 + 0.3, 0.2):
-                    out.append({"asset": fence, "area": aid, "at": (x, 0.0, cz - d / 2 + 0.3), "params": {"length": 6.0}})
-        for x in ((cx - w / 2 + 0.6, cx + w / 2 - 0.6) if not (themed and look.get("lamps") is False) else ()):
+                    out.append(
+                        {"asset": fence, "area": aid, "at": (x, 0.0, cz - d / 2 + 0.3), "params": {"length": 6.0}}
+                    )
+        for x in (cx - w / 2 + 0.6, cx + w / 2 - 0.6) if not (themed and look.get("lamps") is False) else ():
             if free(x, cz - d / 2 + 0.6, 0.3):
-                out.append({"asset": "lamp_post", "area": aid, "at": (x, 0.0, cz - d / 2 + 0.6), "rot": -90.0,
-                            "params": {}})
+                out.append(
+                    {"asset": "lamp_post", "area": aid, "at": (x, 0.0, cz - d / 2 + 0.6), "rot": -90.0, "params": {}}
+                )
     if rects:  # one ground under the whole site (no islands in the void) + gravel roads between the places
         x0 = min(r[0] - r[2] / 2 for r in rects) - 10
         x1 = max(r[0] + r[2] / 2 for r in rects) + 10
@@ -157,32 +208,55 @@ def dress(world) -> list[dict]:
         z1 = max(r[1] + r[3] / 2 for r in rects) + 10
         kinds = [r[4] for r in rects]
         base = "#5f7a4c" if ("farm" in kinds or "town" in kinds) else "#6d7377"
-        if getattr(world, "preset", "studio") not in ("studio", "farm") and (getattr(world, "look", {}) or {}).get("base"):
+        if getattr(world, "preset", "studio") not in ("studio", "farm") and (getattr(world, "look", {}) or {}).get(
+            "base"
+        ):
             base = world.look["base"]
-        out.append({"asset": "ground_plate", "area": world.plan["areas"][0]["id"], "at": ((x0 + x1) / 2, 0.0, (z0 + z1) / 2),
-                    "params": {"w": round(x1 - x0, 1), "d": round(z1 - z0, 1), "color": base}})
+        out.append(
+            {
+                "asset": "ground_plate",
+                "area": world.plan["areas"][0]["id"],
+                "at": ((x0 + x1) / 2, 0.0, (z0 + z1) / 2),
+                "params": {"w": round(x1 - x0, 1), "d": round(z1 - z0, 1), "color": base},
+            }
+        )
         order = sorted(rects, key=lambda r: r[0])
         for a, b in zip(order[:-1], order[1:]):
             xa, xb = a[0] + a[2] / 2, b[0] - b[2] / 2
             if xb - xa > 0.2:
-                out.append({"asset": "pad", "area": world.plan["areas"][0]["id"],
-                            "at": ((xa + xb) / 2, 0.0, (a[1] + b[1]) / 2),
-                            "params": {"w": round(xb - xa + 0.4, 2), "d": 3.2, "color": "gravel"}})
+                out.append(
+                    {
+                        "asset": "pad",
+                        "area": world.plan["areas"][0]["id"],
+                        "at": ((xa + xb) / 2, 0.0, (a[1] + b[1]) / 2),
+                        "params": {"w": round(xb - xa + 0.4, 2), "d": 3.2, "color": "gravel"},
+                    }
+                )
     for inst in world.insts:  # stands under pipes that run low over the ground
         if (getattr(world, "look", {}) or {}).get("natural"):
             break
-        path = inst.model.paths.get("flow") if inst.asset == "pipe" and inst.model.parts and \
-            inst.model.parts[0].name == "pipe" else None
+        path = (
+            inst.model.paths.get("flow")
+            if inst.asset == "pipe" and inst.model.parts and inst.model.parts[0].name == "pipe"
+            else None
+        )
         if not path:
             continue
-        m = world.inst_matrix(inst, {"pos": inst.pos, "yaw": inst.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3),
-                                     "bob": 0.0})
+        m = world.inst_matrix(
+            inst, {"pos": inst.pos, "yaw": inst.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3), "bob": 0.0}
+        )
         pts = [(m @ np.append(np.asarray(p, np.float32), 1.0))[:3] for p in path]
         for a, b in zip(pts[:-1], pts[1:]):
             seg = float(np.linalg.norm(b - a))
             for k in range(1, int(seg // 2.5) + 1):
                 p = a + (b - a) * (k * 2.5 / seg)
                 if 0.4 < p[1] < 3.0 and abs(b[1] - a[1]) < 0.3:
-                    out.append({"asset": "pipe_stand", "area": inst.area, "at": (float(p[0]), 0.0, float(p[2])),
-                                "params": {"h": round(float(p[1]) - 0.2, 2)}})
+                    out.append(
+                        {
+                            "asset": "pipe_stand",
+                            "area": inst.area,
+                            "at": (float(p[0]), 0.0, float(p[2])),
+                            "params": {"h": round(float(p[1]) - 0.2, 2)},
+                        }
+                    )
     return out

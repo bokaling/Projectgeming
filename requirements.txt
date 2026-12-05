@@ -1,13 +1,15 @@
-# Core packages, installed by the notebook's Setup cell (storyforge/install.py).
-# Colab/Kaggle already have torch, numpy, scipy, pillow, opencv and requests.
-gradio>=6.0,<7
-moderngl>=5.10       # the 3D renderer (OpenGL; GPU through EGL, or the CPU through Mesa)
-transformers>=4.56   # word timing for your own recording (wav2vec2), optional local text model
-huggingface_hub
-soundfile
-edge-tts>=7.2
-kokoro-onnx>=0.4     # backup Kokoro voice (same voices, ONNX, runs on the CPU)
-arabic-reshaper
-python-bidi
-manifold3d>=3.0   # exact cuts (hero cutaways: clean halves, thin rims); light, Apache 2.0
-trimesh>=4.0      # reads other 3D model formats of the free CC0 packs (PLY, STL, DAE, 3MF); MIT
+# Runtime packages (pinned). Installed by tools/setup_env.sh.
+numpy==2.5.3
+scipy==1.18.1
+pillow==13.0.0.post1
+requests==2.34.2
+moderngl==5.13.0          # the 3D renderer (OpenGL; GPU through EGL, or the CPU through Mesa)
+kokoro-onnx==0.6.1        # English voice (Apache 2.0, ONNX on the CPU)
+piper-tts==1.9.0          # Farsi voice (MIT)
+arabic-reshaper==3.1.0    # Farsi text in Pillow pictures
+python-bidi==0.6.12
+manifold3d==3.5.5         # exact cuts for hero cutaways (Apache 2.0)
+trimesh==5.2.2            # reads PLY/STL/DAE/3MF models of CC0 packs (MIT)
+gradio==6.33.0            # the old web app (removed in the next step)
+edge-tts==7.4.2
+huggingface_hub==2.6.0

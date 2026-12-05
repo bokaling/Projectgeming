@@ -16,13 +16,25 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from . import assets, motion
-from .gl import Draw, Frame, Label, hex_rgb, project_points
 from . import mesh as M
+from .gl import Draw, Frame, Label, hex_rgb, project_points
 from .mesh import rot_matrix, section
 
 NO_SHADOW = {"wall", "tool_wall", "city_block"}
-FLOORS = {"pad", "ground_plate", "ground", "rail", "fence", "railing", "pipe_stand", "slab", "floor_tiles", "planks",
-          "street_road", "turntable"}  # never "in front of" the subject: they are under it  # a room's walls don't throw big shadows over the machine
+FLOORS = {
+    "pad",
+    "ground_plate",
+    "ground",
+    "rail",
+    "fence",
+    "railing",
+    "pipe_stand",
+    "slab",
+    "floor_tiles",
+    "planks",
+    "street_road",
+    "turntable",
+}  # never "in front of" the subject: they are under it  # a room's walls don't throw big shadows over the machine
 SHINE = {"metal": 0.85, "paint": 0.55, "glass": 0.9, "plastic": 0.3, "water": 0.7, "rubber": 0.05, "ceramic": 0.45}
 
 SAFE_TOP, SAFE_BOTTOM = 0.15, 0.20  # keep the top 15 % for captions and the bottom 20 % clear for app buttons
@@ -41,7 +53,6 @@ W_DIV = 0.68 / FILL  # a normal shot: the subject's box is 68 % of the frame wid
 H_DIV = 0.92 / FILL  # …but never more than 92 % of the safe height (captions on top, app buttons below)
 FILL_MOVES = {"close_up": 1.0, "fly_over": 0.7, "pull_out": 0.78, "top_down": 0.8, "hero": 0.95, "macro": 1.0}
 END_OVERVIEW = 3.6  # explainers end on an overview of the whole system, then fly back to the first shot (loop)
-HERO_COLOR = "#9e2a35"  # cut faces of a hero part: a deep, calm red (the classic cutaway colour; was candy pink)
 
 
 def cap_color(rgb) -> tuple:
@@ -50,18 +61,71 @@ def cap_color(rgb) -> tuple:
     r, g, b = (float(x) for x in rgb[:3])
     m = (r + g + b) / 3
     return tuple(max(0.035, min(1.0, (c + (c - m) * 0.25) * 0.5)) for c in (r, g, b))
+
+
 HERO_FLOORS = {"floor_tiles", "planks", "slab", "pad", "turntable", "ground", "ground_plate", "terrain"}
 CALM_FLIGHT = 1.8  # seconds: explainers fly smoothly from shot to shot (stories cut faster)
-FINISH_IN_SHOT = {"open", "close", "lift", "fill", "drain", "appear", "drop", "grow", "show_part", "hide_part",
-                  "light_on", "light_off", "cutaway"}
-PERSIST = {"snap", "appear", "disappear", "grow", "move", "spin", "fill", "drain", "light_on", "light_off", "float", "drop",
-           "show_part", "hide_part", "lift", "open", "close"}
-DEFAULT_DUR = {"snap": 0.6, "clamp": 0.4, "drop": 0.6, "appear": 0.45, "disappear": 0.4, "grow": 1.2, "fill": 1.6, "drain": 1.6, "light_on": 0.6,
-               "light_off": 0.5, "shake": 0.7, "cutaway": 1.4, "xray": 0.6, "show_part": 0.5, "hide_part": 0.4,
-               "lift": 2.6, "open": 0.8, "close": 0.7}
+FINISH_IN_SHOT = {
+    "open",
+    "close",
+    "lift",
+    "fill",
+    "drain",
+    "appear",
+    "drop",
+    "grow",
+    "show_part",
+    "hide_part",
+    "light_on",
+    "light_off",
+    "cutaway",
+}
+PERSIST = {
+    "snap",
+    "appear",
+    "disappear",
+    "grow",
+    "move",
+    "spin",
+    "fill",
+    "drain",
+    "light_on",
+    "light_off",
+    "float",
+    "drop",
+    "show_part",
+    "hide_part",
+    "lift",
+    "open",
+    "close",
+}
+DEFAULT_DUR = {
+    "snap": 0.6,
+    "clamp": 0.4,
+    "drop": 0.6,
+    "appear": 0.45,
+    "disappear": 0.4,
+    "grow": 1.2,
+    "fill": 1.6,
+    "drain": 1.6,
+    "light_on": 0.6,
+    "light_off": 0.5,
+    "shake": 0.7,
+    "cutaway": 1.4,
+    "xray": 0.6,
+    "show_part": 0.5,
+    "hide_part": 0.4,
+    "lift": 2.6,
+    "open": 0.8,
+    "close": 0.7,
+}
 STAGGER = {"appear": 0.16, "disappear": 0.12, "light_on": 0.28, "grow": 0.1, "light_off": 0.15, "show_part": 0.1}
-FLOW_COLORS = {"flow": (0.42, 0.29, 0.17), "bubbles": (0.82, 0.94, 1.0), "smoke": (0.72, 0.76, 0.8),
-               "sparks": (1.0, 0.85, 0.35)}
+FLOW_COLORS = {
+    "flow": (0.42, 0.29, 0.17),
+    "bubbles": (0.82, 0.94, 1.0),
+    "smoke": (0.72, 0.76, 0.8),
+    "sparks": (1.0, 0.85, 0.35),
+}
 
 
 FADE_OUT = 0.4  # seconds a glow or alarm takes to fade away after its shot
@@ -142,9 +206,10 @@ class World:
     def __init__(self, plan: dict, timeline: dict, size: tuple[int, int], lang: str = "en"):
         import copy  # noqa: PLC0415
 
-        from . import logic  # noqa: PLC0415
-
-        from . import presets  # noqa: PLC0415
+        from . import (
+            logic,  # noqa: PLC0415
+            presets,  # noqa: PLC0415
+        )
 
         plan = copy.deepcopy(plan)  # the world may add links (auto-connected pipes): never change the caller's plan
         self.plan, self.tl, self.size, self.lang = plan, timeline, size, lang
@@ -198,8 +263,14 @@ class World:
             name = "studio_light"
         if not name and cam["move"] == "macro":
             name = "macro_dark"
-        area = next((a for a in self.plan["areas"] if self.groups.get(self._target(i)) and
-                     a["id"] == self.groups[self._target(i)][0].area), {})
+        area = next(
+            (
+                a
+                for a in self.plan["areas"]
+                if self.groups.get(self._target(i)) and a["id"] == self.groups[self._target(i)][0].area
+            ),
+            {},
+        )
         if not name:
             name = presets.look(area.get("look"))
         if not name and area.get("setting") == "table":
@@ -210,8 +281,12 @@ class World:
             name = "city_" + city_mod.options(area, self.plan)["time"]
         if not name and self.fmt == "documentary" and not area.get("micro"):
             name = "documentary"  # a true story: dark and cinematic everywhere (headlamps, dust, warm vs cold)
-        if not name and area.get("setting") in presets.OUTDOOR_SETTINGS and not area.get("micro") and \
-                self.preset not in ("ocean", "space", "body", "planet_surface"):
+        if (
+            not name
+            and area.get("setting") in presets.OUTDOOR_SETTINGS
+            and not area.get("micro")
+            and self.preset not in ("ocean", "space", "body", "planet_surface")
+        ):
             name = "outdoor_day"
         if not name:
             return self.preset, dict(self.style)
@@ -246,16 +321,20 @@ class World:
         boxes = [self._part_k_box(inst, k0, sc["start"] + sc["dur"] * f) for f in (0.1, 0.35, 0.6, 0.85)]
         lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)  # all the way it travels
         first = model.parts[k0].name
-        num = first[len(first.rstrip("0123456789")):]
+        num = first[len(first.rstrip("0123456789")) :]
         size = float(np.max(hi - lo))
         grow = np.maximum((hi - lo) * 0.3, 0.01)
         keep = {k0}
         cand = []
         for k, p in enumerate(model.parts):  # what sits in it or right at it (rings, rod, gas, the cylinder wall)
-            if k == k0 or (p.shell and not p.name.startswith(name)) or p.opacity < 0.2 or \
-                    (p.kind == "liquid" and not p.name.startswith(name)):
+            if (
+                k == k0
+                or (p.shell and not p.name.startswith(name))
+                or p.opacity < 0.2
+                or (p.kind == "liquid" and not p.name.startswith(name))
+            ):
                 continue  # (water around a heating element is not part of the hero)
-            pn = p.name[len(p.name.rstrip("0123456789")):]
+            pn = p.name[len(p.name.rstrip("0123456789")) :]
             if num and pn and pn != num:
                 continue
             b = self._part_k_box(inst, k, T)
@@ -263,10 +342,11 @@ class World:
                 continue
             if np.all(b[1] >= lo - grow) and np.all(b[0] <= hi + grow):
                 cand.append((k, b))
-        for k, b in cand:
+        for k, _b in cand:
             keep.add(k)
-        assembly = [k for k, p in enumerate(model.parts) if k not in keep and p.name.startswith(name + "_")
-                    and not num]  # a kit assembly ("compressor", "compressor_stage2"…): all its stages together
+        assembly = [
+            k for k, p in enumerate(model.parts) if k not in keep and p.name.startswith(name + "_") and not num
+        ]  # a kit assembly ("compressor", "compressor_stage2"…): all its stages together
         if cand:  # frame the part with what is right at it, but never wider than twice the part
             blo = np.minimum(lo, np.min([b[0] for _, b in cand], 0))
             bhi = np.maximum(hi, np.max([b[1] for _, b in cand], 0))
@@ -344,11 +424,13 @@ class World:
             return [((i % cols - (cols - 1) / 2) * sp, (i // cols - (rows - 1) / 2) * sp, 0.0) for i in range(n)]
         if o["layout"] == "circle":
             r = max(sp * n / (2 * math.pi), sp)
-            return [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), -360 * i / n) for i in range(n)]
+            return [
+                (r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), -360 * i / n) for i in range(n)
+            ]
         if o["layout"] == "scatter":
             r = sp * math.sqrt(n) * 0.6
             pts = []
-            for i in range(n):
+            for _i in range(n):
                 for _ in range(30):
                     p = rng.uniform(-r, r, 2)
                     if all(np.hypot(*(p - q[:2])) > sp * 0.8 for q in pts):
@@ -399,8 +481,20 @@ class World:
             for i, (dx, dz, dr) in enumerate(self._layout(o, width)):
                 pos = np.array([ax + o["pos"][0] + dx, o["y"], az + o["pos"][1] + dz], np.float32)
                 keys = [f"{key}:{k}" for k in range(len(m.parts))]
-                inst = Inst(o["id"], i, o["asset"], m, keys, pos, o["rot"] + dr, o["scale"], o["area"],
-                            float(np.linalg.norm(hi - lo)) / 2 * o["scale"], lo, hi)
+                inst = Inst(
+                    o["id"],
+                    i,
+                    o["asset"],
+                    m,
+                    keys,
+                    pos,
+                    o["rot"] + dr,
+                    o["scale"],
+                    o["area"],
+                    float(np.linalg.norm(hi - lo)) / 2 * o["scale"],
+                    lo,
+                    hi,
+                )
                 group.append(inst)
                 self.insts.append(inst)
             self.groups[o["id"]] = group
@@ -416,8 +510,10 @@ class World:
             if a is None:
                 a = np.asarray(parent.model.anchors.get("top", (0.0, 0.0, 0.0)), np.float32)
             self.mounts[o["id"]] = (parent, a)
-            m = self.inst_matrix(parent, {"pos": parent.pos, "yaw": parent.rot, "scale": 1.0, "vis": 1.0,
-                                          "shake": np.zeros(3), "bob": 0.0})
+            m = self.inst_matrix(
+                parent,
+                {"pos": parent.pos, "yaw": parent.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3), "bob": 0.0},
+            )
             grp = self.groups[o["id"]]
             mid = np.mean([g.pos for g in grp], 0)  # a group (33 miners) stands AROUND the anchor, not beside it
             mid[1] = grp[0].pos[1]
@@ -438,8 +534,20 @@ class World:
             key, m = self._model(o["asset"], o.get("params", {}))
             lo, hi = self.solid_bounds(m)
             oid = f"_env{k}"
-            inst = Inst(oid, 0, o["asset"], m, [f"{key}:{j}" for j in range(len(m.parts))], np.asarray(o["at"], np.float32),
-                        float(o.get("rot", 0.0)), 1.0, o["area"], float(np.linalg.norm(hi - lo)) / 2, lo, hi)
+            inst = Inst(
+                oid,
+                0,
+                o["asset"],
+                m,
+                [f"{key}:{j}" for j in range(len(m.parts))],
+                np.asarray(o["at"], np.float32),
+                float(o.get("rot", 0.0)),
+                1.0,
+                o["area"],
+                float(np.linalg.norm(hi - lo)) / 2,
+                lo,
+                hi,
+            )
             self.insts.append(inst)
             self.groups[oid] = [inst]
             self.env_ids.add(oid)
@@ -474,7 +582,7 @@ class World:
             ws = sc["words"]
             norm = [word_norm(w["w"]) for w in ws]
             for k in range(len(norm)):
-                if target and norm[k:k + len(target)] == target:
+                if target and norm[k : k + len(target)] == target:
                     return ws[k]["s"] - sc["start"]
             for k, n in enumerate(norm):  # "manure" matches "manure," / "methane" matches "methane."
                 if target and n and (n.startswith(target[0]) or target[0].startswith(n)) and len(n) > 2:
@@ -489,8 +597,11 @@ class World:
                 if oid not in self.groups:
                     continue
                 do = a["do"]
-                t0 = sc["start"] + self.at_time(i, a.get("at"), 0.0 if do in ("spin", "float", "flow", "bubbles",
-                                                                              "smoke", "sparks", "glow") else 0.12)
+                t0 = sc["start"] + self.at_time(
+                    i,
+                    a.get("at"),
+                    0.0 if do in ("spin", "float", "flow", "bubbles", "smoke", "sparks", "glow") else 0.12,
+                )
                 if do == "move":
                     dur = a.get("dur") or max(1.0, sc["end"] - t0 - 0.25)
                 else:
@@ -526,14 +637,35 @@ class World:
 
     # ------------------------------------------------------------------ state of one object at time T
     def state(self, inst: Inst, T: float) -> dict:
-        st = {"vis": 0.0 if inst.oid in self.hidden_at_start else 1.0, "scale": 1.0, "pos": inst.pos.copy(),
-              "yaw": inst.rot, "spin": 0.0, "spin_on": False, "fill": 1.0, "light": 0.0, "glow": 0.0, "alarm": 0.0,
-              "shake": np.zeros(3), "drop": 0.0, "cut": 0.0, "cut_dir": None, "xray": False, "parts": {}, "travel": 0.0, "bob": 0.0,
-              "lift": 0.0, "open": 0.0, "opens": {}, "fills": {}}
+        st = {
+            "vis": 0.0 if inst.oid in self.hidden_at_start else 1.0,
+            "scale": 1.0,
+            "pos": inst.pos.copy(),
+            "yaw": inst.rot,
+            "spin": 0.0,
+            "spin_on": False,
+            "fill": 1.0,
+            "light": 0.0,
+            "glow": 0.0,
+            "alarm": 0.0,
+            "shake": np.zeros(3),
+            "drop": 0.0,
+            "cut": 0.0,
+            "cut_dir": None,
+            "xray": False,
+            "parts": {},
+            "travel": 0.0,
+            "bob": 0.0,
+            "lift": 0.0,
+            "open": 0.0,
+            "opens": {},
+            "fills": {},
+        }
         for part in [p for (o, p) in self.hidden_parts if o == inst.oid]:
             st["parts"][part] = 0.0
-        if any(par is inst for par, _ in getattr(self, "mounts", {}).values()) and \
-                any(p.name == "hood" for p in inst.model.parts):
+        if any(par is inst for par, _ in getattr(self, "mounts", {}).values()) and any(
+            p.name == "hood" for p in inst.model.parts
+        ):
             st["opens"]["hood"] = 1.0  # an engine sits in the bay: the hood is open so we can see it
         n_group = len(self.groups[inst.oid])
         for e in self.events_of.get(inst.oid, ()):
@@ -678,18 +810,22 @@ class World:
         local = np.eye(4, dtype=np.float32)
         extra_glow, recolor = 0.0, None
         if part.motion:  # real working parts: pistons, rods, valves, doors, ropes, floats…
-            for mo in (part.motion if isinstance(part.motion, list) else [part.motion]):
+            for mo in part.motion if isinstance(part.motion, list) else [part.motion]:
                 mat, g, c2 = motion.evaluate(part, st, T, mo)
                 if mat is not None:
                     local = mat @ local
                 extra_glow += g
                 recolor = c2 or recolor
         for name, ts in st.get("snaps", {}).items():  # the snapped rope: its loose end whips back up
-            if part.name == name or part.name.startswith(name + "_") or (part.name.startswith(name) and
-                                                                          part.name[len(name):].isdigit()):
+            if (
+                part.name == name
+                or part.name.startswith(name + "_")
+                or (part.name.startswith(name) and part.name[len(name) :].isdigit())
+            ):
                 lo, hi = part.geo.bounds()
-                pv = np.asarray(part.pivot if any(part.pivot) else ((lo + hi) / 2 * [1, 0, 1] + [0, hi[1], 0]),
-                                np.float32)
+                pv = np.asarray(
+                    part.pivot if any(part.pivot) else ((lo + hi) / 2 * [1, 0, 1] + [0, hi[1], 0]), np.float32
+                )
                 k = 1.0 - 0.6 * ease(min(1.0, ts / 0.9))  # the loose end springs back (smooth, readable)
                 sm = np.eye(4, dtype=np.float32)
                 sm[1, 1] = k
@@ -745,7 +881,7 @@ class World:
         out = []
         for k, p in enumerate(model.parts):
             n = p.name
-            if n.startswith(name + "_") or (n.startswith(name) and n[len(name):].isdigit()):
+            if n.startswith(name + "_") or (n.startswith(name) and n[len(name) :].isdigit()):
                 out.append(k)
         return out
 
@@ -796,7 +932,9 @@ class World:
         if not margin:
             return lo, hi
         c, half = (lo + hi) / 2, (hi - lo) / 2  # room around it: the part and what it works with stay readable
-        floor = min(inst.radius * 0.22, 0.35 + 0.6 * float(np.max(half)))  # thin parts get some context, not a whole wall
+        floor = min(
+            inst.radius * 0.22, 0.35 + 0.6 * float(np.max(half))
+        )  # thin parts get some context, not a whole wall
         half = np.maximum(half * 1.6, max(0.06, floor))
         return c - half, c + half
 
@@ -819,7 +957,9 @@ class World:
             box = self.part_box(oid, part, T, margin=False)
             if box is not None:
                 lo, hi = box
-                return np.array([(lo[0] + hi[0]) / 2, hi[1] + max(0.03, 0.06 * float(np.max(hi - lo))), (lo[2] + hi[2]) / 2])
+                return np.array(
+                    [(lo[0] + hi[0]) / 2, hi[1] + max(0.03, 0.06 * float(np.max(hi - lo))), (lo[2] + hi[2]) / 2]
+                )
         return self.anchor(oid, "label", T)
 
     def _cam_part(self, i: int) -> str:
@@ -843,7 +983,7 @@ class World:
         from .decor import inst_box  # noqa: PLC0415
 
         los, his = [], []
-        for inst in (insts if insts is not None else self.groups.get(oid, [])):
+        for inst in insts if insts is not None else self.groups.get(oid, []):
             if T is None:
                 lo, hi = inst_box(inst)
             else:
@@ -910,7 +1050,9 @@ class World:
         """(eye, look-at) so the box fills `fill` of the safe area and sits in its middle, seen from (az, el)."""
         W, H = self.size
         c = (np.asarray(lo, np.float64) + np.asarray(hi, np.float64)) / 2
-        corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], np.float64)
+        corners = np.array(
+            [[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], np.float64
+        )
         ra, re = math.radians(az), math.radians(el)
         v = np.array([math.sin(ra) * math.cos(re), math.sin(re), math.cos(ra) * math.cos(re)])
         fwd = -v
@@ -1013,8 +1155,17 @@ class World:
         if part and "angle" not in cam:  # a wheel / pulley / governor: look at its face, not its edge
             model = self.groups[tgt][0].model
             ks = self.part_names(model, part)
-            mos = [mo for k in ks[:1] for mo in (model.parts[k].motion if isinstance(model.parts[k].motion, list)
-                                                  else [model.parts[k].motion] if model.parts[k].motion else [])]
+            mos = [
+                mo
+                for k in ks[:1]
+                for mo in (
+                    model.parts[k].motion
+                    if isinstance(model.parts[k].motion, list)
+                    else [model.parts[k].motion]
+                    if model.parts[k].motion
+                    else []
+                )
+            ]
             if any(mo.get("type") == "spin" for mo in mos) or (ks and model.parts[ks[0]].kind in ("wheel", "blade")):
                 axis = next((mo.get("axis") for mo in mos if mo.get("type") == "spin"), model.parts[ks[0]].axis)
                 if axis == "x":
@@ -1029,11 +1180,26 @@ class World:
             if named:
                 az = self._clear_side(i, tgt, named, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
         prev_look = self._looks[i - 1][0] if i > 0 else self._looks[i][0]
-        cut = bool(sc["plan"].get("cut")) or (i > 0 and (prev_look != self._looks[i][0] or self.isolated(i) or
-                                                        self.isolated(i - 1)))
-        return {"move": cam["move"], "target": tgt, "lo": lo, "hi": hi, "c": (lo + hi) / 2, "cut": cut, "room": room,
-                "r": max(1.2, float(np.linalg.norm(hi - lo)) / 2), "az": az, "el": el, "to_az": cam.get("to_angle"),
-                "fov": cam.get("fov", self.fov), "keys": keys, "micro": micro, "fill": min(1.0, fill)}
+        cut = bool(sc["plan"].get("cut")) or (
+            i > 0 and (prev_look != self._looks[i][0] or self.isolated(i) or self.isolated(i - 1))
+        )
+        return {
+            "move": cam["move"],
+            "target": tgt,
+            "lo": lo,
+            "hi": hi,
+            "c": (lo + hi) / 2,
+            "cut": cut,
+            "room": room,
+            "r": max(1.2, float(np.linalg.norm(hi - lo)) / 2),
+            "az": az,
+            "el": el,
+            "to_az": cam.get("to_angle"),
+            "fov": cam.get("fov", self.fov),
+            "keys": keys,
+            "micro": micro,
+            "fill": min(1.0, fill),
+        }
 
     def _label_part(self, i: int, tgt: str) -> str:
         """The first part of the filmed machine that this shot's labels point at ('' = none)."""
@@ -1045,8 +1211,9 @@ class World:
                 return name
         return ""
 
-    def _clear_side(self, i: int, tgt: str, part: str, lo, hi, az0: float, el: float, fov: float, fill: float,
-                    room: bool) -> float:
+    def _clear_side(
+        self, i: int, tgt: str, part: str, lo, hi, az0: float, el: float, fov: float, fill: float, room: bool
+    ) -> float:
         """The camera angle near az0 from which the fewest of the machine's own solid parts stand in front of the
         part this shot is about. It moves only when that clearly shows more of the part: a motor under a washer's
         tub is filmed from the side, not through the drum and the drain pump."""
@@ -1059,8 +1226,11 @@ class World:
         except np.linalg.LinAlgError:
             return az0
         keep = set(self.part_names(inst.model, part))
-        solid = [p for k, p in enumerate(inst.model.parts)
-                 if k not in keep and not p.shell and p.kind != "liquid" and p.opacity >= 0.6]
+        solid = [
+            p
+            for k, p in enumerate(inst.model.parts)
+            if k not in keep and not p.shell and p.kind != "liquid" and p.opacity >= 0.6
+        ]
         box = self.part_box(tgt, part, T, margin=False) or (lo, hi)
         c, half = (np.asarray(box[0], np.float64) + box[1]) / 2, (np.asarray(box[1], np.float64) - box[0]) / 2 * 0.7
         pts = [c] + [c + half * np.array([sx, sy, sz]) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
@@ -1192,8 +1362,9 @@ class World:
             y0, y1 = float(front[:, 1].min()), float(front[:, 1].max())
             if max((x1 - x0) / W, (y1 - y0) / H) < 0.3:
                 out.add("small")
-            if sp["move"] != "close_up" and (x0 < -0.03 * W or x1 > 1.03 * W or y0 < (SAFE_TOP - 0.04) * H or
-                                             y1 > (1 - SAFE_BOTTOM + 0.04) * H):
+            if sp["move"] != "close_up" and (
+                x0 < -0.03 * W or x1 > 1.03 * W or y0 < (SAFE_TOP - 0.04) * H or y1 > (1 - SAFE_BOTTOM + 0.04) * H
+            ):
                 out.add("cut_off")
             if u == 0.55 and self._blocked(i, eye, tgt, sc["start"] + t, CONNECTORS):
                 out.add("blocked")
@@ -1203,8 +1374,13 @@ class World:
         parents = {self.mounts[f][0].oid for f in self._focus[i] if f in getattr(self, "mounts", {})}
         self._aim_i = i
         for inst in self.insts:
-            if inst.oid.startswith("_env") or inst.oid in self._focus[i] or inst.asset in connectors or \
-                    inst.oid in parents or any(p.shell for p in inst.model.parts):
+            if (
+                inst.oid.startswith("_env")
+                or inst.oid in self._focus[i]
+                or inst.asset in connectors
+                or inst.oid in parents
+                or any(p.shell for p in inst.model.parts)
+            ):
                 continue  # props in front and walls in the way are left out of the picture anyway
             st = self.state(inst, T)
             if st["vis"] > 0.5 and self._blocks(inst, st, eye, tgt):
@@ -1337,14 +1513,20 @@ class World:
         if t < b:  # the whole system working, slowly turning
             ang = math.radians(8 * (t - a) / max(b - a, 1e-3))
             rel = oe - ot
-            rel = np.array([rel[0] * math.cos(ang) - rel[2] * math.sin(ang), rel[1],
-                            rel[0] * math.sin(ang) + rel[2] * math.cos(ang)])
+            rel = np.array(
+                [
+                    rel[0] * math.cos(ang) - rel[2] * math.sin(ang),
+                    rel[1],
+                    rel[0] * math.sin(ang) + rel[2] * math.cos(ang),
+                ]
+            )
             return ot + rel, ot, self.fov, 0.0
         w = ease(min(1.0, (t - b) / max(end - b, 1e-3)))  # back down to the first shot: the video loops
         ang = math.radians(8)
         rel = oe - ot
-        oe2 = ot + np.array([rel[0] * math.cos(ang) - rel[2] * math.sin(ang), rel[1],
-                             rel[0] * math.sin(ang) + rel[2] * math.cos(ang)])
+        oe2 = ot + np.array(
+            [rel[0] * math.cos(ang) - rel[2] * math.sin(ang), rel[1], rel[0] * math.sin(ang) + rel[2] * math.cos(ang)]
+        )
         return oe2 + (fe - oe2) * w, ot + (ft - ot) * w, self.fov + (ff - self.fov) * w, 0.0
 
     def _shot_light(self, i: int) -> tuple:
@@ -1361,8 +1543,13 @@ class World:
             if self.isolated(i) in ("hero", "macro"):
                 r0 = max(float(np.linalg.norm(sp["hi"] - sp["lo"])) * 0.75, 0.08)
             fc, fr_ = self._view_cover(i, tr, du)
-            cache[i] = (np.asarray(self.sun(eye, tgt), np.float64), np.asarray(sp["c"], np.float64), r0,
-                        min(max(r0 * 4.0, dist * 1.6, 6.0, fr_), max(r0 * 4.0, 220.0)), fc)
+            cache[i] = (
+                np.asarray(self.sun(eye, tgt), np.float64),
+                np.asarray(sp["c"], np.float64),
+                r0,
+                min(max(r0 * 4.0, dist * 1.6, 6.0, fr_), max(r0 * 4.0, 220.0)),
+                fc,
+            )
         return cache[i]
 
     def _view_cover(self, i: int, tr: float, du: float) -> tuple:
@@ -1395,8 +1582,13 @@ class World:
         oe, ot = self._overview()
         dist = float(np.linalg.norm(oe - ot))
         r0 = max(dist * 0.5, 1.0)
-        return np.asarray(self.sun(oe, ot), np.float64), np.asarray(ot, np.float64), r0, max(r0 * 4.0, dist * 1.6), \
-            np.asarray(ot, np.float64)
+        return (
+            np.asarray(self.sun(oe, ot), np.float64),
+            np.asarray(ot, np.float64),
+            r0,
+            max(r0 * 4.0, dist * 1.6),
+            np.asarray(ot, np.float64),
+        )
 
     @staticmethod
     def _blend_light(a: tuple, b: tuple, w: float) -> tuple:
@@ -1443,7 +1635,11 @@ class World:
         """(eye, target, fov, fade) at video time T."""
         i = self.scene_at(T)
         sc = self.scenes[i]
-        t = T - sc["start"] if (self.ending == "overview" and i == len(self.scenes) - 1) else min(T - sc["start"], sc["dur"])
+        t = (
+            T - sc["start"]
+            if (self.ending == "overview" and i == len(self.scenes) - 1)
+            else min(T - sc["start"], sc["dur"])
+        )
         return self.camera(i, t)
 
     def frame(self, T: float, label_tex=None, cam: tuple | None = None, _cross: bool = True) -> Frame:
@@ -1451,7 +1647,11 @@ class World:
         (the flicker check holds the camera still to see what changes in the world itself)."""
         i = self.scene_at(T)
         sc = self.scenes[i]
-        t = T - sc["start"] if (self.ending == "overview" and i == len(self.scenes) - 1) else min(T - sc["start"], sc["dur"])
+        t = (
+            T - sc["start"]
+            if (self.ending == "overview" and i == len(self.scenes) - 1)
+            else min(T - sc["start"], sc["dur"])
+        )
         eye, tgt, fov, fade = cam if cam is not None else self.camera(i, t)
         draws = []
         dyn = []  # cut faces made for this frame (hero shots)
@@ -1511,8 +1711,11 @@ class World:
             rel = inst.pos - eye  # skip what is behind the camera or far outside the picture (much faster)
             dist = float(np.linalg.norm(rel))
             shadow_only = False
-            if dist > far_cut or (dist > inst.radius * 1.5 and float(np.dot(rel, fwd)) / dist <
-                                    math.cos(min(math.pi / 2, half + math.asin(min(1.0, inst.radius * 1.5 / dist))))):
+            if dist > far_cut or (
+                dist > inst.radius * 1.5
+                and float(np.dot(rel, fwd)) / dist
+                < math.cos(min(math.pi / 2, half + math.asin(min(1.0, inst.radius * 1.5 / dist))))
+            ):
                 if inst.oid not in self.groups or not self.events_of.get(inst.oid):
                     if iso or float(np.linalg.norm(inst.pos - s_fc)) > s_r1 + inst.radius:
                         continue
@@ -1567,8 +1770,12 @@ class World:
                     if inst.model.parts[k].shell:
                         plo, phi = inst.model.parts[k].geo.bounds()
                         pc = (m0 @ np.append((plo + phi) / 2, 1.0))[:3]
-                        own_cut[k] = (clip[0], clip[1], clip[2],  # sweeps in with the cutaway (no one-frame hole)
-                                      float(np.dot(clip[:3], pc)) + inst.radius * (1 - st["cut"]) * 1.2)
+                        own_cut[k] = (
+                            clip[0],
+                            clip[1],
+                            clip[2],  # sweeps in with the cutaway (no one-frame hole)
+                            float(np.dot(clip[:3], pc)) + inst.radius * (1 - st["cut"]) * 1.2,
+                        )
             own_cut.update(self._own_cut_planes(inst, own_w, T))
             hero_clip = None
             if hero is not None:  # cut the hero part through its middle, turned 55° so we see the cut AND the outside
@@ -1582,8 +1789,11 @@ class World:
                     lo, hi = part.geo.bounds()
                     w = (m0 @ np.array([[lo[0], lo[1], lo[2], 1], [hi[0], hi[1], hi[2], 1]], np.float32).T).T[:, :3]
                     blo, bhi = np.minimum(w[0], w[1]), np.maximum(w[0], w[1])
-                    if np.all(bhi >= near_box[0]) and np.all(blo <= near_box[1]) and \
-                            float(np.max(bhi - blo)) < 3.0 * float(np.max(near_box[1] - near_box[0])):
+                    if (
+                        np.all(bhi >= near_box[0])
+                        and np.all(blo <= near_box[1])
+                        and float(np.max(bhi - blo)) < 3.0 * float(np.max(near_box[1] - near_box[0]))
+                    ):
                         near_keep.add(k)
             beam_ok = None
             for k, part in enumerate(inst.model.parts):
@@ -1624,8 +1834,11 @@ class World:
                         color = tuple(a + (b - a) * hot for a, b in zip(color, (1.0, 0.36, 0.1)))
                 emi += st["glow"]
                 for name, g in st.get("glows", {}).items():
-                    if part.name == name or part.name.startswith(name + "_") or (
-                            part.name.startswith(name) and part.name[len(name):].isdigit()):
+                    if (
+                        part.name == name
+                        or part.name.startswith(name + "_")
+                        or (part.name.startswith(name) and part.name[len(name) :].isdigit())
+                    ):
                         emi += g
                 al = st["alarm"]
                 for name, g in st.get("alarms", {}).items():
@@ -1645,26 +1858,64 @@ class World:
                     op = min(op, fade_k[k])
                 if ghost:  # the rest of the machine: a faint ghost, so the hero part is clearly IN its machine;
                     # cut by the hero's own plane: nothing of it stands between the lens and the part (no white haze)
-                    draws.append(Draw(inst.keys[k], m, tuple(0.35 + 0.5 * c for c in color), 0.0, 0.3, hero_clip,
-                                      inner, 0.8, shadow=False, shine=0.0))
+                    draws.append(
+                        Draw(
+                            inst.keys[k],
+                            m,
+                            tuple(0.35 + 0.5 * c for c in color),
+                            0.0,
+                            0.3,
+                            hero_clip,
+                            inner,
+                            0.8,
+                            shadow=False,
+                            shine=0.0,
+                        )
+                    )
                     continue
-                if hero is not None and inst.oid == hero[0] and hero_clip is not None and op > 0.6 and \
-                        part.kind not in ("chamber", "flame", "light") and self._hero_cut(inst, k, part, m, hero_clip, color,
-                                                                                          emi, dyn):
+                if (
+                    hero is not None
+                    and inst.oid == hero[0]
+                    and hero_clip is not None
+                    and op > 0.6
+                    and part.kind not in ("chamber", "flame", "light")
+                    and self._hero_cut(inst, k, part, m, hero_clip, color, emi, dyn)
+                ):
                     continue  # cut exactly (manifold3d): the body and its cut face are in `dyn`
                 if hero is not None and inst.oid == hero[0]:  # every piece cut in half, the cut faces in the cut colour
                     part_clip, inner, xr = hero_clip, cap_color(color), 0.0
                     op = max(op, 0.35) if part.kind == "liquid" or part.opacity < 0.6 else op
-                closed = hero is not None and inst.oid == hero[0] and op > 0.6 and part.kind not in ("chamber", "flame", "light") and \
-                    not part.shell and part.geo.closed()  # a hollow shell (a capsule's skin) shows a rim, not a slab
-                draws.append(Draw(inst.keys[k], m, color, emi, op, part_clip, inner, xr,
-                                  shadow=part.opacity > 0.5 and inst.asset not in NO_SHADOW and inst.oid not in
-                                  no_cast[0] and (inst.oid, k) not in no_cast[1],
-                                  visible=not shadow_only,
-                                  shine=SHINE.get(part.material, 0.0),
-                                  cap=2 if (hero is not None and inst.oid == hero[0] and op > 0.6 and not closed) or
-                                  (part_clip is not None and part.shell and op > 0.6) else 0,
-                                  additive=part.kind == "beam"))  # headlamp beams: light added on top
+                closed = (
+                    hero is not None
+                    and inst.oid == hero[0]
+                    and op > 0.6
+                    and part.kind not in ("chamber", "flame", "light")
+                    and not part.shell
+                    and part.geo.closed()
+                )  # a hollow shell (a capsule's skin) shows a rim, not a slab
+                draws.append(
+                    Draw(
+                        inst.keys[k],
+                        m,
+                        color,
+                        emi,
+                        op,
+                        part_clip,
+                        inner,
+                        xr,
+                        shadow=part.opacity > 0.5
+                        and inst.asset not in NO_SHADOW
+                        and inst.oid not in no_cast[0]
+                        and (inst.oid, k) not in no_cast[1],
+                        visible=not shadow_only,
+                        shine=SHINE.get(part.material, 0.0),
+                        cap=2
+                        if (hero is not None and inst.oid == hero[0] and op > 0.6 and not closed)
+                        or (part_clip is not None and part.shell and op > 0.6)
+                        else 0,
+                        additive=part.kind == "beam",
+                    )
+                )  # headlamp beams: light added on top
                 if shadow_only:
                     continue
                 if closed and hero_clip is not None:  # the flat cut face of a solid piece, in the signature colour
@@ -1694,8 +1945,12 @@ class World:
         labels = self.labels(i, T, eye, tgt, fov, label_tex) if label_tex and t <= sc["dur"] else []
         look_name, style = self._looks[i] if not ending else (self._looks[0][0], self._looks[-1][1])
         mv = self._cams[i]["move"]
-        dof = 0.0 if ending else {"macro": 0.45, "close_up": 0.25, "hero": 0.0}.get(mv, 0.0) * \
-            float(style.get("dof", 1.0) if mv != "macro" else 1.0)
+        dof = (
+            0.0
+            if ending
+            else {"macro": 0.45, "close_up": 0.25, "hero": 0.0}.get(mv, 0.0)
+            * float(style.get("dof", 1.0) if mv != "macro" else 1.0)
+        )
         if dof and i > 0 and not self._cams[i]["cut"]:  # the blur comes in softly after the flight (no pop)
             dof *= ease((t - self.flight(i)) / 0.6)
         if hero is not None:
@@ -1706,17 +1961,35 @@ class World:
             parts = parts.copy()
             parts[:, 7] *= 0.55  # strong bloom on black: dots glow softly instead of flaring
             parts[:, 3] *= 0.7  # an extreme close-up: finer dots (they are seen from very near)
-        fr = Frame(eye=tuple(eye), target=tuple(tgt), fov=fov, draws=draws, particles=parts, labels=labels,
-                   focus=tuple(float(x) for x in s_c), focus_radius=float(s_r0), far_radius=float(s_r1),
-                   far_center=tuple(float(x) for x in s_fc),
-                   grid_center=(c[0], c[2]), fade=fade, sun=tuple(float(x) for x in sun),
-                   bloom=0.9 if look_name == "macro_dark" else 0.6, lights=self._lights(c, T), style=style,
-                   dof=dof, focus_dist=focus_d, time=float(T), dyn=dyn, night=float(style.get("night", 0.0)))
+        fr = Frame(
+            eye=tuple(eye),
+            target=tuple(tgt),
+            fov=fov,
+            draws=draws,
+            particles=parts,
+            labels=labels,
+            focus=tuple(float(x) for x in s_c),
+            focus_radius=float(s_r0),
+            far_radius=float(s_r1),
+            far_center=tuple(float(x) for x in s_fc),
+            grid_center=(c[0], c[2]),
+            fade=fade,
+            sun=tuple(float(x) for x in sun),
+            bloom=0.9 if look_name == "macro_dark" else 0.6,
+            lights=self._lights(c, T),
+            style=style,
+            dof=dof,
+            focus_dist=focus_d,
+            time=float(T),
+            dyn=dyn,
+            night=float(style.get("night", 0.0)),
+        )
         if self.city is not None and not iso and self._city_shot(i, ending, t):
             self.city.add_draws(fr, i, T, self)
             if fr.night > 0.3:  # street lamps light the street at night
-                fr.lights = sorted(fr.lights + self.city.lights(c, T),
-                                   key=lambda li: float(np.linalg.norm(np.asarray(li[0]) - c)))[:4]
+                fr.lights = sorted(
+                    fr.lights + self.city.lights(c, T), key=lambda li: float(np.linalg.norm(np.asarray(li[0]) - c))
+                )[:4]
                 if not ending:  # + a soft warm work light on what we film: the subject never sinks into the blue
                     fr.lights = [self._night_key(eye, c, lo_hi=self._cams[i])] + fr.lights[:3]
         if cam is None and not ending and i > 0 and self.hard_change(i) and t < XFADE and _cross:
@@ -1773,8 +2046,9 @@ class World:
                     elo, ehi = inst_box(e)
                     if ehi[0] < lo[0] or elo[0] > hi[0] or ehi[2] < lo[2] or elo[2] > hi[2]:
                         continue  # not under / over it
-                    if (obj.support != "ceiling" and abs(float(ehi[1] - lo[1])) < 0.12) or \
-                            (obj.support == "ceiling" and abs(float(elo[1] - hi[1])) < 0.12):
+                    if (obj.support != "ceiling" and abs(float(ehi[1] - lo[1])) < 0.12) or (
+                        obj.support == "ceiling" and abs(float(elo[1] - hi[1])) < 0.12
+                    ):
                         out.add(e.oid)
             self._holders_c = out
         return self._holders_c
@@ -1789,8 +2063,11 @@ class World:
         if inst.oid in self.env_ids and self._in_front_of_subject(inst, st, eye, tgt, fov, i):
             return True, set(), set()  # a prop drawn over the subject: leave it out (clean composition)
         hidden_parts = set()
-        if inst.oid not in self._focus[i] and \
-                inst.asset not in ("pad", "ground", "terrain", "ground_plate") and self._blocks(inst, st, eye, tgt):
+        if (
+            inst.oid not in self._focus[i]
+            and inst.asset not in ("pad", "ground", "terrain", "ground_plate")
+            and self._blocks(inst, st, eye, tgt)
+        ):
             if inst.oid in self.env_ids:
                 return True, set(), set()  # a prop in front of the subject: leave it out
             if any(p.shell for p in inst.model.parts):  # a roof or wall in the way: leave out exactly the
@@ -1803,14 +2080,21 @@ class World:
         elif flying and inst.asset not in ("pad", "ground", "terrain", "ground_plate"):
             keep = set(self.part_names(inst.model, self._cam_part(i))) if self._cam_part(i) else set()
             near = self._near_lens_parts(inst, st, eye, tgt, fov)
-            hidden_parts |= {k for k in near - keep if inst.model.parts[k].shell or
-                             not _works(inst.model.parts[k]) and inst.model.parts[k].opacity > 0.6}
+            hidden_parts |= {
+                k
+                for k in near - keep
+                if inst.model.parts[k].shell or not _works(inst.model.parts[k]) and inst.model.parts[k].opacity > 0.6
+            }
         see_through = set()
         if inst.oid == focus_id and self._cam_part(i):  # its own walls/panels in front of the part we film
             keep = set(self.part_names(inst.model, self._cam_part(i)))
             blocking = self._blocking_parts(inst, st, eye, tgt, any_part=True, liquids=True) - keep
-            see_through = {k for k in blocking if inst.model.parts[k].kind == "liquid" or  # water: see through it
-                           not inst.model.parts[k].shell}  # a working part in front: glass, never missing
+            see_through = {
+                k
+                for k in blocking
+                if inst.model.parts[k].kind == "liquid"  # water: see through it
+                or not inst.model.parts[k].shell
+            }  # a working part in front: glass, never missing
             # its own casing in front of the part (a nacelle around the fan, an engine block around a piston) is
             # CUT OPEN through the part, never removed: the part stays inside its body (Part 15). Only the
             # machine's flat side panels that are not round the part are left out.
@@ -1818,8 +2102,10 @@ class World:
             if shells:
                 self.__dict__.setdefault("_own_cut", {}).setdefault((i, inst.oid), set()).update(shells)
             hidden_parts |= blocking - see_through - shells
-        parent_of_focus = any(self.mounts.get(f, (None,))[0] is inst for f in self._focus[i]) and \
-            float(np.linalg.norm(np.asarray(eye) - np.asarray(tgt))) < inst.radius * 1.15
+        parent_of_focus = (
+            any(self.mounts.get(f, (None,))[0] is inst for f in self._focus[i])
+            and float(np.linalg.norm(np.asarray(eye) - np.asarray(tgt))) < inst.radius * 1.15
+        )
         # the car around its engine is a ghost only when the camera is close on the engine; wide shots and
         # shots of the car show the real car with its hood open
         if parent_of_focus:  # an engine inside its car: the car is a ghost, nothing of it in front of the engine
@@ -1934,8 +2220,11 @@ class World:
                 cache[key] = None
             else:
                 smooth = part.geo.nrm is not None
-                cache[key] = (kept.reshape(-1, 3), M.smooth_normals(kept.reshape(-1, 3)) if smooth else None,
-                              caps.reshape(-1, 3))
+                cache[key] = (
+                    kept.reshape(-1, 3),
+                    M.smooth_normals(kept.reshape(-1, 3)) if smooth else None,
+                    caps.reshape(-1, 3),
+                )
         res = cache[key]
         if res is None:
             return False
@@ -1967,7 +2256,7 @@ class World:
         cos_half = math.cos(math.radians(fov) / 2 * max(1.0, self.size[0] / self.size[1]) * 1.3)
         out = set()
         for k, part in enumerate(inst.model.parts):
-            for a, b in (part.boxes or [part.geo.bounds()]):
+            for a, b in part.boxes or [part.geo.bounds()]:
                 q = np.clip(e, a, b)  # the closest point of the part's box to the lens
                 w = (m @ np.append(q, 1.0))[:3]
                 d = w - eye
@@ -2034,7 +2323,7 @@ class World:
         D = np.array([float(np.linalg.norm(np.asarray(c[1]) - np.asarray(c[0]))) for c in path])
         out = set()
         for k, part in enumerate(inst.model.parts):
-            for a, b in (part.boxes or [part.geo.bounds()]):
+            for a, b in part.boxes or [part.geo.bounds()]:
                 a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
                 for j in range(len(L) - 1):
                     mg = max(0.05, 0.04 * float(D[j])) / sc_
@@ -2052,8 +2341,11 @@ class World:
         if "no_cast" not in cache:
             objs, parts = set(), set()
             flights = [self._flight_vis(k) for k in range(1, len(self.scenes)) if self.flight(k) > 0]
-            for vis in [self._shot_vis(k) for k in range(len(self.scenes))] + flights + \
-                    ([self._ending_vis()] if self.ending == "overview" else []):
+            for vis in (
+                [self._shot_vis(k) for k in range(len(self.scenes))]
+                + flights
+                + ([self._ending_vis()] if self.ending == "overview" else [])
+            ):
                 for oid, (skip, hid, see) in vis.items():
                     if skip:
                         objs.add(oid)
@@ -2099,13 +2391,16 @@ class World:
                 continue
             m = self.inst_matrix(inst, st)
             for p in inst.model.parts:
-                on = p.kind == "lamp" or (p.kind == "light" and st["light"] > 0.5 and inst.asset in ("house", "factory",
-                                                                                                   "skyscraper"))
+                on = p.kind == "lamp" or (
+                    p.kind == "light" and st["light"] > 0.5 and inst.asset in ("house", "factory", "skyscraper")
+                )
                 if not on:
                     continue
                 lo, hi = p.geo.bounds()
                 pos = (m @ np.append((lo + hi) / 2, 1.0))[:3]
-                found.append((float(np.linalg.norm(pos - c)), tuple(pos), (1.0, 0.72, 0.4), 6.0 if p.kind == "lamp" else 4.0))
+                found.append(
+                    (float(np.linalg.norm(pos - c)), tuple(pos), (1.0, 0.72, 0.4), 6.0 if p.kind == "lamp" else 4.0)
+                )
         found.sort(key=lambda x: x[0])
         return [(p, col, r) for _, p, col, r in found[:4]]
 
@@ -2123,7 +2418,7 @@ class World:
             rng = np.random.default_rng(zlib.crc32(f"{e.oid}/brake/{e.scene}".encode()))
             lo, hi = box
             for side in (lo[0], hi[0]):
-                for k in range(34):
+                for _ in range(34):
                     ph = rng.random()
                     age = (ph * 0.6 + t) % 0.6
                     v = rng.normal(0, 1, 3) * np.array([1.4, 0.6, 1.4]) + np.array([0, 1.8, 0])
@@ -2168,29 +2463,54 @@ class World:
                     continue  # a machine cut open shows its own working parts, not germs
                 lo, hi = self.group_box(e.oid, T)
                 c = (lo + hi) / 2
-                surf = self.anchor(e.oid, "surface", T) if "surface" in inst.model.anchors else \
-                    self.anchor(e.oid, "inside", T) * np.array([1, 2.0, 1])
+                surf = (
+                    self.anchor(e.oid, "surface", T)
+                    if "surface" in inst.model.anchors
+                    else self.anchor(e.oid, "inside", T) * np.array([1, 2.0, 1])
+                )
                 r = min(hi[0] - lo[0], hi[2] - lo[2]) * 0.4
                 for k in range(46):
                     a, rr, h = rng.random() * 6.283, math.sqrt(rng.random()) * r, rng.random()
                     y = float(lo[1]) + 0.3 + h * max(0.5, float(surf[1]) - float(lo[1]) - 0.5)
                     wob = 0.15 * math.sin(t * 1.7 + k)
-                    out.append([c[0] + rr * math.cos(a) + wob, y + 0.1 * math.sin(t * 2.1 + k * 0.7),
-                                c[2] + rr * math.sin(a), 0.11 * min(1.0, t / 0.6) * fade, 0.45, 0.86, 0.36, 0.4])
+                    out.append(
+                        [
+                            c[0] + rr * math.cos(a) + wob,
+                            y + 0.1 * math.sin(t * 2.1 + k * 0.7),
+                            c[2] + rr * math.sin(a),
+                            0.11 * min(1.0, t / 0.6) * fade,
+                            0.45,
+                            0.86,
+                            0.36,
+                            0.4,
+                        ]
+                    )
             elif e.do == "bubbles":
                 inst = self.groups[e.oid][0]
                 lo, hi = self.group_box(e.oid, T)
                 c = (lo + hi) / 2
-                surf = self.anchor(e.oid, "surface", T) if "surface" in inst.model.anchors else np.array([c[0], hi[1], c[2]])
+                surf = (
+                    self.anchor(e.oid, "surface", T)
+                    if "surface" in inst.model.anchors
+                    else np.array([c[0], hi[1], c[2]])
+                )
                 r = min(hi[0] - lo[0], hi[2] - lo[2]) * 0.35
                 kb = float(min(1.0, max(0.08, inst.radius / 4.0)))  # bubbles in a toilet bowl are small
-                for k in range(int(e.params.get("count", 26))):
+                for _ in range(int(e.params.get("count", 26))):
                     a, rr, ph = rng.random() * 6.283, math.sqrt(rng.random()) * r, rng.random()
-                    h = ((ph + t * 0.45) % 1.0)
+                    h = (ph + t * 0.45) % 1.0
                     y = float(lo[1]) + 0.3 * kb + h * (float(surf[1]) - float(lo[1]) + 1.2 * kb)
                     wrap = min(1.0, h / 0.1, (1.0 - h) / 0.1)  # grow at the bottom, fade at the top (no pop)
-                    out.append([c[0] + rr * math.cos(a), y, c[2] + rr * math.sin(a), (0.1 + 0.08 * h) * kb * fade * wrap,
-                                *color, 0.35])
+                    out.append(
+                        [
+                            c[0] + rr * math.cos(a),
+                            y,
+                            c[2] + rr * math.sin(a),
+                            (0.1 + 0.08 * h) * kb * fade * wrap,
+                            *color,
+                            0.35,
+                        ]
+                    )
         return np.asarray(out, np.float32) if out else None
 
     def _flow_scale(self, e: Event) -> float:
@@ -2238,8 +2558,9 @@ class World:
                 m[:3, 3] = p
                 col = color if c2 is None else tuple(x + (y - x) * (s / total) for x, y in zip(color, c2))
                 fade = min(1.0, t / 0.4) * min(1.0, s / (0.3 * k + 1e-6), (total - s) / (0.3 * k + 1e-6))
-                out.append(Draw("__arrow", m, tuple(min(1.0, c * 1.1 + 0.08) for c in col), 0.9, 0.95 * fade,
-                                shadow=False))
+                out.append(
+                    Draw("__arrow", m, tuple(min(1.0, c * 1.1 + 0.08) for c in col), 0.9, 0.95 * fade, shadow=False)
+                )
         return out
 
     def _air(self, i: int, T: float) -> list:
@@ -2329,7 +2650,9 @@ class World:
                 m[:3, :3] *= s
                 m[:3, 3] = src + drift
                 end_k = min(1.0, max(0.0, (e.end - T) / 0.4)) if e.end != math.inf else 1.0
-                out.append(Draw("__puff", m, color, 0.0, 0.55 * (1 - h) ** 0.7 * min(1.0, h / 0.08) * end_k, shadow=False))
+                out.append(
+                    Draw("__puff", m, color, 0.0, 0.55 * (1 - h) ** 0.7 * min(1.0, h / 0.08) * end_k, shadow=False)
+                )
         return out
 
     def _blocking_parts(self, inst: Inst, st: dict, eye, tgt, any_part: bool = False, liquids: bool = False) -> set:
@@ -2364,10 +2687,12 @@ class World:
         e = np.asarray(eye, np.float64)
         if np.linalg.norm((lo + hi) / 2 - e) >= np.linalg.norm((slo + shi) / 2 - e):
             return False
+
         def rect(a, b):  # noqa: E306
             c = np.array([[x, y, z] for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])])
             p = project_points(eye, tgt, fov, self.size, c)
             return p[:, 0].min(), p[:, 0].max(), p[:, 1].min(), p[:, 1].max(), (p[:, 2] > 0).all()
+
         px0, px1, py0, py1, ok1 = rect(lo, hi)
         sx0, sx1, sy0, sy1, ok2 = rect(slo, shi)
         W, H = self.size
@@ -2376,8 +2701,9 @@ class World:
         big = (min(px1, W) - max(px0, 0)) * (min(py1, H) - max(py0, 0)) > 0.12 * W * H  # a big blob up front
         return bool(ok2 and (px0 < sx1 and px1 > sx0 and py0 < sy1 and py1 > sy0 or big))
 
-    def _shell_parts_over_subject(self, inst: Inst, st: dict, eye, tgt, fov, i: int, any_size: bool = False,
-                                  any_part: bool = False) -> set:
+    def _shell_parts_over_subject(
+        self, inst: Inst, st: dict, eye, tgt, fov, i: int, any_size: bool = False, any_part: bool = False
+    ) -> set:
         """Posts, walls and roof parts that are nearer than the subject and cover it on screen."""
         m = self.inst_matrix(inst, {**st, "vis": 1.0})
         slo, shi = self._cams[i]["lo"], self._cams[i]["hi"]
@@ -2392,7 +2718,7 @@ class World:
         for k, part in enumerate(inst.model.parts):
             if not part.shell and not any_part:
                 continue
-            for a, b in (part.boxes or [part.geo.bounds()]):
+            for a, b in part.boxes or [part.geo.bounds()]:
                 if sorted(np.asarray(b) - np.asarray(a))[1] > 0.5 and not any_size:
                     continue  # only thin posts and beams; walls and domes stay (no hollow tanks)
                 c = np.array([[x, y, z, 1.0] for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])])
@@ -2400,8 +2726,13 @@ class World:
                 if float(np.linalg.norm(w.mean(0) - e)) >= ds * 0.92:
                     continue
                 p = project_points(eye, tgt, fov, self.size, w)
-                if (p[:, 2] > 0).all() and p[:, 0].min() < sx1 and p[:, 0].max() > sx0 and \
-                        p[:, 1].min() < sy1 and p[:, 1].max() > sy0:
+                if (
+                    (p[:, 2] > 0).all()
+                    and p[:, 0].min() < sx1
+                    and p[:, 0].max() > sx0
+                    and p[:, 1].min() < sy1
+                    and p[:, 1].max() > sy0
+                ):
                     out.add(k)
                     break
         return out
@@ -2421,25 +2752,6 @@ class World:
 
         lo, hi = inst_box(inst, st["pos"], st["yaw"], st["scale"])
         return any(_seg_box(np.asarray(eye, np.float64), tp, lo, hi) for tp in self._aim_points(tgt))
-
-    def _blocks_old(self, inst: Inst, st: dict, eye, tgt) -> bool:
-        s = inst.scale * st["scale"]
-        lo, hi = st["pos"] + inst.lo * s, st["pos"] + inst.hi * s
-        e, d = np.asarray(eye, np.float64), np.asarray(tgt, np.float64) - np.asarray(eye, np.float64)
-        dist = float(np.linalg.norm(d))
-        if dist < 1e-6:
-            return False
-        tmin, tmax = 0.0, 0.92  # only between the camera and (almost) the target
-        for a in range(3):
-            if abs(d[a]) < 1e-9:
-                if e[a] < lo[a] or e[a] > hi[a]:
-                    return False
-                continue
-            t1, t2 = (lo[a] - e[a]) / d[a], (hi[a] - e[a]) / d[a]
-            tmin, tmax = max(tmin, min(t1, t2)), min(tmax, max(t1, t2))
-            if tmin > tmax:
-                return False
-        return True
 
     def _flow_path(self, e: Event, T: float):
         if e.params.get("path"):  # one of the machine's own paths (intake, exhaust, refrigerant loop…)
@@ -2496,8 +2808,10 @@ class World:
         for a in range(1, len(out)):
             for b in range(a):
                 la, lb2 = out[a], out[b]
-                if abs(la.x - lb2.x) < (la.image.shape[1] + lb2.image.shape[1]) / 2 and \
-                        abs(la.y - lb2.y) < la.image.shape[0] * 1.05:
+                if (
+                    abs(la.x - lb2.x) < (la.image.shape[1] + lb2.image.shape[1]) / 2
+                    and abs(la.y - lb2.y) < la.image.shape[0] * 1.05
+                ):
                     la.y = lb2.y + la.image.shape[0] * 1.08
         out += self.overlays(i, T, label_tex)
         for lb in out:  # never cut off at the frame edge: shrink a too-wide label, keep it inside the picture
@@ -2510,7 +2824,6 @@ class World:
             lb.x = min(max(lb.x, half + 0.03 * W), W - half - 0.03 * W)
             lb.y = min(max(lb.y, h * lb.scale + 0.14 * H), H - label_floor(W, H))  # above the subtitles + buttons
         return out
-
 
     def overlays(self, i: int, T: float, label_tex) -> list:
         """Documentary cards: a stat card at the bottom (700 M / UNDERGROUND, DAY 17) and a small map with a
@@ -2531,8 +2844,13 @@ class World:
             out.append(Label(key, img, W / 2, float(y), scale=1.0, alpha=a, anchor="center"))
         if a > 0.01 and p.get("map"):
             pulse = 0.5 + 0.5 * math.sin(t * 5.0)
-            img, key = label_tex.map_inset(p["map"].get("lat", 0.0), p["map"].get("lon", 0.0), p["map"].get("place", ""),
-                                           p["map"].get("region", ""), round(pulse * 4) / 4)
+            img, key = label_tex.map_inset(
+                p["map"].get("lat", 0.0),
+                p["map"].get("lon", 0.0),
+                p["map"].get("place", ""),
+                p["map"].get("region", ""),
+                round(pulse * 4) / 4,
+            )
             y = H * (0.2 if H > W else 0.22) + img.shape[0] / 2 + (1 - ease(k_in)) * -H * 0.02
             out.append(Label(key, img, W - img.shape[1] / 2 - W * 0.05, float(y), scale=1.0, alpha=a, anchor="center"))
         return out

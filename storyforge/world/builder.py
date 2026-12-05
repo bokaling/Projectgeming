@@ -20,8 +20,23 @@ from . import mesh as M
 from . import motion as motion_mod
 from .mesh import Model
 
-SHAPES = {"box", "cylinder", "cone", "sphere", "capsule", "torus", "tube", "wedge", "extrude", "lathe", "dome",
-          "gear", "spring", "blades", "taper"}
+SHAPES = {
+    "box",
+    "cylinder",
+    "cone",
+    "sphere",
+    "capsule",
+    "torus",
+    "tube",
+    "wedge",
+    "extrude",
+    "lathe",
+    "dome",
+    "gear",
+    "spring",
+    "blades",
+    "taper",
+}
 KINDS = {"", "blade", "wheel", "piston", "rocker", "flame", "liquid", "light", "lamp", "load", "heater"}
 MATERIALS = {"metal", "paint", "plastic", "glass", "rubber", "ceramic", "water"}
 RECIPES_DIR = Path(__file__).parent / "recipes"
@@ -124,9 +139,16 @@ def describe_real_thing(name: str, description: str = "", rep=None) -> dict | No
             raise ValueError("a blueprint needs its main parts")
 
     try:
-        _, bp = llm.generate_json(DESCRIBE_SYSTEM, json.dumps({"object": name, "what_it_is": description}),
-                                  validate=validate, rep=rep, task=f"describe a real {name}", temperature=0.3,
-                                  max_tokens=3500, strong=True)
+        _, bp = llm.generate_json(
+            DESCRIBE_SYSTEM,
+            json.dumps({"object": name, "what_it_is": description}),
+            validate=validate,
+            rep=rep,
+            task=f"describe a real {name}",
+            temperature=0.3,
+            max_tokens=3500,
+            strong=True,
+        )
         return bp
     except Exception as exc:  # noqa: BLE001
         from ..messages import StopRequested  # noqa: PLC0415
@@ -207,8 +229,11 @@ def model_from_recipe(recipe: dict) -> Model:
         elif shape == "wedge":
             g = M.xf(M.prism_roof(s[0], s[2], s[1]), (0, -s[1] / 2, 0))
         elif shape == "lathe":  # a curved, round shape: a profile [[radius, height], ...] spun around (bowls, domes)
-            prof = [(_num(q[0], 0.1, 0.0, 60.0), _num(q[1], 0.0, -60.0, 60.0)) for q in (p.get("profile") or [])
-                    if isinstance(q, (list, tuple)) and len(q) >= 2][:24]
+            prof = [
+                (_num(q[0], 0.1, 0.0, 60.0), _num(q[1], 0.0, -60.0, 60.0))
+                for q in (p.get("profile") or [])
+                if isinstance(q, (list, tuple)) and len(q) >= 2
+            ][:24]
             if len(prof) < 2:
                 continue
             closed = p.get("caps", True) is not False  # "caps": false = an open ring (an engine intake, a pipe)
@@ -222,17 +247,26 @@ def model_from_recipe(recipe: dict) -> Model:
         elif shape == "spring":  # a coil spring / heating coil along y: size [radius, length, wire]
             n = int(_num(p.get("turns"), 6, 1, 40))
             r, ln, w = s[0], s[1], min(s[2], s[0] * 0.5)
-            pts = [(r * math.cos(a), -ln / 2 + ln * a / (2 * math.pi * n), r * math.sin(a))
-                   for a in np.linspace(0, 2 * math.pi * n, n * 24 + 1)]  # 24 points a turn: a smooth coil
+            pts = [
+                (r * math.cos(a), -ln / 2 + ln * a / (2 * math.pi * n), r * math.sin(a))
+                for a in np.linspace(0, 2 * math.pi * n, n * 24 + 1)
+            ]  # 24 points a turn: a smooth coil
             g = M.sweep(pts, w, 8)
         elif shape == "blades":  # fan / turbine / propeller blades around z: size [radius, width, thickness]
             n = int(_num(p.get("count"), 6, 2, 60))  # real twisted blades (mesh.blades): no staircase look
-            g = M.blades(s[0], s[1], s[2], n, hub=s[0] * 0.18,
-                         pitch_root=_num(p.get("pitch_root"), 58.0, 10.0, 85.0),
-                         pitch_tip=_num(p.get("pitch_tip"), 24.0, 5.0, 80.0))
+            g = M.blades(
+                s[0],
+                s[1],
+                s[2],
+                n,
+                hub=s[0] * 0.18,
+                pitch_root=_num(p.get("pitch_root"), 58.0, 10.0, 85.0),
+                pitch_tip=_num(p.get("pitch_tip"), 24.0, 5.0, 80.0),
+            )
         elif shape == "taper":  # a cylinder that narrows: size [bottom radius, height, top radius]
-            g = M.cylinder(s[0], s[1], 14, r_top=_num(size[2] if len(size) > 2 else s[0] * 0.5, s[0] * 0.5, 0.0, 60.0),
-                           base=False)
+            g = M.cylinder(
+                s[0], s[1], 14, r_top=_num(size[2] if len(size) > 2 else s[0] * 0.5, s[0] * 0.5, 0.0, 60.0), base=False
+            )
         elif shape == "tube":
             pts = [_vec(q) for q in (p.get("points") or [])][:40]
             if len(pts) < 2:
@@ -248,8 +282,11 @@ def model_from_recipe(recipe: dict) -> Model:
             g = M.extrude(poly, s[0])
         if shape != "tube":
             if p.get("post_rot"):  # a kit piece turned to its axis: the part's own rot first, then the piece's
-                g = M.xf(M.xf(g, (0, 0, 0), _vec(p.get("rot"), 3, 0.0, -360, 360)), _vec(p.get("pos")),
-                         _vec(p.get("post_rot"), 3, 0.0, -360, 360))
+                g = M.xf(
+                    M.xf(g, (0, 0, 0), _vec(p.get("rot"), 3, 0.0, -360, 360)),
+                    _vec(p.get("pos")),
+                    _vec(p.get("post_rot"), 3, 0.0, -360, 360),
+                )
             else:
                 g = M.xf(g, _vec(p.get("pos")), _vec(p.get("rot"), 3, 0.0, -360, 360))
         kind = str(p.get("kind") or "")
@@ -260,12 +297,20 @@ def model_from_recipe(recipe: dict) -> Model:
         piv = p.get("pivot")
         if piv is None and (mo or kind in ("blade", "wheel")) and shape != "tube":
             piv = p.get("pos")  # no pivot given: it turns about its own centre, not about the model's origin
-        m.add(re.sub(r"[^a-z0-9_]+", "_", str(p.get("name") or shape).lower())[:24] or shape, g, _color(p.get("color")),
-              emissive=_num(p.get("emissive"), 0.0, 0, 1),
-              opacity=_num(p.get("opacity"), 1.0, 0.1, 1.0), shell=bool(p.get("shell", False)), kind=kind,
-              pivot=tuple(_vec(piv)), axis=str(p.get("axis") or "y") if p.get("axis") in ("x", "y", "z") else "y",
-              motion=(mo[0] if len(mo) == 1 else mo) or None, material=mat if mat in MATERIALS else "",
-              hollow=0.0 if p.get("cad") else _num(p.get("hollow"), 0.0, 0.0, 2.0))
+        m.add(
+            re.sub(r"[^a-z0-9_]+", "_", str(p.get("name") or shape).lower())[:24] or shape,
+            g,
+            _color(p.get("color")),
+            emissive=_num(p.get("emissive"), 0.0, 0, 1),
+            opacity=_num(p.get("opacity"), 1.0, 0.1, 1.0),
+            shell=bool(p.get("shell", False)),
+            kind=kind,
+            pivot=tuple(_vec(piv)),
+            axis=str(p.get("axis") or "y") if p.get("axis") in ("x", "y", "z") else "y",
+            motion=(mo[0] if len(mo) == 1 else mo) or None,
+            material=mat if mat in MATERIALS else "",
+            hollow=0.0 if p.get("cad") else _num(p.get("hollow"), 0.0, 0.0, 2.0),
+        )
     if not m.parts:
         raise ValueError("no usable parts")
     lo, hi = m.bounds()
@@ -273,9 +318,22 @@ def model_from_recipe(recipe: dict) -> Model:
     if not np.all(np.isfinite(ext)) or float(ext.max()) < 0.05 or float(ext.max()) > 120:
         raise ValueError(f"odd size ({ext.round(2).tolist()} m)")
     if lo[1] < -0.3:  # stand it on the ground
-        m.parts = [M.Part(q.name, M.xf(q.geo, (0, -float(lo[1]), 0)), q.color, q.emissive, q.opacity, q.shell,
-                          tuple(np.asarray(q.pivot) + [0, -float(lo[1]), 0]), q.axis, q.kind, motion=q.motion,
-                          material=q.material) for q in m.parts]
+        m.parts = [
+            M.Part(
+                q.name,
+                M.xf(q.geo, (0, -float(lo[1]), 0)),
+                q.color,
+                q.emissive,
+                q.opacity,
+                q.shell,
+                tuple(np.asarray(q.pivot) + [0, -float(lo[1]), 0]),
+                q.axis,
+                q.kind,
+                motion=q.motion,
+                material=q.material,
+            )
+            for q in m.parts
+        ]
     for name, pt in {**kit_ports, **(recipe.get("ports") or {})}.items():
         m.anchors[str(name)] = tuple(_vec(pt))
     for name, pts in kit_paths.items():
@@ -326,8 +384,12 @@ def register(recipe: dict) -> str:
     if any(p.shell for p in m.parts) and any(p.motion or p.kind in ("liquid", "blade") for p in m.parts):
         tags.append("cutaway")  # it has works inside an outer casing: the checker cuts it open when it works
     tags = list(dict.fromkeys(tags))
-    assets.asset(name, str(recipe.get("about") or name.replace("_", " "))[:160], tags,
-                 [re.sub(r"[^a-z0-9_]+", "_", str(a).lower()) for a in (recipe.get("aliases") or [])][:10])(make)
+    assets.asset(
+        name,
+        str(recipe.get("about") or name.replace("_", " "))[:160],
+        tags,
+        [re.sub(r"[^a-z0-9_]+", "_", str(a).lower()) for a in (recipe.get("aliases") or [])][:10],
+    )(make)
     return name
 
 
@@ -369,8 +431,14 @@ def register_kit() -> list[str]:
         name = f"kit_{k}"
         if name in assets.REGISTRY:
             continue
-        recipe = {"name": name, "about": f"mechanism kit: {fn.__doc__.strip()}", "tags": ["kit", "machine"],
-                  "aliases": [], "key_part": k, "parts": [{"kit": k, "name": k, "pos": [0, 0, 0]}]}
+        recipe = {
+            "name": name,
+            "about": f"mechanism kit: {fn.__doc__.strip()}",
+            "tags": ["kit", "machine"],
+            "aliases": [],
+            "key_part": k,
+            "parts": [{"kit": k, "name": k, "pos": [0, 0, 0]}],
+        }
         lo = model_from_recipe(recipe).bounds()[0]
         recipe["parts"][0]["pos"] = [0.0, round(max(0.0, -float(lo[1])) + 0.001, 4), 0.0]  # on the floor
         try:
@@ -429,12 +497,14 @@ def self_check(name: str, recipe: dict, rep=None) -> tuple[bool | None, dict, li
         jpgs.append(buf.getvalue())
     parts = sorted({re.sub(r"\d+$", "", p.name) for p in model.parts})[:30]
     bp = recipe.get("blueprint") or {}
-    text = (f"Object: {name.replace('_', ' ')} ({recipe.get('about', '')}). Its parts: {', '.join(parts)}. "
-            f"Key part: {recipe.get('key_part', '')}. How the real one is built: {bp.get('what', '')} "
-            f"Front: {bp.get('front', '')}. Details: {', '.join(map(str, (bp.get('visible_details') or [])[:8]))}. "
-            f"Does it clearly look like a {name.replace('_', ' ')} (a normal person could name it), match that "
-            "description (parts facing the right way, lined up, nothing floating, the casing there), with believable "
-            "proportions, and are the key working parts visible in the cut-open view?")
+    text = (
+        f"Object: {name.replace('_', ' ')} ({recipe.get('about', '')}). Its parts: {', '.join(parts)}. "
+        f"Key part: {recipe.get('key_part', '')}. How the real one is built: {bp.get('what', '')} "
+        f"Front: {bp.get('front', '')}. Details: {', '.join(map(str, (bp.get('visible_details') or [])[:8]))}. "
+        f"Does it clearly look like a {name.replace('_', ' ')} (a normal person could name it), match that "
+        "description (parts facing the right way, lined up, nothing floating, the casing there), with believable "
+        "proportions, and are the key working parts visible in the cut-open view?"
+    )
     reply = llm.vision_json(CHECK_SYSTEM, text, jpgs, rep=rep, max_tokens=800)
     if not isinstance(reply, dict) or "ok" not in reply:
         return None, {}, stills
@@ -456,11 +526,13 @@ def design(name: str, description: str = "", rep=None, tries: int = 3) -> str | 
     """Ask the free AI to design an object as a recipe; check how it looks (3 views + Gemini vision), let the AI fix
     it up to 2 times, then save it to the shared library on Drive and return its name (None if no AI answered)."""
     from .. import llm  # noqa: PLC0415
-
     from . import sense  # noqa: PLC0415
 
-    example = json.loads((RECIPES_DIR / "piston_pump.json").read_text(encoding="utf-8")) if \
-        (RECIPES_DIR / "piston_pump.json").exists() else {}
+    example = (
+        json.loads((RECIPES_DIR / "piston_pump.json").read_text(encoding="utf-8"))
+        if (RECIPES_DIR / "piston_pump.json").exists()
+        else {}
+    )
     blueprint = describe_real_thing(name, description, rep)  # 1) how the real thing is built, first
     payload = {"object": name, "what_it_is": description, "example_recipe": example, "blueprint": blueprint or {}}
 
@@ -470,9 +542,16 @@ def design(name: str, description: str = "", rep=None, tries: int = 3) -> str | 
     best, verdict = None, None
     for attempt in range(tries):
         try:
-            _, recipe = llm.generate_json(_design_system(), json.dumps(payload, ensure_ascii=False),
-                                          validate=validate, rep=rep, task=f"design a {name}", temperature=0.5,
-                                          max_tokens=6000, strong=True)
+            _, recipe = llm.generate_json(
+                _design_system(),
+                json.dumps(payload, ensure_ascii=False),
+                validate=validate,
+                rep=rep,
+                task=f"design a {name}",
+                temperature=0.5,
+                max_tokens=6000,
+                strong=True,
+            )
         except Exception as exc:  # noqa: BLE001
             from ..messages import StopRequested  # noqa: PLC0415
 
@@ -487,10 +566,15 @@ def design(name: str, description: str = "", rep=None, tries: int = 3) -> str | 
         recipe["sense"] = physics
         if physics and attempt < tries - 1:
             if rep is not None:
-                rep.info(f"🔩 The {name.replace('_', ' ')} doesn't make physical sense yet: {sense.summary(physics)[:160]}"
-                         " → redesigning")
-            payload = {**payload, "previous_recipe": recipe, "fix_this": {"problems": physics,
-                                                                           "fix": "fix exactly these problems"}}
+                rep.info(
+                    f"🔩 The {name.replace('_', ' ')} doesn't make physical sense yet: {sense.summary(physics)[:160]}"
+                    " → redesigning"
+                )
+            payload = {
+                **payload,
+                "previous_recipe": recipe,
+                "fix_this": {"problems": physics, "fix": "fix exactly these problems"},
+            }
             verdict = "failed"
             continue
         if physics:  # still not right after the redesigns: used for this video, not saved for next time
@@ -509,11 +593,19 @@ def design(name: str, description: str = "", rep=None, tries: int = 3) -> str | 
             break
         verdict = "failed"
         if rep is not None:
-            rep.info(f"👁️ The {name.replace('_', ' ')} doesn't look right yet: "
-                     f"{'; '.join(str(x) for x in (reply.get('problems') or [])[:2])[:160]} → redesigning")
-        payload = {**payload, "previous_recipe": recipe,
-                   "fix_this": {"problems": reply.get("problems"), "fix": reply.get("fix"),
-                                "looks_like": reply.get("looks_like")}}
+            rep.info(
+                f"👁️ The {name.replace('_', ' ')} doesn't look right yet: "
+                f"{'; '.join(str(x) for x in (reply.get('problems') or [])[:2])[:160]} → redesigning"
+            )
+        payload = {
+            **payload,
+            "previous_recipe": recipe,
+            "fix_this": {
+                "problems": reply.get("problems"),
+                "fix": reply.get("fix"),
+                "looks_like": reply.get("looks_like"),
+            },
+        }
     if best is None:
         return None
     best["checked"] = verdict or "unchecked"
@@ -585,8 +677,16 @@ def preview_stills(model: Model, size: int = 320, running: float = 0.7) -> list:
         lo, hi = model.bounds()
         c = (lo + hi) / 2
         rad = float(np.linalg.norm(hi - lo)) / 2 + 1e-3
-        st = {"spin_on": True, "spin": running * 2 * math.pi, "lift": 0.5, "open": 0.0, "opens": {}, "fills": {},
-              "fill": 1.0, "light": 1.0}
+        st = {
+            "spin_on": True,
+            "spin": running * 2 * math.pi,
+            "lift": 0.5,
+            "open": 0.0,
+            "opens": {},
+            "fills": {},
+            "fill": 1.0,
+            "light": 1.0,
+        }
         key = np.asarray(model.anchors.get("key", tuple(c)), np.float64)
         keys = []
         for i, p in enumerate(model.parts):
@@ -604,53 +704,45 @@ def preview_stills(model: Model, size: int = 320, running: float = 0.7) -> list:
             for i, p in enumerate(model.parts):
                 mat = np.eye(4, dtype=np.float32)
                 if p.motion:
-                    for mo in (p.motion if isinstance(p.motion, list) else [p.motion]):
+                    for mo in p.motion if isinstance(p.motion, list) else [p.motion]:
                         mm, _, _ = motion_mod.evaluate(p, st, running, mo)
                         if mm is not None:
                             mat = mm @ mat
                 clip = (*n, float(np.dot(n, key))) if (cut and p.shell) else None
                 emi = p.emissive + (0.8 if p.kind in ("light", "heater") else 0.0)
-                draws.append(gl.Draw(keys[i], mat, gl.hex_rgb(p.color), emi, p.opacity, clip,
-                                     tuple(max(0.05, x * 0.45) for x in gl.hex_rgb(p.color)), False,
-                                     shine=SHINE.get(p.material, 0.0), additive=p.kind == "beam"))
-            out.append(r.render(gl.Frame(eye=tuple(eye), target=tuple(c), fov=36.0, draws=draws, focus=tuple(c),
-                                         focus_radius=rad * 1.6, grid_center=(c[0], c[2]),
-                                         style=dict(presets.LOOKS["studio_light"]))))
+                draws.append(
+                    gl.Draw(
+                        keys[i],
+                        mat,
+                        gl.hex_rgb(p.color),
+                        emi,
+                        p.opacity,
+                        clip,
+                        tuple(max(0.05, x * 0.45) for x in gl.hex_rgb(p.color)),
+                        False,
+                        shine=SHINE.get(p.material, 0.0),
+                        additive=p.kind == "beam",
+                    )
+                )
+            out.append(
+                r.render(
+                    gl.Frame(
+                        eye=tuple(eye),
+                        target=tuple(c),
+                        fov=36.0,
+                        draws=draws,
+                        focus=tuple(c),
+                        focus_radius=rad * 1.6,
+                        grid_center=(c[0], c[2]),
+                        style=dict(presets.LOOKS["studio_light"]),
+                    )
+                )
+            )
         return out
     except Exception:  # noqa: BLE001
         return []
     finally:
         r.release()
-
-
-def test_still(name: str, out: Path, size: int = 256) -> Path | None:
-    """A small picture of a new object (to check it looks right). None if there is no OpenGL."""
-    try:
-        from PIL import Image  # noqa: PLC0415
-
-        from . import gl  # noqa: PLC0415
-
-        m = assets.build(name)
-        r = gl.Renderer((size, size), msaa=2, shadow_size=512)
-        try:
-            lo, hi = m.bounds()
-            c = (lo + hi) / 2
-            rad = float(np.linalg.norm(hi - lo)) / 2 + 0.2
-            draws = []
-            for i, p in enumerate(m.parts):
-                r.upload(f"t{i}", p.geo)
-                draws.append(gl.Draw(f"t{i}", np.eye(4, dtype=np.float32), gl.hex_rgb(p.color), p.emissive, p.opacity))
-            d = rad / math.sin(math.radians(18))
-            eye = c + np.array([0.7, 0.45, 1.0]) / np.linalg.norm([0.7, 0.45, 1.0]) * d
-            img = r.render(gl.Frame(eye=tuple(eye), target=tuple(c), draws=draws, focus=tuple(c), focus_radius=rad * 1.5,
-                                    grid_center=(c[0], c[2])))
-        finally:
-            r.release()
-        out.parent.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(img).save(out)
-        return out
-    except Exception:  # noqa: BLE001
-        return None
 
 
 from . import assets  # noqa: E402  (at the end: assets imports this module to load the built-in recipes)

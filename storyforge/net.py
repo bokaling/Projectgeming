@@ -7,8 +7,8 @@ we wait a little and retry, then move on to the next service in the list.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from datetime import date
-from typing import Callable
 
 from . import config
 from .project import read_json, write_json

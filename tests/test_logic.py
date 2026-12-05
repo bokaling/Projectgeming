@@ -1,14 +1,15 @@
 """PART A: things connect and work (ports, routed pipes, pushing, grounding, flows that switch things on)."""
+
 import copy
 
 import numpy as np
 import pytest
+from test_world import fake_timeline, make_script
 
 from storyforge import captions
 from storyforge.world import checker, examples, logic
 from storyforge.world import plan as P
 from storyforge.world.scene import World
-from test_world import fake_timeline, make_script
 
 
 @pytest.fixture(scope="module")
@@ -60,10 +61,30 @@ def test_lights_start_when_the_power_arrives(cow):
 def test_nothing_floats_and_loose_pipes_get_connected(cow):
     p, texts, _ = cow
     q = copy.deepcopy(p)
-    q["objects"].append({**q["objects"][-1], "id": "box9", "asset": "crate", "area": "power", "pos": [3.0, 3.0],
-                         "y": 4.0, "count": 1, "params": {}})
-    q["objects"].append({**q["objects"][-1], "id": "cloud9", "asset": "cloud", "area": "town", "pos": [0, 0],
-                         "y": 9.0, "count": 1, "params": {}})
+    q["objects"].append(
+        {
+            **q["objects"][-1],
+            "id": "box9",
+            "asset": "crate",
+            "area": "power",
+            "pos": [3.0, 3.0],
+            "y": 4.0,
+            "count": 1,
+            "params": {},
+        }
+    )
+    q["objects"].append(
+        {
+            **q["objects"][-1],
+            "id": "cloud9",
+            "asset": "cloud",
+            "area": "town",
+            "pos": [0, 0],
+            "y": 9.0,
+            "count": 1,
+            "params": {},
+        }
+    )
     loose = next(o for o in q["objects"] if o["id"] == "pipe1")
     loose.pop("from")
     loose.pop("to")
@@ -96,11 +117,15 @@ def test_animals_are_seen_from_the_side(cow):
 
 
 def test_validate_keeps_links_and_drops_broken_ones():
-    plan = {"areas": [{"id": "a"}], "objects": [
-        {"id": "T", "asset": "tank", "area": "a"}, {"id": "P", "asset": "pipe", "area": "a", "from": "T.outlet",
-                                                     "to": "Ghost.inlet"},
-        {"id": "Q", "asset": "pipe", "area": "a", "from": "T.outlet", "to": "T.inlet"}],
-        "scenes": [{"camera": {"move": "orbit", "target": "T"}}]}
+    plan = {
+        "areas": [{"id": "a"}],
+        "objects": [
+            {"id": "T", "asset": "tank", "area": "a"},
+            {"id": "P", "asset": "pipe", "area": "a", "from": "T.outlet", "to": "Ghost.inlet"},
+            {"id": "Q", "asset": "pipe", "area": "a", "from": "T.outlet", "to": "T.inlet"},
+        ],
+        "scenes": [{"camera": {"move": "orbit", "target": "T"}}],
+    }
     out, fixes = P.validate(plan, ["x"])
     by = {o["id"]: o for o in out["objects"]}
     assert "from" not in by["p"] and any("not an object" in f for f in fixes)

@@ -3,7 +3,6 @@ quality checks for every object, a big city, night mode, clean sound."""
 
 import numpy as np
 import pytest
-
 from test_round2 import _world
 
 
@@ -23,10 +22,14 @@ def test_static_camera_30_frames_do_not_flicker(needs_gl):
     may change (no shadow acne crawling, no SSAO noise, no grain, no swimming shadow texels)."""
     from storyforge.world import gl
 
-    w = _world([{"camera": {"move": "static", "target": "car1"}}],
-               [{"id": "car1", "asset": "car", "area": "a"}, {"id": "w1", "asset": "washing_machine", "area": "a",
-                                                               "pos": [3.5, 0]}],
-               areas=[{"id": "a", "setting": "garage"}])
+    w = _world(
+        [{"camera": {"move": "static", "target": "car1"}}],
+        [
+            {"id": "car1", "asset": "car", "area": "a"},
+            {"id": "w1", "asset": "washing_machine", "area": "a", "pos": [3.5, 0]},
+        ],
+        areas=[{"id": "a", "setting": "garage"}],
+    )
     r = gl.Renderer((144, 256), msaa=4, shadow_size=1024, shadow_taps=3)
     w.upload(r)
     cam = w.camera_at(2.0)
@@ -40,8 +43,11 @@ def test_shadows_stay_put_while_the_camera_drifts(needs_gl):
     """A slow camera drift (the normal 'breathing' camera) over flat walls: frame-to-frame change stays tiny."""
     from storyforge.world import gl
 
-    w = _world([{"camera": {"move": "static", "target": "car1"}}], [{"id": "car1", "asset": "car", "area": "a"}],
-               areas=[{"id": "a", "setting": "garage"}])
+    w = _world(
+        [{"camera": {"move": "static", "target": "car1"}}],
+        [{"id": "car1", "asset": "car", "area": "a"}],
+        areas=[{"id": "a", "setting": "garage"}],
+    )
     r = gl.Renderer((144, 256), msaa=4, shadow_size=1024, shadow_taps=3)
     w.upload(r)
     frames = [r.render(w.frame(2.0 + k / 30.0)) for k in range(20)]
@@ -54,9 +60,11 @@ def test_micro_world_change_is_a_crossfade_not_a_flash(needs_gl):
     """Into the micro world (and back) the picture crossfades: no frame is brighter or darker than both shots."""
     from storyforge.world import gl
 
-    w = _world([{"camera": {"move": "orbit", "target": "t1"}}, {"camera": {"move": "orbit", "target": "b1"}}],
-               [{"id": "t1", "asset": "tank", "area": "a"}, {"id": "b1", "asset": "bacteria", "area": "m"}],
-               areas=[{"id": "a", "setting": "studio"}, {"id": "m", "micro": True}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "t1"}}, {"camera": {"move": "orbit", "target": "b1"}}],
+        [{"id": "t1", "asset": "tank", "area": "a"}, {"id": "b1", "asset": "bacteria", "area": "m"}],
+        areas=[{"id": "a", "setting": "studio"}, {"id": "m", "micro": True}],
+    )
     assert w.hard_change(1) and w.flight(1) == 0.0
     fr = w.frame(5.1)
     assert fr.cross is not None and fr.fade == 0.0  # a crossfade, never a dip to a colour
@@ -69,9 +77,11 @@ def test_micro_world_change_is_a_crossfade_not_a_flash(needs_gl):
 
 
 def test_no_frame_fades_to_the_background_colour():
-    w = _world([{"camera": {"move": "zoom_into", "target": "t1"}}, {"camera": {"move": "orbit", "target": "b1"}}],
-               [{"id": "t1", "asset": "tank", "area": "a"}, {"id": "b1", "asset": "bacteria", "area": "m"}],
-               areas=[{"id": "a", "setting": "studio"}, {"id": "m", "micro": True}])
+    w = _world(
+        [{"camera": {"move": "zoom_into", "target": "t1"}}, {"camera": {"move": "orbit", "target": "b1"}}],
+        [{"id": "t1", "asset": "tank", "area": "a"}, {"id": "b1", "asset": "bacteria", "area": "m"}],
+        areas=[{"id": "a", "setting": "studio"}, {"id": "m", "micro": True}],
+    )
     for k in range(60):
         T = k * 10.0 / 60
         assert w.camera_at(T)[3] == 0.0  # the old fade-to-background (a white flash on light looks) is gone
@@ -89,8 +99,10 @@ def test_cut_faces_are_a_darker_version_of_the_part():
 def test_casing_in_front_of_the_filmed_part_is_cut_open_not_removed():
     """Filming the fan of a jet engine: the nacelle in front of it is cut through the fan (it stays around the fan),
     not left out (that made the fan float in front of a bare core)."""
-    w = _world([{"camera": {"move": "orbit", "target": "j"}}, {"camera": {"move": "close_up", "target": "j.fan"}}],
-               [{"id": "j", "asset": "jet_engine", "area": "a"}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "j"}}, {"camera": {"move": "close_up", "target": "j.fan"}}],
+        [{"id": "j", "asset": "jet_engine", "area": "a"}],
+    )
     fr = w.frame(8.0)
     inst = w.groups["j"][0]
     nac = [k for k, p in enumerate(inst.model.parts) if p.name == "nacelle"]
@@ -122,8 +134,10 @@ def test_final_mix_never_clips_and_has_no_noise_loops():
     sr = music.SR
     voice = _speechy(30, 1)
     bed = music.generate_music("explainer", 12, 3)  # shorter than the video: looped with crossfades
-    events = [(1.0 + 2.5 * k, music.make_sfx(name, k), 1.6, 0) for k, name in
-              enumerate(sorted(music.LOOPED) + ["thud", "clamp", "snap", "low_whoosh"])]
+    events = [
+        (1.0 + 2.5 * k, music.make_sfx(name, k), 1.6, 0)
+        for k, name in enumerate(sorted(music.LOOPED) + ["thud", "clamp", "snap", "low_whoosh"])
+    ]
     parts = {}
     out = music.mix(voice, 30.0, bed, 0.6, events, parts=parts)
     assert float(np.abs(out).max()) <= 10 ** (-1 / 20) + 1e-4  # ≤ -1 dBFS: no clipping anywhere
@@ -144,7 +158,7 @@ def test_loop_points_are_crossfaded():
     assert len(x) == 10 * sr
     seg = len(bed) - int(1.0 * sr)  # loop length after the crossfade
     for k in range(1, 3):
-        a, b = x[k * seg - 200:k * seg], x[k * seg:k * seg + 200]
+        a, b = x[k * seg - 200 : k * seg], x[k * seg : k * seg + 200]
         assert abs(float(np.abs(a).mean()) - float(np.abs(b).mean())) < 0.25  # no step in level at the seam
 
 
@@ -164,8 +178,8 @@ def test_no_volume_jump_between_scenes():
     v = np.concatenate([_speechy(5, 1, 0.9), _speechy(5, 2, 0.25)])
     out = music.mix(v, 10.0, None, 0.0, [])
     rms = lambda x: float(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-9)  # noqa: E731
-    before = 20 * np.log10(rms(v[:5 * sr]) / rms(v[5 * sr:]))
-    after = 20 * np.log10(rms(out[:5 * sr]) / rms(out[5 * sr:]))
+    before = 20 * np.log10(rms(v[: 5 * sr]) / rms(v[5 * sr :]))
+    after = 20 * np.log10(rms(out[: 5 * sr]) / rms(out[5 * sr :]))
     assert after < before - 2.5, (before, after)
 
 
@@ -182,18 +196,27 @@ def test_every_library_object_passes_the_quality_check():
 
 
 def test_quality_check_catches_the_usual_mistakes():
-    from storyforge.world import mesh as M, quality
+    from storyforge.world import mesh as M
+    from storyforge.world import quality
     from storyforge.world.mesh import Model
 
     # a fan whose blades face sideways to the air that flows through them (the jet engine screenshot)
-    m = Model().add("fan", M.xf(M.cylinder(0.5, 0.1, 18, base=False), (0, 1, 0)), "#ccc",
-                    motion={"type": "spin", "axis": "z"}, pivot=(0, 1, 0))
+    m = Model().add(
+        "fan",
+        M.xf(M.cylinder(0.5, 0.1, 18, base=False), (0, 1, 0)),
+        "#ccc",
+        motion={"type": "spin", "axis": "z"},
+        pivot=(0, 1, 0),
+    )
     m.paths["airflow"] = [(0, 1, -2), (0, 1, 2)]
     assert any("disc that spins about z" in p for p in quality.orientation(m))
     # a closed bucket, a rotor with nothing holding it, too few sides, inside-out faces
     assert quality.open_top(Model().add("bucket", M.cylinder(0.22, 0.35, 16, r_top=0.27), "#00f"), "bucket")
-    rot = Model().add("body", M.box(1, 1, 1, base=True), "#ccc").add("rotor", M.xf(M.box(3, 0.05, 0.3), (0, 1.6, 0)),
-                                                                       "#222")
+    rot = (
+        Model()
+        .add("body", M.box(1, 1, 1, base=True), "#ccc")
+        .add("rotor", M.xf(M.box(3, 0.05, 0.3), (0, 1.6, 0)), "#222")
+    )
     assert quality.loose_parts(rot, ["vehicle"])
     few = M.cylinder(1.0, 1.0, 12)
     few = M.Geo(few.pos, None, 9, 1.0)
@@ -202,8 +225,11 @@ def test_quality_check_catches_the_usual_mistakes():
     inv = M.Geo(inv.pos.reshape(-1, 3, 3)[:, [0, 2, 1]].reshape(-1, 3).copy())
     assert any("inward" in p for p in quality.mesh_problems(Model().add("block", inv, "#ccc")))
     # a base at the top: upside down
-    up = Model().add("base", M.xf(M.box(1, 0.1, 1), (0, 1.95, 0)), "#ccc").add("column", M.box(0.2, 2, 0.2, base=True),
-                                                                              "#ccc")
+    up = (
+        Model()
+        .add("base", M.xf(M.box(1, 0.1, 1), (0, 1.95, 0)), "#ccc")
+        .add("column", M.box(0.2, 2, 0.2, base=True), "#ccc")
+    )
     assert any("upside down" in p for p in quality.orientation(up))
 
 
@@ -221,8 +247,11 @@ def test_coils_and_cables_are_smooth_continuous_tubes():
 
 
 def test_microwave_stands_on_the_kitchen_counter():
-    w = _world([{"camera": {"move": "orbit", "target": "mw"}}], [{"id": "mw", "asset": "microwave", "area": "k"}],
-               areas=[{"id": "k", "setting": "kitchen"}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "mw"}}],
+        [{"id": "mw", "asset": "microwave", "area": "k"}],
+        areas=[{"id": "k", "setting": "kitchen"}],
+    )
     inst = w.groups["mw"][0]
     from storyforge.world import assets
 
@@ -240,8 +269,12 @@ def test_without_build123d_cad_parts_fall_back_to_mesh_shapes(monkeypatch):
     monkeypatch.setattr(cad, "_MEM", {})
     monkeypatch.setattr(cad, "_load", lambda key: None)
     assert not cad.available()
-    for spec in ({"cad": "box", "size": [0.4, 0.2, 0.3], "fillet": 0.02}, {"cad": "gear", "teeth": 20, "module": 2},
-                 {"cad": "cylinder", "size": [0.1, 0.3], "bore": 0.03}, {"cad": "bearing", "kind": "6206"}):
+    for spec in (
+        {"cad": "box", "size": [0.4, 0.2, 0.3], "fillet": 0.02},
+        {"cad": "gear", "teeth": 20, "module": 2},
+        {"cad": "cylinder", "size": [0.1, 0.3], "bore": 0.03},
+        {"cad": "bearing", "kind": "6206"},
+    ):
         g = cad.shape(spec)
         assert g.tris > 0
 
@@ -254,16 +287,25 @@ def _city_world(time="night", seed=None, scenes=None):
     area = {"id": "a", "setting": "city", "time": time}
     if seed is not None:
         area["seed"] = seed
-    raw = {"title": "How an elevator works", "areas": [area],
-           "objects": [{"id": "lift1", "asset": "elevator", "area": "a"}],
-           "scenes": scenes or [{"camera": {"move": "reveal", "target": "lift1"}},
-                                {"camera": {"move": "close_up", "target": "lift1.car"}},
-                                {"camera": {"move": "orbit", "target": "lift1"}}]}
+    raw = {
+        "title": "How an elevator works",
+        "areas": [area],
+        "objects": [{"id": "lift1", "asset": "elevator", "area": "a"}],
+        "scenes": scenes
+        or [
+            {"camera": {"move": "reveal", "target": "lift1"}},
+            {"camera": {"move": "close_up", "target": "lift1.car"}},
+            {"camera": {"move": "orbit", "target": "lift1"}},
+        ],
+    }
     plan, _ = P.validate(raw, None)
     freeze_layout(plan)
-    tl = {"scenes": [{"id": s["id"], "start": 6.0 * k, "dur": 6.0, "voice": 5.5} for k, s in enumerate(plan["scenes"])],
-          "words": [], "total": 6.0 * len(plan["scenes"]) + 3.6,
-          "end": {"start": 6.0 * len(plan["scenes"]), "dur": 3.6, "kind": "overview"}}
+    tl = {
+        "scenes": [{"id": s["id"], "start": 6.0 * k, "dur": 6.0, "voice": 5.5} for k, s in enumerate(plan["scenes"])],
+        "words": [],
+        "total": 6.0 * len(plan["scenes"]) + 3.6,
+        "end": {"start": 6.0 * len(plan["scenes"]), "dur": 3.6, "kind": "overview"},
+    }
     return World(plan, tl, (180, 320))
 
 
@@ -334,8 +376,13 @@ def test_city_at_night_has_lit_windows_street_lights_and_is_instanced(needs_gl):
         inst = [d for d in fr.draws if d.instances]
         n_bld = sum(len(v) for v in w.city.boxes.values())
         import collections
-        kinds = ' '.join(f'{k}={v}' for k, v in collections.Counter(
-            d.instances.split(':')[1].rstrip('0123456789') for d in inst).most_common(12))
+
+        kinds = " ".join(
+            f"{k}={v}"
+            for k, v in collections.Counter(d.instances.split(":")[1].rstrip("0123456789") for d in inst).most_common(
+                12
+            )
+        )
         assert inst and len(inst) < n_bld / 3, (len(inst), n_bld, kinds)  # instanced
         if time == "night":
             assert fr.night > 0.9
@@ -377,7 +424,7 @@ def test_camera_moves_are_smooth_except_hard_cuts():
     near = np.zeros(len(acc), bool)
     for c in cuts:
         k = int(round(c * fps))
-        near[max(0, k - 3):k + 2] = True
+        near[max(0, k - 3) : k + 2] = True
     scale = float(np.median(np.linalg.norm(E - np.asarray(w.city and [w.city.cx, 0, w.city.cz]), axis=1)))
     assert float(acc[~near].max()) < 0.02 * scale
 
@@ -386,12 +433,18 @@ def test_camera_moves_are_smooth_except_hard_cuts():
 def test_pack_license_check_accepts_only_cc0():
     from storyforge.world import packs
 
-    assert packs.license_ok_text("Creative Commons Zero, CC0 1.0 Universal. You may use these in commercial "
-                                 "projects.")[0]
+    assert packs.license_ok_text("Creative Commons Zero, CC0 1.0 Universal. You may use these in commercial projects.")[
+        0
+    ]
     assert packs.license_ok_text("License: CC0 1.0. Credit (Kenney) would be nice but is not mandatory.")[0]
-    for bad in ("", "Creative Commons Attribution 4.0 (CC BY 4.0)", "CC BY-NC 4.0: NonCommercial use only",
-                "All rights reserved.", "Free for personal use only.",
-                "CC0 for the code, but the models are CC BY-NC-ND (no derivatives, non-commercial)"):
+    for bad in (
+        "",
+        "Creative Commons Attribution 4.0 (CC BY 4.0)",
+        "CC BY-NC 4.0: NonCommercial use only",
+        "All rights reserved.",
+        "Free for personal use only.",
+        "CC0 for the code, but the models are CC BY-NC-ND (no derivatives, non-commercial)",
+    ):
         assert not packs.license_ok_text(bad)[0], bad
 
 
@@ -487,9 +540,12 @@ def test_everything_works_with_zero_downloaded_models(tmp_path, monkeypatch):
 def test_city_and_time_of_day_come_from_the_words():
     from storyforge.world import plan as P
 
-    raw = {"title": "How an elevator works in a big city at night", "areas": [{"id": "a"}],
-           "objects": [{"id": "lift1", "asset": "elevator", "area": "a"}],
-           "scenes": [{"camera": {"move": "orbit", "target": "lift1"}}]}
+    raw = {
+        "title": "How an elevator works in a big city at night",
+        "areas": [{"id": "a"}],
+        "objects": [{"id": "lift1", "asset": "elevator", "area": "a"}],
+        "scenes": [{"camera": {"move": "orbit", "target": "lift1"}}],
+    }
     plan, _ = P.validate(raw, ["Every night a million elevators carry people up."])
     assert plan["areas"][0]["setting"] == "city" and plan["areas"][0]["time"] == "night"
     assert P.validate(plan, ["Every night a million elevators carry people up."])[0] == plan  # idempotent
@@ -502,18 +558,30 @@ def test_rooms_are_filled_but_never_with_a_second_copy_of_the_subject():
     from storyforge.world import plan as P
     from storyforge.world.scene import World, freeze_layout
 
-    for setting, asset, want in (("garage", "car_engine", {"tool_chest", "jerry_can", "tire_stack"}),
-                                 ("hangar", "jet_engine", {"step_ladder", "pallet_stack", "traffic_cone"}),
-                                 ("factory", "generator", {"pallet_rack", "control_cabinet"}),
-                                 ("laundry", "washing_machine", {"ironing_board", "detergent"}),
-                                 ("bathroom", "toilet", {"bathtub", "bath_mat"}),
-                                 ("kitchen", "toaster", {"trash_can"})):
-        raw = {"areas": [{"id": "a", "setting": setting}], "objects": [{"id": "o", "asset": asset, "area": "a"}],
-               "scenes": [{"camera": {"move": "orbit", "target": "o"}}]}
+    for setting, asset, want in (
+        ("garage", "car_engine", {"tool_chest", "jerry_can", "tire_stack"}),
+        ("hangar", "jet_engine", {"step_ladder", "pallet_stack", "traffic_cone"}),
+        ("factory", "generator", {"pallet_rack", "control_cabinet"}),
+        ("laundry", "washing_machine", {"ironing_board", "detergent"}),
+        ("bathroom", "toilet", {"bathtub", "bath_mat"}),
+        ("kitchen", "toaster", {"trash_can"}),
+    ):
+        raw = {
+            "areas": [{"id": "a", "setting": setting}],
+            "objects": [{"id": "o", "asset": asset, "area": "a"}],
+            "scenes": [{"camera": {"move": "orbit", "target": "o"}}],
+        }
         plan, _ = P.validate(raw, None)
         freeze_layout(plan)
-        w = World(plan, {"scenes": [{"id": plan["scenes"][0]["id"], "start": 0.0, "dur": 5.0, "voice": 4.5}],
-                         "words": [], "total": 5.0}, (180, 320))
+        w = World(
+            plan,
+            {
+                "scenes": [{"id": plan["scenes"][0]["id"], "start": 0.0, "dur": 5.0, "voice": 4.5}],
+                "words": [],
+                "total": 5.0,
+            },
+            (180, 320),
+        )
         env = {i.asset for i in w.insts if i.oid.startswith("_env")}
         assert want <= env, (setting, want - env)
         assert asset not in env
@@ -538,12 +606,20 @@ def test_night_subject_gets_a_soft_warm_work_light():
 def test_a_labelled_part_on_the_far_side_turns_the_camera():
     """The camera films the whole jet engine, the label names the exhaust at the back: the shot is filmed from the
     side where the exhaust can be seen (not through the fan from the front)."""
-    w = _world([{"camera": {"move": "orbit", "target": "j"}},
-                {"camera": {"move": "pull_out", "target": "j"},
-                 "labels": [{"target": "j.exhaust_cone", "text": "Exhaust", "kind": "part"}]}],
-               [{"id": "j", "asset": "jet_engine", "area": "a"}])
-    plain = _world([{"camera": {"move": "orbit", "target": "j"}}, {"camera": {"move": "pull_out", "target": "j"}}],
-                   [{"id": "j", "asset": "jet_engine", "area": "a"}])
+    w = _world(
+        [
+            {"camera": {"move": "orbit", "target": "j"}},
+            {
+                "camera": {"move": "pull_out", "target": "j"},
+                "labels": [{"target": "j.exhaust_cone", "text": "Exhaust", "kind": "part"}],
+            },
+        ],
+        [{"id": "j", "asset": "jet_engine", "area": "a"}],
+    )
+    plain = _world(
+        [{"camera": {"move": "orbit", "target": "j"}}, {"camera": {"move": "pull_out", "target": "j"}}],
+        [{"id": "j", "asset": "jet_engine", "area": "a"}],
+    )
     sp, sp0 = w._cams[1], plain._cams[1]
     lo, hi = sp["lo"], sp["hi"]
 
@@ -556,8 +632,14 @@ def test_a_labelled_part_on_the_far_side_turns_the_camera():
         inv = np.linalg.inv(world.inst_matrix(inst, {**world.state(inst, 7.5), "vis": 1.0}).astype(np.float64))
         e, q = (inv @ np.append(eye, 1.0))[:3], (inv @ np.append(c, 1.0))[:3]
         from storyforge.world.scene import _seg_hits
-        tris = np.concatenate([p.geo.pos.reshape(-1, 3, 3) for k, p in enumerate(inst.model.parts)
-                               if k not in keep and not p.shell and p.opacity >= 0.6]).astype(np.float64)
+
+        tris = np.concatenate(
+            [
+                p.geo.pos.reshape(-1, 3, 3)
+                for k, p in enumerate(inst.model.parts)
+                if k not in keep and not p.shell and p.opacity >= 0.6
+            ]
+        ).astype(np.float64)
         return _seg_hits(e, q, tris)
 
     assert hidden(w, sp["az"]) <= hidden(plain, sp0["az"])
@@ -568,9 +650,10 @@ def test_a_labelled_part_on_the_far_side_turns_the_camera():
 def test_hero_ghost_never_stands_between_the_lens_and_the_part():
     """A hero shot shows the rest of the machine as a faint ghost: cut by the hero part's own plane, so nothing of
     it sits in front of the part as a big white haze near the lens."""
-    w = _world([{"camera": {"move": "orbit", "target": "j"}},
-                {"camera": {"move": "hero", "target": "j.hp_compressor"}}],
-               [{"id": "j", "asset": "jet_engine", "area": "a"}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "j"}}, {"camera": {"move": "hero", "target": "j.hp_compressor"}}],
+        [{"id": "j", "asset": "jet_engine", "area": "a"}],
+    )
     fr = w.frame(7.5)
     ghosts = [d for d in fr.draws if d.key.startswith("jet_engine") and d.xray and d.opacity < 0.5]
     assert ghosts and all(d.clip is not None for d in ghosts)
@@ -579,10 +662,14 @@ def test_hero_ghost_never_stands_between_the_lens_and_the_part():
 def test_the_counter_under_a_placed_object_is_never_left_out():
     """A microwave stands on the kitchen counter: no shot and not the ending overview may leave that counter out
     (the overview used to drop it as a 'wall in the way', and the microwave floated in the air)."""
-    w = _world([{"camera": {"move": "orbit", "target": "mw"}}, {"camera": {"move": "close_up", "target": "fr"}}],
-               [{"id": "mw", "asset": "microwave", "area": "a", "pos": [1.3, 0]},
-                {"id": "fr", "asset": "fridge", "area": "a"}],
-               areas=[{"id": "a", "setting": "kitchen"}])
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "mw"}}, {"camera": {"move": "close_up", "target": "fr"}}],
+        [
+            {"id": "mw", "asset": "microwave", "area": "a", "pos": [1.3, 0]},
+            {"id": "fr", "asset": "fridge", "area": "a"},
+        ],
+        areas=[{"id": "a", "setting": "kitchen"}],
+    )
     held = w._holders()
     assert held  # the counter (a set piece) holds the microwave up
     assert not set(w._ending_vis()) & held
@@ -601,8 +688,11 @@ def test_city_objects_are_merged_by_look_so_stand_ins_stay_cheap():
     assert len(m.parts) <= len(car.parts) // 2
     body = max(car.parts, key=lambda p: p.geo.tris)
     assert m.body_first and m.parts[0].color == body.color  # the paint goes on every body panel
-    assert m.parts[0].geo.tris >= sum(p.geo.tris for p in car.parts if p.color == body.color and not p.kind
-                                      and p.material == body.material and p.opacity == body.opacity)
+    assert m.parts[0].geo.tris >= sum(
+        p.geo.tris
+        for p in car.parts
+        if p.color == body.color and not p.kind and p.material == body.material and p.opacity == body.opacity
+    )
     assert sum(p.geo.tris for p in m.parts) == sum(p.geo.tris for p in car.parts if p.geo.tris)  # nothing lost
     lamps = [p for p in car.parts if p.kind in ("lamp", "light", "beam")]
     assert all(any(q.kind == p.kind for q in m.parts) for p in lamps)

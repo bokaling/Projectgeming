@@ -19,9 +19,22 @@ from __future__ import annotations
 
 import numpy as np
 
-SIDES = {"front": (2, 1), "back": (2, -1), "right": (0, 1), "left": (0, -1), "top": (1, 1), "bottom": (1, -1),
-         "+z": (2, 1), "-z": (2, -1), "+x": (0, 1), "-x": (0, -1), "+y": (1, 1), "-y": (1, -1), "up": (1, 1),
-         "down": (1, -1)}
+SIDES = {
+    "front": (2, 1),
+    "back": (2, -1),
+    "right": (0, 1),
+    "left": (0, -1),
+    "top": (1, 1),
+    "bottom": (1, -1),
+    "+z": (2, 1),
+    "-z": (2, -1),
+    "+x": (0, 1),
+    "-x": (0, -1),
+    "+y": (1, 1),
+    "-y": (1, -1),
+    "up": (1, 1),
+    "down": (1, -1),
+}
 AXES = {"x": 0, "y": 1, "z": 2, "-x": 0, "-y": 1, "-z": 2}
 
 
@@ -35,8 +48,11 @@ def _parts_named(model, name: str) -> list[int]:
     exact = [k for k, p in enumerate(model.parts) if p.name == n]
     if exact:
         return exact
-    return [k for k, p in enumerate(model.parts) if p.name.startswith(n + "_") or
-            (p.name.startswith(n) and p.name[len(n):].isdigit())]
+    return [
+        k
+        for k, p in enumerate(model.parts)
+        if p.name.startswith(n + "_") or (p.name.startswith(n) and p.name[len(n) :].isdigit())
+    ]
 
 
 def _group_box(model, ks: list[int]):
@@ -118,11 +134,19 @@ def floating_parts(model, tol: float | None = None, precise: bool = False) -> li
                 continue
             # a part fully inside a hollow casing must touch one of its walls, not just sit in its box
             # (a sloped or round casing: its box lies, so ask whether the surfaces really meet)
-            if parts[j].shell and contains(b, a) and not _near_wall(a, b, tol) and \
-                    not _really_touch(parts[i], parts[j], tol):
+            if (
+                parts[j].shell
+                and contains(b, a)
+                and not _near_wall(a, b, tol)
+                and not _really_touch(parts[i], parts[j], tol)
+            ):
                 continue
-            if parts[i].shell and contains(a, b) and not _near_wall(b, a, tol) and \
-                    not _really_touch(parts[i], parts[j], tol):
+            if (
+                parts[i].shell
+                and contains(a, b)
+                and not _near_wall(b, a, tol)
+                and not _really_touch(parts[i], parts[j], tol)
+            ):
                 continue
             if precise and not parts[i].shell and not parts[j].shell and not _really_touch(parts[i], parts[j], tol):
                 continue
@@ -157,7 +181,7 @@ def check(model, blueprint: dict | None = None, precise: bool = True) -> list[st
     size = float(np.max(ext)) or 1.0
     if lo[1] < -0.02 * size - 0.005:
         problems.append(f"part of it is under the floor (lowest point {lo[1]:.2f} m): it must stand on y = 0")
-    elif lo[1] > 0.03 * size + 0.01 and not (blueprint or {}).get("sits_on") in ("wall", "ceiling"):
+    elif lo[1] > 0.03 * size + 0.01 and (blueprint or {}).get("sits_on") not in ("wall", "ceiling"):
         problems.append(f"it floats {lo[1]:.2f} m above the floor: its feet/base must touch y = 0")
     for f in floating_parts(model, precise=precise):
         problems.append(f"{f} float(s) in the air: connect it to the part it is mounted on (real things are held)")
@@ -202,8 +226,7 @@ def check(model, blueprint: dict | None = None, precise: bool = True) -> list[st
                     problems.append(f"{name} sticks out of the {inside}: it belongs inside it")
         moves = str(p.get("moves") or "").lower()
         if moves in ("spins", "slides", "swings", "opens", "turns", "rotates"):
-            kinds = {m.get("type") for k in ks for m in _motions(model.parts[k])} | \
-                    {model.parts[k].kind for k in ks}
+            kinds = {m.get("type") for k in ks for m in _motions(model.parts[k])} | {model.parts[k].kind for k in ks}
             if not kinds - {"", None}:
                 problems.append(f"{name} {moves} in the real thing but has no motion")
         axis = str(p.get("axis") or "").lower()
@@ -258,16 +281,24 @@ def floating_groups(model, tol: float | None = None) -> list[list[int]]:
         return bool(np.all(a[0] > b[0] + tol) and np.all(a[1] < b[1] - tol))
 
     for x, i in enumerate(idx):
-        for j in idx[x + 1:]:
+        for j in idx[x + 1 :]:
             a, b = boxes[i], boxes[j]
             if not (np.all(a[0] <= b[1] + tol) and np.all(b[0] <= a[1] + tol)):
                 continue
             # (a sloped or round casing: its box lies, so ask whether the surfaces really meet)
-            if parts[j].shell and contains(b, a) and not _near_wall(a, b, tol) and \
-                    not _really_touch(parts[i], parts[j], tol):
+            if (
+                parts[j].shell
+                and contains(b, a)
+                and not _near_wall(a, b, tol)
+                and not _really_touch(parts[i], parts[j], tol)
+            ):
                 continue
-            if parts[i].shell and contains(a, b) and not _near_wall(b, a, tol) and \
-                    not _really_touch(parts[i], parts[j], tol):
+            if (
+                parts[i].shell
+                and contains(a, b)
+                and not _near_wall(b, a, tol)
+                and not _really_touch(parts[i], parts[j], tol)
+            ):
                 continue
             parent[find(i)] = find(j)
     ground = [k for k in idx if boxes[k][0][1] <= float(lo[1]) + tol]

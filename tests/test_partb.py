@@ -1,15 +1,16 @@
 """PART B: world presets, the object builder (recipes), video formats and the 3 new built-in demos."""
+
 import copy
 import json
 
 import numpy as np
 import pytest
+from test_world import fake_timeline, make_script
 
 from storyforge import formats
 from storyforge.world import assets, builder, examples, planner, presets
 from storyforge.world import plan as P
 from storyforge.world.scene import World
-from test_world import fake_timeline, make_script
 
 builder.load_all()
 
@@ -57,12 +58,20 @@ def test_plan_keeps_or_guesses_the_preset():
 
 
 # ------------------------------------------------------------------ object builder
-RECIPE = {"name": "Test Lantern", "about": "a little lantern", "tags": ["light"], "aliases": ["test lamp"],
-          "parts": [{"shape": "box", "size": [0.6, 0.1, 0.6], "pos": [0, 0.05, 0], "color": "#444444"},
-                    {"shape": "sphere", "size": [0.25], "pos": [0, 0.4, 0], "color": "#ffd76b", "kind": "light"},
-                    {"shape": "cylinder", "size": [0.3, 0.6], "pos": [0, 0.4, 0], "color": "#bfe9ff", "opacity": 0.3},
-                    {"shape": "nonsense", "size": [0.1, 0.1, 0.1], "pos": [0, 0.8, 0]}],  # unknown shape → a box
-          "ports": {"power": [0, 0.8, 0]}, "label": [0, 1.2, 0]}
+RECIPE = {
+    "name": "Test Lantern",
+    "about": "a little lantern",
+    "tags": ["light"],
+    "aliases": ["test lamp"],
+    "parts": [
+        {"shape": "box", "size": [0.6, 0.1, 0.6], "pos": [0, 0.05, 0], "color": "#444444"},
+        {"shape": "sphere", "size": [0.25], "pos": [0, 0.4, 0], "color": "#ffd76b", "kind": "light"},
+        {"shape": "cylinder", "size": [0.3, 0.6], "pos": [0, 0.4, 0], "color": "#bfe9ff", "opacity": 0.3},
+        {"shape": "nonsense", "size": [0.1, 0.1, 0.1], "pos": [0, 0.8, 0]},
+    ],  # unknown shape → a box
+    "ports": {"power": [0, 0.8, 0]},
+    "label": [0, 1.2, 0],
+}
 
 
 def test_recipe_builds_and_registers():
@@ -75,8 +84,15 @@ def test_recipe_builds_and_registers():
     assert builder.known("zeppelin") is None
 
 
-@pytest.mark.parametrize("bad", [{}, {"parts": []}, {"parts": [{"shape": "box", "pos": [-80, 0, 0]}, {"shape": "box", "pos": [80, 0, 0]}]},
-                                 {"parts": [{"shape": "tube", "points": [[0, 0, 0]]}]}])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {},
+        {"parts": []},
+        {"parts": [{"shape": "box", "pos": [-80, 0, 0]}, {"shape": "box", "pos": [80, 0, 0]}]},
+        {"parts": [{"shape": "tube", "points": [[0, 0, 0]]}]},
+    ],
+)
 def test_bad_recipes_are_refused(bad):
     with pytest.raises(ValueError):
         builder.model_from_recipe(bad)
@@ -218,8 +234,10 @@ def test_person_moods():
 def test_story_captions_are_single_pop_words_with_red_accents(tmp_path):
     from storyforge import captions
 
-    words = [{"w": w, "s": k * 0.4, "e": k * 0.4 + 0.35} for k, w in
-             enumerate("Mira found a DEAD tree in the village".split())]
+    words = [
+        {"w": w, "s": k * 0.4, "e": k * 0.4 + 0.35}
+        for k, w in enumerate("Mira found a DEAD tree in the village".split())
+    ]
     ev = captions.caption_events(words, (1080, 1920), "9x16", "en", style="pop", accent="red", total=4.0, single=True)
     head = captions.header((1080, 1920), "9x16", "en", style="pop", accent="red")
     text = captions.to_text(head, captions.slice_events(ev, 0.0, 4.0))

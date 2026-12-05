@@ -146,8 +146,9 @@ def model_dir(key: str) -> Path:
 
 
 def _files(folder: Path) -> list[Path]:
-    return sorted(p for p in folder.rglob("*") if (p.is_file() or p.is_symlink()) and ".cache" not in p.parts
-                  and p.name != MARKER)
+    return sorted(
+        p for p in folder.rglob("*") if (p.is_file() or p.is_symlink()) and ".cache" not in p.parts and p.name != MARKER
+    )
 
 
 def _set_key(allow_patterns) -> str:
@@ -257,22 +258,38 @@ def ensure_model(key: str, rep=None, allow_patterns=None) -> str:
 
     where = "Google Drive" if str(target).startswith(str(config.get().root)) else "this Colab session"
     try:
-        snapshot_download(repo, local_dir=str(target), allow_patterns=allow_patterns,
-                          ignore_patterns=_ignore_patterns(key, repo), token=_token())
+        snapshot_download(
+            repo,
+            local_dir=str(target),
+            allow_patterns=allow_patterns,
+            ignore_patterns=_ignore_patterns(key, repo),
+            token=_token(),
+        )
     except Exception as exc:
         have = [p for p in _files(target) if not file_problem(p)]
-        if not have or (allow_patterns and not all(any(fnmatch.fnmatch(p.relative_to(target).as_posix(), pat)
-                                                           for p in have) for pat in allow_patterns)):
-            raise FriendlyError(f"Couldn't download the model {repo} ({type(exc).__name__}: {str(exc)[:150]}).",
-                                "Check the internet and run again. If it says 401/403, add a free HF_TOKEN "
-                                "secret.") from exc
+        if not have or (
+            allow_patterns
+            and not all(
+                any(fnmatch.fnmatch(p.relative_to(target).as_posix(), pat) for p in have) for pat in allow_patterns
+            )
+        ):
+            raise FriendlyError(
+                f"Couldn't download the model {repo} ({type(exc).__name__}: {str(exc)[:150]}).",
+                "Check the internet and run again. If it says 401/403, add a free HF_TOKEN secret.",
+            ) from exc
         if rep is not None:
             rep.warn(f"Couldn't check {repo} online ({type(exc).__name__}); using the files you already have.")
     sizes = _expected_sizes(repo)
-    files = [p for p in _files(target) if not allow_patterns
-             or any(fnmatch.fnmatch(p.relative_to(target).as_posix(), pat) for pat in allow_patterns)]
-    broken = [(p.relative_to(target).as_posix(), why) for p in files
-              if (why := file_problem(p, sizes.get(p.relative_to(target).as_posix())))]
+    files = [
+        p
+        for p in _files(target)
+        if not allow_patterns or any(fnmatch.fnmatch(p.relative_to(target).as_posix(), pat) for pat in allow_patterns)
+    ]
+    broken = [
+        (p.relative_to(target).as_posix(), why)
+        for p in files
+        if (why := file_problem(p, sizes.get(p.relative_to(target).as_posix())))
+    ]
     for rel, why in broken:
         if rep is not None:
             rep.warn(f"Model file {rel} is broken ({why}). Downloading only this file again…")
@@ -280,14 +297,17 @@ def ensure_model(key: str, rep=None, allow_patterns=None) -> str:
             (target / rel).unlink(missing_ok=True)
             fresh = Path(hf_hub_download(repo, rel, local_dir=str(target), force_download=True, token=_token()))
         except Exception as exc:
-            raise FriendlyError(f"Couldn't re-download the broken model file {rel} ({str(exc)[:150]}).",
-                                "Check the internet and run again.") from exc
+            raise FriendlyError(
+                f"Couldn't re-download the broken model file {rel} ({str(exc)[:150]}).",
+                "Check the internet and run again.",
+            ) from exc
         why2 = file_problem(fresh, sizes.get(rel))
         if why2:
             raise FriendlyError(
                 f"The model file {rel} is still broken after downloading it again ({why2}). It is stored in {where}.",
                 "Set KEEP_BIG_MODELS_ON_DRIVE to 'no' in cell 2️⃣ (or delete MyDrive/StoryForge/models), "
-                "then use Runtime → Disconnect and delete runtime and start again.")
+                "then use Runtime → Disconnect and delete runtime and start again.",
+            )
     if broken and rep is not None:
         rep.ok(f"Repaired {len(broken)} model file(s)")
     good = {p.relative_to(target).as_posix(): p.stat().st_size for p in files if p.is_file() and not p.is_symlink()}
@@ -301,8 +321,10 @@ def ensure_file(key: str, filename: str, rep=None) -> str:
     folder = ensure_model(key, rep, allow_patterns=[filename])
     path = Path(folder) / filename
     if file_problem(path):
-        raise FriendlyError(f"Couldn't get {filename} from {config.MODELS[key]} ({file_problem(path)}).",
-                            "Check the internet and run again.")
+        raise FriendlyError(
+            f"Couldn't get {filename} from {config.MODELS[key]} ({file_problem(path)}).",
+            "Check the internet and run again.",
+        )
     return str(path)
 
 
@@ -328,8 +350,9 @@ def download_url(url: str, dest: Path, rep=None) -> Path:
                     f.write(chunk)
     except Exception as exc:
         tmp.unlink(missing_ok=True)
-        raise FriendlyError(f"Couldn't download {dest.name} ({type(exc).__name__}).", "Check the internet and run again.") \
-            from exc
+        raise FriendlyError(
+            f"Couldn't download {dest.name} ({type(exc).__name__}).", "Check the internet and run again."
+        ) from exc
     size = tmp.stat().st_size
     if expected and size != expected:
         tmp.unlink(missing_ok=True)

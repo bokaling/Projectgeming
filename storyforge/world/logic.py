@@ -24,10 +24,36 @@ CONNECTORS = {"pipe", "wire", "cable", "chain", "belt", "conveyor", "power_line"
 PUSHABLE = {"manure", "crate", "rock", "hay_bale", "barrel", "ball", "coin", "cash"}
 PITS = {"pit", "tank", "digester", "conveyor", "silo", "beaker", "glass_box"}
 FLOAT_TAGS = {"micro", "space", "sky", "water", "body"}
-FLOAT_ASSETS = {"cloud", "sun", "bird", "airplane", "helicopter", "methane", "molecule", "atom", "smoke_cloud",
-                "explosion", "lightning_strike", "satellite", "moon", "planet", "fish", "bacteria", "virus"}
-PORT_ALIASES = {"out": "outlet", "output": "outlet", "in": "inlet", "input": "inlet", "gas": "gas_out",
-                "power": "power", "electric": "power", "cable": "wire", "top": "top"}
+FLOAT_ASSETS = {
+    "cloud",
+    "sun",
+    "bird",
+    "airplane",
+    "helicopter",
+    "methane",
+    "molecule",
+    "atom",
+    "smoke_cloud",
+    "explosion",
+    "lightning_strike",
+    "satellite",
+    "moon",
+    "planet",
+    "fish",
+    "bacteria",
+    "virus",
+}
+PORT_ALIASES = {
+    "out": "outlet",
+    "output": "outlet",
+    "in": "inlet",
+    "input": "inlet",
+    "gas": "gas_out",
+    "power": "power",
+    "electric": "power",
+    "cable": "wire",
+    "top": "top",
+}
 
 
 def split_ref(ref) -> tuple[str, str]:
@@ -46,8 +72,9 @@ def port(world, ref: str, toward=None) -> tuple[np.ndarray, np.ndarray]:
         name = "wire"
     if name == "wire" and "wire" not in anchors and "power" in anchors:
         name = "power"
-    m = world.inst_matrix(inst, {"pos": inst.pos, "yaw": inst.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3),
-                                 "bob": 0.0})
+    m = world.inst_matrix(
+        inst, {"pos": inst.pos, "yaw": inst.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3), "bob": 0.0}
+    )
     center = (m @ np.append(np.asarray(anchors.get("center", (0, 1, 0)), np.float32), 1.0))[:3]
     if name in anchors:
         p = (m @ np.append(np.asarray(anchors[name], np.float32), 1.0))[:3]
@@ -93,7 +120,9 @@ def route_cable(a, b, sag: float | None = None) -> list:
     a, b = np.asarray(a, np.float64), np.asarray(b, np.float64)
     d = float(np.linalg.norm(b - a))
     s = d * 0.05 if sag is None else sag
-    return [tuple(map(float, a + (b - a) * u - np.array([0, s * math.sin(math.pi * u), 0]))) for u in np.linspace(0, 1, 13)]
+    return [
+        tuple(map(float, a + (b - a) * u - np.array([0, s * math.sin(math.pi * u), 0]))) for u in np.linspace(0, 1, 13)
+    ]
 
 
 def connector_model(kind: str, pts: list, color: str = "", r: float | None = None) -> Model:
@@ -135,8 +164,9 @@ def build_connections(world) -> list[str]:
             pts = [tuple(pa), tuple(pb)]
         else:
             pts = route_pipe(pa, na, pb, nb, h=float(o.get("params", {}).get("height", 0.8)))
-        model = connector_model(kind, pts, str(o.get("params", {}).get("color") or o.get("color") or ""),
-                                o.get("params", {}).get("r"))
+        model = connector_model(
+            kind, pts, str(o.get("params", {}).get("color") or o.get("color") or ""), o.get("params", {}).get("r")
+        )
         key = f"route:{o['id']}"
         world.models[key] = model
         lo, hi = model.bounds()
@@ -166,11 +196,25 @@ def assemblies(world) -> list[dict]:
         mid = (start + end) / 2
         yaw = math.degrees(math.atan2(-u[2], u[0]))
         length = float(np.linalg.norm(end - start))
-        out.append({"asset": "rail", "area": inst.area, "at": (float(mid[0]), 0.0, float(mid[2])), "rot": yaw,
-                    "params": {"length": round(length, 2)}})
+        out.append(
+            {
+                "asset": "rail",
+                "area": inst.area,
+                "at": (float(mid[0]), 0.0, float(mid[2])),
+                "rot": yaw,
+                "params": {"length": round(length, 2)},
+            }
+        )
         motor = end + u * 0.6
-        out.append({"asset": "electric_motor", "area": inst.area, "at": (float(motor[0]), 0.0, float(motor[2])),
-                    "rot": yaw + 90, "params": {}})
+        out.append(
+            {
+                "asset": "electric_motor",
+                "area": inst.area,
+                "at": (float(motor[0]), 0.0, float(motor[2])),
+                "rot": yaw + 90,
+                "params": {},
+            }
+        )
     return out
 
 
@@ -195,8 +239,14 @@ def push_links(world) -> dict:
             blade = float(inst.model.anchors["blade"][0]) * inst.scale
             half = float(inst.model.anchors.get("blade_half", (0.8, 0, 0))[0]) * inst.scale
             stack = 0
-            for p in sorted((p for p in world.insts if p.asset in PUSHABLE and p.area == inst.area
-                             and not p.oid.startswith("_env")), key=lambda p: float(np.dot(p.pos - S, u))):
+            for p in sorted(
+                (
+                    p
+                    for p in world.insts
+                    if p.asset in PUSHABLE and p.area == inst.area and not p.oid.startswith("_env")
+                ),
+                key=lambda p: float(np.dot(p.pos - S, u)),
+            ):
                 rel = p.pos - S
                 along = float(np.dot(rel, u))
                 lateral = float(rel[0] * -u[2] + rel[2] * u[0])
@@ -242,10 +292,19 @@ def floats_ok(world, inst) -> bool:
     info = assets.REGISTRY.get(inst.asset)
     tags = set(info.tags) if info else set()
     area_micro = any(a.get("micro") and a["id"] == inst.area for a in world.plan["areas"])
-    floating_event = any(a.get("do") in ("float", "drop") and str(a.get("target", "")).split(".")[0] == inst.oid
-                         for sc in world.plan["scenes"] for a in sc.get("actions", []))
-    return area_micro or floating_event or inst.asset in FLOAT_ASSETS or bool(tags & FLOAT_TAGS) or \
-        inst.asset in CONNECTORS or inst.asset in ("power_pole",)
+    floating_event = any(
+        a.get("do") in ("float", "drop") and str(a.get("target", "")).split(".")[0] == inst.oid
+        for sc in world.plan["scenes"]
+        for a in sc.get("actions", [])
+    )
+    return (
+        area_micro
+        or floating_event
+        or inst.asset in FLOAT_ASSETS
+        or bool(tags & FLOAT_TAGS)
+        or inst.asset in CONNECTORS
+        or inst.asset in ("power_pole",)
+    )
 
 
 ROOMS = {"kitchen", "bathroom", "laundry", "office", "living_room", "lab", "garage"}
@@ -275,7 +334,9 @@ def place_on_surfaces(world) -> list[str]:
         else:
             continue
         inst.support = where
-        notes.append(f"{inst.oid} stands on the {where}" if where != "ceiling" else f"{inst.oid} hangs from the ceiling")
+        notes.append(
+            f"{inst.oid} stands on the {where}" if where != "ceiling" else f"{inst.oid} hangs from the ceiling"
+        )
     return notes
 
 
@@ -287,8 +348,12 @@ def ground_everything(world) -> list[str]:
     plan_insts = [i for i in world.insts if not i.oid.startswith("_env")]
     boxes = {id(i): inst_box(i) for i in plan_insts}
     for inst in plan_insts:
-        if inst.pos[1] <= 0.05 or floats_ok(world, inst) or inst.oid in getattr(world, "mounts", {}) or \
-                getattr(inst, "support", ""):
+        if (
+            inst.pos[1] <= 0.05
+            or floats_ok(world, inst)
+            or inst.oid in getattr(world, "mounts", {})
+            or getattr(inst, "support", "")
+        ):
             continue
         lo, hi = boxes[id(inst)]
         bottom = lo[1]
@@ -336,8 +401,11 @@ PORT_NAMES = ("outlet", "inlet", "gas_out", "wire", "power")
 def auto_connect(world) -> list[str]:
     """A pipe or cable that the plan left loose is connected to the nearest ports at its two ends."""
     notes = []
-    candidates = [i for i in world.insts if not i.oid.startswith("_env") and i.asset not in CONNECTORS
-                  and any(p in i.model.anchors for p in PORT_NAMES)]
+    candidates = [
+        i
+        for i in world.insts
+        if not i.oid.startswith("_env") and i.asset not in CONNECTORS and any(p in i.model.anchors for p in PORT_NAMES)
+    ]
     for o in world.plan["objects"]:
         if o["asset"] not in ("pipe", "wire") or (o.get("from") and o.get("to")) or o["id"] not in world.groups:
             continue
@@ -345,8 +413,9 @@ def auto_connect(world) -> list[str]:
         local = inst.model.paths.get("flow")
         if not local or len(candidates) < 2:
             continue
-        m = world.inst_matrix(inst, {"pos": inst.pos, "yaw": inst.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3),
-                                     "bob": 0.0})
+        m = world.inst_matrix(
+            inst, {"pos": inst.pos, "yaw": inst.rot, "scale": 1.0, "vis": 1.0, "shake": np.zeros(3), "bob": 0.0}
+        )
         path = [(m @ np.append(np.asarray(q, np.float32), 1.0))[:3] for q in local]
         ends = []
         for end in (path[0], path[-1]):

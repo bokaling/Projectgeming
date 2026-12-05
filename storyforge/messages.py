@@ -95,7 +95,7 @@ class Reporter:
         with self._lock:
             self.lines.append(line)
             if len(self.lines) > self.MAX_LINES:
-                self.lines = self.lines[-self.MAX_LINES:]
+                self.lines = self.lines[-self.MAX_LINES :]
             self.version += 1
         if self.echo:
             print(line, flush=True)

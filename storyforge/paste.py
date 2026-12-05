@@ -35,8 +35,6 @@ WORDS_PER_SCENE = {"short": 15, "long": 22}  # a shot = 1-3 sentences about one 
 TARGET_SECONDS = {"short": 80, "long": 540}
 TARGET_WORDS = {"short": 200, "long": 1400}
 # Length choices for vertical videos (seconds) and the long 16:9 range
-SHORT_SECONDS = (30, 60, 80, 90, 120, 180)
-LONG_SECONDS = (480, 540, 600)
 PAUSE = re.compile(r"\[\s*PAUSE\s*\]", re.I)
 PAUSE_SECONDS = 0.75  # [PAUSE] after a reveal: the voice stops this long
 
@@ -73,8 +71,10 @@ def detect_language(text: str) -> str:
 
 
 WORD_SPLIT = re.compile(r"[\s\u2014\u2013/]+|\.{2,}|\u2026")  # spaces, em/en dashes, slashes, "..." and "…"
-LABEL = re.compile(r"^\s*(?:[-•*_>]+\s*)?([A-Za-z\u0600-\u06FF][\w.'\- \u0600-\u06FF\u200c]{0,30}?)\s*"
-                   r"(?:\([^)]{0,30}\))?\s*[*_]*\s*[:：]")
+LABEL = re.compile(
+    r"^\s*(?:[-•*_>]+\s*)?([A-Za-z\u0600-\u06FF][\w.'\- \u0600-\u06FF\u200c]{0,30}?)\s*"
+    r"(?:\([^)]{0,30}\))?\s*[*_]*\s*[:：]"
+)
 
 
 def count_words(text: str) -> int:
@@ -108,7 +108,7 @@ def split_label(line: str, known: set[str]) -> tuple[str, str]:
     sm = SPEAKER.match(line)
     who = _speaker(lm.group(1), known) if lm else None
     if who:  # "MIRA (whispering): …", "**NARRATOR:** …"
-        speaker, content = who, line[lm.end():].strip()
+        speaker, content = who, line[lm.end() :].strip()
     elif sm and _speaker(sm.group(1), known):
         speaker, content = _speaker(sm.group(1), known), sm.group(2).strip()
     if speaker != NARRATOR:
@@ -164,8 +164,9 @@ def parse_lines(text: str, known: set[str] = frozenset()) -> dict:
         line = re.sub(r"^[-•>]\s+", "", line)  # bullet points
         m = TAG.match(line)
         if m and m.group(1).upper() == "SCENE":  # "[SCENE] dark room NARRATOR: text" on one line: split it
-            inline = re.search(r"\s((?:NARRATOR|Narrator|[A-Z][A-Z.'\-]{1,20}(?: [A-Z][A-Z.'\-]{1,20})?)\s*:\s*\S.*)$",
-                               m.group(2))
+            inline = re.search(
+                r"\s((?:NARRATOR|Narrator|[A-Z][A-Z.'\-]{1,20}(?: [A-Z][A-Z.'\-]{1,20})?)\s*:\s*\S.*)$", m.group(2)
+            )
             if inline and _speaker(inline.group(1).split(":")[0], known):
                 new_block(m.group(2)[: inline.start()].strip() or " ")
                 line = inline.group(1).strip()
@@ -199,9 +200,14 @@ def parse_lines(text: str, known: set[str] = frozenset()) -> dict:
         cur["lines"].append({"speaker": speaker, "text": content, "para": para})
     blocks = [b for b in blocks if b["lines"]]
     all_text = " ".join(ln["text"] for b in blocks for ln in b["lines"])
-    return {"title": title, "style": style, "language": detect_language(all_text), "blocks": blocks,
-            "characters": characters,
-            "speakers": sorted({ln["speaker"] for b in blocks for ln in b["lines"]} - {NARRATOR})}
+    return {
+        "title": title,
+        "style": style,
+        "language": detect_language(all_text),
+        "blocks": blocks,
+        "characters": characters,
+        "speakers": sorted({ln["speaker"] for b in blocks for ln in b["lines"]} - {NARRATOR}),
+    }
 
 
 def _sentences(text: str) -> list[str]:
@@ -258,8 +264,15 @@ def split_block(block: dict, target: int) -> list[dict]:
             scenes.append(cur)
     out = []
     for k, lines in enumerate(scenes):
-        out.append({"visual": block["visual"].strip(), "chapter": block["chapter"] if k == 0 else "",
-                    "lines": lines, "part": k, "from_tag": block["from_tag"]})
+        out.append(
+            {
+                "visual": block["visual"].strip(),
+                "chapter": block["chapter"] if k == 0 else "",
+                "lines": lines,
+                "part": k,
+                "from_tag": block["from_tag"],
+            }
+        )
     return out
 
 
@@ -287,8 +300,15 @@ def to_scenes(parsed: dict, length: str = "short", merge_short: bool = True) -> 
     for b in blocks:
         words = sum(_word_count(ln["text"]) for ln in b["lines"])
         if b["from_tag"] and words <= target * 2.2:
-            scenes.append({"visual": b["visual"].strip(), "chapter": b["chapter"], "part": 0, "from_tag": True,
-                           "lines": [{"speaker": ln["speaker"], "text": ln["text"]} for ln in b["lines"]]})
+            scenes.append(
+                {
+                    "visual": b["visual"].strip(),
+                    "chapter": b["chapter"],
+                    "part": 0,
+                    "from_tag": True,
+                    "lines": [{"speaker": ln["speaker"], "text": ln["text"]} for ln in b["lines"]],
+                }
+            )
         else:
             scenes.extend(split_block(b, target))
     return scenes
@@ -306,7 +326,13 @@ def length_warning(text: str, length: str, seconds: int | float = 0, video_forma
     if words >= need * 0.8:
         return ""
     want = target_seconds(length, seconds, video_format)
-    kind = f"{'Short' if length == 'short' else 'Long video'} (~{want} s)" if want < 240 else f"Long video (~{want // 60} min)"
+    kind = (
+        f"{'Short' if length == 'short' else 'Long video'} (~{want} s)"
+        if want < 240
+        else f"Long video (~{want // 60} min)"
+    )
     seconds = sec_said
-    return (f"Your script has {words} words, about {seconds:.0f} seconds of voice. A {kind} needs about {need} words. "
-            "The video will be shorter, or add more story.")
+    return (
+        f"Your script has {words} words, about {seconds:.0f} seconds of voice. A {kind} needs about {need} words. "
+        "The video will be shorter, or add more story."
+    )

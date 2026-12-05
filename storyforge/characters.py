@@ -6,7 +6,6 @@ from __future__ import annotations
 import re
 import zlib
 
-from .messages import FriendlyError
 from .project import Series
 
 
@@ -14,10 +13,16 @@ def stable_seed(text: str) -> int:
     return zlib.crc32(text.strip().lower().encode("utf-8")) % 2_000_000_000
 
 
-MALE = re.compile(r"\b(man|male|boy|guy|he|his|him|father|dad|husband|gentleman|mr|king|son|uncle|"
-                  r"brother)\b|مرد|پسر|آقا", re.I)
-FEMALE = re.compile(r"\b(woman|female|girl|lady|she|her|mother|mom|wife|mrs|ms|miss|queen|daughter|aunt|"
-                    r"sister)\b|زن|دختر|خانم", re.I)
+MALE = re.compile(
+    r"\b(man|male|boy|guy|he|his|him|father|dad|husband|gentleman|mr|king|son|uncle|"
+    r"brother)\b|مرد|پسر|آقا",
+    re.I,
+)
+FEMALE = re.compile(
+    r"\b(woman|female|girl|lady|she|her|mother|mom|wife|mrs|ms|miss|queen|daughter|aunt|"
+    r"sister)\b|زن|دختر|خانم",
+    re.I,
+)
 
 
 def guess_gender(text: str) -> str:
@@ -29,8 +34,13 @@ def add_character(series: Series, name: str, description: str = "", gender: str 
     existing = series.character(name)
     if existing:
         return existing
-    c = {"name": name.strip(), "name_fa": "", "description": (description or "").strip(),
-         "gender": (gender or guess_gender(description)).strip().lower(), "seed": stable_seed(series.slug + name)}
+    c = {
+        "name": name.strip(),
+        "name_fa": "",
+        "description": (description or "").strip(),
+        "gender": (gender or guess_gender(description)).strip().lower(),
+        "seed": stable_seed(series.slug + name),
+    }
     series.characters.append(c)
     return c
 
@@ -43,20 +53,6 @@ def set_description(series: Series, name: str, description: str) -> dict:
         g = guess_gender(description)
         if g:
             c["gender"] = g
-    series.save()
-    return c
-
-
-def update_character(series: Series, name: str, *, description=None, name_fa=None, gender=None) -> dict:
-    c = series.character(name)
-    if c is None:
-        raise FriendlyError(f"There is no character called {name}.", "Check the spelling.")
-    if description is not None:
-        c["description"] = description.strip()
-    if name_fa is not None:
-        c["name_fa"] = name_fa.strip()
-    if gender is not None:
-        c["gender"] = gender.strip().lower()
     series.save()
     return c
 

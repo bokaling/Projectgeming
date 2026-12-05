@@ -16,8 +16,14 @@ def test_extract_json_variants():
 
 
 def test_rank_models_prefers_flash_lite_and_free():
-    ids = ["models/gemini-2.5-pro", "models/gemini-3.5-flash-lite", "models/gemini-3.1-flash-lite",
-           "models/gemini-3.8-flash", "models/gemini-2.5-flash-image", "models/embedding-001"]
+    ids = [
+        "models/gemini-2.5-pro",
+        "models/gemini-3.5-flash-lite",
+        "models/gemini-3.1-flash-lite",
+        "models/gemini-3.8-flash",
+        "models/gemini-2.5-flash-image",
+        "models/embedding-001",
+    ]
     assert llm.rank_models("gemini", ids)[:3] == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"]
     assert "gemini-2.5-pro" not in llm.rank_models("gemini", ids)
     assert llm.rank_models("openrouter", ["a/qwen-x", "a/qwen-y:free"]) == ["a/qwen-y:free"]
@@ -55,6 +61,7 @@ def test_busy_gemini_waits_5_15_30_then_flash_lite(sf_root, monkeypatch):
         return Resp(503 if model == "gemini-3.5-flash" else 200, model)
 
     import requests
+
     monkeypatch.setattr(requests, "request", fake_request)
     rep = Reporter(echo=False)
     lines = []
@@ -79,12 +86,14 @@ def use_fake_ai(monkeypatch, replies):
     monkeypatch.setattr(llm, "providers", lambda allow_local=True: [("FakeAI", fake)])
 
 
-GOOD = ("[TITLE] How a Dam Makes Power\n[SCENE] a huge dam\nNARRATOR: This concrete wall holds back 40 trillion liters "
-        "of water, more than a whole lake.\n"
-        "[SCENE] water rushes into a pipe\nNARRATOR: At the bottom, the water rushes into a steel pipe and falls 200 "
-        "meters.\n[SCENE] a turbine spins\n"
-        "NARRATOR: It hits the blades of a turbine and spins it very fast.\n[SCENE] houses light up\nNARRATOR: The "
-        "spinning generator makes power, and a million homes light up.")
+GOOD = (
+    "[TITLE] How a Dam Makes Power\n[SCENE] a huge dam\nNARRATOR: This concrete wall holds back 40 trillion liters "
+    "of water, more than a whole lake.\n"
+    "[SCENE] water rushes into a pipe\nNARRATOR: At the bottom, the water rushes into a steel pipe and falls 200 "
+    "meters.\n[SCENE] a turbine spins\n"
+    "NARRATOR: It hits the blades of a turbine and spins it very fast.\n[SCENE] houses light up\nNARRATOR: The "
+    "spinning generator makes power, and a million homes light up."
+)
 
 
 def test_topic_to_script_with_ai(sf_root, monkeypatch):

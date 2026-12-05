@@ -12,8 +12,8 @@ Add a new asset: write a function `def my_thing(color="#hex", size=1.0, **_) -> 
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 import numpy as np
 
@@ -38,12 +38,16 @@ def asset(name: str, about: str, tags=(), aliases=()):
     def wrap(fn):
         import inspect  # noqa: PLC0415
 
-        params = {k: v.default for k, v in inspect.signature(fn).parameters.items()
-                  if v.default is not inspect.Parameter.empty and k != "_"}
+        params = {
+            k: v.default
+            for k, v in inspect.signature(fn).parameters.items()
+            if v.default is not inspect.Parameter.empty and k != "_"
+        }
         REGISTRY[name] = AssetInfo(name, fn, about, list(tags), params)
         for a in aliases:
             ALIASES[a] = name
         return fn
+
     return wrap
 
 
@@ -64,7 +68,10 @@ def build(name: str, **params) -> Model:
     for p in model.parts:  # the old library's steel, gold and copper parts look like metal
         if not p.material and str(p.color).lower() in METALS:
             p.material = "metal"
-    if not ({"animal", "people", "nature", "terrain", "micro", "body", "imported"} & set(info.tags)) and name != "person":
+    if (
+        not ({"animal", "people", "nature", "terrain", "micro", "body", "imported"} & set(info.tags))
+        and name != "person"
+    ):
         M.bevel_boxes(model)  # made things: bevelled edges and smooth round parts (Part 14); nature stays faceted
         M.smooth_round(model)
     M.resolve_coplanar(model)  # faces of two parts in the same plane would flicker (z-fighting): nudge them apart
@@ -92,19 +99,30 @@ def _merge_static(model: Model, by_name: bool = False) -> Model:
 
     keep, groups = [], {}
     for p in model.parts:
-        if p.kind or p.shell or p.motion:  # moving parts and shells (walls: hidden one by one when they block) stay apart
+        if (
+            p.kind or p.shell or p.motion
+        ):  # moving parts and shells (walls: hidden one by one when they block) stay apart
             keep.append(p)
             continue
-        key = (str(p.color).lower(), round(float(p.opacity), 3), round(float(p.emissive), 3), p.material) + \
-            ((_re.sub(r"\d+$", "", p.name),) if by_name else ())
+        key = (str(p.color).lower(), round(float(p.opacity), 3), round(float(p.emissive), 3), p.material) + (
+            (_re.sub(r"\d+$", "", p.name),) if by_name else ()
+        )
         groups.setdefault(key, []).append(p)
     merged = []
     for parts in groups.values():
         first = parts[0]
         if len(parts) > 1:
             boxes = [b for p in parts for b in (p.boxes or [p.geo.bounds()])]
-            first = M.Part(first.name, M.merge(*[p.geo for p in parts]), first.color, first.emissive, first.opacity,
-                           first.shell, boxes=boxes, material=first.material)
+            first = M.Part(
+                first.name,
+                M.merge(*[p.geo for p in parts]),
+                first.color,
+                first.emissive,
+                first.opacity,
+                first.shell,
+                boxes=boxes,
+                material=first.material,
+            )
         merged.append(first)
     model.parts = merged + keep
     return model
@@ -203,7 +221,7 @@ def _norm_word(w: str) -> str:
     return w
 
 
-def snap_part(model: "Model", name: str) -> str | None:
+def snap_part(model: Model, name: str) -> str | None:
     """The real part or anchor a name means: exact, then singular ('doors' → 'door'), then shared words
     ('safety_brakes' → 'brake', 'motor_shaft' → 'motor'), then the closest spelling. None if nothing is close."""
     import difflib  # noqa: PLC0415
@@ -235,14 +253,19 @@ def snap_part(model: "Model", name: str) -> str | None:
     return close[0] if close else None
 
 
-def part_center(model: "Model", name: str):
+def part_center(model: Model, name: str):
     """Model-space point of a part (top middle of its box) or anchor; None if the model has no such thing."""
     import numpy as np  # noqa: PLC0415
 
     if name in model.anchors:
         return np.asarray(model.anchors[name], np.float32)
-    ks = [p for p in model.parts if p.name == name or p.name.startswith(name + "_") or
-          (p.name.startswith(name) and p.name[len(name):].isdigit())]
+    ks = [
+        p
+        for p in model.parts
+        if p.name == name
+        or p.name.startswith(name + "_")
+        or (p.name.startswith(name) and p.name[len(name) :].isdigit())
+    ]
     pts = [p.geo.bounds() for p in ks if p.geo.tris]
     if not pts:
         return None
@@ -257,8 +280,11 @@ def catalog(compact: bool = True) -> str:
         if "set" in info.tags:  # walls, counters, tiles: the settings place them
             continue
         ps = ", ".join(f"{k}={v!r}" for k, v in info.params.items() if k not in ("seed",))
-        line = f"- {info.name}({ps}): {info.about}" if not compact else f"- {info.name}: {info.about}" + (
-            f" [params: {ps}]" if ps else "")
+        line = (
+            f"- {info.name}({ps}): {info.about}"
+            if not compact
+            else f"- {info.name}: {info.about}" + (f" [params: {ps}]" if ps else "")
+        )
         if info.name in REAL_SIZE:
             line += f" [real size {REAL_SIZE[info.name]} m]"
         if {"machine", "cutaway"} & set(info.tags):
@@ -281,13 +307,41 @@ def catalog(compact: bool = True) -> str:
 # ---------------------------------------------------------------------------
 
 C = {
-    "red": "#d9534f", "barn": "#c0443e", "roof": "#4b3b47", "white": "#f4f1ea", "black": "#2a2a2e",
-    "pink": "#f2a7b5", "manure": "#6e4a2c", "dark_brown": "#4a3220", "crust": "#a9895c", "concrete": "#b8c1c6",
-    "steel": "#8f9ba8", "dark_steel": "#5b6672", "yellow": "#f4c430", "green": "#4aa564", "dark_green": "#2f6e45",
-    "tree": "#53b257", "trunk": "#7a5232", "wood": "#a0703f", "orange": "#f28c28", "blue": "#3d8fd6",
-    "sky_blue": "#7cc6ea", "water": "#3aa6d9", "glass": "#bfe9ff", "lamp": "#ffd76b", "gas": "#9fe870",
-    "purple": "#9a6ad6", "teal": "#2cc7b8", "gray": "#9aa3ab", "skin": "#f1c7a0", "sand": "#e2c98f",
-    "grass": "#6cbf4f", "fire": "#ff7a1a", "smoke": "#b9c2c9", "gold": "#f6c445", "copper": "#c8763c",
+    "red": "#d9534f",
+    "barn": "#c0443e",
+    "roof": "#4b3b47",
+    "white": "#f4f1ea",
+    "black": "#2a2a2e",
+    "pink": "#f2a7b5",
+    "manure": "#6e4a2c",
+    "dark_brown": "#4a3220",
+    "crust": "#a9895c",
+    "concrete": "#b8c1c6",
+    "steel": "#8f9ba8",
+    "dark_steel": "#5b6672",
+    "yellow": "#f4c430",
+    "green": "#4aa564",
+    "dark_green": "#2f6e45",
+    "tree": "#53b257",
+    "trunk": "#7a5232",
+    "wood": "#a0703f",
+    "orange": "#f28c28",
+    "blue": "#3d8fd6",
+    "sky_blue": "#7cc6ea",
+    "water": "#3aa6d9",
+    "glass": "#bfe9ff",
+    "lamp": "#ffd76b",
+    "gas": "#9fe870",
+    "purple": "#9a6ad6",
+    "teal": "#2cc7b8",
+    "gray": "#9aa3ab",
+    "skin": "#f1c7a0",
+    "sand": "#e2c98f",
+    "grass": "#6cbf4f",
+    "fire": "#ff7a1a",
+    "smoke": "#b9c2c9",
+    "gold": "#f6c445",
+    "copper": "#c8763c",
 }
 
 
@@ -320,26 +374,39 @@ def ball(r=0.5, color="#3aa6d9", glow=0.0):
     return Model().add("body", M.xf(M.sphere(r, 1), (0, r, 0)), col(color, C["blue"]), emissive=float(glow))
 
 
-@asset("platform", "a low round stage that groups the objects of one area", ["generic", "terrain"],
-       aliases=["stage", "base"])
+@asset(
+    "platform",
+    "a low round stage that groups the objects of one area",
+    ["generic", "terrain"],
+    aliases=["stage", "base"],
+)
 def platform(r=6.0, color="#16444b"):
     m = Model().add("slab", M.cylinder(r, 0.12, 40), col(color, "#16444b"))
     m.add("rim", M.xf(M.torus(r, 0.05, 40, 4), (0, 0.12, 0)), "#2ee6d6", emissive=0.6)
     return m
 
 
-@asset("ground", "a flat patch of ground (grass, dirt, sand, concrete)", ["terrain"],
-       aliases=["field", "grass", "lawn", "soil", "dirt"])
+@asset(
+    "ground",
+    "a flat patch of ground (grass, dirt, sand, concrete)",
+    ["terrain"],
+    aliases=["field", "grass", "lawn", "soil", "dirt"],
+)
 def ground(w=10.0, d=10.0, color="grass"):
     return Model().add("top", M.box(w, 0.1, d, base=True), col(color, C["grass"]))
 
 
 @asset("arrow", "a glowing 3D arrow (direction, flow, 'this goes there')", ["symbol"], aliases=["pointer"])
 def arrow(length=2.0, color="#2ee6d6", glow=0.8):
-    m = Model().add("shaft", M.xf(M.cylinder(0.12, length * 0.7, 8), r=(0, 0, -90)), col(color, C["teal"]),
-                    emissive=float(glow))
-    m.add("head", M.xf(M.cone(0.3, length * 0.3, 10), (length * 0.7, 0, 0), (0, 0, -90)), col(color, C["teal"]),
-          emissive=float(glow))
+    m = Model().add(
+        "shaft", M.xf(M.cylinder(0.12, length * 0.7, 8), r=(0, 0, -90)), col(color, C["teal"]), emissive=float(glow)
+    )
+    m.add(
+        "head",
+        M.xf(M.cone(0.3, length * 0.3, 10), (length * 0.7, 0, 0), (0, 0, -90)),
+        col(color, C["teal"]),
+        emissive=float(glow),
+    )
     return Model(parts=[_lift(p, 0.4) for p in m.parts])
 
 
@@ -348,20 +415,30 @@ def _lift(part, dy):
     return part
 
 
-@asset("sign_number", "a big glowing ring used to show a number or a key point (the number goes in a label)",
-       ["symbol"], aliases=["badge", "marker"])
+@asset(
+    "sign_number",
+    "a big glowing ring used to show a number or a key point (the number goes in a label)",
+    ["symbol"],
+    aliases=["badge", "marker"],
+)
 def sign_number(r=1.0, color="#f4c430"):
-    m = Model().add("ring", M.xf(M.torus(r, 0.12, 24, 6), (0, r + 0.3, 0), (90, 0, 0)), col(color, C["yellow"]),
-                    emissive=0.7)
+    m = Model().add(
+        "ring", M.xf(M.torus(r, 0.12, 24, 6), (0, r + 0.3, 0), (90, 0, 0)), col(color, C["yellow"]), emissive=0.7
+    )
     m.add("post", M.cylinder(0.06, 0.4, 6), C["steel"])
     return m
 
 
-@asset("bolt", "a lightning bolt (electricity, power, energy)", ["energy", "symbol"],
-       aliases=["lightning", "electricity", "power_symbol", "spark"])
+@asset(
+    "bolt",
+    "a lightning bolt (electricity, power, energy)",
+    ["energy", "symbol"],
+    aliases=["lightning", "electricity", "power_symbol", "spark"],
+)
 def bolt(h=2.0, color="#ffd76b"):
-    return Model().add("bolt", M.xf(M.bolt(h, h * 0.45, 0.25), (0, h * 0.55, 0)), col(color, C["lamp"]),
-                       emissive=1.0, kind="light")
+    return Model().add(
+        "bolt", M.xf(M.bolt(h, h * 0.45, 0.25), (0, h * 0.55, 0)), col(color, C["lamp"]), emissive=1.0, kind="light"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -380,7 +457,7 @@ def cow(color="white", spots="black", seed=1):
             m.add("leg", M.xf(M.box(0.2, 0.72, 0.2, base=True), (x, 0.08, z)), white)
             m.add("hoof", M.xf(M.box(0.22, 0.1, 0.22, base=True), (x, 0, z)), black)
     m.add("body", M.xf(M.box(1.9, 0.86, 0.9, base=True), (0, 0.78, 0)), white)
-    for k in range(3):  # black patches on both sides and on the back
+    for _k in range(3):  # black patches on both sides and on the back
         w, h = rng.uniform(0.35, 0.6), rng.uniform(0.28, 0.45)
         x, y = rng.uniform(-0.6, 0.55), rng.uniform(1.0, 1.45)
         for z in (-0.457, 0.457):
@@ -408,8 +485,12 @@ def cow(color="white", spots="black", seed=1):
     return m
 
 
-@asset("barn", "an open dairy barn (free-stall shed: roof on posts, low walls, cows can be inside)", ["farm", "building"],
-       aliases=["shed", "stable", "farm_building", "free_stall"])
+@asset(
+    "barn",
+    "an open dairy barn (free-stall shed: roof on posts, low walls, cows can be inside)",
+    ["farm", "building"],
+    aliases=["shed", "stable", "farm_building", "free_stall"],
+)
 def barn(length=18.0, width=11.0, color="#c9ced3", roof="roof", h=3.6):
     """An open dairy barn: concrete floor, steel posts and roof trusses, feed rail, stall rails, manure alley,
     hanging lamps (warm light). Cows go in a row along x at z ≈ -1.6, facing the feed rail (rot 90)."""
@@ -424,13 +505,29 @@ def barn(length=18.0, width=11.0, color="#c9ced3", roof="roof", h=3.6):
     for y in (0.75, 1.15):
         m.add("feed_rail", M.xf(M.box(L, 0.07, 0.07), (0, y, rail_z)), steel)
     n_bars = int(L / 0.75)
-    m.add("bars", M.merge(*[M.xf(M.box(0.05, 1.15, 0.05, base=True), (-L / 2 + 0.3 + k * (L - 0.6) / n_bars, 0.12, rail_z))
-                           for k in range(n_bars + 1)]), steel)
+    m.add(
+        "bars",
+        M.merge(
+            *[
+                M.xf(M.box(0.05, 1.15, 0.05, base=True), (-L / 2 + 0.3 + k * (L - 0.6) / n_bars, 0.12, rail_z))
+                for k in range(n_bars + 1)
+            ]
+        ),
+        steel,
+    )
     stalls = int(L / 1.6)
     for k in range(stalls + 1):  # stall dividers (curved rails seen from the side)
         x = -L / 2 + 0.4 + k * (L - 0.8) / stalls
-        m.add("stall", M.tube([(x, 0.15, rail_z + 0.2), (x, 1.05, rail_z + 0.4), (x, 1.05, rail_z + 1.6),
-                               (x, 0.6, rail_z + 2.2)], 0.035, 5, joints=False), steel)
+        m.add(
+            "stall",
+            M.tube(
+                [(x, 0.15, rail_z + 0.2), (x, 1.05, rail_z + 0.4), (x, 1.05, rail_z + 1.6), (x, 0.6, rail_z + 2.2)],
+                0.035,
+                5,
+                joints=False,
+            ),
+            steel,
+        )
     posts = max(3, int(L / 3.6) + 1)
     xs = [-L / 2 + k * L / (posts - 1) for k in range(posts)]
     rise = W * 0.22
@@ -438,18 +535,43 @@ def barn(length=18.0, width=11.0, color="#c9ced3", roof="roof", h=3.6):
         for z in (-W / 2, W / 2):
             m.add("post", M.xf(M.box(0.18, h, 0.18, base=True), (x, 0.12, z)), steel, shell=True)
         top = 0.12 + h
-        rafters = [((x, top, -W / 2), (x, top + rise, 0)), ((x, top, W / 2), (x, top + rise, 0)),
-                   ((x, top, -W / 2), (x, top, W / 2)), ((x, top, 0), (x, top + rise, 0)),
-                   ((x, top, -W / 4), (x, top + rise / 2, -W / 4)), ((x, top, W / 4), (x, top + rise / 2, W / 4)),
-                   ((x, top, -W / 4), (x, top + rise, 0)), ((x, top, W / 4), (x, top + rise, 0))]
+        rafters = [
+            ((x, top, -W / 2), (x, top + rise, 0)),
+            ((x, top, W / 2), (x, top + rise, 0)),
+            ((x, top, -W / 2), (x, top, W / 2)),
+            ((x, top, 0), (x, top + rise, 0)),
+            ((x, top, -W / 4), (x, top + rise / 2, -W / 4)),
+            ((x, top, W / 4), (x, top + rise / 2, W / 4)),
+            ((x, top, -W / 4), (x, top + rise, 0)),
+            ((x, top, W / 4), (x, top + rise, 0)),
+        ]
         m.add("truss", M.merge(*[M.tube([a, b], 0.06, 4, joints=False) for a, b in rafters]), steel, shell=True)
-    for z, y in ((-W / 2, h + 0.12), (W / 2, h + 0.12), (0, h + 0.12 + rise), (-W / 4, h + 0.12 + rise / 2),
-                 (W / 4, h + 0.12 + rise / 2)):
+    for z, y in (
+        (-W / 2, h + 0.12),
+        (W / 2, h + 0.12),
+        (0, h + 0.12 + rise),
+        (-W / 4, h + 0.12 + rise / 2),
+        (W / 4, h + 0.12 + rise / 2),
+    ):
         m.add("purlin", M.xf(M.box(L + 0.4, 0.1, 0.1), (0, y, z)), steel, shell=True)
-    m.add("roof", M.merge(M.xf(M.box(L + 0.6, 0.05, W / 2 * 1.05), (0, h + 0.12 + rise / 2 + 0.08, -W / 4), (math.degrees(
-        math.atan2(rise, W / 2)), 0, 0)), M.xf(M.box(L + 0.6, 0.05, W / 2 * 1.05), (0, h + 0.12 + rise / 2 + 0.08, W / 4),
-                                               (-math.degrees(math.atan2(rise, W / 2)), 0, 0))),
-          col(roof, "#4b3b47"), opacity=0.22, shell=True)
+    m.add(
+        "roof",
+        M.merge(
+            M.xf(
+                M.box(L + 0.6, 0.05, W / 2 * 1.05),
+                (0, h + 0.12 + rise / 2 + 0.08, -W / 4),
+                (math.degrees(math.atan2(rise, W / 2)), 0, 0),
+            ),
+            M.xf(
+                M.box(L + 0.6, 0.05, W / 2 * 1.05),
+                (0, h + 0.12 + rise / 2 + 0.08, W / 4),
+                (-math.degrees(math.atan2(rise, W / 2)), 0, 0),
+            ),
+        ),
+        col(roof, "#4b3b47"),
+        opacity=0.22,
+        shell=True,
+    )
     for x in xs[1:-1] if len(xs) > 2 else xs:
         m.add("lamp_cord", M.xf(M.box(0.03, 0.8, 0.03, base=True), (x, h + rise - 0.6, 0)), "#3a3f45")
         m.add("lamp", M.xf(M.cone(0.32, 0.25, 10), (x, h + rise - 0.72, 0)), "#ffd98a", emissive=0.9, kind="lamp")
@@ -458,8 +580,12 @@ def barn(length=18.0, width=11.0, color="#c9ced3", roof="roof", h=3.6):
     return m
 
 
-@asset("manure", "a pile of cow manure (lumpy brown blobs; use 'grow' to make it pile up)", ["farm", "waste"],
-       aliases=["poop", "dung", "manure_pile", "waste_pile", "slurry_pile"])
+@asset(
+    "manure",
+    "a pile of cow manure (lumpy brown blobs; use 'grow' to make it pile up)",
+    ["farm", "waste"],
+    aliases=["poop", "dung", "manure_pile", "waste_pile", "slurry_pile"],
+)
 def manure(size=1.0, color="manure", seed=3):
     rng = np.random.default_rng(int(seed))
     parts = []
@@ -472,14 +598,24 @@ def manure(size=1.0, color="manure", seed=3):
     return m
 
 
-@asset("scraper", "a manure scraper blade that slides along the barn alley", ["farm", "machine"],
-       aliases=["alley_scraper", "blade"])
+@asset(
+    "scraper",
+    "a manure scraper blade that slides along the barn alley",
+    ["farm", "machine"],
+    aliases=["alley_scraper", "blade"],
+)
 def scraper(width=2.2, color="yellow"):
     """The moving blade of an alley scraper (it pushes manure along +x). Its rail, chain and motor are added by
     the world (logic.assemblies) along the path it travels."""
     m = Model().add("blade", M.xf(M.box(0.18, 0.55, width, base=True), (0, 0, 0), (0, 0, -12)), col(color, C["yellow"]))
-    m.add("frame", M.merge(M.xf(M.box(0.9, 0.14, 0.24, base=True), (-0.45, 0.05, 0)),
-                           M.xf(M.box(0.14, 0.4, width * 0.8, base=True), (-0.6, 0.05, 0))), C["dark_steel"])
+    m.add(
+        "frame",
+        M.merge(
+            M.xf(M.box(0.9, 0.14, 0.24, base=True), (-0.45, 0.05, 0)),
+            M.xf(M.box(0.14, 0.4, width * 0.8, base=True), (-0.6, 0.05, 0)),
+        ),
+        C["dark_steel"],
+    )
     m.add("shoe", M.xf(M.box(0.5, 0.08, 0.34, base=True), (-0.45, 0, 0)), "#3a3f45")
     m.anchors["blade"] = (0.25, 0.3, 0.0)
     m.anchors["blade_half"] = (width / 2, 0.0, 0.0)
@@ -487,8 +623,9 @@ def scraper(width=2.2, color="yellow"):
     return m
 
 
-@asset("tractor", "a farm tractor (big rear wheels, cab, exhaust)", ["farm", "vehicle"],
-       aliases=["farm_tractor", "loader"])
+@asset(
+    "tractor", "a farm tractor (big rear wheels, cab, exhaust)", ["farm", "vehicle"], aliases=["farm_tractor", "loader"]
+)
 def tractor(color="green", cab="#8ecfe8"):
     """A farm tractor (front toward +x): big rear wheels, glass cab, exhaust."""
     body = col(color, "#3fae3a")
@@ -508,27 +645,58 @@ def tractor(color="green", cab="#8ecfe8"):
     # front loader: arms + bucket (it scoops and carries; "load" is shown with show_part while it carries)
     for z in (-0.62, 0.62):
         m.add("arm", M.tube([(0.2, 1.6, z), (2.3, 0.75, z), (2.55, 0.45, z)], 0.07, 5, joints=False), "#d9b43a")
-    m.add("bucket", M.merge(M.xf(M.box(0.7, 0.08, 1.7, base=True), (2.75, 0.12, 0)),
-                            M.xf(M.box(0.08, 0.7, 1.7, base=True), (2.42, 0.12, 0)),
-                            M.xf(M.box(0.7, 0.55, 0.08, base=True), (2.75, 0.12, 0.85)),
-                            M.xf(M.box(0.7, 0.55, 0.08, base=True), (2.75, 0.12, -0.85))), "#d9b43a")
-    m.add("load", M.merge(*[M.xf(M.sphere(0.32, 0), (2.7 + dx, 0.45, dz), s=(1, 0.6, 1)) for dx, dz in
-                            ((0, -0.45), (0.1, 0.05), (-0.05, 0.5), (0.12, 0.3))]), C["manure"], kind="load")
+    m.add(
+        "bucket",
+        M.merge(
+            M.xf(M.box(0.7, 0.08, 1.7, base=True), (2.75, 0.12, 0)),
+            M.xf(M.box(0.08, 0.7, 1.7, base=True), (2.42, 0.12, 0)),
+            M.xf(M.box(0.7, 0.55, 0.08, base=True), (2.75, 0.12, 0.85)),
+            M.xf(M.box(0.7, 0.55, 0.08, base=True), (2.75, 0.12, -0.85)),
+        ),
+        "#d9b43a",
+    )
+    m.add(
+        "load",
+        M.merge(
+            *[
+                M.xf(M.sphere(0.32, 0), (2.7 + dx, 0.45, dz), s=(1, 0.6, 1))
+                for dx, dz in ((0, -0.45), (0.1, 0.05), (-0.05, 0.5), (0.12, 0.3))
+            ]
+        ),
+        C["manure"],
+        kind="load",
+    )
     m.anchors["blade"] = (3.1, 0.3, 0.0)
     m.anchors["blade_half"] = (0.85, 0.0, 0.0)
-    for x, z, r, w in ((-0.95, 0.95, 0.88, 0.5), (-0.95, -0.95, 0.88, 0.5), (1.35, 0.78, 0.5, 0.32),
-                       (1.35, -0.78, 0.5, 0.32)):
+    for x, z, r, w in (
+        (-0.95, 0.95, 0.88, 0.5),
+        (-0.95, -0.95, 0.88, 0.5),
+        (1.35, 0.78, 0.5, 0.32),
+        (1.35, -0.78, 0.5, 0.32),
+    ):
         c = (x, r, z)
-        m.add("wheel", M.xf(M.cylinder(r, w, 16, base=False), c, (90, 0, 0)), "#2a2a2e", kind="wheel", axis="z", pivot=c)
-        m.add("hub", M.xf(M.cylinder(r * 0.45, w + 0.04, 12, base=False), c, (90, 0, 0)), "#e7e3d6", kind="wheel",
-              axis="z", pivot=c)
+        m.add(
+            "wheel", M.xf(M.cylinder(r, w, 16, base=False), c, (90, 0, 0)), "#2a2a2e", kind="wheel", axis="z", pivot=c
+        )
+        m.add(
+            "hub",
+            M.xf(M.cylinder(r * 0.45, w + 0.04, 12, base=False), c, (90, 0, 0)),
+            "#e7e3d6",
+            kind="wheel",
+            axis="z",
+            pivot=c,
+        )
     m.anchors["label"] = (0.0, 3.2, 0.0)
     m.anchors["exhaust"] = (1.35, 2.7, 0.3)
     return m
 
 
-@asset("tank", "an open round storage tank / lagoon (liquid inside; crust=True adds a floating crust)",
-       ["farm", "industry", "container"], aliases=["storage_tank", "lagoon", "pit", "manure_storage", "pool", "basin"])
+@asset(
+    "tank",
+    "an open round storage tank / lagoon (liquid inside; crust=True adds a floating crust)",
+    ["farm", "industry", "container"],
+    aliases=["storage_tank", "lagoon", "pit", "manure_storage", "pool", "basin"],
+)
 def tank(r=4.0, h=3.0, color="#e6e9eb", liquid="#6b4a2c", level=0.75, crust=False, seed=5):
     """A round open slurry/storage tank: white banded wall, walkway bridge with railings."""
     wall_c = col(color, "#e6e9eb")
@@ -543,19 +711,36 @@ def tank(r=4.0, h=3.0, color="#e6e9eb", liquid="#6b4a2c", level=0.75, crust=Fals
     m.add("liquid", M.cylinder(r * 0.94, lv, 32), col(liquid, C["manure"]), kind="liquid")
     if crust:
         rng = np.random.default_rng(int(seed))
-        lumps = [M.xf(M.jitter(M.sphere(rng.uniform(0.35, 0.7), 0), 0.08, int(rng.integers(99))),
-                      (rng.uniform(-0.62, 0.62) * r, lv + 0.05, rng.uniform(-0.62, 0.62) * r), s=(1.3, 0.32, 1.3))
-                 for _ in range(22)]
-        m.add("crust", M.merge(M.xf(M.cylinder(r * 0.92, 0.1, 24), (0, lv - 0.02, 0)), *lumps), C["crust"], kind="crust")
+        lumps = [
+            M.xf(
+                M.jitter(M.sphere(rng.uniform(0.35, 0.7), 0), 0.08, int(rng.integers(99))),
+                (rng.uniform(-0.62, 0.62) * r, lv + 0.05, rng.uniform(-0.62, 0.62) * r),
+                s=(1.3, 0.32, 1.3),
+            )
+            for _ in range(22)
+        ]
+        m.add(
+            "crust", M.merge(M.xf(M.cylinder(r * 0.92, 0.1, 24), (0, lv - 0.02, 0)), *lumps), C["crust"], kind="crust"
+        )
     m.add("bridge", M.xf(M.box(r * 1.25, 0.1, 0.8), (-r * 0.4, h + 0.15, 0)), "#9aa3ab")
     for z in (-0.4, 0.4):
         m.add("railing", M.xf(M.box(r * 1.25, 0.05, 0.05), (-r * 0.4, h + 1.0, z)), "#c9ced3")
-        m.add("posts", M.merge(*[M.xf(M.box(0.05, 0.85, 0.05, base=True), (-r * 1.0 + k * r * 0.3, h + 0.15, z))
-                                  for k in range(5)]), "#c9ced3")
-    m.add("ladder", M.merge(M.xf(M.box(0.05, h + 1.0, 0.05, base=True), (-r - 0.15, 0, -0.25)),
-                            M.xf(M.box(0.05, h + 1.0, 0.05, base=True), (-r - 0.15, 0, 0.25)),
-                            *[M.xf(M.box(0.05, 0.04, 0.5), (-r - 0.15, 0.3 * k, 0)) for k in range(1, int(h / 0.3) + 3)]),
-          "#9aa3ab")
+        m.add(
+            "posts",
+            M.merge(
+                *[M.xf(M.box(0.05, 0.85, 0.05, base=True), (-r * 1.0 + k * r * 0.3, h + 0.15, z)) for k in range(5)]
+            ),
+            "#c9ced3",
+        )
+    m.add(
+        "ladder",
+        M.merge(
+            M.xf(M.box(0.05, h + 1.0, 0.05, base=True), (-r - 0.15, 0, -0.25)),
+            M.xf(M.box(0.05, h + 1.0, 0.05, base=True), (-r - 0.15, 0, 0.25)),
+            *[M.xf(M.box(0.05, 0.04, 0.5), (-r - 0.15, 0.3 * k, 0)) for k in range(1, int(h / 0.3) + 3)],
+        ),
+        "#9aa3ab",
+    )
     m.anchors["label"] = (0.0, h + 1.6, 0.0)
     m.anchors["inlet"] = (-r, h * 0.9, 0.0)
     m.anchors["outlet"] = (r, h * 0.4, 0.0)
@@ -563,8 +748,12 @@ def tank(r=4.0, h=3.0, color="#e6e9eb", liquid="#6b4a2c", level=0.75, crust=Fals
     return m
 
 
-@asset("agitator", "a mixer: motor on top, shaft and propeller blades that spin (mixing liquid)",
-       ["farm", "machine", "industry"], aliases=["mixer", "stirrer", "propeller", "impeller"])
+@asset(
+    "agitator",
+    "a mixer: motor on top, shaft and propeller blades that spin (mixing liquid)",
+    ["farm", "machine", "industry"],
+    aliases=["mixer", "stirrer", "propeller", "impeller"],
+)
 def agitator(h=3.0, color="orange"):
     m = Model()
     m.add("motor", M.xf(M.cylinder(0.35, 0.6, 10), (0, h, 0)), col(color, C["orange"]))
@@ -575,8 +764,12 @@ def agitator(h=3.0, color="orange"):
     return m
 
 
-@asset("digester", "a biogas digester: big closed tank with a gas dome on top (cutaway shows liquid, bacteria, gas)",
-       ["energy", "industry", "farm"], aliases=["biodigester", "anaerobic_digester", "biogas_plant", "reactor"])
+@asset(
+    "digester",
+    "a biogas digester: big closed tank with a gas dome on top (cutaway shows liquid, bacteria, gas)",
+    ["energy", "industry", "farm"],
+    aliases=["biodigester", "anaerobic_digester", "biogas_plant", "reactor"],
+)
 def digester(r=4.5, h=4.0, color="#e9ecee", dome="#f4f1e8", liquid="#5a3d24", level=0.72):
     """A biogas digester: white banded tank with a gas dome (cutaway shows liquid, bacteria, gas)."""
     m = Model()
@@ -584,15 +777,21 @@ def digester(r=4.5, h=4.0, color="#e9ecee", dome="#f4f1e8", liquid="#5a3d24", le
     for y in np.arange(0.8, h, 1.0):
         m.add("band", M.xf(M.torus(r * 1.006, 0.05, 32, 4), (0, float(y), 0)), "#aeb6bd", shell=True)
     m.add("ring", M.xf(M.torus(r * 1.01, 0.12, 32, 4), (0, h, 0)), "#8f9ba8", shell=True)
-    dome_g = M.lathe([(r, 0), (r * 0.95, r * 0.28), (r * 0.8, r * 0.5), (r * 0.55, r * 0.66), (r * 0.25, r * 0.74),
-                      (0.0, r * 0.76)], 32, close_bottom=False)
+    dome_g = M.lathe(
+        [(r, 0), (r * 0.95, r * 0.28), (r * 0.8, r * 0.5), (r * 0.55, r * 0.66), (r * 0.25, r * 0.74), (0.0, r * 0.76)],
+        32,
+        close_bottom=False,
+    )
     m.add("dome", M.xf(dome_g, (0, h, 0)), col(dome, "#f4f1e8"), shell=True)
     m.add("floor", M.cylinder(r * 0.98, 0.08, 32), "#4b5257")
     lv = h * float(level)
     m.add("liquid", M.cylinder(r * 0.97, lv, 32), col(liquid, "#5a3d24"), kind="liquid")
     m.add("gas", M.xf(dome_g, (0, h, 0), s=(0.96, 0.92, 0.96)), C["gas"], opacity=0.25, kind="gas")
-    m.add("pipe_out", M.tube([(0, h + r * 0.76, 0), (0, h + r * 0.76 + 0.6, 0), (r + 1.2, h + r * 0.76 + 0.6, 0)],
-                             0.18, 8), C["yellow"])
+    m.add(
+        "pipe_out",
+        M.tube([(0, h + r * 0.76, 0), (0, h + r * 0.76 + 0.6, 0), (r + 1.2, h + r * 0.76 + 0.6, 0)], 0.18, 8),
+        C["yellow"],
+    )
     m.add("hatch", M.xf(M.box(0.9, 1.4, 0.1, base=True), (0, 0.1, r + 0.02)), "#8f9ba8")
     m.anchors["label"] = (0.0, h + r * 0.76 + 1.4, 0.0)
     m.anchors["gas_out"] = (r + 1.2, h + r * 0.76 + 0.6, 0.0)
@@ -601,24 +800,41 @@ def digester(r=4.5, h=4.0, color="#e9ecee", dome="#f4f1e8", liquid="#5a3d24", le
     return m
 
 
-@asset("bacteria", "microbes: rod-shaped bacteria with tails (zoomed in, inside liquid)",
-       ["micro", "biology"], aliases=["bacterium", "microbe", "microbes", "germ", "germs", "archaea", "bug"])
+@asset(
+    "bacteria",
+    "microbes: rod-shaped bacteria with tails (zoomed in, inside liquid)",
+    ["micro", "biology"],
+    aliases=["bacterium", "microbe", "microbes", "germ", "germs", "archaea", "bug"],
+)
 def bacteria(color="#7bdc66", length=1.6, seed=2):
     m = Model()
     m.add("body", M.xf(M.capsule(0.32, length, 10), (0, 0.6, 0)), col(color, "#7bdc66"), emissive=0.15)
     rng = np.random.default_rng(int(seed))
     for k in range(3):
         y, z = 0.6 + rng.uniform(-0.15, 0.15), rng.uniform(-0.2, 0.2)
-        pts = [(-length / 2 - 0.25, y, z)] + [(-length / 2 - 0.35 - 0.3 * i, y + 0.18 * math.sin(i * 1.7 + k), z)
-                                              for i in range(1, 4)]
+        pts = [(-length / 2 - 0.25, y, z)] + [
+            (-length / 2 - 0.35 - 0.3 * i, y + 0.18 * math.sin(i * 1.7 + k), z) for i in range(1, 4)
+        ]
         m.add("tail", M.tube(pts, 0.035, 4, joints=False), "#d9f7c9", kind="blade", axis="x")
-    m.add("dots", M.merge(*[M.xf(M.sphere(0.07, 0), (rng.uniform(-0.5, 0.5) * length, 0.6 + rng.uniform(-0.12, 0.2),
-                                                       0.27)) for _ in range(4)]), "#2f7d33")
+    m.add(
+        "dots",
+        M.merge(
+            *[
+                M.xf(M.sphere(0.07, 0), (rng.uniform(-0.5, 0.5) * length, 0.6 + rng.uniform(-0.12, 0.2), 0.27))
+                for _ in range(4)
+            ]
+        ),
+        "#2f7d33",
+    )
     return m
 
 
-@asset("methane", "a methane molecule CH4 (1 carbon, 4 hydrogen) = biogas / natural gas",
-       ["micro", "chemistry", "energy"], aliases=["ch4", "biogas_molecule", "gas_molecule", "natural_gas"])
+@asset(
+    "methane",
+    "a methane molecule CH4 (1 carbon, 4 hydrogen) = biogas / natural gas",
+    ["micro", "chemistry", "energy"],
+    aliases=["ch4", "biogas_molecule", "gas_molecule", "natural_gas"],
+)
 def methane(scale=1.0):
     m = Model()
     c = (0, 0.9 * scale, 0)
@@ -631,11 +847,18 @@ def methane(scale=1.0):
     return m
 
 
-@asset("pipe", "a pipe between two points (length along +X, can bend up); flow particles travel inside",
-       ["industry", "connection"], aliases=["gas_pipe", "tube", "pipeline", "hose", "duct"])
+@asset(
+    "pipe",
+    "a pipe between two points (length along +X, can bend up); flow particles travel inside",
+    ["industry", "connection"],
+    aliases=["gas_pipe", "tube", "pipeline", "hose", "duct"],
+)
 def pipe(length=6.0, rise=0.0, r=0.22, color="yellow", height=0.6):
-    pts = [(0, height, 0), (length * 0.5, height, 0), (length * 0.5, height + rise, 0), (length, height + rise, 0)] \
-        if rise else [(0, height, 0), (length, height, 0)]
+    pts = (
+        [(0, height, 0), (length * 0.5, height, 0), (length * 0.5, height + rise, 0), (length, height + rise, 0)]
+        if rise
+        else [(0, height, 0), (length, height, 0)]
+    )
     m = Model().add("pipe", M.tube(pts, r, 10), col(color, C["yellow"]), shell=True)
     for p in pts[:1] + pts[-1:]:
         m.add("flange", M.xf(M.cylinder(r * 1.5, 0.12, 10, base=False), p, (0, 0, 90)), C["dark_steel"])
@@ -646,21 +869,36 @@ def pipe(length=6.0, rise=0.0, r=0.22, color="yellow", height=0.6):
     return m
 
 
-@asset("generator", "an engine-generator set (burns gas, makes electricity): engine block, fan grille, exhaust, panel",
-       ["energy", "machine"], aliases=["genset", "engine_generator", "power_generator", "chp", "dynamo"])
+@asset(
+    "generator",
+    "an engine-generator set (burns gas, makes electricity): engine block, fan grille, exhaust, panel",
+    ["energy", "machine"],
+    aliases=["genset", "engine_generator", "power_generator", "chp", "dynamo"],
+)
 def generator(color="#2f6fd6", length=3.6):
     """An engine-generator set (burns gas, makes electricity): engine, fan, exhaust, control panel, on a skid."""
     body_c = col(color, "#2f6fd6")
     m = Model()
     m.add("skid", M.box(length + 0.6, 0.3, 1.9, base=True), "#8f9ba8")
     m.add("body", M.xf(M.box(length * 0.55, 1.5, 1.4, base=True), (-length * 0.2, 0.3, 0)), body_c)
-    m.add("alternator", M.xf(M.cylinder(0.7, length * 0.4, 18, base=False), (length * 0.27, 1.05, 0), (0, 0, 90)),
-          "#d9dde0")
+    m.add(
+        "alternator",
+        M.xf(M.cylinder(0.7, length * 0.4, 18, base=False), (length * 0.27, 1.05, 0), (0, 0, 90)),
+        "#d9dde0",
+    )
     for k in range(6):
         m.add("grille", M.xf(M.box(0.05, 1.0, 1.42), (-length * 0.42 + k * 0.16, 1.05, 0)), "#24539f")
-    m.add("fan", M.xf(M.merge(*[M.xf(M.box(0.05, 0.9, 0.18), (0, 0, 0), (a, 0, 0)) for a in (0, 60, 120)]),
-                      (length / 2 + 0.05, 1.05, 0)), C["dark_steel"], kind="blade", axis="x",
-          pivot=(length / 2 + 0.05, 1.05, 0))
+    m.add(
+        "fan",
+        M.xf(
+            M.merge(*[M.xf(M.box(0.05, 0.9, 0.18), (0, 0, 0), (a, 0, 0)) for a in (0, 60, 120)]),
+            (length / 2 + 0.05, 1.05, 0),
+        ),
+        C["dark_steel"],
+        kind="blade",
+        axis="x",
+        pivot=(length / 2 + 0.05, 1.05, 0),
+    )
     m.add("exhaust", M.xf(M.cylinder(0.12, 1.2, 8), (-length * 0.3, 1.8, 0.3)), C["black"])
     m.add("panel", M.xf(M.box(0.7, 0.9, 0.12, base=True), (-length * 0.25, 0.6, 0.8)), "#3a4450")
     m.add("screen", M.xf(M.box(0.45, 0.3, 0.04), (-length * 0.25, 1.15, 0.87)), "#7df0ff", kind="light")
@@ -671,8 +909,12 @@ def generator(color="#2f6fd6", length=3.6):
     return m
 
 
-@asset("power_pole", "a wooden power pole with a cross arm and insulators (wires go between poles)",
-       ["energy", "city"], aliases=["utility_pole", "pole", "electric_pole"])
+@asset(
+    "power_pole",
+    "a wooden power pole with a cross arm and insulators (wires go between poles)",
+    ["energy", "city"],
+    aliases=["utility_pole", "pole", "electric_pole"],
+)
 def power_pole(h=6.0):
     m = Model().add("pole", M.cylinder(0.14, h, 8), C["wood"])
     m.add("arm", M.xf(M.box(0.18, 0.18, 2.2), (0, h - 0.4, 0)), C["wood"])
@@ -683,8 +925,12 @@ def power_pole(h=6.0):
     return m
 
 
-@asset("wire", "a power cable that sags between two heights (length along +X); sparks travel along it",
-       ["energy", "connection"], aliases=["cable", "power_cable", "line", "electric_wire"])
+@asset(
+    "wire",
+    "a power cable that sags between two heights (length along +X); sparks travel along it",
+    ["energy", "connection"],
+    aliases=["cable", "power_cable", "line", "electric_wire"],
+)
 def wire(length=6.0, h1=6.0, h2=6.0, sag=0.5, color="#1f2428"):
     pts = []
     for k in range(9):
@@ -697,8 +943,12 @@ def wire(length=6.0, h1=6.0, h2=6.0, sag=0.5, color="#1f2428"):
     return m
 
 
-@asset("house", "a small house (windows light up with 'light_on')", ["city", "building"],
-       aliases=["home", "homes", "cottage", "building_small", "houses", "town", "village", "city", "neighborhood"])
+@asset(
+    "house",
+    "a small house (windows light up with 'light_on')",
+    ["city", "building"],
+    aliases=["home", "homes", "cottage", "building_small", "houses", "town", "village", "city", "neighborhood"],
+)
 def house(w=5.0, d=4.4, h=3.0, color="#f3e3c3", roof="#b5523b", seed=1):
     rng = np.random.default_rng(int(seed))
     m = Model()
@@ -720,10 +970,15 @@ def tree(h=3.0, kind="round", color="tree", seed=1):
     m = Model().add("trunk", M.cylinder(0.14 * h / 3, h * 0.45, 6), C["trunk"])
     if kind == "pine":
         for k in range(3):
-            m.add("leaves", M.xf(M.cone(h * (0.32 - 0.07 * k), h * 0.4, 8), (0, h * (0.3 + 0.2 * k), 0)),
-                  col(color, "#2f8f4e"))
+            m.add(
+                "leaves",
+                M.xf(M.cone(h * (0.32 - 0.07 * k), h * 0.4, 8), (0, h * (0.3 + 0.2 * k), 0)),
+                col(color, "#2f8f4e"),
+            )
     else:
-        m.add("leaves", M.xf(M.jitter(M.sphere(h * 0.3, 1), h * 0.03, int(seed)), (0, h * 0.7, 0)), col(color, C["tree"]))
+        m.add(
+            "leaves", M.xf(M.jitter(M.sphere(h * 0.3, 1), h * 0.03, int(seed)), (0, h * 0.7, 0)), col(color, C["tree"])
+        )
     return m
 
 
@@ -745,7 +1000,9 @@ def fence(length=6.0, color="wood"):
     return m
 
 
-@asset("truck", "a truck / tanker truck (cab + tank or box)", ["vehicle", "city"], aliases=["lorry", "tanker", "spreader"])
+@asset(
+    "truck", "a truck / tanker truck (cab + tank or box)", ["vehicle", "city"], aliases=["lorry", "tanker", "spreader"]
+)
 def truck(color="#3d8fd6", cargo="tank"):
     c = col(color, C["blue"])
     m = Model()
@@ -758,16 +1015,36 @@ def truck(color="#3d8fd6", cargo="tank"):
         m.add("cargo", M.xf(M.box(3.3, 1.8, 1.8, base=True), (-0.6, 0.75, 0)), "#e9edf0")
     for x in (-1.8, -0.9, 1.9):
         for z in (-0.8, 0.8):
-            m.add("wheel", M.xf(M.cylinder(0.42, 0.3, 12, base=False), (x, 0.42, z), (90, 0, 0)), C["black"],
-                  kind="wheel", pivot=(x, 0.42, z), axis="z")
+            m.add(
+                "wheel",
+                M.xf(M.cylinder(0.42, 0.3, 12, base=False), (x, 0.42, z), (90, 0, 0)),
+                C["black"],
+                kind="wheel",
+                pivot=(x, 0.42, z),
+                axis="z",
+            )
     m.anchors["label"] = (0.0, 3.2, 0.0)
     return m
 
 
-@asset("person", "a simple low poly person (worker, farmer, scientist)", ["people"],
-       aliases=["man", "woman", "worker", "farmer", "human", "people", "scientist", "engineer"])
-def person(shirt="#d9534f", pants="#2f5fa8", skin="skin", hat="", hair="#5a3a22", height=1.8, overalls=False,
-           stripes=False, seed=1, mood="neutral"):
+@asset(
+    "person",
+    "a simple low poly person (worker, farmer, scientist)",
+    ["people"],
+    aliases=["man", "woman", "worker", "farmer", "human", "people", "scientist", "engineer"],
+)
+def person(
+    shirt="#d9534f",
+    pants="#2f5fa8",
+    skin="skin",
+    hat="",
+    hair="#5a3a22",
+    height=1.8,
+    overalls=False,
+    stripes=False,
+    seed=1,
+    mood="neutral",
+):
     """A simple blocky person (face toward +x): big square head with eyes and mouth, hair, shirt, pants."""
     s = height / 1.8
     sk, sh, pa = col(skin, C["skin"]), col(shirt, C["red"]), col(pants, "#2f5fa8")
@@ -787,8 +1064,9 @@ def person(shirt="#d9534f", pants="#2f5fa8", skin="skin", hat="", hair="#5a3a22"
     m.add("head", M.xf(M.box(0.5, 0.48 * s, 0.5, base=True), (0, 1.43 * s, 0)), sk)
     big = mood in ("surprised", "scared")
     for z in (-0.11, 0.11):  # eyes, eyebrows and mouth show the feeling (story characters)
-        m.add("eye", M.xf(M.box(0.02, (0.11 if big else 0.08) * s, 0.07 if big else 0.06), (0.255, 1.7 * s, z)),
-              "#1c1c22")
+        m.add(
+            "eye", M.xf(M.box(0.02, (0.11 if big else 0.08) * s, 0.07 if big else 0.06), (0.255, 1.7 * s, z)), "#1c1c22"
+        )
         tilt = {"angry": 22, "sad": -18, "scared": -12}.get(mood, 0) * (1 if z > 0 else -1)
         lift = {"surprised": 0.05, "scared": 0.04}.get(mood, 0.0)
         m.add("brow", M.xf(M.box(0.02, 0.025 * s, 0.11), (0.257, (1.79 + lift) * s, z), (tilt, 0, 0)), "#2a1d14")
@@ -806,8 +1084,14 @@ def person(shirt="#d9534f", pants="#2f5fa8", skin="skin", hat="", hair="#5a3a22"
         m.add("hat", M.xf(M.box(0.56, 0.12 * s, 0.56, base=True), (0, 1.9 * s, 0)), col(hat, C["yellow"]))
         m.add("brim", M.xf(M.box(0.3, 0.04 * s, 0.56, base=True), (0.36, 1.9 * s, 0)), col(hat, C["yellow"]))
     else:
-        m.add("hair", M.merge(M.xf(M.box(0.54, 0.13 * s, 0.54, base=True), (-0.01, 1.89 * s, 0)),
-                              M.xf(M.box(0.12, 0.3 * s, 0.54, base=True), (-0.22, 1.62 * s, 0))), col(hair, "#5a3a22"))
+        m.add(
+            "hair",
+            M.merge(
+                M.xf(M.box(0.54, 0.13 * s, 0.54, base=True), (-0.01, 1.89 * s, 0)),
+                M.xf(M.box(0.12, 0.3 * s, 0.54, base=True), (-0.22, 1.62 * s, 0)),
+            ),
+            col(hair, "#5a3a22"),
+        )
     m.anchors["label"] = (0.0, 2.35 * s, 0.0)
     return m
 
@@ -815,11 +1099,37 @@ def person(shirt="#d9534f", pants="#2f5fa8", skin="skin", hat="", hair="#5a3a22"
 # Real sizes (largest side, meters) of objects whose library model is drawn bigger or smaller than life. The plan
 # checker scales them to real size, so a bottle is never bigger than the person holding it.
 REAL_SIZE = {
-    "shot_glass": 0.06, "human_hair": 0.05, "seesaw": 4.0, "ruler": 0.3, "water_drop": 0.005,
-    "bottle": 0.3, "phone": 0.15, "laptop": 0.35, "coin": 0.025, "coin_stack": 0.04, "cash": 0.16, "hammer": 0.33,
-    "wrench": 0.25, "lightbulb": 0.12, "beaker": 0.22, "sugar_cube": 0.016, "money_bag": 0.5, "gold_bar": 0.25,
-    "chicken": 0.45, "dog": 0.9, "bird": 0.3, "fish": 0.4, "bus": 12.0, "truck": 9.0, "airplane": 37.0,
-    "helicopter": 13.0, "fan": 0.6, "electric_motor": 0.6, "valve": 0.4, "battery": 0.3, "thermometer": 0.35,
+    "shot_glass": 0.06,
+    "human_hair": 0.05,
+    "seesaw": 4.0,
+    "ruler": 0.3,
+    "water_drop": 0.005,
+    "bottle": 0.3,
+    "phone": 0.15,
+    "laptop": 0.35,
+    "coin": 0.025,
+    "coin_stack": 0.04,
+    "cash": 0.16,
+    "hammer": 0.33,
+    "wrench": 0.25,
+    "lightbulb": 0.12,
+    "beaker": 0.22,
+    "sugar_cube": 0.016,
+    "money_bag": 0.5,
+    "gold_bar": 0.25,
+    "chicken": 0.45,
+    "dog": 0.9,
+    "bird": 0.3,
+    "fish": 0.4,
+    "bus": 12.0,
+    "truck": 9.0,
+    "airplane": 37.0,
+    "helicopter": 13.0,
+    "fan": 0.6,
+    "electric_motor": 0.6,
+    "valve": 0.4,
+    "battery": 0.3,
+    "thermometer": 0.35,
 }  # (close-to-life models like people, cows, trees and tractors are left as they are)
 
 
@@ -838,8 +1148,7 @@ def names() -> list[str]:
     return sorted(n for n, i in REGISTRY.items() if "set" not in i.tags)
 
 
-from . import assets_more  # noqa: E402,F401  (registers the rest of the library)
-from . import machines  # noqa: E402,F401  (machines with real working parts: engine, elevator, car…)
+from . import assets_more, machines  # noqa: E402,F401  (the rest of the library + machines with working parts)
 from . import settings as _settings  # noqa: E402,F401  (set pieces: walls, counters, tiles… not in the catalog)
 
 REGISTRY.pop("engine", None)  # the old toy engine: "engine" now means the real car_engine (alias)

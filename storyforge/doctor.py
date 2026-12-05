@@ -20,8 +20,12 @@ from dataclasses import dataclass, field
 from . import beats, llm, paste
 
 CATEGORIES = [
-    ("hook", "🪝 Hook in the first 2 s"), ("stakes", "⚠️ Stakes"), ("novelty", "⚡ Something new every 5 s"),
-    ("curiosity", "❓ Curiosity gaps"), ("payoff", "🎁 Payoff and twists"), ("cliffhanger", "🧗 Cliffhanger"),
+    ("hook", "🪝 Hook in the first 2 s"),
+    ("stakes", "⚠️ Stakes"),
+    ("novelty", "⚡ Something new every 5 s"),
+    ("curiosity", "❓ Curiosity gaps"),
+    ("payoff", "🎁 Payoff and twists"),
+    ("cliffhanger", "🧗 Cliffhanger"),
 ]
 KEEP_TAGS = ("TITLE", "CHARACTER", "STYLE")
 
@@ -72,8 +76,9 @@ def spoken_lines(text: str) -> list[Line]:
                     known.add(name.upper() if paste.LATIN.search(name) else name)
             if kind != "SCENE":
                 continue
-            inline = re.search(r"\s((?:NARRATOR|Narrator|[A-Z][A-Z.'\-]{1,20}(?: [A-Z][A-Z.'\-]{1,20})?)\s*:\s*\S.*)$",
-                               m.group(2))
+            inline = re.search(
+                r"\s((?:NARRATOR|Narrator|[A-Z][A-Z.'\-]{1,20}(?: [A-Z][A-Z.'\-]{1,20})?)\s*:\s*\S.*)$", m.group(2)
+            )
             if not (inline and paste._speaker(inline.group(1).split(":")[0], known)):
                 continue
             line = inline.group(1).strip()
@@ -87,15 +92,24 @@ def _sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?؟…])\s+", text.strip()) if s.strip()]
 
 
-UNIT_SOUP = re.compile(r"\b\d[\d,.]*\s*(kN|MPa|kPa|GPa|psi|µs|μs|microseconds?|nanoseconds?|ms|°C|°F|degrees?|rpm|kW|"
-                       r"Nm|mm|newtons?|pascals?|joules?|kelvin)\b", re.I)
-MYTH = re.compile(r"\b(not|doesn'?t|isn'?t|aren'?t|don'?t|never|actually|myth|wrong|instead|most people|you think|"
-                  r"you'd think|turns out|really)\b", re.I)
-COMPARE = re.compile(r"\b(as (heavy|big|small|tall|long|hot|fast|thin|wide) as|thinner than|bigger than|smaller than|"
-                     r"the size of|like a|times)\b", re.I)
+UNIT_SOUP = re.compile(
+    r"\b\d[\d,.]*\s*(kN|MPa|kPa|GPa|psi|µs|μs|microseconds?|nanoseconds?|ms|°C|°F|degrees?|rpm|kW|"
+    r"Nm|mm|newtons?|pascals?|joules?|kelvin)\b",
+    re.I,
+)
+MYTH = re.compile(
+    r"\b(not|doesn'?t|isn'?t|aren'?t|don'?t|never|actually|myth|wrong|instead|most people|you think|"
+    r"you'd think|turns out|really)\b",
+    re.I,
+)
+COMPARE = re.compile(
+    r"\b(as (heavy|big|small|tall|long|hot|fast|thin|wide) as|thinner than|bigger than|smaller than|"
+    r"the size of|like a|times)\b",
+    re.I,
+)
 
 
-def _explainer_checks(lines: list, parsed: dict, rep: "Report", flag) -> None:
+def _explainer_checks(lines: list, parsed: dict, rep: Report, flag) -> None:
     """Part 5 rules for 3D formats: a myth buster early, no unit soup, [PAUSE] after reveals, 1-3 sentences a shot."""
     early, said = [], 0
     for ln in lines:
@@ -104,13 +118,18 @@ def _explainer_checks(lines: list, parsed: dict, rep: "Report", flag) -> None:
         early.append(ln.text)
         said += len(ln.text.split())
     if not MYTH.search(" ".join(early)):
-        rep.tips.append("🧠 Add a myth buster in the first 10 seconds: what people believe vs what really happens "
-                        "(\"The gas pedal doesn't give it more gas. It lets in more air.\").")
+        rep.tips.append(
+            "🧠 Add a myth buster in the first 10 seconds: what people believe vs what really happens "
+            '("The gas pedal doesn\'t give it more gas. It lets in more air.").'
+        )
     for ln in lines:
         m = UNIT_SOUP.search(ln.text)
         if m and not COMPARE.search(ln.text):
-            flag(ln, f"'{m.group(0)}' is hard to picture. Explain it simply or compare it to something everyday "
-                     "(\"as heavy as 9 cars\").")
+            flag(
+                ln,
+                f"'{m.group(0)}' is hard to picture. Explain it simply or compare it to something everyday "
+                '("as heavy as 9 cars").',
+            )
     all_text = " ".join(ln.text for ln in lines)
     if not paste.PAUSE.search(all_text) and len(lines) > 4:
         rep.tips.append("⏸️ Put [PAUSE] right after a reveal or an important result (the voice stops for a moment).")
@@ -139,7 +158,8 @@ def score(text: str, length: str = "short", video_format: str = "how_it_works") 
     from .beats import guess_mood  # noqa: PLC0415
 
     rep.style_line = parsed.get("style") or beats.auto_mood_lock(
-        all_text + " " + " ".join(b["visual"] for b in parsed["blocks"]), guess_mood(all_text))
+        all_text + " " + " ".join(b["visual"] for b in parsed["blocks"]), guess_mood(all_text)
+    )
     if not lines:
         rep.scores = {k: 0 for k, _ in CATEGORIES}
         rep.tips.append("Paste a script to get a score.")
@@ -183,7 +203,7 @@ def score(text: str, length: str = "short", video_format: str = "how_it_works") 
     words_by_line = [(ln, [beats.norm(w) for w in paste.WORD_SPLIT.split(ln.text) if beats.norm(w)]) for ln in lines]
     flat = [(ln, w) for ln, ws in words_by_line for w in ws]
     for k in range(0, len(flat), window):
-        chunk = flat[k:k + window]
+        chunk = flat[k : k + window]
         if len(chunk) < window * 0.5 and total:
             break
         new = {w for _, w in chunk if len(w) >= 4 and w not in beats.STOP and w not in seen}
@@ -215,10 +235,10 @@ def score(text: str, length: str = "short", video_format: str = "how_it_works") 
     twists = beats.count_any(all_text, beats.TWIST) + beats.count_any(all_text, beats.REVEAL) // 2
     expected = max(1.0, rep.seconds / 15)
     pay = 10 * min(1.0, twists / expected)
-    second_half = " ".join(ln.text for ln in lines[len(lines) // 2:])
+    second_half = " ".join(ln.text for ln in lines[len(lines) // 2 :])
     if not beats.has_any(second_half, beats.REVEAL):
         pay -= 3
-        rep.tips.append("🎁 Add a reveal in the second half (\"that's when she realized…\", \"it was never…\").")
+        rep.tips.append('🎁 Add a reveal in the second half ("that\'s when she realized…", "it was never…").')
     rep.scores["payoff"] = int(max(0, min(10, round(pay))))
 
     # 🧗 cliffhanger: the last line
@@ -226,8 +246,9 @@ def score(text: str, length: str = "short", video_format: str = "how_it_works") 
     if beats.RESOLVED_END.search(last.text):
         c = 2
         flag(last, "The ending is closed. End on a question, a threat or a reveal for the next episode.")
-    elif last.text.rstrip().endswith(("?", "؟", "…", "...")) or beats.has_any(last.text, beats.SHOCK + beats.SCARY
-                                                                                + beats.REVEAL):
+    elif last.text.rstrip().endswith(("?", "؟", "…", "...")) or beats.has_any(
+        last.text, beats.SHOCK + beats.SCARY + beats.REVEAL
+    ):
         c = 10 if len(last.text.split()) <= 14 else 8
     else:
         c = 5
@@ -249,8 +270,10 @@ def score(text: str, length: str = "short", video_format: str = "how_it_works") 
 
 def _bar(v: int) -> str:
     color = "#39ff88" if v >= 8 else ("#ffd23f" if v >= 5 else "#ff4f7b")
-    return (f'<div style="background:#ffffff14;border-radius:6px;height:8px;overflow:hidden">'
-            f'<div style="width:{v * 10}%;height:8px;background:{color}"></div></div>')
+    return (
+        f'<div style="background:#ffffff14;border-radius:6px;height:8px;overflow:hidden">'
+        f'<div style="width:{v * 10}%;height:8px;background:{color}"></div></div>'
+    )
 
 
 def report_html(r: Report, title: str = "🩺 Script doctor") -> str:
@@ -262,24 +285,33 @@ def report_html(r: Report, title: str = "🩺 Script doctor") -> str:
         f'<div style="display:grid;grid-template-columns:minmax(150px,1.4fr) 1fr 28px;gap:8px;align-items:center;'
         f'margin:3px 0">'
         f'<span>{label}</span>{_bar(r.scores.get(key, 0))}<b style="text-align:right">{r.scores.get(key, 0)}</b></div>'
-        for key, label in CATEGORIES)
+        for key, label in CATEGORIES
+    )
     weak = "".join(
         f'<li><b>Line {w["no"]}</b>: <mark style="background:#ff2e9733;color:inherit;border-radius:4px;padding:0 3px">'
         f'{html.escape(w["text"][:140])}</mark><br><span style="opacity:.85">→ {html.escape(" ".join(w["why"]))}</span></li>'
-        for w in r.weak[:12])
+        for w in r.weak[:12]
+    )
     tips = "".join(f"<li>{html.escape(t)}</li>" for t in r.tips)
-    style = (f'<div style="margin-top:8px">🎨 <b>Mood lock</b> ({"your [STYLE] line" if r.has_style else "made from your script"}): '
-             f'<code>{html.escape(r.style_line)}</code></div>')
-    return (f'<div class="sf-doctor"><div style="display:flex;justify-content:space-between;align-items:baseline">'
-            f'<b>{title}</b><span style="font-size:28px;font-weight:800;color:{color}">{r.total}<small>/100</small></span>'
-            f'</div><div style="opacity:.75;margin-bottom:6px">{r.words} spoken words in {r.lines} lines '
-            f'({html.escape(", ".join(r.speakers))}) · about {r.seconds:.0f} s of voice · speaker names like '
-            f'NARRATOR: are not counted</div>'
-            f'{rows}{style}'
-            + (f'<div style="margin-top:8px"><b>Weak lines</b><ul style="margin:4px 0 0 18px">{weak}</ul></div>' if weak else
-               '<div style="margin-top:8px">✅ No weak lines found.</div>')
-            + (f'<div style="margin-top:6px"><b>Tips</b><ul style="margin:4px 0 0 18px">{tips}</ul></div>' if tips else "")
-            + "</div>")
+    style = (
+        f'<div style="margin-top:8px">🎨 <b>Mood lock</b> ({"your [STYLE] line" if r.has_style else "made from your script"}): '
+        f"<code>{html.escape(r.style_line)}</code></div>"
+    )
+    return (
+        f'<div class="sf-doctor"><div style="display:flex;justify-content:space-between;align-items:baseline">'
+        f'<b>{title}</b><span style="font-size:28px;font-weight:800;color:{color}">{r.total}<small>/100</small></span>'
+        f'</div><div style="opacity:.75;margin-bottom:6px">{r.words} spoken words in {r.lines} lines '
+        f"({html.escape(', '.join(r.speakers))}) · about {r.seconds:.0f} s of voice · speaker names like "
+        f"NARRATOR: are not counted</div>"
+        f"{rows}{style}"
+        + (
+            f'<div style="margin-top:8px"><b>Weak lines</b><ul style="margin:4px 0 0 18px">{weak}</ul></div>'
+            if weak
+            else '<div style="margin-top:8px">✅ No weak lines found.</div>'
+        )
+        + (f'<div style="margin-top:6px"><b>Tips</b><ul style="margin:4px 0 0 18px">{tips}</ul></div>' if tips else "")
+        + "</div>"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -367,7 +399,9 @@ def check_rewrite(original: str, new: str, length: str) -> None:
     allowed = {s.upper() for s in p_old["speakers"]} | {paste.NARRATOR}
     bad = [s for s in p_new["speakers"] if s.upper() not in allowed]
     if bad:
-        raise ValueError(f"unknown speaker(s) {', '.join(bad)}: only use NARRATOR and {', '.join(p_old['speakers']) or 'no one else'}")
+        raise ValueError(
+            f"unknown speaker(s) {', '.join(bad)}: only use NARRATOR and {', '.join(p_old['speakers']) or 'no one else'}"
+        )
     n_old = sum(1 for b in p_old["blocks"] if b["from_tag"])
     n_new = sum(1 for b in p_new["blocks"] if b["from_tag"])
     if n_old and n_new < max(1, int(n_old * 0.6)):
@@ -389,8 +423,9 @@ def improve(text: str, length: str = "short", rep=None, video_format: str = "how
         raise ValueError("empty script")
     target = paste.TARGET_WORDS.get(length, 150)
     payload = {
-        "length": "YouTube Short / TikTok, about 60 seconds" if length == "short" else
-                  "long YouTube video, about 10 minutes, with a mini cliffhanger every 2 minutes (about every 300 words)",
+        "length": "YouTube Short / TikTok, about 60 seconds"
+        if length == "short"
+        else "long YouTube video, about 10 minutes, with a mini cliffhanger every 2 minutes (about every 300 words)",
         "target_words": target,
         "speakers_allowed": ["NARRATOR"] + paste.parse_lines(original)["speakers"],
         "original_script": original,
@@ -403,9 +438,16 @@ def improve(text: str, length: str = "short", rep=None, video_format: str = "how
 
     try:
         system = IMPROVE_SYSTEM if video_format == "story" else IMPROVE_SYSTEM_3D
-        provider, obj = llm.generate_json(system, json.dumps(payload, ensure_ascii=False), validate=validate,
-                                          rep=rep, task="script doctor", temperature=0.8, max_tokens=6000,
-                                          strong=True)
+        provider, obj = llm.generate_json(
+            system,
+            json.dumps(payload, ensure_ascii=False),
+            validate=validate,
+            rep=rep,
+            task="script doctor",
+            temperature=0.8,
+            max_tokens=6000,
+            strong=True,
+        )
         new = keep_format(original, str(obj["script"]))
         changes = [str(c) for c in (obj.get("changes") or []) if str(c).strip()][:8]
         return {"script": new, "changes": changes, "provider": provider, "ai": True}
@@ -414,9 +456,15 @@ def improve(text: str, length: str = "short", rep=None, video_format: str = "how
 
         if isinstance(exc, StopRequested):
             raise
-        return {"script": light_polish(original), "provider": "Built-in (no AI)", "ai": False,
-                "changes": ["The AI writers are busy right now, so this is only a light polish: slow intro moved, "
-                            "long sentences split, filler words removed. Try ✨ Improve again later for a full rewrite."]}
+        return {
+            "script": light_polish(original),
+            "provider": "Built-in (no AI)",
+            "ai": False,
+            "changes": [
+                "The AI writers are busy right now, so this is only a light polish: slow intro moved, "
+                "long sentences split, filler words removed. Try ✨ Improve again later for a full rewrite."
+            ],
+        }
 
 
 FILLER = re.compile(r"\b(basically|actually|literally|really|very|just|kind of|sort of|pretty much)\s+", re.I)
@@ -460,7 +508,11 @@ def compare_html(old: Report, new: Report) -> str:
     """Score before → after, per category."""
     rows = "".join(
         f'<tr><td>{label}</td><td style="text-align:center">{old.scores.get(k, 0)}</td>'
-        f'<td style="text-align:center"><b>{new.scores.get(k, 0)}</b></td></tr>' for k, label in CATEGORIES)
-    return (f'<div class="sf-doctor"><table style="width:100%"><tr><th></th><th>Yours</th><th>Improved</th></tr>{rows}'
-            f'<tr><td><b>Total</b></td><td style="text-align:center">{old.total}</td>'
-            f'<td style="text-align:center"><b>{new.total}</b></td></tr></table></div>')
+        f'<td style="text-align:center"><b>{new.scores.get(k, 0)}</b></td></tr>'
+        for k, label in CATEGORIES
+    )
+    return (
+        f'<div class="sf-doctor"><table style="width:100%"><tr><th></th><th>Yours</th><th>Improved</th></tr>{rows}'
+        f'<tr><td><b>Total</b></td><td style="text-align:center">{old.total}</td>'
+        f'<td style="text-align:center"><b>{new.total}</b></td></tr></table></div>'
+    )

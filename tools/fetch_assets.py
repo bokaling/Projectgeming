@@ -27,14 +27,19 @@ sys.path.insert(0, str(ROOT))
 def licenses_md() -> str:
     from storyforge.world import imported, packs
 
-    rows = ["# Licenses of downloaded 3D model packs", "",
-            "StoryForge only uses packs whose own license file says **CC0 1.0** (public domain: free for commercial "
-            "use, changes allowed, no credit needed; we name the authors as a thank-you). `tools/fetch_assets.py` "
-            "reads each pack's license file after downloading and deletes the pack if it is not CC0 "
-            "(CC BY, non commercial, no derivatives or an unknown license are never used). The files live in "
-            "`MyDrive/StoryForge/library/models/<pack>/` (Colab) or `~/StoryForge/library/models/` and are never "
-            "committed to git.", "",
-            "| Pack (folder) | Author | Where it comes from | License | Checked by |", "|---|---|---|---|---|"]
+    rows = [
+        "# Licenses of downloaded 3D model packs",
+        "",
+        "StoryForge only uses packs whose own license file says **CC0 1.0** (public domain: free for commercial "
+        "use, changes allowed, no credit needed; we name the authors as a thank-you). `tools/fetch_assets.py` "
+        "reads each pack's license file after downloading and deletes the pack if it is not CC0 "
+        "(CC BY, non commercial, no derivatives or an unknown license are never used). The files live in "
+        "`MyDrive/StoryForge/library/models/<pack>/` (Colab) or `~/StoryForge/library/models/` and are never "
+        "committed to git.",
+        "",
+        "| Pack (folder) | Author | Where it comes from | License | Checked by |",
+        "|---|---|---|---|---|",
+    ]
     for name, src in packs.SOURCES.items():
         if src["kind"] == "github":
             gh = imported.PACKS.get(name, {})
@@ -47,11 +52,19 @@ def licenses_md() -> str:
             where = src.get("home", "")
             check = "polyhaven.com: every asset CC0"
         rows.append(f"| `{name}` | {src['author']} | {where} | CC0 1.0 | {check} |")
-    rows.append("| `quaternius_<name>` (by hand: `--zip`) | Quaternius | https://quaternius.com | CC0 1.0 | "
-                "License.txt inside the zip |")
-    rows += ["", "Code that only ships next to the models (the Kenney starter kits' Godot scripts, MIT) is not "
-             "downloaded.", "", "## Models used by name (`storyforge/world/imported.py`)", "",
-             "| Object | Pack | File |", "|---|---|---|"]
+    rows.append(
+        "| `quaternius_<name>` (by hand: `--zip`) | Quaternius | https://quaternius.com | CC0 1.0 | "
+        "License.txt inside the zip |"
+    )
+    rows += [
+        "",
+        "Code that only ships next to the models (the Kenney starter kits' Godot scripts, MIT) is not downloaded.",
+        "",
+        "## Models used by name (`storyforge/world/imported.py`)",
+        "",
+        "| Object | Pack | File |",
+        "|---|---|---|",
+    ]
     rows += [f"| {it.name} | {it.pack} | {it.file} |" for it in imported.CATALOG]
     return "\n".join(rows) + "\n"
 
@@ -79,7 +92,9 @@ def main(argv: list[str] | None = None) -> int:
             ok, why = packs.license_ok(folder)
             man = packs.manifest(folder, folder.name) if ok and folder.name not in imported.PACKS else {}
             good = sum(1 for e in man.get("models", []) if not e.get("skip"))
-            print(f"{'✅' if ok else '⛔'} {folder.name}: {why}" + (f", {good} models passed the checks" if man else ""))
+            print(
+                f"{'✅' if ok else '⛔'} {folder.name}: {why}" + (f", {good} models passed the checks" if man else "")
+            )
         return 0
     if args.zip:
         if not args.pack:

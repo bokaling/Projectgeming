@@ -80,7 +80,7 @@ def extract_json(text: str):
             if depth == 0:
                 end = i
                 break
-    chunk = t[start: end + 1] if end > 0 else t[start:] + close_ch * max(depth, 1)
+    chunk = t[start : end + 1] if end > 0 else t[start:] + close_ch * max(depth, 1)
     for attempt in range(3):
         try:
             return json.loads(chunk)
@@ -138,8 +138,17 @@ def _list_models(provider: str, base: str, key: str) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-def _openai_chat(base: str, key: str | None, model: str, messages, json_mode: bool, temperature: float, max_tokens: int,
-                 waits=None, on_wait=None):
+def _openai_chat(
+    base: str,
+    key: str | None,
+    model: str,
+    messages,
+    json_mode: bool,
+    temperature: float,
+    max_tokens: int,
+    waits=None,
+    on_wait=None,
+):
     body = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
     if json_mode:
         body["response_format"] = {"type": "json_object"}
@@ -147,8 +156,16 @@ def _openai_chat(base: str, key: str | None, model: str, messages, json_mode: bo
     if key:
         headers["Authorization"] = f"Bearer {key}"
     try:
-        resp = net.request("POST", f"{base}/chat/completions", json=body, headers=headers, timeout=150,
-                           retries=len(waits) if waits is not None else 2, waits=waits, on_wait=on_wait)
+        resp = net.request(
+            "POST",
+            f"{base}/chat/completions",
+            json=body,
+            headers=headers,
+            timeout=150,
+            retries=len(waits) if waits is not None else 2,
+            waits=waits,
+            on_wait=on_wait,
+        )
     except net.ServiceError as exc:
         if exc.status == 400 and json_mode:  # some models don't support JSON mode
             body.pop("response_format", None)
@@ -184,6 +201,7 @@ def _waiter(rep):
     def on_wait(sec, status):
         if rep is not None:
             rep.info(f"⏳ Gemini busy (HTTP {status}), retrying in {sec:g} s…")
+
     return on_wait
 
 
@@ -194,8 +212,9 @@ def _gemini_provider(model: str, waits, rep, main: bool):
         import time  # noqa: PLC0415
 
         try:
-            return _openai_chat(GEMINI_BASE, key, model, messages, json_mode, temperature, max_tokens,
-                                waits=waits, on_wait=_waiter(rep))
+            return _openai_chat(
+                GEMINI_BASE, key, model, messages, json_mode, temperature, max_tokens, waits=waits, on_wait=_waiter(rep)
+            )
         except net.ServiceError as exc:
             if exc.status in (401, 403):
                 raise net.ServiceError("key was refused (check GEMINI_API_KEY in Colab Secrets)", exc.status) from None
@@ -257,7 +276,7 @@ def _local_chat(messages, json_mode, temperature, max_tokens):
         out = model.generate(
             **inputs, max_new_tokens=max_tokens, do_sample=True, temperature=max(0.3, temperature), top_p=0.9
         )
-    return tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
+    return tok.decode(out[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True)
 
 
 def unload_local() -> None:
@@ -285,7 +304,7 @@ def providers(allow_local: bool = False, strong: bool = False, rep=None) -> list
         main, lite = gemini_models(key)
         if not strong:  # quick jobs (titles): the light model first, it is rarely busy
             main, lite = lite[:1], main + lite[1:]
-        for k, m in enumerate(main):
+        for _k, m in enumerate(main):
             out.append((f"Gemini ({m})", _gemini_provider(m, GEMINI_WAITS if strong else LITE_WAITS, rep, strong)))
         for m in lite:
             if m not in main:
@@ -332,7 +351,8 @@ def vision_json(system: str, text: str, images: list, *, rep=None, max_tokens: i
         return None
     content = [{"type": "text", "text": text}] + [
         {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(b).decode()}}
-        for b in images]
+        for b in images
+    ]
     messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
     errors = []
     for model in vision_models(key):
@@ -355,8 +375,18 @@ def vision_json(system: str, text: str, images: list, *, rep=None, max_tokens: i
     return None
 
 
-def generate_json(system: str, user: str, *, validate=None, rep=None, task="script", temperature=0.85,
-                  max_tokens=4000, allow_local=False, strong=False):
+def generate_json(
+    system: str,
+    user: str,
+    *,
+    validate=None,
+    rep=None,
+    task="script",
+    temperature=0.85,
+    max_tokens=4000,
+    allow_local=False,
+    strong=False,
+):
     """Ask for JSON, check it with `validate(obj)` (raise ValueError if bad). Returns (provider, obj)."""
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
@@ -371,7 +401,10 @@ def generate_json(system: str, user: str, *, validate=None, rep=None, task="scri
             except ValueError as exc:  # one repair attempt with the same provider
                 fix = messages + [
                     {"role": "assistant", "content": text[:6000]},
-                    {"role": "user", "content": f"That was not usable ({exc}). Reply again with ONLY the corrected JSON."},
+                    {
+                        "role": "user",
+                        "content": f"That was not usable ({exc}). Reply again with ONLY the corrected JSON.",
+                    },
                 ]
                 obj = extract_json(fn(fix, True, 0.4, max_tokens))
                 if validate:
@@ -399,5 +432,7 @@ def all_busy(exc: Exception) -> bool:
     return bool(errs) and all(re.search(r"HTTP (429|5\d\d)|network problem|timed? ?out", e, re.I) for _, e in errs)
 
 
-BUSY_TEXT = ("Gemini is busy, try again in a few minutes.",
-             "Free Gemini gets crowded at peak times. Your project is saved: press the button again later.")
+BUSY_TEXT = (
+    "Gemini is busy, try again in a few minutes.",
+    "Free Gemini gets crowded at peak times. Your project is saved: press the button again later.",
+)

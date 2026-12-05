@@ -1,5 +1,6 @@
 """Part 13: new topics work like library machines: mechanism kit, upgraded builder, 3-view self check with redesigns,
 the shared library, laundry/hangar places and the no-AI composer."""
+
 import json
 
 import numpy as np
@@ -27,8 +28,9 @@ def test_every_kit_piece_builds_moves_and_is_in_the_library():
 
 
 def test_kit_parts_expand_with_names_axes_paths_and_ports():
-    parts, paths, ports = kit.expand({"kit": "turbine", "name": "compressor", "pos": [1, 2, 0], "size": 0.5,
-                                      "stages": 3, "axis": "z"})
+    parts, paths, ports = kit.expand(
+        {"kit": "turbine", "name": "compressor", "pos": [1, 2, 0], "size": 0.5, "stages": 3, "axis": "z"}
+    )
     names = [p["name"] for p in parts]
     assert "compressor" in names and "compressor_shaft" in names and "compressor_case" in names
     assert "compressor_flow" in paths and abs(paths["compressor_flow"][0][2]) > 0.3  # turned along z
@@ -39,17 +41,47 @@ def test_kit_parts_expand_with_names_axes_paths_and_ports():
 
 
 def test_builder_new_shapes_key_part_and_default_pivot(clean_registry):
-    recipe = {"name": "test_gadget", "about": "x", "key_part": "rotor", "parts": [
-        {"name": "case", "shape": "lathe", "profile": [[0.2, 0], [0.25, 0.3], [0.1, 0.5]], "caps": False,
-         "color": "#ffffff", "shell": True},
-        {"name": "rotor", "shape": "gear", "size": [0.1, 0.03], "teeth": 14, "pos": [0, 0.3, 0],
-         "motion": {"type": "spin", "axis": "z"}},
-        {"name": "coil", "shape": "spring", "size": [0.05, 0.2, 0.01], "turns": 5, "pos": [0.1, 0.2, 0],
-         "kind": "heater"},
-        {"name": "fan", "shape": "blades", "size": [0.12, 0.04, 0.01], "count": 5, "pos": [-0.1, 0.2, 0],
-         "motion": {"type": "pump", "axis": "y", "amp": 0.01}},
-        {"name": "nozzle", "shape": "taper", "size": [0.05, 0.1, 0.02], "pos": [0, 0.55, 0]},
-        {"kit": "spring", "name": "damper", "pos": [0.2, 0.1, 0], "size": 0.1, "axis": "y"}]}
+    recipe = {
+        "name": "test_gadget",
+        "about": "x",
+        "key_part": "rotor",
+        "parts": [
+            {
+                "name": "case",
+                "shape": "lathe",
+                "profile": [[0.2, 0], [0.25, 0.3], [0.1, 0.5]],
+                "caps": False,
+                "color": "#ffffff",
+                "shell": True,
+            },
+            {
+                "name": "rotor",
+                "shape": "gear",
+                "size": [0.1, 0.03],
+                "teeth": 14,
+                "pos": [0, 0.3, 0],
+                "motion": {"type": "spin", "axis": "z"},
+            },
+            {
+                "name": "coil",
+                "shape": "spring",
+                "size": [0.05, 0.2, 0.01],
+                "turns": 5,
+                "pos": [0.1, 0.2, 0],
+                "kind": "heater",
+            },
+            {
+                "name": "fan",
+                "shape": "blades",
+                "size": [0.12, 0.04, 0.01],
+                "count": 5,
+                "pos": [-0.1, 0.2, 0],
+                "motion": {"type": "pump", "axis": "y", "amp": 0.01},
+            },
+            {"name": "nozzle", "shape": "taper", "size": [0.05, 0.1, 0.02], "pos": [0, 0.55, 0]},
+            {"kit": "spring", "name": "damper", "pos": [0.2, 0.1, 0], "size": 0.1, "axis": "y"},
+        ],
+    }
     m = builder.model_from_recipe(recipe)
     names = {p.name for p in m.parts}
     assert {"case", "rotor", "coil", "fan", "nozzle", "damper"} <= names
@@ -61,11 +93,28 @@ def test_builder_new_shapes_key_part_and_default_pivot(clean_registry):
 
 
 def test_machines_keep_their_part_names_when_merging(clean_registry):
-    recipe = {"name": "two_nozzles", "about": "x", "tags": ["machine"], "parts": [
-        {"name": "nozzle", "shape": "box", "size": [0.1, 0.1, 0.1], "pos": [0, 0.05, 0], "color": "#5b6672"},
-        {"name": "fuel_nozzles", "shape": "box", "size": [0.1, 0.1, 0.1], "pos": [0.3, 0.05, 0], "color": "#5b6672"},
-        {"name": "fan", "shape": "box", "size": [0.1, 0.1, 0.1], "pos": [0.6, 0.05, 0],
-         "motion": {"type": "spin", "axis": "y"}}]}
+    recipe = {
+        "name": "two_nozzles",
+        "about": "x",
+        "tags": ["machine"],
+        "parts": [
+            {"name": "nozzle", "shape": "box", "size": [0.1, 0.1, 0.1], "pos": [0, 0.05, 0], "color": "#5b6672"},
+            {
+                "name": "fuel_nozzles",
+                "shape": "box",
+                "size": [0.1, 0.1, 0.1],
+                "pos": [0.3, 0.05, 0],
+                "color": "#5b6672",
+            },
+            {
+                "name": "fan",
+                "shape": "box",
+                "size": [0.1, 0.1, 0.1],
+                "pos": [0.6, 0.05, 0],
+                "motion": {"type": "spin", "axis": "y"},
+            },
+        ],
+    }
     builder.register(recipe)
     assert {"nozzle", "fuel_nozzles"} <= {p.name for p in assets.build("two_nozzles").parts}
 
@@ -73,16 +122,25 @@ def test_machines_keep_their_part_names_when_merging(clean_registry):
 def test_checks_redesign_until_it_makes_sense_and_looks_right(sf_root, monkeypatch, clean_registry):
     from storyforge import llm
 
-    bad = {"name": "x", "about": "a washing machine", "key_part": "drum",
-           "parts": [{"name": "cabinet", "shape": "box", "size": [0.6, 0.85, 0.6], "pos": [0, 0.42, 0], "shell": True}]}
+    bad = {
+        "name": "x",
+        "about": "a washing machine",
+        "key_part": "drum",
+        "parts": [{"name": "cabinet", "shape": "box", "size": [0.6, 0.85, 0.6], "pos": [0, 0.42, 0], "shell": True}],
+    }
     good = json.loads(json.dumps(bad))
     good["parts"].append({"kit": "drum", "name": "drum", "pos": [0, 0.5, 0], "size": 0.22, "axis": "z"})
     good["parts"].append({"name": "drum_shaft", "shape": "box", "size": [0.04, 0.04, 0.3], "pos": [0, 0.5, -0.15]})
-    blueprint = {"what": "a washing machine", "parts": [{"name": "cabinet"}, {"name": "drum", "moves": "spins"},
-                                                       {"name": "drum_shaft"}]}
+    blueprint = {
+        "what": "a washing machine",
+        "parts": [{"name": "cabinet"}, {"name": "drum", "moves": "spins"}, {"name": "drum_shaft"}],
+    }
     designs, asked = [blueprint, bad, good], []  # 1) the blueprint, then the designs
-    monkeypatch.setattr(llm, "generate_json", lambda system, user, **k: (asked.append(json.loads(user)) or
-                                                                         ("FakeAI", json.loads(json.dumps(designs.pop(0))))))
+    monkeypatch.setattr(
+        llm,
+        "generate_json",
+        lambda system, user, **k: asked.append(json.loads(user)) or ("FakeAI", json.loads(json.dumps(designs.pop(0)))),
+    )
     verdicts = [{"ok": True}]
     monkeypatch.setattr(builder, "preview_stills", lambda m, size=320, running=0.7: [np.zeros((8, 8, 3), np.uint8)] * 3)
     monkeypatch.setattr(llm, "vision_json", lambda *a, **k: verdicts.pop(0))
@@ -110,16 +168,23 @@ def test_a_design_that_never_looks_right_is_not_saved(sf_root, monkeypatch, clea
 def test_no_ai_composer_and_planner_build_new_machines(sf_root, clean_registry):
     from storyforge.world import planner
 
-    for topic, part in (("How a washing machine works", "drum"), ("How a jet engine works", "combustor"),
-                        ("How a microwave heats food", "magnetron")):
+    for topic, part in (
+        ("How a washing machine works", "drum"),
+        ("How a jet engine works", "combustor"),
+        ("How a microwave heats food", "magnetron"),
+    ):
         r = kit.compose(topic)
         m = builder.model_from_recipe(r)
         assert any(p.name == part for p in m.parts) and "key" in m.anchors, topic
     assert kit.compose("how a cheese grater works") is None
     builder.compose("washing machine")
-    script = {"title": "How a washing machine works", "scenes": [
-        {"narration": "The drum turns one way, then the other.", "visual": "the drum"},
-        {"narration": "A pump drains the dirty water.", "visual": "the pump"}]}
+    script = {
+        "title": "How a washing machine works",
+        "scenes": [
+            {"narration": "The drum turns one way, then the other.", "visual": "the drum"},
+            {"narration": "A pump drains the dirty water.", "visual": "the pump"},
+        ],
+    }
     raw = planner.offline_plan(script)
     assert raw["objects"][0]["asset"] == "washing_machine"
     assert raw["scenes"][0]["camera"]["target"].endswith(".drum")
@@ -147,16 +212,28 @@ def test_a_pasted_plan_uses_objects_from_the_shared_library(offline, clean_regis
 
     folder = builder.user_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    recipe = {"name": "spin_gizmo", "about": "x", "tags": ["machine"], "parts": [
-        {"name": "body", "shape": "box", "size": [0.4, 0.4, 0.4], "pos": [0, 0.2, 0], "shell": True},
-        {"kit": "fan", "name": "fan", "pos": [0, 0.2, 0], "size": 0.15, "axis": "z"}]}
+    recipe = {
+        "name": "spin_gizmo",
+        "about": "x",
+        "tags": ["machine"],
+        "parts": [
+            {"name": "body", "shape": "box", "size": [0.4, 0.4, 0.4], "pos": [0, 0.2, 0], "shell": True},
+            {"kit": "fan", "name": "fan", "pos": [0, 0.2, 0], "size": 0.15, "axis": "z"},
+        ],
+    }
     (folder / "spin_gizmo.json").write_text(json.dumps(recipe), encoding="utf-8")
     series = project.Series.create("Lib")
     ep = series.episode(1)
     opts = project.EpisodeOptions()
-    script.script_from_text(series, ep, opts, "NARRATOR: The fan inside the gizmo spins very fast all day long.",
-                            Reporter(echo=False))
+    script.script_from_text(
+        series, ep, opts, "NARRATOR: The fan inside the gizmo spins very fast all day long.", Reporter(echo=False)
+    )
     pipe = pipeline.Pipeline(series, ep, Reporter(echo=False), opts)
-    plan = pipe.save_plan({"areas": [{"id": "a"}], "objects": [{"id": "g1", "asset": "spin_gizmo", "area": "a"}],
-                           "scenes": [{"camera": {"move": "close_up", "target": "g1.fan"}}]})
+    plan = pipe.save_plan(
+        {
+            "areas": [{"id": "a"}],
+            "objects": [{"id": "g1", "asset": "spin_gizmo", "area": "a"}],
+            "scenes": [{"camera": {"move": "close_up", "target": "g1.fan"}}],
+        }
+    )
     assert plan["objects"][0]["asset"] == "spin_gizmo" and plan["scenes"][0]["camera"]["part"] == "fan"

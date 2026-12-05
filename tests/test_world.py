@@ -1,4 +1,5 @@
 """The 3D world: shapes, asset library, scene plan checker, timing, camera, labels, renderer (CPU only)."""
+
 import math
 
 import numpy as np
@@ -12,8 +13,12 @@ from storyforge.world.scene import World
 
 def make_script(text: str) -> dict:
     parsed = paste.parse_lines(text)
-    raw = {"title": parsed["title"], "language": parsed["language"], "scenes": paste.to_scenes(parsed, "short"),
-           "style": parsed.get("style", "")}
+    raw = {
+        "title": parsed["title"],
+        "language": parsed["language"],
+        "scenes": paste.to_scenes(parsed, "short"),
+        "style": parsed.get("style", ""),
+    }
     return script.normalize_script(raw, project.EpisodeOptions())
 
 
@@ -39,8 +44,11 @@ def cow_world():
 
 
 # ---------------------------------------------------------------- shapes
-@pytest.mark.parametrize("g", [mesh.box(2, 1, 3), mesh.sphere(1.0, 1), mesh.cylinder(0.5, 2.0, 10),
-                               mesh.cone(0.6, 1.2)], ids=["box", "sphere", "cyl", "cone"])
+@pytest.mark.parametrize(
+    "g",
+    [mesh.box(2, 1, 3), mesh.sphere(1.0, 1), mesh.cylinder(0.5, 2.0, 10), mesh.cone(0.6, 1.2)],
+    ids=["box", "sphere", "cyl", "cone"],
+)
 def test_shapes_face_outward(g):
     """Flat normals point away from the middle (otherwise the light and the cutaway look wrong)."""
     tri = g.pos.reshape(-1, 3, 3)
@@ -93,14 +101,23 @@ def test_resolve_names_the_ai_might_use():
 
 # ---------------------------------------------------------------- scene plan checker
 def test_validate_repairs_a_broken_plan():
-    bad = {"title": "x", "areas": [{"id": "farm"}],
-           "objects": [{"id": "Cows!", "asset": "cows", "count": 500, "area": "nowhere", "scale": 99},
-                       {"id": "ship", "asset": "space laser 3000"},
-                       {"asset": "tank"}],
-           "scenes": [{"camera": {"move": "spin around", "target": "ghost"},
-                       "actions": [{"do": "explode", "target": "ship"}, {"do": "spin", "target": "missing"}],
-                       "keywords": [{"text": "a very long keyword line that never ends", "kind": "danger"}],
-                       "labels": [{"text": f"L{k}", "target": "cows"} for k in range(9)]}]}
+    bad = {
+        "title": "x",
+        "areas": [{"id": "farm"}],
+        "objects": [
+            {"id": "Cows!", "asset": "cows", "count": 500, "area": "nowhere", "scale": 99},
+            {"id": "ship", "asset": "space laser 3000"},
+            {"asset": "tank"},
+        ],
+        "scenes": [
+            {
+                "camera": {"move": "spin around", "target": "ghost"},
+                "actions": [{"do": "explode", "target": "ship"}, {"do": "spin", "target": "missing"}],
+                "keywords": [{"text": "a very long keyword line that never ends", "kind": "danger"}],
+                "labels": [{"text": f"L{k}", "target": "cows"} for k in range(9)],
+            }
+        ],
+    }
     fixed, fixes = plan.validate(bad, ["One line.", "Two lines.", "Three lines."])
     assert fixes and len(fixed["scenes"]) == 3  # one shot per script scene
     ids = {o["id"] for o in fixed["objects"]}
@@ -125,8 +142,10 @@ def test_the_example_plan_is_already_clean():
 
 
 def test_planner_without_ai(offline):
-    tiny = make_script("[TITLE] Dam\n[SCENE] a river\nNARRATOR: The river pushes 300 tons of water.\n"
-                       "[SCENE] turbine\nNARRATOR: The turbine spins and the town lights up.")
+    tiny = make_script(
+        "[TITLE] Dam\n[SCENE] a river\nNARRATOR: The river pushes 300 tons of water.\n"
+        "[SCENE] turbine\nNARRATOR: The turbine spins and the town lights up."
+    )
     p, provider, _ = planner.make_plan(tiny, "short")
     assert provider.startswith("Built-in planner") and len(p["scenes"]) == 2
     assert {"house"} & {o["asset"] for o in p["objects"]}
@@ -144,8 +163,13 @@ def test_ai_plan_is_checked_and_fixed(sf_root, monkeypatch):
     tiny = make_script("[TITLE] T\n[SCENE] a cow\nNARRATOR: One cow.\n[SCENE] a tank\nNARRATOR: One tank.")
 
     def fake(messages, json_mode, temperature, max_tokens):
-        return json.dumps({"areas": [{"id": "farm"}], "objects": [{"id": "c", "asset": "cow", "area": "farm"}],
-                           "scenes": [{"camera": {"move": "orbit", "target": "c"}, "actions": []}]})
+        return json.dumps(
+            {
+                "areas": [{"id": "farm"}],
+                "objects": [{"id": "c", "asset": "cow", "area": "farm"}],
+                "scenes": [{"camera": {"move": "orbit", "target": "c"}, "actions": []}],
+            }
+        )
 
     monkeypatch.setattr(llm, "providers", lambda allow_local=True: [("FakeAI", fake)])
     p, provider, fixes = planner.make_plan(tiny, "short")
@@ -186,7 +210,9 @@ def test_camera_never_jumps_between_shots(cow_world):
         assert np.linalg.norm(e1 - e0) < 0.5, i
     for i in range(len(w.scenes)):
         eye, tgt, fov, _ = w.camera(i, w.scenes[i]["dur"] / 2)
-        assert eye[1] > 0.3 and 15 < fov < 80 and np.linalg.norm(eye - tgt) > 1.0  # above the floor, looking at something
+        assert (
+            eye[1] > 0.3 and 15 < fov < 80 and np.linalg.norm(eye - tgt) > 1.0
+        )  # above the floor, looking at something
 
 
 def test_labels_stay_on_screen_and_dont_overlap(cow_world):
@@ -225,9 +251,15 @@ def test_frames_are_pure_functions_of_time(cow_world):
 def test_keyword_captions_are_colored_by_meaning():
     head = "\n".join(captions.keyword_header((1080, 1920), "9x16", "en"))
     assert "Style: Key_problem" in head and "Style: Key_part" in head and "Style: Key_number" in head
-    ev = captions.keyword_events([{"text": "130 TONS", "kind": "number", "start": 1.0, "end": 3.0},
-                                  {"text": "CRUST", "kind": "problem", "start": 2.0, "end": 4.0},
-                                  {"text": "agitator", "kind": "part", "start": 4.0, "end": 5.0}], "en", 5.0)
+    ev = captions.keyword_events(
+        [
+            {"text": "130 TONS", "kind": "number", "start": 1.0, "end": 3.0},
+            {"text": "CRUST", "kind": "problem", "start": 2.0, "end": 4.0},
+            {"text": "agitator", "kind": "part", "start": 4.0, "end": 5.0},
+        ],
+        "en",
+        5.0,
+    )
     assert [e[2] for e in ev] == ["Key_number", "Key_problem", "Key_part"]
     assert ev[0][1] <= ev[1][0]  # one keyword at a time
     assert "AGITATOR" in ev[2][3].upper()

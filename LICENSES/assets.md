@@ -14,7 +14,7 @@ Files are downloaded once into `MyDrive/StoryForge/library/models/<pack>/` (each
 | `kenney_city` | Kenney (kenney.nl) | https://github.com/KenneyNL/Starter-Kit-City-Builder (https://github.com/KenneyNL/Starter-Kit-City-Builder) | CC0 1.0 |
 | `kenney_racing` | Kenney (kenney.nl) | https://github.com/KenneyNL/Starter-Kit-Racing (https://github.com/KenneyNL/Starter-Kit-Racing) | CC0 1.0 |
 | `polyhaven` (optional, `imported.fetch_polyhaven(id)`) | Poly Haven contributors | https://polyhaven.com/models | CC0 1.0 |
-| `<any>` Kenney zips from kenney.nl, Quaternius packs (`imported.fetch_url` or copied by hand) | Kenney, Quaternius | https://kenney.nl/assets, https://quaternius.com | CC0 1.0 (a pack folder without a CC0 LICENSE file is ignored) |
+| `<any>` Kenney zips from kenney.nl, Quaternius packs (copied by hand) | Kenney, Quaternius | https://kenney.nl/assets, https://quaternius.com | CC0 1.0 (a pack folder without a CC0 LICENSE file is ignored) |
 
 ## Models used by name
 

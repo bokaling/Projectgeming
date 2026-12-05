@@ -24,8 +24,14 @@ def test_proportional_covers_span_in_order():
 
 def test_map_engine_timings_onto_script_words():
     script = ["It's", "2026,", "and", "Mira", "runs!"]
-    engine = [(0.0, 0.3, "It's"), (0.3, 0.6, "twenty"), (0.6, 0.9, "twenty-six"), (1.0, 1.2, "and"),
-              (1.2, 1.5, "Mira"), (1.5, 1.9, "runs")]
+    engine = [
+        (0.0, 0.3, "It's"),
+        (0.3, 0.6, "twenty"),
+        (0.6, 0.9, "twenty-six"),
+        (1.0, 1.2, "and"),
+        (1.2, 1.5, "Mira"),
+        (1.5, 1.9, "runs"),
+    ]
     out = align.map_timings(script, engine, 2.0)
     assert [o["w"] for o in out] == script
     assert out[3]["s"] == 1.2 and out[4]["e"] == 1.9
@@ -45,7 +51,9 @@ def test_ctc_viterbi_finds_tokens():
 
 def test_snap_to_silence_finds_the_gap():
     sr = 16000
-    x = np.concatenate([np.random.default_rng(0).normal(0, 0.3, sr), np.zeros(sr // 4), np.random.default_rng(1).normal(0, 0.3, sr)])
+    x = np.concatenate(
+        [np.random.default_rng(0).normal(0, 0.3, sr), np.zeros(sr // 4), np.random.default_rng(1).normal(0, 0.3, sr)]
+    )
     cut = align.snap_to_silence(x, sr, 0.9, window=0.5)
     assert 1.0 <= cut <= 1.25
 
@@ -96,12 +104,12 @@ def test_music_choice_prefers_library_with_credit(sf_root):
 def test_mix_ducks_music_under_voice_and_loudnorm(sf_root, tmp_path):
     sr = music.SR
     voice = np.zeros(sr * 4, np.float32)
-    voice[sr: sr * 2] = 0.3 * np.sin(np.arange(sr) / sr * 2 * np.pi * 220)
+    voice[sr : sr * 2] = 0.3 * np.sin(np.arange(sr) / sr * 2 * np.pi * 220)
     bed = np.full((sr * 2, 2), 0.1, np.float32)
     out = music.mix(voice, 4.0, bed, 0.2, [(3.0, music.make_sfx("whoosh"), 0.5, 0)])
     assert out.shape == (sr * 4, 2)
-    quiet = np.abs(out[int(0.3 * sr): int(0.6 * sr)]).mean()
-    during = np.abs(out[int(1.3 * sr): int(1.6 * sr)] - voice[int(1.3 * sr): int(1.6 * sr), None]).mean()
+    quiet = np.abs(out[int(0.3 * sr) : int(0.6 * sr)]).mean()
+    during = np.abs(out[int(1.3 * sr) : int(1.6 * sr)] - voice[int(1.3 * sr) : int(1.6 * sr), None]).mean()
     assert during < quiet * 0.7  # music is ducked while the voice speaks
     src, dst = tmp_path / "m.wav", tmp_path / "n.wav"
     music.write_stereo(src, out)
@@ -110,8 +118,13 @@ def test_mix_ducks_music_under_voice_and_loudnorm(sf_root, tmp_path):
 
 
 @needs_espeak
-@pytest.mark.parametrize("lang,text", [("en", "The radio woke up at midnight. Nobody touched it."),
-                                       ("fa", "رادیو نیمه شب روشن شد. هیچ‌کس به آن دست نزد.")])
+@pytest.mark.parametrize(
+    "lang,text",
+    [
+        ("en", "The radio woke up at midnight. Nobody touched it."),
+        ("fa", "رادیو نیمه شب روشن شد. هیچ‌کس به آن دست نزد."),
+    ],
+)
 def test_speak_falls_back_to_espeak_offline(sf_root, tmp_path, monkeypatch, lang, text):
     def broken(*a, **k):
         raise RuntimeError("offline")
@@ -131,8 +144,7 @@ def test_speak_falls_back_to_espeak_offline(sf_root, tmp_path, monkeypatch, lang
 def test_own_recording_split_into_scenes(sf_root, tmp_path):
     texts = ["Mira opened the door.", "The hallway was empty and cold.", "Then the lights went out."]
     parts = []
-    for i, t in enumerate(texts):
-        p = tmp_path / f"p{i}.wav"
+    for _i, t in enumerate(texts):
         tts.espeak(t, "en")  # warm up
         x, _ = tts.espeak(t, "en")
         parts += [x, np.zeros(int(tts.SR * 0.6), np.float32)]

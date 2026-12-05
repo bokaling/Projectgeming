@@ -1,4 +1,5 @@
 """The web app builds, and the background job manager behaves."""
+
 import time
 
 import pytest

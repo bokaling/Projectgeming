@@ -61,15 +61,34 @@ def captions_text(title: str, meta: dict) -> str:
     out = [f"TITLE: {titles[0]}", ""]
     if len(titles) > 1:
         out += ["Other title ideas:"] + [f"- {t}" for t in titles[1:]] + [""]
-    out += ["===== YouTube (Shorts) =====", f"Title: {titles[0]}", "Description:", desc, "", f"Hashtags: {yt}", "",
-            "===== TikTok =====", f"{titles[0]} {tt}".strip(), "",
-            "===== Instagram (Reels) =====", f"{first}", "", ig, "",
-            "===== Facebook (Reels) =====", f"{titles[0]}", "", desc, ""]
+    out += [
+        "===== YouTube (Shorts) =====",
+        f"Title: {titles[0]}",
+        "Description:",
+        desc,
+        "",
+        f"Hashtags: {yt}",
+        "",
+        "===== TikTok =====",
+        f"{titles[0]} {tt}".strip(),
+        "",
+        "===== Instagram (Reels) =====",
+        f"{first}",
+        "",
+        ig,
+        "",
+        "===== Facebook (Reels) =====",
+        f"{titles[0]}",
+        "",
+        desc,
+        "",
+    ]
     return "\n".join(out).strip() + "\n"
 
 
-def add(video: Path, title: str, fmt: str, lang: str, meta: dict, thumbnail: Path | None = None,
-        day: date | None = None) -> Path:
+def add(
+    video: Path, title: str, fmt: str, lang: str, meta: dict, thumbnail: Path | None = None, day: date | None = None
+) -> Path:
     """Copy a finished video (+ .txt + thumbnail .jpg) into the folder. Returns the new video path.
     Made again (same title, same day): the old copy is replaced, never a second copy."""
     base = nice_name(title, fmt, lang, day)

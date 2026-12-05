@@ -22,8 +22,18 @@ def run_ffmpeg(args: list[str], what: str = "process the video", timeout: float 
 def probe(path: str | Path) -> dict:
     ffprobe = shutil.which("ffprobe") or "ffprobe"
     out = subprocess.run(
-        [ffprobe, "-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height,duration",
-         "-of", "json", str(path)], capture_output=True, text=True,
+        [
+            ffprobe,
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration:stream=codec_type,width,height,duration",
+            "-of",
+            "json",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
     )
     try:
         return json.loads(out.stdout or "{}")

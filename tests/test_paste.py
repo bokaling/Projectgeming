@@ -1,5 +1,4 @@
 """Reading your script: tags, speakers, scenes, Farsi, batch."""
-import json
 
 from storyforge import net, paste, project, script
 from storyforge.messages import Reporter
@@ -71,7 +70,12 @@ def test_farsi_paste_sets_language(sf_root, monkeypatch):
     monkeypatch.setattr(net, "request", lambda *a, **k: (_ for _ in ()).throw(net.ServiceError("offline")))
     series = project.Series.create("FA paste")
     opts = project.EpisodeOptions(languages=["en"])
-    sc = script.script_from_text(series, series.episode(1), opts,
-                                 "راوی: ساعت سه صبح رادیو روشن شد. صدایی اسم او را صدا زد.", Reporter(echo=False))
+    sc = script.script_from_text(
+        series,
+        series.episode(1),
+        opts,
+        "راوی: ساعت سه صبح رادیو روشن شد. صدایی اسم او را صدا زد.",
+        Reporter(echo=False),
+    )
     assert sc["language"] == "fa" and sc["scenes"][0]["narration"].startswith("ساعت سه")
     assert opts.languages[0] == "fa"

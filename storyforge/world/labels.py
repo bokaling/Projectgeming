@@ -11,7 +11,6 @@ import numpy as np
 from .. import config
 
 KIND_COLORS = {"problem": (255, 92, 92), "part": (255, 170, 60), "number": (255, 255, 255), "info": (120, 235, 225)}
-KIND_HEX = {k: "#%02X%02X%02X" % v for k, v in KIND_COLORS.items()}
 
 
 def _font(lang: str, px: int):
@@ -22,7 +21,11 @@ def _font(lang: str, px: int):
     name = "Vazirmatn-Black.ttf" if lang == "fa" else "Montserrat-ExtraBold.ttf"
     path = config.FONTS_DIR / name
     if not path.exists():
-        cands = sorted(config.FONTS_DIR.glob("Montserrat*.ttf")) if lang != "fa" else sorted(config.FONTS_DIR.glob("Vazir*.ttf"))
+        cands = (
+            sorted(config.FONTS_DIR.glob("Montserrat*.ttf"))
+            if lang != "fa"
+            else sorted(config.FONTS_DIR.glob("Vazir*.ttf"))
+        )
         path = cands[0] if cands else None
     try:
         engine = ImageFont.Layout.RAQM if _has_raqm() else ImageFont.Layout.BASIC
@@ -68,8 +71,9 @@ class LabelMaker:
         d = ImageDraw.Draw(img)
         color = KIND_COLORS.get(kind, KIND_COLORS["info"])
         if kind == "part":  # part names: a small clean white label with dark text (the look of the reference reels)
-            d.rounded_rectangle([2, 2, w + 1, h + 1], radius=int(h * 0.3), fill=(255, 255, 255, 236),
-                                outline=(20, 24, 30, 60), width=1)
+            d.rounded_rectangle(
+                [2, 2, w + 1, h + 1], radius=int(h * 0.3), fill=(255, 255, 255, 236), outline=(20, 24, 30, 60), width=1
+            )
             cx = (w + 4) // 2
             d.polygon([(cx - ptr * 0.5, h), (cx + ptr * 0.5, h), (cx, h + ptr)], fill=(255, 255, 255, 236))
             cy = 2 + h // 2
@@ -78,8 +82,13 @@ class LabelMaker:
             tx = dx + dot + int(px * 0.35)
             d.text((tx - bbox[0], 2 + pad_y - bbox[1]), shaped, font=font, fill=(22, 26, 32, 255), **kw)
             return np.asarray(img, np.uint8)
-        d.rounded_rectangle([2, 2, w + 1, h + 1], radius=int(h * 0.45), fill=(8, 26, 31, 225),
-                            outline=color + (255,), width=max(2, px // 12))
+        d.rounded_rectangle(
+            [2, 2, w + 1, h + 1],
+            radius=int(h * 0.45),
+            fill=(8, 26, 31, 225),
+            outline=color + (255,),
+            width=max(2, px // 12),
+        )
         cx = (w + 4) // 2
         d.polygon([(cx - ptr * 0.6, h), (cx + ptr * 0.6, h), (cx, h + ptr)], fill=color + (255,))
         cy = 2 + h // 2
@@ -110,24 +119,157 @@ def card_image(text: str, lang: str, size: tuple[int, int]) -> np.ndarray:
 
 # very simple continents (lon, lat): a low poly map, enough to show WHERE something happened
 CONTINENTS = {
-    "south_america": [(-80, 9), (-77, 8), (-72, 12), (-63, 11), (-60, 8), (-52, 5), (-50, 0), (-44, -2), (-35, -5),
-                      (-35, -9), (-39, -15), (-41, -22), (-48, -26), (-53, -34), (-58, -38), (-62, -39), (-65, -42),
-                      (-68, -50), (-69, -55), (-73, -53), (-75, -48), (-74, -42), (-73, -37), (-71, -30), (-70, -18),
-                      (-76, -14), (-81, -6), (-80, -2), (-78, 2), (-79, 6)],
-    "north_america": [(-168, 65), (-156, 71), (-140, 70), (-125, 70), (-95, 72), (-80, 66), (-62, 60), (-56, 52),
-                      (-66, 45), (-70, 42), (-76, 35), (-81, 30), (-80, 25), (-83, 29), (-90, 29), (-97, 26), (-97, 20),
-                      (-92, 18), (-87, 21), (-88, 15), (-83, 9), (-80, 8), (-85, 11), (-92, 15), (-105, 20),
-                      (-110, 24), (-117, 32), (-124, 40), (-124, 48), (-135, 58), (-150, 60), (-165, 60)],
-    "africa": [(-17, 21), (-10, 30), (-6, 36), (10, 37), (20, 32), (32, 31), (34, 28), (43, 12), (51, 12), (40, -2),
-               (40, -12), (35, -24), (31, -30), (20, -35), (18, -30), (12, -17), (13, -6), (9, 4), (-5, 5), (-13, 8),
-               (-17, 14)],
-    "eurasia": [(-10, 36), (-9, 43), (-2, 44), (-5, 48), (3, 51), (8, 54), (10, 58), (5, 62), (16, 69), (28, 71),
-                (60, 70), (80, 73), (105, 77), (140, 72), (180, 68), (170, 60), (160, 58), (142, 52), (135, 43),
-                (128, 35), (122, 30), (120, 22), (108, 18), (106, 10), (100, 13), (98, 8), (102, 2), (98, 4), (92, 20),
-                (80, 15), (77, 8), (72, 20), (66, 25), (57, 25), (50, 30), (48, 30), (36, 36), (28, 36), (23, 40),
-                (16, 38), (12, 44), (7, 44), (3, 43), (-1, 38)],
-    "australia": [(113, -22), (114, -34), (118, -35), (130, -32), (138, -35), (146, -39), (150, -37), (153, -28),
-                  (146, -19), (142, -11), (136, -12), (130, -12), (125, -15), (122, -18)],
+    "south_america": [
+        (-80, 9),
+        (-77, 8),
+        (-72, 12),
+        (-63, 11),
+        (-60, 8),
+        (-52, 5),
+        (-50, 0),
+        (-44, -2),
+        (-35, -5),
+        (-35, -9),
+        (-39, -15),
+        (-41, -22),
+        (-48, -26),
+        (-53, -34),
+        (-58, -38),
+        (-62, -39),
+        (-65, -42),
+        (-68, -50),
+        (-69, -55),
+        (-73, -53),
+        (-75, -48),
+        (-74, -42),
+        (-73, -37),
+        (-71, -30),
+        (-70, -18),
+        (-76, -14),
+        (-81, -6),
+        (-80, -2),
+        (-78, 2),
+        (-79, 6),
+    ],
+    "north_america": [
+        (-168, 65),
+        (-156, 71),
+        (-140, 70),
+        (-125, 70),
+        (-95, 72),
+        (-80, 66),
+        (-62, 60),
+        (-56, 52),
+        (-66, 45),
+        (-70, 42),
+        (-76, 35),
+        (-81, 30),
+        (-80, 25),
+        (-83, 29),
+        (-90, 29),
+        (-97, 26),
+        (-97, 20),
+        (-92, 18),
+        (-87, 21),
+        (-88, 15),
+        (-83, 9),
+        (-80, 8),
+        (-85, 11),
+        (-92, 15),
+        (-105, 20),
+        (-110, 24),
+        (-117, 32),
+        (-124, 40),
+        (-124, 48),
+        (-135, 58),
+        (-150, 60),
+        (-165, 60),
+    ],
+    "africa": [
+        (-17, 21),
+        (-10, 30),
+        (-6, 36),
+        (10, 37),
+        (20, 32),
+        (32, 31),
+        (34, 28),
+        (43, 12),
+        (51, 12),
+        (40, -2),
+        (40, -12),
+        (35, -24),
+        (31, -30),
+        (20, -35),
+        (18, -30),
+        (12, -17),
+        (13, -6),
+        (9, 4),
+        (-5, 5),
+        (-13, 8),
+        (-17, 14),
+    ],
+    "eurasia": [
+        (-10, 36),
+        (-9, 43),
+        (-2, 44),
+        (-5, 48),
+        (3, 51),
+        (8, 54),
+        (10, 58),
+        (5, 62),
+        (16, 69),
+        (28, 71),
+        (60, 70),
+        (80, 73),
+        (105, 77),
+        (140, 72),
+        (180, 68),
+        (170, 60),
+        (160, 58),
+        (142, 52),
+        (135, 43),
+        (128, 35),
+        (122, 30),
+        (120, 22),
+        (108, 18),
+        (106, 10),
+        (100, 13),
+        (98, 8),
+        (102, 2),
+        (98, 4),
+        (92, 20),
+        (80, 15),
+        (77, 8),
+        (72, 20),
+        (66, 25),
+        (57, 25),
+        (50, 30),
+        (48, 30),
+        (36, 36),
+        (28, 36),
+        (23, 40),
+        (16, 38),
+        (12, 44),
+        (7, 44),
+        (3, 43),
+        (-1, 38),
+    ],
+    "australia": [
+        (113, -22),
+        (114, -34),
+        (118, -35),
+        (130, -32),
+        (138, -35),
+        (146, -39),
+        (150, -37),
+        (153, -28),
+        (146, -19),
+        (142, -11),
+        (136, -12),
+        (130, -12),
+        (125, -15),
+        (122, -18),
+    ],
 }
 
 
@@ -152,12 +294,22 @@ def _stat_card(self, big: str, small: str):
     h = (bb[3] - bb[1]) + (sb[3] - sb[1]) + pad * 2 + (int(pad * 0.5) if small else 0)
     img = Image.new("RGBA", (w + 4, h + 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([2, 2, w + 1, h + 1], radius=int(pad * 0.6), fill=(10, 12, 16, 200),
-                        outline=(255, 214, 10, 230), width=max(2, pad // 10))
+    d.rounded_rectangle(
+        [2, 2, w + 1, h + 1],
+        radius=int(pad * 0.6),
+        fill=(10, 12, 16, 200),
+        outline=(255, 214, 10, 230),
+        width=max(2, pad // 10),
+    )
     d.text(((w + 4 - (bb[2] - bb[0])) / 2 - bb[0], 2 + pad - bb[1]), b_txt, font=fb, fill=(255, 255, 255, 255), **kw)
     if small:
-        d.text(((w + 4 - (sb[2] - sb[0])) / 2 - sb[0], 2 + pad + (bb[3] - bb[1]) + int(pad * 0.5) - sb[1]), s_txt,
-               font=fs, fill=(255, 214, 10, 255), **kw2)
+        d.text(
+            ((w + 4 - (sb[2] - sb[0])) / 2 - sb[0], 2 + pad + (bb[3] - bb[1]) + int(pad * 0.5) - sb[1]),
+            s_txt,
+            font=fs,
+            fill=(255, 214, 10, 255),
+            **kw2,
+        )
     arr = np.asarray(img, np.uint8)
     self.cache[key] = arr
     return arr, key
@@ -178,8 +330,9 @@ def _map_inset(self, lat: float, lon: float, place: str = "", region: str = "", 
     img = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     r = int(w * ss * 0.06)
-    d.rounded_rectangle([0, 0, w * ss - 1, h * ss - 1], radius=r, fill=(8, 18, 28, 215), outline=(120, 170, 200, 200),
-                        width=2 * ss)
+    d.rounded_rectangle(
+        [0, 0, w * ss - 1, h * ss - 1], radius=r, fill=(8, 18, 28, 215), outline=(120, 170, 200, 200), width=2 * ss
+    )
     span_lon, span_lat = 70.0, 66.0  # the window around the marker
     lon0, lat0 = float(lon) - span_lon / 2, float(lat) + span_lat / 2
 
@@ -194,10 +347,17 @@ def _map_inset(self, lat: float, lon: float, place: str = "", region: str = "", 
         d.line([(w * ss * k / 4, 0), (w * ss * k / 4, h * ss)], fill=(120, 170, 200, 40), width=ss)
     mx, my = xy(float(lon), float(lat))
     rr = (0.035 + 0.03 * pulse) * w * ss
-    d.ellipse([mx - rr * 2, my - rr * 2, mx + rr * 2, my + rr * 2], outline=(255, 70, 60, int(200 * (1 - pulse))),
-              width=2 * ss)
-    d.ellipse([mx - rr * 0.6, my - rr * 0.6, mx + rr * 0.6, my + rr * 0.6], fill=(255, 70, 60, 255),
-              outline=(255, 255, 255, 255), width=ss)
+    d.ellipse(
+        [mx - rr * 2, my - rr * 2, mx + rr * 2, my + rr * 2],
+        outline=(255, 70, 60, int(200 * (1 - pulse))),
+        width=2 * ss,
+    )
+    d.ellipse(
+        [mx - rr * 0.6, my - rr * 0.6, mx + rr * 0.6, my + rr * 0.6],
+        fill=(255, 70, 60, 255),
+        outline=(255, 255, 255, 255),
+        width=ss,
+    )
     img = img.resize((w, h), Image.LANCZOS)
     if place:
         d2 = ImageDraw.Draw(img)
@@ -205,8 +365,11 @@ def _map_inset(self, lat: float, lon: float, place: str = "", region: str = "", 
         txt, kw = shape_text(place if self.lang == "fa" else place.upper(), self.lang)
         bb = d2.textbbox((0, 0), txt, font=f, **kw)
         tx, ty = (w - (bb[2] - bb[0])) / 2 - bb[0], h - (bb[3] - bb[1]) - w * 0.06 - bb[1]
-        d2.rounded_rectangle([tx + bb[0] - w * 0.03, ty + bb[1] - w * 0.02, tx + bb[2] + w * 0.03, ty + bb[3] + w * 0.02],
-                             radius=int(w * 0.03), fill=(10, 12, 16, 220))
+        d2.rounded_rectangle(
+            [tx + bb[0] - w * 0.03, ty + bb[1] - w * 0.02, tx + bb[2] + w * 0.03, ty + bb[3] + w * 0.02],
+            radius=int(w * 0.03),
+            fill=(10, 12, 16, 220),
+        )
         d2.text((tx, ty), txt, font=f, fill=(255, 255, 255, 255), **kw)
     arr = np.asarray(img, np.uint8)
     self.cache[key] = arr

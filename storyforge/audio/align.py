@@ -1,6 +1,6 @@
 """Word timings for captions.
 
-Best to worst (research.md section 8):
+Best to worst:
 1. Forced alignment of the known script to the audio (wav2vec2 CTC, Apache 2.0 models).
 2. Word timings from the voice engine (Kokoro tokens, Edge WordBoundary).
 3. Proportional timing by word length inside the speech part of the audio.
@@ -224,7 +224,7 @@ def ctc_align(samples: np.ndarray, sr: int, words: list[str], lang: str) -> list
     logits = []
     chunk = sr * 30
     for i in range(0, len(samples), chunk):
-        part = samples[i: i + chunk]
+        part = samples[i : i + chunk]
         if len(part) < sr * 0.2:
             continue
         inp = proc(part, sampling_rate=sr, return_tensors="pt").input_values.to(model.device)

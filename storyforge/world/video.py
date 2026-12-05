@@ -34,9 +34,10 @@ def make_renderer(size: tuple[int, int]) -> tuple[gl.Renderer, tuple[int, int], 
         rw, rh = int(round(W * 2 / 3 / 2) * 2), int(round(H * 2 / 3 / 2) * 2)
     else:
         rw, rh = W, H
-    r = gl.Renderer((rw, rh), msaa=4, shadow_size=2048 if cpu else 4096, ctx=ctx,
-                    shadow_taps=3 if cpu else 4)
-    how = f"{'CPU' if cpu else 'GPU'} · {name.split('(')[0].strip()} · {rw}×{rh}" + (f" → {W}×{H}" if (rw, rh) != (W, H) else "")
+    r = gl.Renderer((rw, rh), msaa=4, shadow_size=2048 if cpu else 4096, ctx=ctx, shadow_taps=3 if cpu else 4)
+    how = f"{'CPU' if cpu else 'GPU'} · {name.split('(')[0].strip()} · {rw}×{rh}" + (
+        f" → {W}×{H}" if (rw, rh) != (W, H) else ""
+    )
     return r, (rw, rh), how
 
 
@@ -53,9 +54,31 @@ class Writer:
             filters.append(f"scale={out_size[0]}:{out_size[1]}:flags=lanczos")
         if vf:
             filters.append(vf)
-        cmd = [config.ffmpeg_path(), "-y", "-hide_banner", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", *(["-vf", ",".join(filters)] if filters else []),
-               *config.encoder_args("final"), "-r", str(fps), "-an", "-movflags", "+faststart", str(self.tmp)]
+        cmd = [
+            config.ffmpeg_path(),
+            "-y",
+            "-hide_banner",
+            "-loglevel",
+            "error",
+            "-f",
+            "rawvideo",
+            "-pix_fmt",
+            "rgb24",
+            "-s",
+            f"{W}x{H}",
+            "-r",
+            str(fps),
+            "-i",
+            "-",
+            *(["-vf", ",".join(filters)] if filters else []),
+            *config.encoder_args("final"),
+            "-r",
+            str(fps),
+            "-an",
+            "-movflags",
+            "+faststart",
+            str(self.tmp),
+        ]
         self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def write(self, frame: np.ndarray) -> None:
@@ -76,9 +99,19 @@ class Writer:
             self.tmp.unlink(missing_ok=True)
 
 
-def render_span(world: World, renderer: gl.Renderer, labels: LabelMaker, t0: float, t1: float, out: Path,
-                out_size: tuple[int, int], vf: str = "", fps: int = FPS, card: dict | None = None,
-                stop=None) -> int:
+def render_span(
+    world: World,
+    renderer: gl.Renderer,
+    labels: LabelMaker,
+    t0: float,
+    t1: float,
+    out: Path,
+    out_size: tuple[int, int],
+    vf: str = "",
+    fps: int = FPS,
+    card: dict | None = None,
+    stop=None,
+) -> int:
     """Frames from t0 to t1 (seconds of the whole video) → one clip. card = end card {'text', 'lang'}."""
     n = max(1, int(round((t1 - t0) * fps)))
     w = Writer(out, (renderer.W, renderer.H), out_size, fps, vf)
@@ -97,8 +130,17 @@ def render_span(world: World, renderer: gl.Renderer, labels: LabelMaker, t0: flo
                 fr.fade = min(0.55, u * 3)
                 fr.fade_col = (0.04, 0.045, 0.06)  # darkened (never a fade toward a light background)
                 k_in = min(1.0, (k / fps) / 0.25)
-                fr.labels = [gl.Label("__card", card_img, renderer.W / 2, renderer.H / 2, scale=0.85 + 0.15 * k_in,
-                                      alpha=k_in, anchor="center")]
+                fr.labels = [
+                    gl.Label(
+                        "__card",
+                        card_img,
+                        renderer.W / 2,
+                        renderer.H / 2,
+                        scale=0.85 + 0.15 * k_in,
+                        alpha=k_in,
+                        anchor="center",
+                    )
+                ]
             else:
                 fr = world.frame(T, labels)
             w.write(renderer.render(fr))

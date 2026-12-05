@@ -1,4 +1,5 @@
 """Backup forms mode (no web app): paste a script, run, done."""
+
 from storyforge import forms, project
 
 SCRIPT = """[TITLE] Forms Story

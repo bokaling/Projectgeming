@@ -44,6 +44,7 @@ def coverage(world, i: int, T: float, eye, tgt, fov, grid=(18, 32)) -> float:
         cover[y0:y1, x0:x1] = True
     return float(cover.mean())
 
+
 VISION_SYSTEM = """You check still frames of a low poly 3D "how it works" explainer video (dark teal studio, glowing grid floor).
 For each shot you get the narration and one still frame from the middle of the shot.
 A shot is NOT ok only if something is clearly broken: the main object is missing, tiny (under 30 % of the frame) or
@@ -88,7 +89,8 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         if size < MIN_FILL:
             out.append("target_too_small")
         elif spec["move"] not in ("zoom_into", "close_up", "macro") and (
-                x0 < -0.02 * W or x1 > 1.02 * W or y0 < (SAFE_TOP - 0.03) * H or y1 > (1 - SAFE_BOTTOM + 0.03) * H):
+            x0 < -0.02 * W or x1 > 1.02 * W or y0 < (SAFE_TOP - 0.03) * H or y1 > (1 - SAFE_BOTTOM + 0.03) * H
+        ):
             out.append("cut_off")  # not fully visible, or under the captions / the app buttons
         if (x1 - x0) > W * 2.6 and (y1 - y0) > H * 2.6 and spec["move"] not in ("zoom_into", "close_up"):
             out.append("target_too_big")
@@ -107,7 +109,7 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         local = np.linalg.solve(m, np.append(np.asarray(eye, np.float64), 1.0))[:3]
         inside = False
         for p in solid:  # an open barn is fine to stand in; its floor, posts and rails are not
-            for a, b in (p.boxes or [p.geo.bounds()]):
+            for a, b in p.boxes or [p.geo.bounds()]:
                 if np.all(local > a + 0.05) and np.all(local < b - 0.05):
                     inside = True
                     break
@@ -127,8 +129,10 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         for a_ in range(len(labels)):
             for b_ in range(a_):
                 la, lb2 = labels[a_], labels[b_]
-                if abs(la.x - lb2.x) < (la.image.shape[1] + lb2.image.shape[1]) / 2 - 2 and \
-                        abs(la.y - lb2.y) < la.image.shape[0] * 0.9:
+                if (
+                    abs(la.x - lb2.x) < (la.image.shape[1] + lb2.image.shape[1]) / 2 - 2
+                    and abs(la.y - lb2.y) < la.image.shape[0] * 0.9
+                ):
                     out.append("labels_overlap")
                     break
             if "labels_overlap" in out:
@@ -217,8 +221,10 @@ def ask_vision(stills: list[np.ndarray], texts: list[str], rep=None, batch: int 
         return bad
     for a in range(0, len(stills), batch):
         idx = list(range(a, min(len(stills), a + batch)))
-        text = "\n".join(f"Shot {k + 1}: {texts[k]}" for k in idx) + \
-            f"\n\nThe {len(idx)} pictures below are shots {idx[0] + 1} to {idx[-1] + 1}, in order."
+        text = (
+            "\n".join(f"Shot {k + 1}: {texts[k]}" for k in idx)
+            + f"\n\nThe {len(idx)} pictures below are shots {idx[0] + 1} to {idx[-1] + 1}, in order."
+        )
         reply = llm.vision_json(VISION_SYSTEM, text, [_jpeg(stills[k]) for k in idx], rep=rep)
         if reply is None:
             return bad  # no key or no answer: the local checks are enough
@@ -232,8 +238,9 @@ def ask_vision(stills: list[np.ndarray], texts: list[str], rep=None, batch: int 
     return bad
 
 
-def check(plan: dict, make_world, render_still, texts: list[str], rep=None, use_ai: bool = True,
-          rounds: int = 2) -> tuple[dict, list[str], list]:
+def check(
+    plan: dict, make_world, render_still, texts: list[str], rep=None, use_ai: bool = True, rounds: int = 2
+) -> tuple[dict, list[str], list]:
     """Check every shot, fix what's broken. make_world(plan) → World; render_still(world, i) → image (HxWx3).
 
     Returns (plan, report lines, stills of the final plan)."""
@@ -268,11 +275,20 @@ def check(plan: dict, make_world, render_still, texts: list[str], rep=None, use_
         t0 = time.time()
         for i, info in sorted(bad.items()):
             try:  # the light Gemini model, at most 2 minutes, nothing when Gemini is busy
-                plan, changes, _ = fixer.fix(plan, i, info["fix"], texts[i], rep, quick=True,
-                                             use_ai=time.time() - t0 < 120 and not llm.gemini_busy())
+                plan, changes, _ = fixer.fix(
+                    plan,
+                    i,
+                    info["fix"],
+                    texts[i],
+                    rep,
+                    quick=True,
+                    use_ai=time.time() - t0 < 120 and not llm.gemini_busy(),
+                )
             except ValueError:
-                report.append(f"Shot {i + 1}: Gemini saw a problem ({info['problem'] or info['fix']}), "
-                              "but I couldn't fix it automatically. Check it on step 2.")
+                report.append(
+                    f"Shot {i + 1}: Gemini saw a problem ({info['problem'] or info['fix']}), "
+                    "but I couldn't fix it automatically. Check it on step 2."
+                )
                 continue
             changed.add(i)
             report.append(f"Shot {i + 1} (Gemini: {info['problem'] or 'looked wrong'}): " + ", ".join(changes))
@@ -284,7 +300,6 @@ def check(plan: dict, make_world, render_still, texts: list[str], rep=None, use_
             for i in changed:
                 stills[i] = render_still(world, i)
     return plan, report, stills
-
 
 
 def logic_problems(world, i: int) -> list[str]:
@@ -356,8 +371,11 @@ def luma_grid(img: np.ndarray, grid: int = 3) -> np.ndarray:
     a = np.asarray(img, np.float32)
     lum = (a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722) / 255.0
     H, W = lum.shape
-    cells = [lum[H * y // grid:H * (y + 1) // grid, W * x // grid:W * (x + 1) // grid].mean()
-             for y in range(grid) for x in range(grid)]
+    cells = [
+        lum[H * y // grid : H * (y + 1) // grid, W * x // grid : W * (x + 1) // grid].mean()
+        for y in range(grid)
+        for x in range(grid)
+    ]
     return np.array([lum.mean(), *cells], np.float32)
 
 
@@ -371,8 +389,9 @@ def cut_times(world) -> list[float]:
     return out
 
 
-def brightness_jumps(lumas: np.ndarray, fps: float, cuts: list[float], limit: float = JUMP_LIMIT,
-                     held: np.ndarray | None = None) -> list[dict]:
+def brightness_jumps(
+    lumas: np.ndarray, fps: float, cuts: list[float], limit: float = JUMP_LIMIT, held: np.ndarray | None = None
+) -> list[dict]:
     """Problems between frames (a hard cut, ±1 frame, may change everything):
     * jump: the whole picture gets brighter/darker by more than `limit` from one frame to the next;
     * pop: with the camera held still (`held[k]` = frame k filmed from frame k-1's camera), one ninth of the picture
@@ -387,7 +406,7 @@ def brightness_jumps(lumas: np.ndarray, fps: float, cuts: list[float], limit: fl
     near_cut = np.zeros(n, bool)
     for c in cuts:
         k = int(round(c * fps))
-        near_cut[max(0, k - 1):min(n, k + 2)] = True
+        near_cut[max(0, k - 1) : min(n, k + 2)] = True
     d = L[1:] - L[:-1]  # change into frame k+1
     rel = np.abs(d) / np.maximum(np.maximum(L[1:], L[:-1]), 0.08)
     out = []
@@ -409,10 +428,12 @@ def brightness_jumps(lumas: np.ndarray, fps: float, cuts: list[float], limit: fl
     for c in range(L.shape[1]):  # strobing: many quick up/down steps in one second
         steps = np.where(rel[:, c] > 0.06, np.sign(d[:, c]), 0.0)
         for k0 in range(0, n - 1 - win, win // 2):
-            seg = steps[k0:k0 + win]
+            seg = steps[k0 : k0 + win]
             seg = seg[seg != 0]
-            if len(seg) >= 5 and int(np.sum(seg[1:] != seg[:-1])) >= 4 and not near_cut[k0:k0 + win + 1].any():
-                out.append({"t": round(k0 / fps, 3), "kind": "strobe", "change": round(float(rel[k0:k0 + win, c].max()), 3)})
+            if len(seg) >= 5 and int(np.sum(seg[1:] != seg[:-1])) >= 4 and not near_cut[k0 : k0 + win + 1].any():
+                out.append(
+                    {"t": round(k0 / fps, 3), "kind": "strobe", "change": round(float(rel[k0 : k0 + win, c].max()), 3)}
+                )
                 break
     out.sort(key=lambda x: x["t"])
     return out

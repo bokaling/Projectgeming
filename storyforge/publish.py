@@ -11,13 +11,25 @@ from . import config, llm
 from .project import Episode, Series, write_json
 
 PLATFORM_CHECKLIST = [
-    ("YouTube / Shorts", "Low poly 3D doesn't look realistic, so 'Altered or synthetic content' is usually not needed (turn it on "
-     "if you show real people or events). Keep your own voice/writing visible: templated mass uploads are not "
-     "monetizable since July 2026."),
-    ("TikTok", "Switch on the 'AI-generated content' label. Creator Rewards needs videos over 1 minute (and isn't in every country)."),
-    ("Instagram / Facebook Reels", "Add the 'AI info' label if the AI voice is used. Post original content, not reposts."),
-    ("Snapchat Spotlight", "Since July 2026 wholly AI-generated videos are not recommended on Spotlight. "
-     "Add real footage (e.g. a short filmed intro) or use Snapchat only to promote the series."),
+    (
+        "YouTube / Shorts",
+        "Low poly 3D doesn't look realistic, so 'Altered or synthetic content' is usually not needed (turn it on "
+        "if you show real people or events). Keep your own voice/writing visible: templated mass uploads are not "
+        "monetizable since July 2026.",
+    ),
+    (
+        "TikTok",
+        "Switch on the 'AI-generated content' label. Creator Rewards needs videos over 1 minute (and isn't in every country).",
+    ),
+    (
+        "Instagram / Facebook Reels",
+        "Add the 'AI info' label if the AI voice is used. Post original content, not reposts.",
+    ),
+    (
+        "Snapchat Spotlight",
+        "Since July 2026 wholly AI-generated videos are not recommended on Spotlight. "
+        "Add real footage (e.g. a short filmed intro) or use Snapchat only to promote the series.",
+    ),
 ]
 
 
@@ -75,8 +87,15 @@ def _wrap_lines(draw, text: str, font, max_w: int, kw: dict) -> list[str]:
     return lines[:3]
 
 
-def make_thumbnail(image: Path, text: str, lang: str, size: tuple[int, int], out: Path, badge: str = "",
-                   accent: tuple[int, int, int] = (255, 46, 151)) -> Path:
+def make_thumbnail(
+    image: Path,
+    text: str,
+    lang: str,
+    size: tuple[int, int],
+    out: Path,
+    badge: str = "",
+    accent: tuple[int, int, int] = (255, 46, 151),
+) -> Path:
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps  # noqa: PLC0415
 
     W, H = size
@@ -123,8 +142,9 @@ def make_thumbnail(image: Path, text: str, lang: str, size: tuple[int, int], out
         bw = draw.textlength(badge, font=bfont)
         pad = int(fsize * 0.14)
         x0, y0 = int(W * 0.05), int(H * 0.05)
-        draw.rounded_rectangle([x0, y0, x0 + bw + pad * 2, y0 + bfont.size + pad * 2], radius=pad * 2,
-                               fill=accent + (235,))
+        draw.rounded_rectangle(
+            [x0, y0, x0 + bw + pad * 2, y0 + bfont.size + pad * 2], radius=pad * 2, fill=accent + (235,)
+        )
         draw.text((x0 + pad, y0 + pad * 0.7), badge, font=bfont, fill=(255, 255, 255))
     out.parent.mkdir(parents=True, exist_ok=True)
     img.convert("RGB").save(out, quality=92)
@@ -150,12 +170,19 @@ def _eyes(draw, cx: int, cy: int, w: int) -> None:
         px, py = x - int(ew * 0.18), cy - int(eh * 0.05)
         draw.ellipse([px - pr, py - pr, px + pr, py + pr], fill=(25, 18, 40, 255))
         hr = max(2, pr // 3)
-        draw.ellipse([px - pr // 2 - hr, py - pr // 2 - hr, px - pr // 2 + hr, py - pr // 2 + hr],
-                     fill=(255, 255, 255, 255))
+        draw.ellipse(
+            [px - pr // 2 - hr, py - pr // 2 - hr, px - pr // 2 + hr, py - pr // 2 + hr], fill=(255, 255, 255, 255)
+        )
 
 
-def end_card_png(text: str, lang: str, size: tuple[int, int], out: Path, eyes: bool = True,
-                 accent: tuple[int, int, int] = (255, 46, 151)) -> Path:
+def end_card_png(
+    text: str,
+    lang: str,
+    size: tuple[int, int],
+    out: Path,
+    eyes: bool = True,
+    accent: tuple[int, int, int] = (255, 46, 151),
+) -> Path:
     """Transparent PNG with the end card text (big, glowing) and 👀 eyes under it."""
     from PIL import Image, ImageDraw, ImageFilter  # noqa: PLC0415
 
@@ -176,8 +203,15 @@ def end_card_png(text: str, lang: str, size: tuple[int, int], out: Path, eyes: b
     ImageDraw.Draw(glow).text(((W - tw) / 2, y), shaped, font=font, fill=accent + (255,), **kw)
     img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(fsize * 0.15)))
     draw = ImageDraw.Draw(img)
-    draw.text(((W - tw) / 2, y), shaped, font=font, fill=(255, 255, 255, 255), stroke_width=max(3, fsize // 16),
-              stroke_fill=(0, 0, 0, 255), **kw)
+    draw.text(
+        ((W - tw) / 2, y),
+        shaped,
+        font=font,
+        fill=(255, 255, 255, 255),
+        stroke_width=max(3, fsize // 16),
+        stroke_fill=(0, 0, 0, 255),
+        **kw,
+    )
     if eyes:
         _eyes(draw, W // 2, int(y + fsize * 1.25 + eye_w * 0.35), eye_w)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -200,43 +234,69 @@ def template_metadata(series: Series, ep: Episode, script: dict, lang: str) -> d
         title = script.get("title_fa") or script.get("title", "")
         hook = (script["scenes"][0].get("narration_fa") or script["scenes"][0]["narration"]) if script["scenes"] else ""
         return {
-            "titles": [f"{title} | {name} قسمت {ep.number}", f"{hook[:60]}… | قسمت {ep.number}", f"{name} - قسمت {ep.number}"],
+            "titles": [
+                f"{title} | {name} قسمت {ep.number}",
+                f"{hook[:60]}… | قسمت {ep.number}",
+                f"{name} - قسمت {ep.number}",
+            ],
             "description": f"{hook}\n\nقسمت {ep.number} از سریال «{name}».\n{script.get('cliffhanger_fa', '')}\nقسمت بعد را از دست ندهید!",
-            "hashtags": {"youtube": ["#داستان", "#داستان_کوتاه", _tag(name), "#shorts"],
-                         "tiktok": ["#داستان", "#سریال", _tag(name), "#fyp"],
-                         "instagram": ["#داستان", "#ریلز", _tag(name)]},
+            "hashtags": {
+                "youtube": ["#داستان", "#داستان_کوتاه", _tag(name), "#shorts"],
+                "tiktok": ["#داستان", "#سریال", _tag(name), "#fyp"],
+                "instagram": ["#داستان", "#ریلز", _tag(name)],
+            },
         }
     hook = script["scenes"][0]["narration"] if script["scenes"] else ""
     return {
-        "titles": [f"{script.get('title', '')} | {name} Ep. {ep.number}", f"{hook[:70]}", f"{name}: Episode {ep.number}"],
+        "titles": [
+            f"{script.get('title', '')} | {name} Ep. {ep.number}",
+            f"{hook[:70]}",
+            f"{name}: Episode {ep.number}",
+        ],
         "description": f"{hook}\n\nEpisode {ep.number} of {name}. {script.get('logline', '')}\n"
-                       f"{script.get('next_tease', '')}\nFollow so you don't miss the next part!",
-        "hashtags": {"youtube": ["#shorts", "#story", "#storytime", _tag(name)],
-                     "tiktok": ["#story", "#storytime", "#series", _tag(name), "#fyp"],
-                     "instagram": ["#reels", "#story", "#storytelling", _tag(name)]},
+        f"{script.get('next_tease', '')}\nFollow so you don't miss the next part!",
+        "hashtags": {
+            "youtube": ["#shorts", "#story", "#storytime", _tag(name)],
+            "tiktok": ["#story", "#storytime", "#series", _tag(name), "#fyp"],
+            "instagram": ["#reels", "#story", "#storytelling", _tag(name)],
+        },
     }
 
 
 def ai_metadata(series: Series, ep: Episode, script: dict, lang: str, rep=None, chapters=None) -> tuple[str, dict]:
-    system = ("You write viral but honest titles, descriptions and hashtags for a serialized story channel. "
-              "No clickbait lies, no misleading claims. Reply with JSON only.")
+    system = (
+        "You write viral but honest titles, descriptions and hashtags for a serialized story channel. "
+        "No clickbait lies, no misleading claims. Reply with JSON only."
+    )
     lang_name = "Persian (Farsi)" if lang == "fa" else "English"
-    user = json.dumps({
-        "language": lang_name, "series": series.name, "episode": ep.number, "title": script.get("title"),
-        "logline": script.get("logline"), "hook": script["scenes"][0]["narration"] if script["scenes"] else "",
-        "cliffhanger": script.get("cliffhanger"), "next": script.get("next_tease"),
-        "chapters_to_name": [c["title"] for c in (chapters or [])],
-        "reply_format": {"titles": ["3 title options, max 70 characters"], "description": "3-5 short lines",
-                         "hashtags": {"youtube": ["5 tags"], "tiktok": ["5 tags"], "instagram": ["8 tags"]},
-                         "chapter_titles": ["one short chapter title (2-5 words) per item in chapters_to_name"]},
-    }, ensure_ascii=False)
+    user = json.dumps(
+        {
+            "language": lang_name,
+            "series": series.name,
+            "episode": ep.number,
+            "title": script.get("title"),
+            "logline": script.get("logline"),
+            "hook": script["scenes"][0]["narration"] if script["scenes"] else "",
+            "cliffhanger": script.get("cliffhanger"),
+            "next": script.get("next_tease"),
+            "chapters_to_name": [c["title"] for c in (chapters or [])],
+            "reply_format": {
+                "titles": ["3 title options, max 70 characters"],
+                "description": "3-5 short lines",
+                "hashtags": {"youtube": ["5 tags"], "tiktok": ["5 tags"], "instagram": ["8 tags"]},
+                "chapter_titles": ["one short chapter title (2-5 words) per item in chapters_to_name"],
+            },
+        },
+        ensure_ascii=False,
+    )
 
     def validate(obj):
         if not isinstance(obj, dict) or not obj.get("titles") or not obj.get("description"):
             raise ValueError("need titles and description")
 
-    return llm.generate_json(system, user, validate=validate, rep=rep, task="metadata", temperature=0.7,
-                             max_tokens=1200, allow_local=False)
+    return llm.generate_json(
+        system, user, validate=validate, rep=rep, task="metadata", temperature=0.7, max_tokens=1200, allow_local=False
+    )
 
 
 def _ts(sec: float) -> str:
@@ -259,8 +319,11 @@ def make_chapters(script: dict, timeline: dict, lang: str) -> list[dict]:
     """
     scenes, times = script["scenes"], timeline["scenes"]
     total = timeline["total"]
-    text_of = (lambda sc: sc.get("narration_fa") or sc.get("narration", "")) if lang == "fa" else \
-        (lambda sc: sc.get("narration") or sc.get("narration_fa", ""))
+    text_of = (
+        (lambda sc: sc.get("narration_fa") or sc.get("narration", ""))
+        if lang == "fa"
+        else (lambda sc: sc.get("narration") or sc.get("narration_fa", ""))
+    )
     marks = [(t["start"], sc["chapter"]) for sc, t in zip(scenes, times) if sc.get("chapter")]
     if len(marks) < 3:
         n = max(3, min(10, round(total / 90)))
@@ -280,8 +343,9 @@ def make_chapters(script: dict, timeline: dict, lang: str) -> list[dict]:
     return chapters if len(chapters) >= 3 else []
 
 
-def variation_warnings(series: Series, ep: Episode, script: dict, music_name: str,
-                       cameras: list[str] | None = None) -> list[str]:
+def variation_warnings(
+    series: Series, ep: Episode, script: dict, music_name: str, cameras: list[str] | None = None
+) -> list[str]:
     """Warn if this episode looks too much like recent ones (helps against 'templated content' rules)."""
     warns = []
     prev = series.previous_summaries(ep.number, limit=10)
@@ -297,17 +361,30 @@ def variation_warnings(series: Series, ep: Episode, script: dict, music_name: st
     cams = list(cameras or [])
     for p in prev[-3:]:
         if cams and p.get("cameras") == cams:
-            warns.append(f"Same camera moves, in the same order, as episode {p['episode']}. "
-                         "Fix a few shots on the Scene plan step.")
+            warns.append(
+                f"Same camera moves, in the same order, as episode {p['episode']}. "
+                "Fix a few shots on the Scene plan step."
+            )
             break
     return warns
 
 
-def write_metadata(series: Series, ep: Episode, script: dict, langs: list[str], credits: list[str],
-                   creator_note: str, rep=None, warnings=(), chapters: dict | None = None) -> dict:
+def write_metadata(
+    series: Series,
+    ep: Episode,
+    script: dict,
+    langs: list[str],
+    credits: list[str],
+    creator_note: str,
+    rep=None,
+    warnings=(),
+    chapters: dict | None = None,
+) -> dict:
     result = {"languages": {}, "credits": credits, "checklist": PLATFORM_CHECKLIST, "warnings": list(warnings)}
-    disclosure = {"en": "3D animation made with code; script help and voice by AI. Topic and editing by the creator.",
-                  "fa": "انیمیشن سه‌بعدی با کد ساخته شده؛ کمک در متن و صدا با هوش مصنوعی. موضوع و تدوین توسط سازنده."}
+    disclosure = {
+        "en": "3D animation made with code; script help and voice by AI. Topic and editing by the creator.",
+        "fa": "انیمیشن سه‌بعدی با کد ساخته شده؛ کمک در متن و صدا با هوش مصنوعی. موضوع و تدوین توسط سازنده.",
+    }
     for lang in langs:
         provider = "Template"
         try:
@@ -321,8 +398,12 @@ def write_metadata(series: Series, ep: Episode, script: dict, langs: list[str], 
             if k < len(titles) and str(titles[k]).strip():
                 ch["title"] = str(titles[k]).strip()[:60]
         if chs:
-            desc += "\n\n" + ("فصل‌ها:" if lang == "fa" else "Chapters:") + "\n" + "\n".join(
-                f"{c['time']} {c['title']}" for c in chs)
+            desc += (
+                "\n\n"
+                + ("فصل‌ها:" if lang == "fa" else "Chapters:")
+                + "\n"
+                + "\n".join(f"{c['time']} {c['title']}" for c in chs)
+            )
         if creator_note.strip():
             desc += "\n\n" + creator_note.strip()
         if credits:

@@ -1,4 +1,5 @@
 """End-to-end: the whole 3D pipeline on CPU with fake AI and no internet."""
+
 import numpy as np
 import pytest
 from PIL import Image

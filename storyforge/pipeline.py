@@ -22,7 +22,7 @@ from .project import Episode, EpisodeOptions, Series, dims, fingerprint, read_js
 LEAD, TAIL, LAST_TAIL, MIN_SCENE = 0.08, 0.22, 0.6, 1.6  # seconds: short gaps between scenes
 TAIL_3D = 0.5  # explainers: half a second after each shot's line, so the animation finishes before the camera moves
 MIN_SCENE_3D = 3.0  # explainers and documentaries: no shot shorter than this (no jumpy cuts)
-END_CARD, END_HOLD = 1.6, 0.8
+END_CARD = 1.6
 QUALITY_CHECK_READY = True  # the automatic quality check (step 🔍) is on
 REVIEW_BUDGET = 120  # seconds: the self-review asks the AI for at most this long (one round)
 SPEAKER_GAP, REVEAL_PAUSE = 0.2, 0.55  # pause between speakers / before a reveal
@@ -52,8 +52,19 @@ def file_sig(path: Path | None) -> str:
 
 MAX_SFX_SECONDS = music.MAX_SFX_SECONDS
 BIG_MOMENTS = {"snap": "snap", "clamp": "clamp", "drop": "thud", "shake": "thud"}  # one soft sound each
-FULL_SOUNDS = {"spin": "hum", "flow": "pour", "fill": "pour", "drain": "pour", "bubbles": "bubbles", "sparks": "zap",
-               "light_on": "click", "appear": "pop", "alarm": "alarm_hum", "smoke": "steam", "cutaway": "low_whoosh"}
+FULL_SOUNDS = {
+    "spin": "hum",
+    "flow": "pour",
+    "fill": "pour",
+    "drain": "pour",
+    "bubbles": "bubbles",
+    "sparks": "zap",
+    "light_on": "click",
+    "appear": "pop",
+    "alarm": "alarm_hum",
+    "smoke": "steam",
+    "cutaway": "low_whoosh",
+}
 
 
 def sound_events(level: str, tl: dict, plan: dict, lang: str, reveals: list) -> list[tuple]:
@@ -131,7 +142,9 @@ class Pipeline:
 
     def narrator_value(self, lang: str) -> str:
         v = self.series.data.get("voices", {}).get(lang)
-        return v if isinstance(v, str) and v else f"{tts.DEFAULT_VOICE[lang]['engine']}:{tts.DEFAULT_VOICE[lang]['voice']}"
+        return (
+            v if isinstance(v, str) and v else f"{tts.DEFAULT_VOICE[lang]['engine']}:{tts.DEFAULT_VOICE[lang]['voice']}"
+        )
 
     def voice_for(self, speaker: str, lang: str) -> dict:
         if speaker in (None, "", NARRATOR):
@@ -173,18 +186,22 @@ class Pipeline:
         for i, sc in enumerate(sc_all, 1):
             parts = self.scene_speech(sc, lang)
             if not parts:
-                raise FriendlyError(f"Scene {i} has no {'Farsi ' if lang == 'fa' else 'English '}text.",
-                                    f"Add it on the Script step (line '{'Farsi' if lang == 'fa' else 'English'}:'), "
-                                    "or turn that language off.")
+                raise FriendlyError(
+                    f"Scene {i} has no {'Farsi ' if lang == 'fa' else 'English '}text.",
+                    f"Add it on the Script step (line '{'Farsi' if lang == 'fa' else 'English'}:'), "
+                    "or turn that language off.",
+                )
             speech.append(parts)
         texts = [" ".join(t for t, _, _ in parts) for parts in speech]
         adir = self.ep.audio_dir(lang)
         if choice["engine"] == "own":
             rec = self.ep.own_voice_path(lang)
             if rec is None:
-                raise FriendlyError("You chose your own voice but no recording is uploaded.",
-                                    "Upload it on the Voice step (one file for the whole episode), or put it in "
-                                    f"Google Drive as {adir / 'own_voice.m4a'}.")
+                raise FriendlyError(
+                    "You chose your own voice but no recording is uploaded.",
+                    "Upload it on the Voice step (one file for the whole episode), or put it in "
+                    f"Google Drive as {adir / 'own_voice.m4a'}.",
+                )
             fp = fingerprint(texts, file_sig(rec))
             if all(self.ep.state.fresh(f"voice:{lang}:{sc['id']}", fp, [adir / f"{sc['id']}.wav"]) for sc in sc_all):
                 return
@@ -203,8 +220,10 @@ class Pipeline:
             except tts.VoiceFailed as exc:  # a voice broke halfway: the WHOLE video switches to the backup voice
                 if attempt == 2:
                     raise
-                self.rep.warn(f"{exc.what} Switching the whole video to the backup voice (same gender), so the "
-                              "voice never changes in the middle.")
+                self.rep.warn(
+                    f"{exc.what} Switching the whole video to the backup voice (same gender), so the "
+                    "voice never changes in the middle."
+                )
 
     def _tts_voices(self, lang: str, sc_all: list, speech: list, adir: Path) -> None:
         # Decide the engine for every voice ONCE, so the whole video sounds the same.
@@ -217,17 +236,23 @@ class Pipeline:
                     resolved[key] = tts.resolve(lang, ch, self.rep)
 
         def fp_of(parts):
-            return fingerprint([(t, resolved[(c.get("engine"), c.get("voice"))], c.get("speed"), round(g, 2))
-                                for t, c, g in parts])
+            return fingerprint(
+                [(t, resolved[(c.get("engine"), c.get("voice"))], c.get("speed"), round(g, 2)) for t, c, g in parts]
+            )
 
-        todo = [(i, sc, parts) for i, (sc, parts) in enumerate(zip(sc_all, speech), 1)
-                if not self.ep.state.fresh(f"voice:{lang}:{sc['id']}", fp_of(parts), [adir / f"{sc['id']}.wav"])]
+        todo = [
+            (i, sc, parts)
+            for i, (sc, parts) in enumerate(zip(sc_all, speech), 1)
+            if not self.ep.state.fresh(f"voice:{lang}:{sc['id']}", fp_of(parts), [adir / f"{sc['id']}.wav"])
+        ]
         if not todo:
             return
         voices_used = sorted({tts.label(*v) for v in resolved.values()})
-        self.rep.step(f"🗣️ Voiceover ({'Farsi' if lang == 'fa' else 'English'}, {len(todo)} scenes, "
-                      f"{len(voices_used)} voice{'s' if len(voices_used) > 1 else ''}, narrator "
-                      f"{paste.narrator_speed(self.video_format()):g}x speed)")
+        self.rep.step(
+            f"🗣️ Voiceover ({'Farsi' if lang == 'fa' else 'English'}, {len(todo)} scenes, "
+            f"{len(voices_used)} voice{'s' if len(voices_used) > 1 else ''}, narrator "
+            f"{paste.narrator_speed(self.video_format()):g}x speed)"
+        )
         if any(v[0] == "edge" for v in resolved.values()) and lang == "fa":
             self.rep.info("ℹ️ " + tts.EDGE_WARNING)
         engines = set()
@@ -271,11 +296,15 @@ class Pipeline:
         (self.ep.dir / "plan.md").write_text(P.summary(plan), encoding="utf-8")
         self.ep.state.done("plan", fp, provider=provider, fixes=fixes)
         n_obj = sum(o["count"] for o in plan["objects"])
-        self.rep.ok(f"Plan by {provider}: {len(plan['areas'])} areas, {n_obj} objects, {len(plan['scenes'])} shots "
-                    f"({t.label})")
+        self.rep.ok(
+            f"Plan by {provider}: {len(plan['areas'])} areas, {n_obj} objects, {len(plan['scenes'])} shots ({t.label})"
+        )
         if fixes:
-            self.rep.info(f"🔧 Auto-fixed {len(fixes)} thing(s) in the plan: " + "; ".join(fixes[:4])
-                          + (" …" if len(fixes) > 4 else ""))
+            self.rep.info(
+                f"🔧 Auto-fixed {len(fixes)} thing(s) in the plan: "
+                + "; ".join(fixes[:4])
+                + (" …" if len(fixes) > 4 else "")
+            )
         self.rep.record("ok" if "no AI" not in provider else "warn", "Scene plan", provider)
         return plan
 
@@ -297,8 +326,12 @@ class Pipeline:
         freeze_layout(plan)  # new areas get a fixed place too
         self.ep.save_plan(plan)
         (self.ep.dir / "plan.md").write_text(P.summary(plan), encoding="utf-8")
-        fp = fingerprint([s["narration"] for s in sc["scenes"]], [s.get("visual", "") for s in sc["scenes"]],
-                         self.opts.length, "plan-1")
+        fp = fingerprint(
+            [s["narration"] for s in sc["scenes"]],
+            [s.get("visual", "") for s in sc["scenes"]],
+            self.opts.length,
+            "plan-1",
+        )
         self.ep.state.done("plan", fp, provider="edited", fixes=fixes)
         return plan
 
@@ -328,9 +361,13 @@ class Pipeline:
         card = formats.end_card(self.video_format(), self.opts.end_card)  # only stories: "Part X"
         end = render.snap(END_CARD if card else END_OVERVIEW)
         total = round(t + end, 3)
-        tl = {"scenes": scenes, "words": words, "total": total,
-              "end": {"start": round(t, 3), "dur": end, "kind": "card" if card else "overview"},
-              "beats": beats.find_beats(words, total, self.opts.length)}
+        tl = {
+            "scenes": scenes,
+            "words": words,
+            "total": total,
+            "end": {"start": round(t, 3), "dur": end, "kind": "card" if card else "overview"},
+            "beats": beats.find_beats(words, total, self.opts.length),
+        }
         write_json(adir / "timeline.json", tl)
         return tl
 
@@ -360,17 +397,34 @@ class Pipeline:
         for s in sc:
             for a in s["actions"]:
                 oid = a["target"].split(".")[0]
-                if oid in rel and (a["do"] in ("appear", "disappear") and oid not in first_seen or a["do"] == "show_part"):
+                if oid in rel and (
+                    a["do"] in ("appear", "disappear") and oid not in first_seen or a["do"] == "show_part"
+                ):
                     first_seen.setdefault(a["target"] if a["do"] == "show_part" else oid, a["do"])
-        return fingerprint(areas, objs, lasting, sorted(first_seen.items()), sc[i]["actions"],
-                           [s["camera"] for s in sc[max(0, i - 1): i + 1]], sc[i]["labels"], sc[i]["keywords"],
-                           tl["scenes"][max(0, i - 1): i + 1], [w for w in tl["words"]
-                                                                if tl["scenes"][i]["start"] <= w["s"] < tl["scenes"][i]["start"]
-                                                                + tl["scenes"][i]["dur"]],
-                           size, self.opts.captions, RENDER_VERSION, extra)
+        return fingerprint(
+            areas,
+            objs,
+            lasting,
+            sorted(first_seen.items()),
+            sc[i]["actions"],
+            [s["camera"] for s in sc[max(0, i - 1) : i + 1]],
+            sc[i]["labels"],
+            sc[i]["keywords"],
+            tl["scenes"][max(0, i - 1) : i + 1],
+            [
+                w
+                for w in tl["words"]
+                if tl["scenes"][i]["start"] <= w["s"] < tl["scenes"][i]["start"] + tl["scenes"][i]["dur"]
+            ],
+            size,
+            self.opts.captions,
+            RENDER_VERSION,
+            extra,
+        )
 
-    def render_clips(self, lang: str, fmt: str, tl: dict, plan: dict, only: list[int] | None = None,
-                     progress=(0.0, 1.0)) -> list[Path]:
+    def render_clips(
+        self, lang: str, fmt: str, tl: dict, plan: dict, only: list[int] | None = None, progress=(0.0, 1.0)
+    ) -> list[Path]:
         from .world import video  # noqa: PLC0415
         from .world.labels import LabelMaker  # noqa: PLC0415
         from .world.scene import World  # noqa: PLC0415
@@ -380,12 +434,15 @@ class Pipeline:
         world = World(lang_plan, tl, size, lang)
         n = len(world.scenes)
         items = [("end", tl["end"]["start"], tl["end"]["start"] + tl["end"]["dur"])]
-        items = [(s["id"], world.scenes[k]["start"], world.scenes[k]["end"]) for k, s in enumerate(self.script["scenes"])] + items
+        items = [
+            (s["id"], world.scenes[k]["start"], world.scenes[k]["end"]) for k, s in enumerate(self.script["scenes"])
+        ] + items
         events = []
         words_mode = formats.get(self.video_format())["captions"] == "words"
         if self.opts.captions and words_mode:  # story: single big words, red key words
-            events = captions.caption_events(tl["words"], size, fmt, lang, style="pop", accent="red", total=tl["total"],
-                                             single=True)
+            events = captions.caption_events(
+                tl["words"], size, fmt, lang, style="pop", accent="red", total=tl["total"], single=True
+            )
         karaoke = formats.get(self.video_format())["captions"] == "karaoke"
         if self.opts.captions and karaoke:  # documentaries: the full sentence, the current word bold, key words boxed
             keys = {w for s in plan["scenes"] for k in s.get("keywords", []) for w in k["text"].lower().split()}
@@ -393,10 +450,16 @@ class Pipeline:
             keys = {w for w in keys if any(ch.isdigit() for ch in w) or (len(w) >= 4 and w not in beats.STOP)}
             events = captions.karaoke_events(tl["words"], fmt, lang, tl["total"], keys)
         elif self.opts.captions and not words_mode:  # 3D explainers: the words at the bottom + one big wow keyword
-            events = captions.keyword_events(self.keyword_items(world), lang, tl["total"]) + \
-                captions.subtitle_events(tl["words"], fmt, lang, tl["total"])
-        head = captions.header(size, fmt, lang, style="pop", accent="red") if words_mode else \
-            captions.karaoke_header(size, fmt, lang) if karaoke else captions.two_layer_header(size, fmt, lang)
+            events = captions.keyword_events(self.keyword_items(world), lang, tl["total"]) + captions.subtitle_events(
+                tl["words"], fmt, lang, tl["total"]
+            )
+        head = (
+            captions.header(size, fmt, lang, style="pop", accent="red")
+            if words_mode
+            else captions.karaoke_header(size, fmt, lang)
+            if karaoke
+            else captions.two_layer_header(size, fmt, lang)
+        )
         outs, todo = [], []
         for k, (cid, t0, t1) in enumerate(items):
             out = self.ep.clip_path(cid, fmt, lang)
@@ -404,8 +467,11 @@ class Pipeline:
             ev = captions.slice_events(events, t0, t1) if cid != "end" else []
             ass_text = captions.to_text(head, ev) if ev else ""
             card = self.end_card_text(lang) if cid == "end" else ""
-            fp = (self.scene_fp(plan, tl, k, size, ass_text) if cid != "end"
-                  else fingerprint(plan, tl["end"], tl["scenes"][-1], size, card, video.RENDER_VERSION))
+            fp = (
+                self.scene_fp(plan, tl, k, size, ass_text)
+                if cid != "end"
+                else fingerprint(plan, tl["end"], tl["scenes"][-1], size, card, video.RENDER_VERSION)
+            )
             key = f"clip:{cid}:{fmt}:{lang}"
             if only is not None and k not in only and self.ep.state.fresh(key, None, [out]):
                 continue
@@ -420,8 +486,9 @@ class Pipeline:
                 world = World(lang_plan, tl, rsize, lang)
             world.upload(renderer)
             labels = LabelMaker((renderer.W, renderer.H), lang)
-            self.rep.step(f"🎬 3D render ({fmt.replace('x', ':')}, {len(todo)} clip(s), {how}, encoder "
-                          f"{config.video_encoder()})")
+            self.rep.step(
+                f"🎬 3D render ({fmt.replace('x', ':')}, {len(todo)} clip(s), {how}, encoder {config.video_encoder()})"
+            )
             a, b = progress
             frames = 0
             for j, (k, cid, t0, t1, out, ass_text, card, key, fp) in enumerate(todo, 1):
@@ -432,11 +499,22 @@ class Pipeline:
                     ass.write_text(ass_text, encoding="utf-8")
                     vf = captions.ass_filter(ass)
                 with Timer() as tm:
-                    frames += video.render_span(world, renderer, labels, t0, t1, out, size, vf,
-                                                card={"text": card, "lang": lang} if card else None,
-                                                stop=lambda: self.rep.stop_requested)
+                    frames += video.render_span(
+                        world,
+                        renderer,
+                        labels,
+                        t0,
+                        t1,
+                        out,
+                        size,
+                        vf,
+                        card={"text": card, "lang": lang} if card else None,
+                        stop=lambda: self.rep.stop_requested,
+                    )
                 self.ep.state.done(key, fp, frames=int(round((t1 - t0) * video.FPS)))
-                label = ("End card" if card else "Overview of the whole system") if cid == "end" else f"Scene {k + 1}/{n}"
+                label = (
+                    ("End card" if card else "Overview of the whole system") if cid == "end" else f"Scene {k + 1}/{n}"
+                )
                 self.rep.ok(f"{label} ({t1 - t0:.1f} s video, {tm.label})")
                 self.rep.progress(a + (b - a) * j / len(todo), f"3D render {j}/{len(todo)}")
             self.rep.record("ok", "3D render", how)
@@ -494,8 +572,16 @@ class Pipeline:
         level = self.opts.sfx
         events_spec = sound_events(level, tl, plan, lang, reveals)
         mix_path = self.ep.audio_dir(lang) / "mix.wav"
-        fp = fingerprint(tl, pick.get("name"), events_spec, self.opts.music_volume, level, reveals, "sound-3d-4",
-                         [file_sig(self.ep.audio_dir(lang) / f"{s['id']}.wav") for s in sc["scenes"]])
+        fp = fingerprint(
+            tl,
+            pick.get("name"),
+            events_spec,
+            self.opts.music_volume,
+            level,
+            reveals,
+            "sound-3d-4",
+            [file_sig(self.ep.audio_dir(lang) / f"{s['id']}.wav") for s in sc["scenes"]],
+        )
         credits = [pick["credit"]] if pick.get("credit") else []
         if self.ep.state.fresh(f"mix:{lang}", fp, [mix_path]):
             info = self.ep.state.info(f"mix:{lang}")
@@ -508,7 +594,7 @@ class Pipeline:
         for s, info in zip(sc["scenes"], tl["scenes"]):
             x, _ = tts.read_wav(self.ep.audio_dir(lang) / f"{s['id']}.wav")
             i0 = int((info["start"] + LEAD) * tts.SR)
-            voice[i0: i0 + len(x)] += x[: max(0, n - i0)]
+            voice[i0 : i0 + len(x)] += x[: max(0, n - i0)]
         if pick["kind"] == "library":
             bed = music.load_audio(Path(pick["path"]))
             self.rep.ok(f"Music: {pick['name']} (your library)")
@@ -524,8 +610,16 @@ class Pipeline:
             events.append((at, audio, music.SFX_GAIN.get(name, 0.3), max_sec))
         for h in hits:
             events.append((h, music.make_sfx("boom", seed), 0.22, 0))
-        mixed = music.mix(voice, tl["total"], bed, self.opts.music_volume, events, music_env=env,
-                          sfx_lowpass=3200 if level == "subtle" else 5000, sfx_duck=0.8 if level == "subtle" else 0.6)
+        mixed = music.mix(
+            voice,
+            tl["total"],
+            bed,
+            self.opts.music_volume,
+            events,
+            music_env=env,
+            sfx_lowpass=3200 if level == "subtle" else 5000,
+            sfx_duck=0.8 if level == "subtle" else 0.6,
+        )
         raw = self.ep.audio_dir(lang) / "mix_raw.wav"
         music.write_stereo(raw, mixed)
         music.loudnorm(raw, mix_path)
@@ -568,8 +662,16 @@ class Pipeline:
         sc = self.script
         self.rep.step("🖼️ Thumbnail, titles, description, hashtags")
         thumbs = []
-        best = max(range(len(plan["scenes"])), key=lambda i: len(plan["scenes"][i]["actions"])
-                   + 2 * len(plan["scenes"][i]["labels"]) - (3 if i == 0 else 0)) if plan.get("scenes") else 0
+        best = (
+            max(
+                range(len(plan["scenes"])),
+                key=lambda i: (
+                    len(plan["scenes"][i]["actions"]) + 2 * len(plan["scenes"][i]["labels"]) - (3 if i == 0 else 0)
+                ),
+            )
+            if plan.get("scenes")
+            else 0
+        )
         for lang in self.opts.languages:
             tl = read_json(self.ep.audio_dir(lang) / "timeline.json", None)
             if not tl:
@@ -587,12 +689,19 @@ class Pipeline:
                         world.upload(renderer)
                         s = world.scenes[best]
                         still = self.ep.dir / "stills" / f"thumb_{fmt}_{lang}.jpg"
-                        video.render_still(world, renderer, LabelMaker((renderer.W, renderer.H), lang),
-                                           s["start"] + s["dur"] * 0.7, still)
+                        video.render_still(
+                            world,
+                            renderer,
+                            LabelMaker((renderer.W, renderer.H), lang),
+                            s["start"] + s["dur"] * 0.7,
+                            still,
+                        )
                     finally:
                         renderer.release()
                     out = self.ep.export_dir / f"thumbnail_{lang}_{fmt}.jpg"
-                    publish.make_thumbnail(still, sc.get("thumbnail_text", ""), lang, size, out, badge=f"EP {self.ep.number}")
+                    publish.make_thumbnail(
+                        still, sc.get("thumbnail_text", ""), lang, size, out, badge=f"EP {self.ep.number}"
+                    )
                     thumbs.append(out)
                 except Exception as exc:  # noqa: BLE001 - a thumbnail must never stop the video
                     self.rep.warn(f"No thumbnail this time ({type(exc).__name__}). The video is fine.")
@@ -609,13 +718,27 @@ class Pipeline:
                 tl = read_json(self.ep.audio_dir(lang) / "timeline.json", None)
                 if tl:
                     chapters[lang] = publish.make_chapters(sc, tl, lang)
-        meta = publish.write_metadata(self.series, self.ep, sc, self.opts.languages, credits, self.opts.creator_note,
-                                      self.rep, warnings=warnings, chapters=chapters)
+        meta = publish.write_metadata(
+            self.series,
+            self.ep,
+            sc,
+            self.opts.languages,
+            credits,
+            self.opts.creator_note,
+            self.rep,
+            warnings=warnings,
+            chapters=chapters,
+        )
         for w in warnings:
             self.rep.warn(w)
-        self.series.remember_episode(self.ep.number, title=sc.get("title", ""), summary=sc.get("summary", ""),
-                                     cliffhanger=sc.get("cliffhanger", ""), music=music_name,
-                                     cameras=cams)
+        self.series.remember_episode(
+            self.ep.number,
+            title=sc.get("title", ""),
+            summary=sc.get("summary", ""),
+            cliffhanger=sc.get("cliffhanger", ""),
+            music=music_name,
+            cameras=cams,
+        )
         self.rep.ok("metadata.md is ready in the export folder")
         self.rep.record("ok", "Thumbnail & text", ", ".join({m["provider"] for m in meta["languages"].values()}))
         return {"thumbnails": thumbs, "metadata": meta}
@@ -657,16 +780,25 @@ class Pipeline:
         rep.info("⏱ Timing report:")
         for line in rep.timing_report(total.seconds):
             rep.info("   " + line)
-        result = {"videos": [str(v) for v in videos], "thumbnails": [str(t) for t in extra["thumbnails"]],
-                  "library": [str(v) for v in library], "library_link": videos_mod.drive_link(),
-                  "metadata": str(self.ep.export_dir / "metadata.md"), "minutes": round(total.seconds / 60, 1),
-                  "gpu": prof.name, "units": units, "length": self.opts.length, "timings": report}
+        result = {
+            "videos": [str(v) for v in videos],
+            "thumbnails": [str(t) for t in extra["thumbnails"]],
+            "library": [str(v) for v in library],
+            "library_link": videos_mod.drive_link(),
+            "metadata": str(self.ep.export_dir / "metadata.md"),
+            "minutes": round(total.seconds / 60, 1),
+            "gpu": prof.name,
+            "units": units,
+            "length": self.opts.length,
+            "timings": report,
+        }
         write_json(self.ep.export_dir / "result.json", result)
         log_video_usage(self.series.name, self.ep.number, self.opts.length, prof.name, total.seconds, units)
         where = library[0].parent if library else self.ep.export_dir
         link = videos_mod.drive_link(where) if library else ""
-        msg = (f"Done in {total.label} on {prof.name} (≈{units} compute units). "
-               f"📂 Your video is in {where}" + (f" → {link}" if link else ""))
+        msg = f"Done in {total.label} on {prof.name} (≈{units} compute units). 📂 Your video is in {where}" + (
+            f" → {link}" if link else ""
+        )
         if final:
             rep.done(result, msg)
         else:
@@ -748,7 +880,11 @@ class Pipeline:
             new = self.save_plan(new)
             for line in report[:12]:
                 self.rep.info("🔧 " + line)
-        ai = "with Gemini vision" if config.secret("GEMINI_API_KEY") else "local checks (add a free GEMINI_API_KEY for Gemini vision)"
+        ai = (
+            "with Gemini vision"
+            if config.secret("GEMINI_API_KEY")
+            else "local checks (add a free GEMINI_API_KEY for Gemini vision)"
+        )
         self.rep.ok(f"{len(plan['scenes'])} shots checked, {len(report)} fixed ({ai}, {t.label})")
         self.rep.record("ok" if not report else "warn", "Quality check", f"{len(report)} fixed")
         self.ep.state.done("qc", fingerprint(new, tl, fmt, "qc-1", bool(config.secret("GEMINI_API_KEY"))))
@@ -764,12 +900,34 @@ class Pipeline:
         times = [s["start"] + s["dur"] * 0.6 for s in tl["scenes"]] + [tl["end"]["start"] + tl["end"]["dur"] * 0.55]
         frames = []
         for t in times:
-            p = subprocess.run([config.ffmpeg_path(), "-v", "error", "-ss", f"{t:.3f}", "-i", str(video), "-frames:v", "1",
-                                "-vf", "scale=270:-2", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True)
+            p = subprocess.run(
+                [
+                    config.ffmpeg_path(),
+                    "-v",
+                    "error",
+                    "-ss",
+                    f"{t:.3f}",
+                    "-i",
+                    str(video),
+                    "-frames:v",
+                    "1",
+                    "-vf",
+                    "scale=270:-2",
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "rgb24",
+                    "-",
+                ],
+                capture_output=True,
+            )
             w = 270
             h = len(p.stdout) // (w * 3)
-            frames.append(np.frombuffer(p.stdout[: w * h * 3], np.uint8).reshape(h, w, 3) if h else
-                          np.zeros((480, 270, 3), np.uint8))
+            frames.append(
+                np.frombuffer(p.stdout[: w * h * 3], np.uint8).reshape(h, w, 3)
+                if h
+                else np.zeros((480, 270, 3), np.uint8)
+            )
         h = max(f.shape[0] for f in frames)
         rows = (len(frames) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * 270, rows * h), (8, 20, 24))
@@ -858,10 +1016,12 @@ class Pipeline:
         try:
             new, changes, provider = fixer.fix(plan, i, instruction, text, rep)
         except ValueError:
-            raise FriendlyError("I couldn't understand that change without AI.",
-                                "Try: bigger · smaller · closer · further · from above · show the gas flowing · cut it open"
-                                " · spin · light up · add a pump · label \"38 °C\" · remove labels. A free GEMINI_API_KEY "
-                                "understands anything.") from None
+            raise FriendlyError(
+                "I couldn't understand that change without AI.",
+                "Try: bigger · smaller · closer · further · from above · show the gas flowing · cut it open"
+                ' · spin · light up · add a pump · label "38 °C" · remove labels. A free GEMINI_API_KEY '
+                "understands anything.",
+            ) from None
         plan = self.save_plan(new)
         rep.ok(f"Shot {i + 1} changed ({provider}): " + "; ".join(changes))
         lang, fmt = self.opts.languages[0], self.opts.formats[0]
@@ -885,8 +1045,17 @@ def log_video_usage(series: str, number: int, length: str, gpu: str, seconds: fl
     """Remember time and compute units per video (StoryForge/usage_videos.json) to plan your month."""
     path = config.get().root / "usage_videos.json"
     data = read_json(path, []) or []
-    data.append({"series": series, "episode": number, "length": length, "gpu": gpu,
-                 "minutes": round(seconds / 60, 1), "units": units, "date": time.strftime("%Y-%m-%d")})
+    data.append(
+        {
+            "series": series,
+            "episode": number,
+            "length": length,
+            "gpu": gpu,
+            "minutes": round(seconds / 60, 1),
+            "units": units,
+            "date": time.strftime("%Y-%m-%d"),
+        }
+    )
     write_json(path, data[-500:])
 
 
@@ -951,8 +1120,9 @@ def generate(series: Series, opts: EpisodeOptions, text: str, rep: Reporter, num
         texts = []
         for tp in topics:
             rep.step(f"✍️ Writing the script: {tp}")
-            txt, provider = script.write_from_topic(tp, opts.length, (opts.languages or ["en"])[0], opts.creator_note, rep,
-                                                    opts.video_format, opts.seconds)
+            txt, provider = script.write_from_topic(
+                tp, opts.length, (opts.languages or ["en"])[0], opts.creator_note, rep, opts.video_format, opts.seconds
+            )
             rep.ok(f"Script written by {provider}")
             texts.append(txt)
         opts.source = "paste"
@@ -978,8 +1148,9 @@ def prepare(series: Series, opts: EpisodeOptions, text: str, rep: Reporter, numb
     if opts.source == "ai" or not (text or "").strip():
         topic = (opts.idea or "").split("=====")[0].strip()
         rep.step(f"✍️ Writing the script: {topic}")
-        text, provider = script.write_from_topic(topic, opts.length, (opts.languages or ["en"])[0], opts.creator_note, rep,
-                                                 opts.video_format, opts.seconds)
+        text, provider = script.write_from_topic(
+            topic, opts.length, (opts.languages or ["en"])[0], opts.creator_note, rep, opts.video_format, opts.seconds
+        )
         rep.ok(f"Script written by {provider}")
         opts.source = "paste"
     first = (paste.split_scripts(text) or [""])[0]
@@ -1006,8 +1177,10 @@ def prepare(series: Series, opts: EpisodeOptions, text: str, rep: Reporter, numb
     with Timer() as t:
         stills = pipe.stills(fmt, lang, tl, plan)
     rep.ok(f"{len(stills)} still frames ({t.label})")
-    rep.done({"episode": ep.number, "stills": [str(p) for p in stills]},
-             f"The plan is ready: {len(plan['scenes'])} shots. Check them on step 2, fix any shot, then press 🚀.")
+    rep.done(
+        {"episode": ep.number, "stills": [str(p) for p in stills]},
+        f"The plan is ready: {len(plan['scenes'])} shots. Check them on step 2, fix any shot, then press 🚀.",
+    )
     return {"episode": ep.number}
 
 
@@ -1037,24 +1210,34 @@ def run_batch(series: Series, opts: EpisodeOptions, texts: list[str], rep: Repor
             what, todo = explain(exc)
             rep.error(f"Script {k} (episode {ep.number}) failed: {what}", todo)
             failed.append(ep.number)
-    summary = {"videos": [v for d in done for v in d["videos"]], "thumbnails": [t for d in done for t in d["thumbnails"]],
-               "episodes": [d["episode"] for d in done], "failed": failed,
-               "units": round(sum(d.get("units", 0) for d in done), 2)}
+    summary = {
+        "videos": [v for d in done for v in d["videos"]],
+        "thumbnails": [t for d in done for t in d["thumbnails"]],
+        "episodes": [d["episode"] for d in done],
+        "failed": failed,
+        "units": round(sum(d.get("units", 0) for d in done), 2),
+    }
     rep.record("ok" if not failed else "warn", "Batch", f"{len(done)} done, {len(failed)} failed")
-    rep.done(summary, f"Batch finished: {len(done)} of {len(texts)} videos made (≈{summary['units']} compute units)."
-             + (f" Failed: episodes {failed}. Press Generate again to retry them." if failed else ""))
+    rep.done(
+        summary,
+        f"Batch finished: {len(done)} of {len(texts)} videos made (≈{summary['units']} compute units)."
+        + (f" Failed: episodes {failed}. Press Generate again to retry them." if failed else ""),
+    )
     return summary
 
 
-def use_plan(series: Series, opts: EpisodeOptions, text: str, plan: dict, rep: Reporter,
-             number: int | None = None) -> dict:
+def use_plan(
+    series: Series, opts: EpisodeOptions, text: str, plan: dict, rep: Reporter, number: int | None = None
+) -> dict:
     """📋 A plan you wrote (or pasted): the script is read, the plan checked and repaired like every plan, and saved.
     Press 🚀 Make the video with this plan afterwards. Returns {"episode", "fixes", "shots"}."""
     first = (paste.split_scripts(text) or [""])[0]
     if not first.strip():
         raise FriendlyError("Paste the script first (step 1).", "The plan needs the script it was written for.")
     if not isinstance(plan, dict) or not isinstance(plan.get("scenes"), list):
-        raise FriendlyError("That plan has no \"scenes\" list.", "Paste the whole plan JSON (see docs/PLAN_CHEATSHEET.md).")
+        raise FriendlyError(
+            'That plan has no "scenes" list.', "Paste the whole plan JSON (see docs/PLAN_CHEATSHEET.md)."
+        )
     number = number or same_topic_episode(series, opts, first)
     ep = series.episode(number or series.next_episode_number())
     set_current_episode(series, ep)
@@ -1093,9 +1276,14 @@ def quick_test(rep: Reporter, text: str = "", languages=("en",), length: str = "
     first = (paste.split_scripts(text) or [""])[0] or examples.COW_POOP_SCRIPT
     parsed = paste.parse_lines(first)
     scenes = paste.to_scenes(parsed, length)[:3]
-    body = "\n".join(([f"[TITLE] {parsed['title']}"] if parsed["title"] else []) + [
-        line for sc in scenes for line in [f"[SCENE] {sc['visual']}".rstrip()] + [f"{ln['speaker']}: {ln['text']}"
-                                                                                 for ln in sc["lines"]]])
+    body = "\n".join(
+        ([f"[TITLE] {parsed['title']}"] if parsed["title"] else [])
+        + [
+            line
+            for sc in scenes
+            for line in [f"[SCENE] {sc['visual']}".rstrip()] + [f"{ln['speaker']}: {ln['text']}" for ln in sc["lines"]]
+        ]
+    )
     series = Series.create("Quick test")
     ep_dir = series.dir / "episodes" / "ep01"
     if ep_dir.exists():
@@ -1103,9 +1291,17 @@ def quick_test(rep: Reporter, text: str = "", languages=("en",), length: str = "
     series.data["episodes"] = {}
     series.save()
     ep = series.episode(1)
-    opts = EpisodeOptions.from_dict({"script_text": body, "languages": list(languages) or ["en"], "length": length,
-                                     "resolution": "720p", "quick_test": True, "source": "paste",
-                                     "quality_check": False})
+    opts = EpisodeOptions.from_dict(
+        {
+            "script_text": body,
+            "languages": list(languages) or ["en"],
+            "length": length,
+            "resolution": "720p",
+            "quick_test": True,
+            "source": "paste",
+            "quality_check": False,
+        }
+    )
     ep.save_options(opts)
     set_current_episode(series, ep)
     script.script_from_text(series, ep, opts, body, rep)
@@ -1121,11 +1317,3 @@ def quick_test(rep: Reporter, text: str = "", languages=("en",), length: str = "
 
 def load_result(ep: Episode) -> dict | None:
     return read_json(ep.export_dir / "result.json", None)
-
-
-def describe_state(ep: Episode) -> str:
-    """Short status for the UI: what's done in this episode."""
-    st = ep.state.data.get("steps", {})
-    count = lambda p: sum(1 for k in st if k.startswith(p))  # noqa: E731
-    return json.dumps({"plan": count("plan"), "voices": count("voice:"), "clips": count("clip:"),
-                       "videos": count("video:")})

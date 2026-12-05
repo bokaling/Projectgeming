@@ -1,10 +1,8 @@
 """Script doctor, keyword/pop captions, end card, sound design, narrator speed (kept from update 4)."""
+
 import json
-import os
-import time
 
 import numpy as np
-import pytest
 from PIL import Image
 
 from storyforge import beats, captions, doctor, paste, pipeline, project, publish
@@ -51,9 +49,13 @@ def test_improve_keeps_format_and_never_dead_ends(sf_root, monkeypatch):
         orig = json.loads(messages[1]["content"])["original_script"]
         body = orig.replace("[TITLE] The Night Radio\n", "").replace(
             "NARRATOR: At exactly three in the morning, the old radio in the taxi turned itself on and started to play "
-            "a very strange song.", "NARRATOR: The dead radio just said her name. Her husband's voice. He died three "
-                                    "years ago.\nnarrator: At 3 a.m. Exactly.")
-        body = body.replace("[CHARACTER] MIRA: woman, 30s, short silver hair, yellow raincoat", "[CHARACTER] MIRA: changed!")
+            "a very strange song.",
+            "NARRATOR: The dead radio just said her name. Her husband's voice. He died three "
+            "years ago.\nnarrator: At 3 a.m. Exactly.",
+        )
+        body = body.replace(
+            "[CHARACTER] MIRA: woman, 30s, short silver hair, yellow raincoat", "[CHARACTER] MIRA: changed!"
+        )
         return json.dumps({"script": body, "changes": ["new hook"]})
 
     monkeypatch.setattr(llm, "providers", lambda allow_local=True: [("FakeAI", fake)])
@@ -64,8 +66,11 @@ def test_improve_keeps_format_and_never_dead_ends(sf_root, monkeypatch):
     assert "changed!" not in new and "[SCENE] a yellow taxi" in new
     assert "NARRATOR: At 3 a.m. Exactly." in new  # speaker spelling fixed to yours
     # a rewrite with a new speaker is refused; with every AI busy you get a light polish, never an error
-    monkeypatch.setattr(llm, "providers", lambda allow_local=True: [
-        ("BadAI", lambda *a: json.dumps({"script": WEAK.replace("MIRA:", "BOB:")}))])
+    monkeypatch.setattr(
+        llm,
+        "providers",
+        lambda allow_local=True: [("BadAI", lambda *a: json.dumps({"script": WEAK.replace("MIRA:", "BOB:")}))],
+    )
     res2 = doctor.improve(WEAK)
     assert not res2["ai"] and "light polish" in res2["changes"][0]
     assert "NARRATOR: The old radio in the taxi turned itself on" in res2["script"]  # slow intro moved back
@@ -76,8 +81,9 @@ def test_improve_keeps_format_and_never_dead_ends(sf_root, monkeypatch):
 def test_auto_mood_lock_and_hook_text():
     lock = beats.auto_mood_lock("At midnight the rain hit the lab windows. The radio glowed.", "dark")
     assert lock.startswith("night, heavy rain, lab") and "horror" in lock
-    assert beats.hook_text("At exactly three in the morning, the radio in the old taxi turned itself on for no reason.") \
-        .endswith("…")
+    assert beats.hook_text(
+        "At exactly three in the morning, the radio in the old taxi turned itself on for no reason."
+    ).endswith("…")
     assert beats.hook_text("Nobody touched the radio.") == "Nobody touched the radio."
 
 
@@ -97,8 +103,9 @@ def test_pop_captions_hook_text_and_scene_slices():
     assert "Style: Hook," in full and ",Hook,," in full and "NOBODY TOUCHED THE RADIO" in full
     sl = captions.slice_events([captions.hook_event("X", "en")] + ev, 2.0, 4.0)
     assert all(0 <= s < e <= 2.0 + 1e-6 for s, e, _, _ in sl) and sl[0][2] == "Hook"
-    fa = captions.build_ass(_words("هیچ‌کس به رادیو دست نزد", 0, 3), (1080, 1920), "9x16", "fa", style="pop",
-                            hook="هیچ‌کس دست نزد")
+    fa = captions.build_ass(
+        _words("هیچ‌کس به رادیو دست نزد", 0, 3), (1080, 1920), "9x16", "fa", style="pop", hook="هیچ‌کس دست نزد"
+    )
     events = [ln for ln in fa.splitlines() if ln.startswith("Dialogue:")]
     assert all(captions.RLE in e and captions.PDF in e for e in events)  # Farsi rules kept
     style = [ln for ln in fa.splitlines() if ln.startswith("Style: Main")][0].split(",")
@@ -129,7 +136,9 @@ def test_music_builds_and_drops_out_before_reveals():
 
 def test_pause_before_reveals_and_narrator_speed(offline):
     assert pipeline.split_for_pauses("She opened the door. That's when she realized it was him.") == [
-        "She opened the door.", "That's when she realized it was him."]
+        "She opened the door.",
+        "That's when she realized it was him.",
+    ]
     assert pipeline.split_for_pauses("One. Two.") == ["One. Two."]
     series = project.Series.create("Speed")
     ep = series.episode(1)
@@ -153,9 +162,9 @@ def test_voice_speed_keeps_captions_in_sync(sf_root, monkeypatch, tmp_path):
     monkeypatch.setattr(tts, "kokoro", fake_kokoro)
     tts.reset_resolved()
     choice = {"engine": "kokoro", "voice": "am_fenrir", "speed": 1.1}
-    used, words = tts.speak_lines([("One two three.", choice), ("Then it spoke.", choice, 0.4)], "en", tmp_path / "x.wav")
+    used, words = tts.speak_lines(
+        [("One two three.", choice), ("Then it spoke.", choice, 0.4)], "en", tmp_path / "x.wav"
+    )
     x, sr = tts.read_wav(tmp_path / "x.wav")
     assert 1.1 in calls and abs(words[-1]["e"] - len(x) / sr) < 0.12  # last word ends with the audio
     assert words[3]["s"] >= words[2]["e"] + 0.35  # the pause before the reveal is in the timings too
-
-

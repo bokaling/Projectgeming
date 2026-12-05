@@ -7,16 +7,17 @@ what gives the faceted low poly look. Y is up, units are meters, the ground is y
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-
 import re
+from dataclasses import dataclass, field
 
 import numpy as np
 
 # Names of open containers (a bucket, a bowl, a bathtub): their top must stay open (quality.open_top) and a stand-in
 # for one must be an open vessel too (imported._fallback)
-CONTAINER_WORDS = re.compile(r"(^|_)(bucket|pail|tub|bathtub|bowl|cup|mug|basin|vat|trough|wheelbarrow|planter|"
-                             r"shot_glass|beaker|vase)(_|\d|$)")
+CONTAINER_WORDS = re.compile(
+    r"(^|_)(bucket|pail|tub|bathtub|bowl|cup|mug|basin|vat|trough|wheelbarrow|planter|"
+    r"shot_glass|beaker|vase)(_|\d|$)"
+)
 
 
 @dataclass
@@ -189,8 +190,9 @@ def round_seg(r: float, seg: int) -> int:
     return min(64, max(seg, need))
 
 
-def cylinder(r: float = 0.5, h: float = 1, seg: int = 12, r_top: float | None = None, caps: bool = True,
-             base: bool = True) -> Geo:
+def cylinder(
+    r: float = 0.5, h: float = 1, seg: int = 12, r_top: float | None = None, caps: bool = True, base: bool = True
+) -> Geo:
     """Upright cylinder (or cone/frustum with r_top). base=True: from y=0 to y=h, else centred."""
     seg = round_seg(max(r, r_top or 0.0), seg)
     rt = r if r_top is None else r_top
@@ -220,8 +222,7 @@ def cone(r: float = 0.5, h: float = 1, seg: int = 12) -> Geo:
     return cylinder(r, h, seg, r_top=0.0)
 
 
-def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool = True,
-          close_top: bool = True) -> Geo:
+def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool = True, close_top: bool = True) -> Geo:
     """Spin a profile [(radius, y), …] around the Y axis (tanks, domes, bottles)."""
     seg = round_seg(max((abs(q[0]) for q in profile), default=0.1), seg)
     ang = np.linspace(0, 2 * math.pi, seg + 1)
@@ -241,13 +242,19 @@ def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool 
     if close_bottom and profile[0][0] > 1e-6:
         r, y = profile[0]
         for i in range(seg):
-            tris += [(0, y, 0), (r * math.cos(ang[i]), y, r * math.sin(ang[i])),
-                     (r * math.cos(ang[i + 1]), y, r * math.sin(ang[i + 1]))]
+            tris += [
+                (0, y, 0),
+                (r * math.cos(ang[i]), y, r * math.sin(ang[i])),
+                (r * math.cos(ang[i + 1]), y, r * math.sin(ang[i + 1])),
+            ]
     if close_top and profile[-1][0] > 1e-6:
         r, y = profile[-1]
         for i in range(seg):
-            tris += [(0, y, 0), (r * math.cos(ang[i + 1]), y, r * math.sin(ang[i + 1])),
-                     (r * math.cos(ang[i]), y, r * math.sin(ang[i]))]
+            tris += [
+                (0, y, 0),
+                (r * math.cos(ang[i + 1]), y, r * math.sin(ang[i + 1])),
+                (r * math.cos(ang[i]), y, r * math.sin(ang[i])),
+            ]
     g = orient_out(geo(tris), "axis")
     g.seg, g.seg_r = seg, max((abs(q[0]) for q in profile), default=0.0)
     return g
@@ -269,8 +276,12 @@ def vessel(r_bot: float, r_top: float, h: float, wall: float = 0.02, seg: int = 
     rim = []
     for i in range(seg):
         a0, a1 = ang[i], ang[i + 1]
-        p = [(ri * math.cos(a0), h, ri * math.sin(a0)), (ro * math.cos(a0), h, ro * math.sin(a0)),
-             (ro * math.cos(a1), h, ro * math.sin(a1)), (ri * math.cos(a1), h, ri * math.sin(a1))]
+        p = [
+            (ri * math.cos(a0), h, ri * math.sin(a0)),
+            (ro * math.cos(a0), h, ro * math.sin(a0)),
+            (ro * math.cos(a1), h, ro * math.sin(a1)),
+            (ri * math.cos(a1), h, ri * math.sin(a1)),
+        ]
         rim += [p[0], p[2], p[1], p[0], p[3], p[2]]
     g = merge(outer, inner, geo(rim))
     t = g.pos.reshape(-1, 3, 3)  # rim faces up
@@ -286,24 +297,60 @@ def tray(sx: float, sy: float, sz: float, wall: float = 0.06) -> Geo:
     """An OPEN box (bathtub, sink, trough, crate, planter) standing on y = 0 (Part 15): a floor and four walls you
     can see into, not a closed block."""
     w = max(1e-3, min(wall, 0.3 * sx, 0.3 * sz, 0.45 * sy))
-    return merge(xf(box(sx, w, sz), (0, w / 2, 0)),
-                 xf(box(sx, sy - w, w), (0, w + (sy - w) / 2, -sz / 2 + w / 2)),
-                 xf(box(sx, sy - w, w), (0, w + (sy - w) / 2, sz / 2 - w / 2)),
-                 xf(box(w, sy - w, sz - 2 * w), (-sx / 2 + w / 2, w + (sy - w) / 2, 0)),
-                 xf(box(w, sy - w, sz - 2 * w), (sx / 2 - w / 2, w + (sy - w) / 2, 0)))
+    return merge(
+        xf(box(sx, w, sz), (0, w / 2, 0)),
+        xf(box(sx, sy - w, w), (0, w + (sy - w) / 2, -sz / 2 + w / 2)),
+        xf(box(sx, sy - w, w), (0, w + (sy - w) / 2, sz / 2 - w / 2)),
+        xf(box(w, sy - w, sz - 2 * w), (-sx / 2 + w / 2, w + (sy - w) / 2, 0)),
+        xf(box(w, sy - w, sz - 2 * w), (sx / 2 - w / 2, w + (sy - w) / 2, 0)),
+    )
 
 
 _ICO = None
 
 
 def _icosahedron():
-    t = (1 + 5 ** 0.5) / 2
-    v = np.array([[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t],
-                  [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]], np.float64)
+    t = (1 + 5**0.5) / 2
+    v = np.array(
+        [
+            [-1, t, 0],
+            [1, t, 0],
+            [-1, -t, 0],
+            [1, -t, 0],
+            [0, -1, t],
+            [0, 1, t],
+            [0, -1, -t],
+            [0, 1, -t],
+            [t, 0, -1],
+            [t, 0, 1],
+            [-t, 0, -1],
+            [-t, 0, 1],
+        ],
+        np.float64,
+    )
     v /= np.linalg.norm(v, axis=1, keepdims=True)
-    f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6),
-         (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10),
-         (8, 6, 7), (9, 8, 1)]
+    f = [
+        (0, 11, 5),
+        (0, 5, 1),
+        (0, 1, 7),
+        (0, 7, 10),
+        (0, 10, 11),
+        (1, 5, 9),
+        (5, 11, 4),
+        (11, 10, 2),
+        (10, 7, 6),
+        (7, 1, 8),
+        (3, 9, 4),
+        (3, 4, 2),
+        (3, 2, 6),
+        (3, 6, 8),
+        (3, 8, 9),
+        (4, 9, 5),
+        (2, 4, 11),
+        (6, 2, 10),
+        (8, 6, 7),
+        (9, 8, 1),
+    ]
     return v, f
 
 
@@ -485,8 +532,17 @@ def tube(points, r: float = 0.15, seg: int = 8, joints: bool = True) -> Geo:
     return merge(*parts)
 
 
-def blades(radius: float, chord: float, thick: float, count: int = 6, hub: float | None = None,
-           pitch_root: float = 58.0, pitch_tip: float = 24.0, solidity: float = 1.05, stations: int = 6) -> Geo:
+def blades(
+    radius: float,
+    chord: float,
+    thick: float,
+    count: int = 6,
+    hub: float | None = None,
+    pitch_root: float = 58.0,
+    pitch_tip: float = 24.0,
+    solidity: float = 1.05,
+    stations: int = 6,
+) -> Geo:
     """Fan / propeller / turbine blades around z (Part 15), like the real thing: each blade is TWISTED (steep at the
     root, flatter at the tip), a little wider at the tip, and never so wide that it overlaps its neighbours like a
     staircase. The disc lies in the XY plane and turns about z, so its air moves along z (its own axis)."""
@@ -567,8 +623,9 @@ def plane(w: float = 1, d: float = 1) -> Geo:
 def arrow2d(length: float = 2.0, width: float = 0.5, head: float = 0.7, thick: float = 0.12) -> Geo:
     """A flat arrow pointing along +X, lying on the ground plane (y = thick/2)."""
     w, h = width / 2, head
-    shaft = extrude([(-length / 2, -w / 2), (length / 2 - h, -w / 2), (length / 2 - h, w / 2), (-length / 2, w / 2)],
-                    thick)
+    shaft = extrude(
+        [(-length / 2, -w / 2), (length / 2 - h, -w / 2), (length / 2 - h, w / 2), (-length / 2, w / 2)], thick
+    )
     tip = extrude([(length / 2 - h, -w * 1.1), (length / 2, 0), (length / 2 - h, w * 1.1)], thick)
     return xf(merge(shaft, tip), (0, thick / 2, 0), (-90, 0, 0))
 
@@ -612,7 +669,7 @@ class Model:
     paths: dict = field(default_factory=dict)  # named polylines (pipes: flow goes along them)
     tour: list = field(default_factory=list)  # [(part, what it does in one plain sentence)], in working order
 
-    def add(self, name, g: Geo, color="#cccccc", **kw) -> "Model":
+    def add(self, name, g: Geo, color="#cccccc", **kw) -> Model:
         self.parts.append(Part(name, g, color, **kw))
         return self
 
@@ -627,7 +684,7 @@ class Model:
         return sum(p.geo.tris for p in self.parts)
 
 
-def scale_model(model: "Model", f: float) -> "Model":
+def scale_model(model: Model, f: float) -> Model:
     """The same model f times bigger about (0, 0, 0) (it keeps standing on y = 0): shapes, pivots, anchors, paths,
     boxes and the lengths inside motions. Used to bring a stand-in object to the real size of what it stands in for."""
     f = float(f)
@@ -638,8 +695,14 @@ def scale_model(model: "Model", f: float) -> "Model":
         if isinstance(m, list):
             return [mot(x) for x in m]
         if isinstance(m, dict):
-            return {k: (v * f if k in ("len", "travel", "dist", "throw", "stroke", "lift", "drop") and
-                        isinstance(v, (int, float)) else v) for k, v in m.items()}
+            return {
+                k: (
+                    v * f
+                    if k in ("len", "travel", "dist", "throw", "stroke", "lift", "drop") and isinstance(v, (int, float))
+                    else v
+                )
+                for k, v in m.items()
+            }
         return m
 
     for p in model.parts:
@@ -725,7 +788,7 @@ def _inside_any(pts: np.ndarray, tris2d: np.ndarray, shrink: float) -> bool:
     return bool(np.any(ok))
 
 
-def resolve_coplanar(model: "Model", passes: int = 3) -> list[str]:
+def resolve_coplanar(model: Model, passes: int = 3) -> list[str]:
     """Stop z-fighting (see _coplanar_pass); a moved part can land on a third one (a rim behind the moved tyre),
     so it runs again until nothing is left (at most `passes` times)."""
     notes, total = [], {}
@@ -737,7 +800,7 @@ def resolve_coplanar(model: "Model", passes: int = 3) -> list[str]:
     return notes
 
 
-def _coplanar_pass(model: "Model", total: dict | None = None) -> list[str]:
+def _coplanar_pass(model: Model, total: dict | None = None) -> list[str]:
     """Stop z-fighting: two parts with flat faces in the SAME plane facing the SAME way (a tyre cap flush with the
     body side, a door flush with its wall) fight for the same pixels and flicker as the camera moves. The smaller
     of the two is moved out along that face's normal by a few millimetres (the whole part, so it stays closed).
@@ -787,8 +850,9 @@ def _coplanar_pass(model: "Model", total: dict | None = None) -> list[str]:
                 e1, e2 = _plane_basis(na)
                 A = np.stack([ta @ e1, ta @ e2], -1)
                 B = np.stack([tb @ e1, tb @ e2], -1)
-                if np.any(A.reshape(-1, 2).max(0) <= B.reshape(-1, 2).min(0) + tol) or \
-                        np.any(B.reshape(-1, 2).max(0) <= A.reshape(-1, 2).min(0) + tol):
+                if np.any(A.reshape(-1, 2).max(0) <= B.reshape(-1, 2).min(0) + tol) or np.any(
+                    B.reshape(-1, 2).max(0) <= A.reshape(-1, 2).min(0) + tol
+                ):
                     continue
                 w = np.array([[1 / 3, 1 / 3, 1 / 3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]])
                 sa = np.einsum("sk,tkd->tsd", w, A).reshape(-1, 2)
@@ -855,8 +919,11 @@ def chamfer_box(hx: float, hy: float, hz: float, r: float) -> np.ndarray:
     for sx in (-1, 1):
         for sy in (-1, 1):
             for sz in (-1, 1):
-                pts += [(sx * hx, sy * (hy - r), sz * (hz - r)), (sx * (hx - r), sy * hy, sz * (hz - r)),
-                        (sx * (hx - r), sy * (hy - r), sz * hz)]
+                pts += [
+                    (sx * hx, sy * (hy - r), sz * (hz - r)),
+                    (sx * (hx - r), sy * hy, sz * (hz - r)),
+                    (sx * (hx - r), sy * (hy - r), sz * hz),
+                ]
     P = np.asarray(pts, np.float64)
     hull = ConvexHull(P)
     tris = P[hull.simplices]
@@ -892,12 +959,17 @@ def _cuboid(tri: np.ndarray):
     return None
 
 
-def bevel_boxes(model: "Model", rel: float = 0.14, cap: float = 0.025) -> int:
+def bevel_boxes(model: Model, rel: float = 0.14, cap: float = 0.025) -> int:
     """Every box in the model gets bevelled edges (a thin highlight along each edge, like real made things).
     Returns how many boxes were bevelled."""
     count = 0
     for p in model.parts:
-        if not p.geo.tris or p.kind in ("liquid", "chamber", "flame", "beam") or p.opacity < 0.5 or p.geo.nrm is not None:
+        if (
+            not p.geo.tris
+            or p.kind in ("liquid", "chamber", "flame", "beam")
+            or p.opacity < 0.5
+            or p.geo.nrm is not None
+        ):
             continue
         t = p.geo.pos.astype(np.float64).reshape(-1, 3, 3)
         if len(t) > 20000:
@@ -942,7 +1014,7 @@ def bevel_boxes(model: "Model", rel: float = 0.14, cap: float = 0.025) -> int:
     return count
 
 
-def smooth_round(model: "Model", crease: float = 40.0) -> None:
+def smooth_round(model: Model, crease: float = 40.0) -> None:
     """Round parts (cylinders, spheres, lathes) get smooth normals: no visible facets; box edges stay sharp."""
     for p in model.parts:
         if p.geo.tris and p.geo.nrm is None and p.geo.tris <= 30000:

@@ -1,4 +1,5 @@
 """One consistent narrator voice, gender-safe backups, character voices."""
+
 import numpy as np
 import pytest
 
@@ -53,8 +54,10 @@ def test_resolve_once_then_never_switch_mid_video(sf_root, tmp_path, monkeypatch
 
 
 def test_both_kokoros_broken_falls_back_to_a_male_edge_voice(sf_root, monkeypatch):
-    fake_engine(monkeypatch, lambda eng, voice, text: (_ for _ in ()).throw(RuntimeError("no")) if eng.startswith(
-        "kokoro") else tone())
+    fake_engine(
+        monkeypatch,
+        lambda eng, voice, text: (_ for _ in ()).throw(RuntimeError("no")) if eng.startswith("kokoro") else tone(),
+    )
     assert tts.resolve("en", tts.DEFAULT_VOICE["en"]) == ("edge", "en-US-AndrewMultilingualNeural")
 
 

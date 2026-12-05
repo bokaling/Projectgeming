@@ -26,22 +26,25 @@ import numpy as np
 
 def perspective(fov_y: float, aspect: float, near: float, far: float) -> np.ndarray:
     t = 1 / math.tan(math.radians(fov_y) / 2)
-    return np.array([[t / aspect, 0, 0, 0], [0, t, 0, 0], [0, 0, (far + near) / (near - far), 2 * far * near / (near - far)],
-                     [0, 0, -1, 0]], np.float32)
-
-
-def ortho(half: float, near: float, far: float) -> np.ndarray:
-    m = np.eye(4, dtype=np.float32)
-    m[0, 0] = m[1, 1] = 1 / half
-    m[2, 2] = -2 / (far - near)
-    m[2, 3] = -(far + near) / (far - near)
-    return m
+    return np.array(
+        [
+            [t / aspect, 0, 0, 0],
+            [0, t, 0, 0],
+            [0, 0, (far + near) / (near - far), 2 * far * near / (near - far)],
+            [0, 0, -1, 0],
+        ],
+        np.float32,
+    )
 
 
 def ortho_box(left: float, right: float, bottom: float, top: float, near: float, far: float) -> np.ndarray:
     m = np.eye(4, dtype=np.float64)
     m[0, 0], m[1, 1], m[2, 2] = 2 / (right - left), 2 / (top - bottom), -2 / (far - near)
-    m[0, 3], m[1, 3], m[2, 3] = -(right + left) / (right - left), -(top + bottom) / (top - bottom), -(far + near) / (far - near)
+    m[0, 3], m[1, 3], m[2, 3] = (
+        -(right + left) / (right - left),
+        -(top + bottom) / (top - bottom),
+        -(far + near) / (far - near),
+    )
     return m
 
 
@@ -87,15 +90,6 @@ def look_at(eye, target, up=(0, 1, 0)) -> np.ndarray:
     return m.astype(np.float32)
 
 
-def trs(t=(0, 0, 0), r=(0, 0, 0), s=(1, 1, 1)) -> np.ndarray:
-    from .mesh import rot_matrix  # noqa: PLC0415
-
-    m = np.eye(4, dtype=np.float32)
-    m[:3, :3] = rot_matrix(*r) * np.asarray(s, np.float32)
-    m[:3, 3] = t
-    return m
-
-
 def hex_rgb(c) -> tuple[float, float, float]:
     if isinstance(c, (list, tuple)):
         return tuple(float(x) for x in c[:3])
@@ -103,7 +97,7 @@ def hex_rgb(c) -> tuple[float, float, float]:
     if len(c) == 3:
         c = "".join(ch * 2 for ch in c)
     try:
-        return tuple(int(c[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        return tuple(int(c[i : i + 2], 16) / 255 for i in (0, 2, 4))
     except ValueError:
         return (0.8, 0.8, 0.8)
 
@@ -175,26 +169,96 @@ class Frame:
 
 
 STYLE = {
-    "background": "#cfd9e1", "horizon": "#f3f6f8", "floor": "#e4e9ed", "grid": "#000000",
-    "sky": "#ffffff", "ground_light": "#b9c4cc", "sun": "#fff6ea", "sky_mode": 0, "grade": "bright",
+    "background": "#cfd9e1",
+    "horizon": "#f3f6f8",
+    "floor": "#e4e9ed",
+    "grid": "#000000",
+    "sky": "#ffffff",
+    "ground_light": "#b9c4cc",
+    "sun": "#fff6ea",
+    "sky_mode": 0,
+    "grade": "bright",
 }
 # Colour grading per look (Part 6): exposure, saturation, contrast, lift (shadows tint), gain (highlights tint),
 # vignette, film grain, SSAO strength, height fog
 GRADES = {
-    "bright": dict(exposure=1.12, sat=1.1, contrast=1.04, lift=(0.0, 0.0, 0.004), gain=(1.0, 0.995, 0.985),
-                   vignette=0.16, grain=0.0, ao=0.55, hfog=0.0),
-    "dark": dict(exposure=1.08, sat=1.05, contrast=1.1, lift=(0.0, 0.004, 0.008), gain=(1.03, 1.0, 0.96),
-                 vignette=0.45, grain=0.0, ao=0.6, hfog=0.0),
-    "documentary": dict(exposure=1.0, sat=0.86, contrast=1.14, lift=(0.006, 0.012, 0.022), gain=(1.06, 1.0, 0.9),
-                        vignette=0.55, grain=0.0, ao=0.7, hfog=0.35),
-    "underwater": dict(exposure=1.05, sat=1.0, contrast=1.05, lift=(0.0, 0.01, 0.02), gain=(0.86, 1.0, 1.06),
-                       vignette=0.35, grain=0.0, ao=0.5, hfog=0.2),
-    "space": dict(exposure=1.05, sat=1.05, contrast=1.1, lift=(0.0, 0.0, 0.01), gain=(1.0, 1.0, 1.02),
-                  vignette=0.4, grain=0.0, ao=0.5, hfog=0.0),
-    "sunset": dict(exposure=1.08, sat=1.12, contrast=1.06, lift=(0.008, 0.004, 0.012), gain=(1.06, 0.99, 0.92),
-                   vignette=0.3, grain=0.0, ao=0.55, hfog=0.12),
-    "night": dict(exposure=1.25, sat=1.08, contrast=1.08, lift=(0.0, 0.006, 0.016), gain=(1.0, 0.99, 1.04),
-                  vignette=0.35, grain=0.0, ao=0.5, hfog=0.1),
+    "bright": dict(
+        exposure=1.12,
+        sat=1.1,
+        contrast=1.04,
+        lift=(0.0, 0.0, 0.004),
+        gain=(1.0, 0.995, 0.985),
+        vignette=0.16,
+        grain=0.0,
+        ao=0.55,
+        hfog=0.0,
+    ),
+    "dark": dict(
+        exposure=1.08,
+        sat=1.05,
+        contrast=1.1,
+        lift=(0.0, 0.004, 0.008),
+        gain=(1.03, 1.0, 0.96),
+        vignette=0.45,
+        grain=0.0,
+        ao=0.6,
+        hfog=0.0,
+    ),
+    "documentary": dict(
+        exposure=1.0,
+        sat=0.86,
+        contrast=1.14,
+        lift=(0.006, 0.012, 0.022),
+        gain=(1.06, 1.0, 0.9),
+        vignette=0.55,
+        grain=0.0,
+        ao=0.7,
+        hfog=0.35,
+    ),
+    "underwater": dict(
+        exposure=1.05,
+        sat=1.0,
+        contrast=1.05,
+        lift=(0.0, 0.01, 0.02),
+        gain=(0.86, 1.0, 1.06),
+        vignette=0.35,
+        grain=0.0,
+        ao=0.5,
+        hfog=0.2,
+    ),
+    "space": dict(
+        exposure=1.05,
+        sat=1.05,
+        contrast=1.1,
+        lift=(0.0, 0.0, 0.01),
+        gain=(1.0, 1.0, 1.02),
+        vignette=0.4,
+        grain=0.0,
+        ao=0.5,
+        hfog=0.0,
+    ),
+    "sunset": dict(
+        exposure=1.08,
+        sat=1.12,
+        contrast=1.06,
+        lift=(0.008, 0.004, 0.012),
+        gain=(1.06, 0.99, 0.92),
+        vignette=0.3,
+        grain=0.0,
+        ao=0.55,
+        hfog=0.12,
+    ),
+    "night": dict(
+        exposure=1.25,
+        sat=1.08,
+        contrast=1.08,
+        lift=(0.0, 0.006, 0.016),
+        gain=(1.0, 0.99, 1.04),
+        vignette=0.35,
+        grain=0.0,
+        ao=0.5,
+        hfog=0.1,
+    ),
 }
 
 VERT = """#version 330
@@ -309,7 +373,8 @@ vec3 fogged(vec3 col, vec3 world){  // far things melt into the background: no h
 }
 """
 
-FRAG = """#version 330
+FRAG = (
+    """#version 330
 uniform vec3 u_color; uniform float u_emissive; uniform float u_opacity; uniform vec4 u_clip; uniform int u_clip_on;
 uniform vec3 u_inner; uniform float u_xray; uniform float u_shine; uniform int u_additive;
 uniform int u_cap; uniform float u_rim; uniform mat4 u_vp;
@@ -318,7 +383,9 @@ in vec3 v_world; in vec3 v_n; out vec4 f_color;
 #ifdef INST
 flat in vec3 v_icol;
 #endif
-""" + LIT + """
+"""
+    + LIT
+    + """
 float whash(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 // Windows on a building wall, drawn by the shader (no extra triangles): a grid of glass panes in world space, so
 // they never swim. Far away (a pane smaller than a few pixels) the grid melts into its average colour: no shimmer.
@@ -392,13 +459,17 @@ void main(){
   if (u_additive == 1) { f_color = vec4(u_color * u_emissive * (0.25 + 0.75 * (1.0 - rim)) * u_opacity, 1.0); return; }
   f_color = vec4(fogged(col, pw), a);
 }"""
+)
 FRAG_CAP = FRAG.replace("#version 330\n", "#version 330\n#define CAP 1\n", 1)
 FRAG_INST = FRAG.replace("#version 330\n", "#version 330\n#define INST 1\n", 1)
 
-GRID_FRAG = """#version 330
+GRID_FRAG = (
+    """#version 330
 uniform vec3 u_floor; uniform vec3 u_grid; uniform vec2 u_center; uniform float u_radius;
 in vec3 v_world; in vec3 v_n; out vec4 f_color;
-""" + LIT + """
+"""
+    + LIT
+    + """
 float line(float c, float w){ float d = abs(fract(c - 0.5) - 0.5) / fwidth(c); return 1.0 - min(d / w, 1.0); }
 void main(){
   vec2 p = v_world.xz;
@@ -412,6 +483,7 @@ void main(){
   col += u_grid * (minor * 0.06 + major * 0.24) * fade;  // faint: the places are the stars
   f_color = vec4(fogged(col, v_world), 1.0);
 }"""
+)
 
 SHADOW_VERT = """#version 330
 uniform mat4 u_model; uniform mat4 u_light; in vec3 in_pos; out vec3 v_world;
@@ -436,12 +508,16 @@ in vec3 in_pos; in vec3 in_nrm; in vec3 in_col; in float in_emi;
 out vec3 v_world; out vec3 v_n; out vec3 v_col; out float v_emi;
 void main(){ v_world = in_pos; v_n = in_nrm; v_col = in_col; v_emi = in_emi;
   gl_Position = u_vp * vec4(in_pos, 1.0); }"""
-PART_FRAG = """#version 330
+PART_FRAG = (
+    """#version 330
 in vec3 v_world; in vec3 v_n; in vec3 v_col; in float v_emi; out vec4 f_color;
-""" + LIT + """
+"""
+    + LIT
+    + """
 void main(){ vec3 n = normalize(v_n); if (!gl_FrontFacing) n = -n;
   vec3 col = light(v_col, n, v_world, shadow_at(v_world, n)) + v_col * v_emi * 1.8;
   f_color = vec4(fogged(col, v_world), 1.0); }"""
+)
 
 QUAD_VERT = """#version 330
 in vec2 in_pos; out vec2 v_uv;
@@ -617,8 +693,16 @@ def create_context():
 
 
 class Renderer:
-    def __init__(self, size: tuple[int, int], msaa: int = 4, shadow_size: int = 2048, ctx=None, style: dict | None = None,
-                 effects: bool = True, shadow_taps: int = 4):
+    def __init__(
+        self,
+        size: tuple[int, int],
+        msaa: int = 4,
+        shadow_size: int = 2048,
+        ctx=None,
+        style: dict | None = None,
+        effects: bool = True,
+        shadow_taps: int = 4,
+    ):
         import moderngl  # noqa: PLC0415
 
         self.mgl = moderngl
@@ -646,10 +730,18 @@ class Renderer:
         self.label_prog = ctx.program(vertex_shader=LABEL_VERT, fragment_shader=LABEL_FRAG)
         quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1], np.float32).tobytes())
         self.ao_blur_prog = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=AO_BLUR_FRAG)
-        self.quads = {name: self.vertex_array(p, quad, [("2f", "in_pos")])
-                      for name, p in (("bg", self.bg_prog), ("bright", self.bright_prog), ("blur", self.blur_prog),
-                                      ("final", self.final_prog), ("label", self.label_prog), ("ssao", self.ssao_prog),
-                                      ("ao_blur", self.ao_blur_prog))}
+        self.quads = {
+            name: self.vertex_array(p, quad, [("2f", "in_pos")])
+            for name, p in (
+                ("bg", self.bg_prog),
+                ("bright", self.bright_prog),
+                ("blur", self.blur_prog),
+                ("final", self.final_prog),
+                ("label", self.label_prog),
+                ("ssao", self.ssao_prog),
+                ("ao_blur", self.ao_blur_prog),
+            )
+        }
         self.meshes: dict = {}
         self.textures: dict = {}
         self.shadow_size = shadow_size  # the sharp map around the subject; the wide map is half that size
@@ -657,9 +749,10 @@ class Renderer:
         self.shadow_tex, self.shadow_fbo = self._shadow_map(shadow_size)
         self.shadow_far_tex, self.shadow_far_fbo = self._shadow_map(self.far_size)
         samples = msaa if msaa and msaa > 1 else 0
-        self.ms_fbo = ctx.framebuffer(color_attachments=[ctx.renderbuffer((self.W, self.H), 4, samples=samples,
-                                                                           dtype="f2")],
-                                      depth_attachment=ctx.depth_renderbuffer((self.W, self.H), samples=samples))
+        self.ms_fbo = ctx.framebuffer(
+            color_attachments=[ctx.renderbuffer((self.W, self.H), 4, samples=samples, dtype="f2")],
+            depth_attachment=ctx.depth_renderbuffer((self.W, self.H), samples=samples),
+        )
         self.scene_tex = ctx.texture((self.W, self.H), 4, dtype="f2")
         self.scene_tex.filter = (moderngl.LINEAR, moderngl.LINEAR)
         self.depth_tex = ctx.depth_texture((self.W, self.H))  # resolved depth: SSAO + depth of field
@@ -785,8 +878,11 @@ class Renderer:
         into the same buffer (grown when needed), so the vertex arrays stay valid."""
         mats = np.asarray(mats, np.float32).reshape(-1, 4, 4)
         cols = np.asarray(colors, np.float32).reshape(-1, 3)
-        data = np.hstack([mats.transpose(0, 2, 1).reshape(-1, 16), cols]).astype(np.float32) if len(mats) else \
-            np.zeros((0, 19), np.float32)
+        data = (
+            np.hstack([mats.transpose(0, 2, 1).reshape(-1, 16), cols]).astype(np.float32)
+            if len(mats)
+            else np.zeros((0, 19), np.float32)
+        )
         old = self.instances.get(key)
         cap = getattr(self, "_inst_cap", {})
         self._inst_cap = cap
@@ -842,21 +938,35 @@ class Renderer:
     def _common(self, prog, fr: Frame, vp, sh: dict):
         st = getattr(self, "_st", None) or self.style
         sun = self._sun(fr)
-        for name, val in (("u_vp", vp.T.tobytes()), ("u_light", sh["near"][0].T.tobytes()),
-                          ("u_light_far", sh["far"][0].T.tobytes())):
+        for name, val in (
+            ("u_vp", vp.T.tobytes()),
+            ("u_light", sh["near"][0].T.tobytes()),
+            ("u_light_far", sh["far"][0].T.tobytes()),
+        ):
             if name in prog:
                 prog[name].write(val)
         spacing = 1.0 if self.shadow_taps >= 4 else 1.25  # texels between taps (bilinear taps: no gaps)
-        for name, (m, texel, depth), size in (("u_sh_near", sh["near"], self.shadow_size),
-                                              ("u_sh_far", sh["far"], self.far_size)):
+        for name, (_m, texel, depth), size in (
+            ("u_sh_near", sh["near"], self.shadow_size),
+            ("u_sh_far", sh["far"], self.far_size),
+        ):
             # (texel in m, depth bias in depth units = 0.35 texel, 1/size, tap spacing)
             set_uniform(prog, name, (float(texel), float(texel * 0.35 / depth), 1.0 / size, spacing))
-        vals = {"u_sun_dir": tuple(sun), "u_sun_col": hex_rgb(st["sun"]), "u_sky": hex_rgb(st["sky"]),
-                "u_ground": hex_rgb(st["ground_light"]), "u_fog": hex_rgb(st["horizon"]), "u_eye": tuple(fr.eye),
-                "u_bg_top": hex_rgb(st["background"]),
-                "u_bg_bottom": hex_rgb(st["horizon"]), "u_res": (float(self.W), float(self.H)),
-                "u_nl": len(fr.lights[:4]), "u_sky_mode": int(st.get("sky_mode", 0) or 0), "u_taps": self.shadow_taps,
-                "u_hfog": float(GRADES.get(st.get("grade"), GRADES["bright"])["hfog"] * st.get("hfog_k", 1.0))}
+        vals = {
+            "u_sun_dir": tuple(sun),
+            "u_sun_col": hex_rgb(st["sun"]),
+            "u_sky": hex_rgb(st["sky"]),
+            "u_ground": hex_rgb(st["ground_light"]),
+            "u_fog": hex_rgb(st["horizon"]),
+            "u_eye": tuple(fr.eye),
+            "u_bg_top": hex_rgb(st["background"]),
+            "u_bg_bottom": hex_rgb(st["horizon"]),
+            "u_res": (float(self.W), float(self.H)),
+            "u_nl": len(fr.lights[:4]),
+            "u_sky_mode": int(st.get("sky_mode", 0) or 0),
+            "u_taps": self.shadow_taps,
+            "u_hfog": float(GRADES.get(st.get("grade"), GRADES["bright"])["hfog"] * st.get("hfog_k", 1.0)),
+        }
         vals.update(self._basis(fr))
         dist = float(np.linalg.norm(np.asarray(fr.eye) - np.asarray(fr.target)))
         fog = float(st.get("fog", 1.0))  # < 1 = thicker air (under water, inside the body)
@@ -927,9 +1037,16 @@ class Renderer:
         set_uniform(self.bg_prog, "u_top", hex_rgb(st["background"]))
         set_uniform(self.bg_prog, "u_bottom", hex_rgb(st["horizon"]))
         bp = self.bg_prog
-        for k, v in {**self._basis(fr), "u_bg_top": hex_rgb(st["background"]), "u_bg_bottom": hex_rgb(st["horizon"]),
-                     "u_res": (float(self.W), float(self.H)), "u_sky_mode": int(st.get("sky_mode", 0) or 0),
-                     "u_sun_dir": tuple(sun), "u_sun_col": hex_rgb(st["sun"]), "u_time": float(fr.time)}.items():
+        for k, v in {
+            **self._basis(fr),
+            "u_bg_top": hex_rgb(st["background"]),
+            "u_bg_bottom": hex_rgb(st["horizon"]),
+            "u_res": (float(self.W), float(self.H)),
+            "u_sky_mode": int(st.get("sky_mode", 0) or 0),
+            "u_sun_dir": tuple(sun),
+            "u_sun_col": hex_rgb(st["sun"]),
+            "u_time": float(fr.time),
+        }.items():
             set_uniform(bp, k, v)
         self.quads["bg"].render()
         ctx.enable(mgl.DEPTH_TEST)
@@ -960,7 +1077,12 @@ class Renderer:
         far_first = lambda d: -float(np.linalg.norm(d.model[:3, 3] - eye))  # noqa: E731
         thick.sort(key=far_first)
         glass.sort(key=far_first)
-        for group, blend, write in ((solid, False, True), (thick, True, True), (glass, True, False), (beams, "add", False)):
+        for group, blend, write in (
+            (solid, False, True),
+            (thick, True, True),
+            (glass, True, False),
+            (beams, "add", False),
+        ):
             if blend:
                 ctx.enable(mgl.BLEND)
                 ctx.blend_func = (mgl.ONE, mgl.ONE) if blend == "add" else (mgl.SRC_ALPHA, mgl.ONE_MINUS_SRC_ALPHA)
@@ -1009,7 +1131,10 @@ class Renderer:
             set_uniform(self.bright_prog, "u_tex", 0)
             self.quads["bright"].render()
             for _ in range(2):
-                for src, dst, direction in ((self.bloom_a, self.bloom_fb, (1 / bw, 0)), (self.bloom_b, self.bloom_fa, (0, 1 / bh))):
+                for src, dst, direction in (
+                    (self.bloom_a, self.bloom_fb, (1 / bw, 0)),
+                    (self.bloom_b, self.bloom_fa, (0, 1 / bh)),
+                ):
                     dst.use()
                     src.use(0)
                     set_uniform(self.blur_prog, "u_tex", 0)
@@ -1035,8 +1160,13 @@ class Renderer:
             self.ao_a.use(0)
             self.depth_tex.use(1)
             bp2 = self.ao_blur_prog
-            for k, v in (("u_tex", 0), ("u_depth", 1), ("u_px", (1.0 / hw, 1.0 / hh)), ("u_near", float(near)),
-                         ("u_far", float(far))):
+            for k, v in (
+                ("u_tex", 0),
+                ("u_depth", 1),
+                ("u_px", (1.0 / hw, 1.0 / hh)),
+                ("u_near", float(near)),
+                ("u_far", float(far)),
+            ):
                 set_uniform(bp2, k, v)
             self.quads["ao_blur"].render()
             self.ao_fa.use()  # + a soft gaussian so the half-size AO has no steps when it is scaled up
@@ -1057,7 +1187,10 @@ class Renderer:
             set_uniform(self.blur_prog, "u_dir", (0.0, 0.0))
             self.quads["blur"].render()
             for _ in range(2):
-                for src, dst, direction in ((self.dof_a, self.dof_fb, (2.2 / hw, 0)), (self.dof_b, self.dof_fa, (0, 2.2 / hh))):
+                for src, dst, direction in (
+                    (self.dof_a, self.dof_fb, (2.2 / hw, 0)),
+                    (self.dof_b, self.dof_fa, (0, 2.2 / hh)),
+                ):
                     dst.use()
                     src.use(0)
                     set_uniform(self.blur_prog, "u_tex", 0)
@@ -1071,15 +1204,29 @@ class Renderer:
         self.dof_a.use(3)
         self.depth_tex.use(4)
         fp = self.final_prog
-        for k, v in {"u_scene": 0, "u_bloom": 1, "u_ao": 2, "u_blur": 3, "u_depth": 4, "u_bloom_k": float(fr.bloom),
-                     "u_fade_col": tuple(fr.fade_col) if fr.fade_col is not None else hex_rgb(st["background"]),
-                     "u_fade": float(min(1.0, max(0.0, fr.fade))),
-                     "u_exposure": float(grade["exposure"]),
-                     "u_sat": float(grade["sat"]), "u_contrast": float(grade["contrast"]),
-                     "u_lift": tuple(grade["lift"]), "u_gain": tuple(grade["gain"]), "u_vignette": float(grade["vignette"]),
-                     "u_grain": float(grade["grain"]), "u_time": float(fr.time % 1000.0),
-                     "u_ao_k": float(grade["ao"]) if self.effects else 0.0, "u_dof": dof,
-                     "u_focus": float(fr.focus_dist or dist), "u_near": float(near), "u_far": float(far)}.items():
+        for k, v in {
+            "u_scene": 0,
+            "u_bloom": 1,
+            "u_ao": 2,
+            "u_blur": 3,
+            "u_depth": 4,
+            "u_bloom_k": float(fr.bloom),
+            "u_fade_col": tuple(fr.fade_col) if fr.fade_col is not None else hex_rgb(st["background"]),
+            "u_fade": float(min(1.0, max(0.0, fr.fade))),
+            "u_exposure": float(grade["exposure"]),
+            "u_sat": float(grade["sat"]),
+            "u_contrast": float(grade["contrast"]),
+            "u_lift": tuple(grade["lift"]),
+            "u_gain": tuple(grade["gain"]),
+            "u_vignette": float(grade["vignette"]),
+            "u_grain": float(grade["grain"]),
+            "u_time": float(fr.time % 1000.0),
+            "u_ao_k": float(grade["ao"]) if self.effects else 0.0,
+            "u_dof": dof,
+            "u_focus": float(fr.focus_dist or dist),
+            "u_near": float(near),
+            "u_far": float(far),
+        }.items():
             set_uniform(fp, k, v)
         self.quads["final"].render()
 
@@ -1148,8 +1295,9 @@ class Renderer:
                 self._part_vbo.release()
             self._part_vbo = self.ctx.buffer(reserve=max(len(data), 1 << 20), dynamic=True)
         self._part_vbo.write(data)
-        vao = self.vertex_array(self.part_prog, self._part_vbo, [("3f", "in_pos"), ("3f", "in_nrm"), ("3f", "in_col"),
-                                                                ("1f", "in_emi")])
+        vao = self.vertex_array(
+            self.part_prog, self._part_vbo, [("3f", "in_pos"), ("3f", "in_nrm"), ("3f", "in_col"), ("1f", "in_emi")]
+        )
         self.shadow_tex.use(0)
         self.shadow_far_tex.use(5)
         self._common(self.part_prog, fr, vp, sh)
