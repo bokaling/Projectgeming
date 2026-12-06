@@ -19,15 +19,15 @@ In a Claude Code session in this repo:
 ```
 
 Claude runs the setup if needed, writes and scores the script, writes the plan, renders a fast preview, looks at
-it, fixes bad shots, renders the final video and replies with the download link, title, caption and hashtags.
+it, fixes bad shots, renders the final video and sends you the video in the chat with the title, caption and hashtags.
 Options: format (howitworks, documentary, story), language (en, fa), length (short, long), aspect (9:16, 16:9),
 time of day (day, sunset, night), series (Part 1 / Part 2). Many videos: `/make-batch 5 kitchen machines`.
 
-Without Claude, from a script and a plan you wrote yourself (`--single-branch`: the finished videos live on the
-`videos` branch, and you don't want them in a code checkout):
+Without Claude, from a script and a plan you wrote yourself (finished videos are never stored in git: Claude sends
+them to you in the chat):
 
 ```
-git clone --single-branch -b main https://github.com/bokaling/Projectgeming.git && cd Projectgeming
+git clone https://github.com/bokaling/Projectgeming.git && cd Projectgeming
 bash tools/setup_env.sh
 python -m storyforge.make --script plans/kitchen-fridge-microwave/script.txt \
     --plan plans/kitchen-fridge-microwave/plan.json --res 1080p --out work/kitchen.mp4
@@ -38,7 +38,7 @@ python -m storyforge.make --script plans/kitchen-fridge-microwave/script.txt \
 | Folder | What is in it |
 |---|---|
 | `storyforge/` | the engine: pipeline, 3D world (`world/`), voice and sound (`audio/`), captions, export |
-| `tools/` | setup script, catalog and asset checks, video upload (`upload_video.py`), commit hook |
+| `tools/` | setup script, catalog and asset checks, commit hook (keeps videos out of git) |
 | `docs/` | guides: plan cheatsheet, catalog, script guide, voices, engine notes, changelog |
 | `plans/` | the script and plan of every video made (`plans/<slug>/script.txt`, `plan.json`) |
 | `tests/` | automatic tests (`python -m pytest -q -n auto`) |

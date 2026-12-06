@@ -34,9 +34,11 @@ kebab-case. Tell the user each step in one short line (`🎬 3/10 Plan ✅`).
 9. **Meta** `plans/<slug>/meta.json`: `{"title", "description" (2-3 lines + the comment question), "hashtags":
    {"youtube", "tiktok", "instagram", "facebook", "snapchat"} (5-8 each, topic first), "thumbnail": the
    thumbnail_*.jpg next to the video}`. Title ≤ 60 chars, a question or a surprise; Farsi video = Farsi meta.
-10. **Save + share**: commit `plans/<slug>/` (never the MP4: code branches carry no video). Then
-    `python tools/upload_video.py <slug> work/out/<slug>.mp4 <thumbnail> --meta plans/<slug>/meta.json`
-    (a GitHub Release `video-<slug>`, else the orphan branch `videos`).
+10. **Save + deliver**: commit `plans/<slug>/` (text only: script, plan, meta, review.md). Send the MP4 and the
+    thumbnail to the user in the chat with the file-sending tool (`SendUserFile`, `display: attach`). No such
+    tool: upload them to a temporary host outside the repo (check it answers with `curl -I` first), give the link,
+    and delete the upload once the user says it is downloaded. NEVER commit, push or attach a video or thumbnail
+    anywhere in the repo (no branch, no release): the repo is public. The commit hook blocks it.
 
-Reply: the download link(s), title, description, hashtags per platform, render time. Then one line: what still
-looks weak.
+Reply: the video in the chat (or the temporary link), title, description, hashtags per platform, pace (wpm),
+length, render time. Then one line: what still looks weak.

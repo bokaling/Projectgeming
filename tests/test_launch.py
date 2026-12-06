@@ -312,31 +312,23 @@ def test_a_series_part_ends_on_a_cliffhanger_and_a_part_card(tmp_path, monkeypat
     assert seen["opts"].end_card and seen["opts"].final_episode
 
 
-def test_upload_falls_back_to_the_videos_branch(tmp_path, monkeypatch):
-    import subprocess
+def test_hook_keeps_videos_and_thumbnails_out_of_git():
     import sys
     from pathlib import Path
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-    import upload_video as up
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "hooks"))
+    import pre_commit as hook
 
-    assert up.repo_name("https://github.com/a/b.git") == "a/b" and up.repo_name("git@github.com:a/b") == "a/b"
-    bare = tmp_path / "origin.git"
-    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
-
-    def refused(*a, **k):
-        raise RuntimeError("403")
-
-    monkeypatch.setattr(up, "release", refused)
-    for name in ("v1.mp4", "v2.mp4"):  # the second upload adds to the branch, keeps the first
-        (tmp_path / name).write_bytes(b"mp4")
-        assert up.main([name[:2], str(tmp_path / name), "--remote", str(bare)]) == 0
-    files = subprocess.run(
-        ["git", "--git-dir", str(bare), "ls-tree", "-r", "--name-only", "videos"], capture_output=True
-    )
-    assert files.stdout.decode().split() == ["v1/v1.mp4", "v2/v2.mp4"]
-    assert up.main(["v1", str(tmp_path / "v1.mp4"), "--remote", str(bare)]) == 0  # the same file again: no error
-    assert up.main(["x", str(tmp_path / "missing.mp4")]) == 2
+    for bad in ("work/out/a.mp4", "plans/a/thumbnail_a.jpg", "docs/proof/x/contact_sheet.jpg", "a/b.wav"):
+        assert hook.MEDIA.search(bad), bad
+    for ok in ("plans/a/script.txt", "plans/a/review.md", "docs/proof/director/fridge_script.txt"):
+        assert not hook.MEDIA.search(ok), ok
+    rel = "gh " + "release"
+    for bad in ("git push origin videos", "git push -u origin HEAD:videos", rel + " upload v1 a.mp4",
+                "gh api -X POST repos/o/r/" + "releases --input -"):  # fmt: skip
+        assert hook.share_problem(bad), bad
+    for ok in ("git push origin --delete videos", "git push -u origin main", "gh api repos/o/r/releases"):
+        assert not hook.share_problem(ok), ok
 
 
 def test_effects_and_steam_read_in_every_shot(monkeypatch):

@@ -13,4 +13,6 @@ argument-hint: "<n> <theme> [same options as /make-video]"
 3. A video that fails twice: note the error, go on with the next one.
 4. Vary them: different hooks, camera openings and music moods (the metadata warns about repeats).
 
-Reply: a table (topic, download link, title, render minutes), then the hashtags of each, then what still looks weak.
+Deliver each video in the chat as soon as it is done (make-video step 10; never in git).
+
+Reply: a table (topic, delivered, title, length, wpm, render minutes), then the hashtags of each, then what still looks weak.

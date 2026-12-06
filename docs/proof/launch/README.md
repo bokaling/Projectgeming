@@ -1,14 +1,14 @@
 # Launch proof videos (Dec 2026)
 
 Three videos made with the `/make-video` steps: script (scored), plan (validated), 480p preview, look at the
-contact sheet, fix, 1080p final, meta.json, upload. Plans and meta: `plans/<slug>/`. The MP4s are on the
-`videos` branch (GitHub Releases are refused for cloud sessions).
+contact sheet, fix, 1080p final, meta.json, upload. Plans and meta: `plans/<slug>/`. These videos were replaced by
+the director pass (`docs/proof/director/`); videos and contact sheets are no longer kept in git.
 
-| Video | Format | Length | Preview (480p) | Final (1080p) | Download |
-|---|---|---|---|---|---|
-| Why your microwave heats the soup but not the plate | how it works, 9:16, en | 43 s | 3:34 | 5:39 | [MP4](https://github.com/bokaling/Projectgeming/raw/videos/microwave-soup-not-plate/microwave-soup-not-plate.mp4) |
-| The Tower 9 Elevator File | documentary, 16:9, city at night, speed counter, A/B ending | 89 s | 6:30 + 3:45 (round 2) | 9:21 | [MP4](https://github.com/bokaling/Projectgeming/raw/videos/tower-9-elevator-file/tower-9-elevator-file.mp4) |
-| چرا پشت یخچال گرم است؟ (why is the back of a fridge warm?) | how it works, 9:16, fa | 41 s | 2:14 | 3:43 | [MP4](https://github.com/bokaling/Projectgeming/raw/videos/fridge-back-warm-fa/fridge-back-warm-fa.mp4) |
+| Video | Format | Length | Preview (480p) | Final (1080p) |
+|---|---|---|---|---|
+| Why your microwave heats the soup but not the plate | how it works, 9:16, en | 43 s | 3:34 | 5:39 |
+| The Tower 9 Elevator File | documentary, 16:9, city at night, speed counter, A/B ending | 89 s | 6:30 + 3:45 (round 2) | 9:21 |
+| چرا پشت یخچال گرم است؟ (why is the back of a fridge warm?) | how it works, 9:16, fa | 41 s | 2:14 | 3:43 |
 
 Computer: 4 CPU cores, no GPU (Mesa llvmpipe). Times are minutes:seconds for the whole run (voice, checks,
 render, sound, join). Claude tokens per video, roughly: about 30k (5-8k written: script, plan, fixes, meta; the rest

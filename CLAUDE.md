@@ -7,6 +7,9 @@ only, no API keys, runs on a CPU. The owner is a beginner coder: explain things 
 
 ## Start of every session
 
+Work from `main`: one feature branch per task, merge it back into `main`. Videos are delivered in the chat,
+never stored in git (no branch, no release, no thumbnails or contact sheets).
+
 ```
 bash tools/setup_env.sh          # packages, OpenGL, voices and models into cache/ (fast when already done)
 python -m pytest -q -n auto      # all tests (CPU only, no network)
@@ -45,7 +48,7 @@ code. End your reply with one or two lines: what you skipped or did not check, a
 | Shot checks | `world/checker.py` (framing, logic, brightness jumps), `validate_plan.py` (plan vs real names and words) |
 | Voice, sound | `audio/tts.py` (clause by clause, pauses), `audio/align.py` (word times), `audio/music.py` (beds, SFX, mix, loudness), `docs/VOICES.md` |
 | Captions, export | `captions.py` (ASS, Farsi RTL), `world/labels.py`, `publish.py` (thumbnail, metadata), `render.py` (join) |
-| Share a video | `tools/upload_video.py` (GitHub Release `video-<slug>`, else orphan branch `videos`), skills `make-video`, `make-batch` |
+| Share a video | skills `make-video`, `make-batch`: the MP4 + thumbnail are sent in the chat (`SendUserFile`), never stored in git |
 | Tests | `tests/` (CPU only; 3D tests draw with Mesa) |
 
 More: `docs/ENGINE.md` (how the 3D engine works), `docs/CHANGELOG.md` (every round's notes),
@@ -61,7 +64,7 @@ video) · `.claude/skills/` · `cache/` (downloads, gitignored) · `work/` (epis
 1. Fix problems in the SYSTEM (a checker, a builder helper, a camera rule), never for one object or topic.
 2. Run the tests and check their exit code before every commit (a hook does it too). Small commits, clear messages.
 3. Changing the look: bump `storyforge/world/video.py` `RENDER_VERSION` (the commit hook checks).
-4. Never commit videos, audio, models or `work/`/`cache/` (the commit hook checks).
+4. Never commit or push videos, thumbnails, contact sheets, audio, models or `work/`/`cache/` (the hook checks).
 5. Free and permissive only: Apache 2.0, MIT, BSD, OFL, CC0. Never non-commercial licenses.
 6. Never dead-end: every external step has a fallback or a clear error (what went wrong, what to do).
    A missing voice stops with the blocked URL; never a silent video.
