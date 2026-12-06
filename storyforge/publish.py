@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import difflib
-import json
 import re
 from pathlib import Path
 
-from . import config, llm
+from . import config
 from .project import Episode, Series, write_json
 
 PLATFORM_CHECKLIST = [
@@ -263,42 +262,6 @@ def template_metadata(series: Series, ep: Episode, script: dict, lang: str) -> d
     }
 
 
-def ai_metadata(series: Series, ep: Episode, script: dict, lang: str, rep=None, chapters=None) -> tuple[str, dict]:
-    system = (
-        "You write viral but honest titles, descriptions and hashtags for a serialized story channel. "
-        "No clickbait lies, no misleading claims. Reply with JSON only."
-    )
-    lang_name = "Persian (Farsi)" if lang == "fa" else "English"
-    user = json.dumps(
-        {
-            "language": lang_name,
-            "series": series.name,
-            "episode": ep.number,
-            "title": script.get("title"),
-            "logline": script.get("logline"),
-            "hook": script["scenes"][0]["narration"] if script["scenes"] else "",
-            "cliffhanger": script.get("cliffhanger"),
-            "next": script.get("next_tease"),
-            "chapters_to_name": [c["title"] for c in (chapters or [])],
-            "reply_format": {
-                "titles": ["3 title options, max 70 characters"],
-                "description": "3-5 short lines",
-                "hashtags": {"youtube": ["5 tags"], "tiktok": ["5 tags"], "instagram": ["8 tags"]},
-                "chapter_titles": ["one short chapter title (2-5 words) per item in chapters_to_name"],
-            },
-        },
-        ensure_ascii=False,
-    )
-
-    def validate(obj):
-        if not isinstance(obj, dict) or not obj.get("titles") or not obj.get("description"):
-            raise ValueError("need titles and description")
-
-    return llm.generate_json(
-        system, user, validate=validate, rep=rep, task="metadata", temperature=0.7, max_tokens=1200, allow_local=False
-    )
-
-
 def _ts(sec: float) -> str:
     sec = int(sec)
     h, rem = divmod(sec, 3600)
@@ -386,17 +349,10 @@ def write_metadata(
         "fa": "انیمیشن سه‌بعدی با کد ساخته شده؛ کمک در متن و صدا با هوش مصنوعی. موضوع و تدوین توسط سازنده.",
     }
     for lang in langs:
-        provider = "Template"
-        try:
-            provider, meta = ai_metadata(series, ep, script, lang, rep, (chapters or {}).get(lang))
-        except Exception:
-            meta = template_metadata(series, ep, script, lang)
+        provider = "Template"  # Claude writes the real titles and hashtags (meta.json, skill make-video)
+        meta = template_metadata(series, ep, script, lang)
         desc = str(meta.get("description", "")).strip()
         chs = (chapters or {}).get(lang) or []
-        titles = meta.get("chapter_titles") if isinstance(meta.get("chapter_titles"), list) else []
-        for k, ch in enumerate(chs):  # nicer AI titles when available
-            if k < len(titles) and str(titles[k]).strip():
-                ch["title"] = str(titles[k]).strip()[:60]
         if chs:
             desc += (
                 "\n\n"

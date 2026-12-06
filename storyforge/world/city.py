@@ -407,7 +407,7 @@ class City:
 
     # ------------------------------------------------------------------ models (library objects, instanced per part)
     def models(self) -> dict:
-        """asset → (model key, Model): our own objects or the free CC0 ones when they are on Drive."""
+        """asset → (model key, Model): our own objects or the free CC0 ones when they are downloaded."""
         if not self._models:
             names = {p[0] for p in self.props} | {c[4] for c in self.parked} | {c[4] for c in self.lanes} | {"person"}
             for a in sorted(names):

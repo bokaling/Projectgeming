@@ -259,7 +259,7 @@ def test_microwave_stands_on_the_kitchen_counter():
 
 
 def test_without_build123d_cad_parts_fall_back_to_mesh_shapes(monkeypatch):
-    """A Colab where installing build123d/OCC failed: every CAD part still gets a mesh, nothing crashes."""
+    """A computer where installing build123d/OCC failed: every CAD part still gets a mesh, nothing crashes."""
     import sys
 
     from storyforge.world import cad
@@ -525,7 +525,7 @@ def test_other_model_formats_are_read_with_trimesh(tmp_path):
 
 
 def test_everything_works_with_zero_downloaded_models(tmp_path, monkeypatch):
-    """No packs on Drive (offline, first run): every curated model has a stand-in at its real size, never a crash."""
+    """No packs in the cache (offline, first run): every curated model has a stand-in at its real size, never a crash."""
     from storyforge.world import assets, imported, quality
 
     monkeypatch.setattr(imported, "models_dir", lambda: tmp_path / "none")

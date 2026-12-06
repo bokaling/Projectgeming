@@ -1,4 +1,4 @@
-"""Short/long formats, per-shot clips with resume, chapters, batch mode."""
+"""Short/long formats, per-shot clips with resume, chapters."""
 
 from storyforge import media, pipeline, project, publish, render
 from storyforge.messages import Reporter
@@ -14,7 +14,7 @@ def test_clips_joined_without_reencoding_and_resumed_per_clip(offline, needs_gl)
     series = project.Series.create("Chunks")
     opts = project.EpisodeOptions(length="short", resolution="480p")
     rep = Reporter(echo=False)
-    res = pipeline.generate(series, opts, STORY, rep)
+    res = pipeline.make(series, opts, STORY, rep)
     ep = series.episode(1)
     clips = [ep.clip_path(sc["id"], "9x16", "en") for sc in ep.load_script()["scenes"]]
     assert len(clips) >= 3 and all(c.exists() for c in clips) and ep.clip_path("end", "9x16", "en").exists()
@@ -37,7 +37,7 @@ def test_long_format_has_chapters(offline, needs_gl):
         "[CHAPTER] The pipe\nNARRATOR: A pipe carries the gas away.\nNARRATOR: It hisses.\n"
         "[CHAPTER] The power\nNARRATOR: The generator hums.\nNARRATOR: The houses light up."
     )
-    res = pipeline.generate(series, opts, marked, Reporter(echo=False))
+    res = pipeline.make(series, opts, marked, Reporter(echo=False))
     assert media.video_size(res["videos"][0]) == (854, 480)  # 16:9
     meta = project.read_json(series.episode(1).export_dir / "metadata.json")
     assert "chapters" in meta["languages"]["en"]  # too short for YouTube's 10 s rule here; see the next test
@@ -53,17 +53,3 @@ def test_auto_chapters_every_90_seconds():
     tl = {"scenes": [{"start": i * 10.0} for i in range(60)], "total": 600.0}
     chs = publish.make_chapters({"scenes": scenes}, tl, "en")
     assert len(chs) == 7 and chs[0]["time"] == "0:00" and chs[1]["time"] == "1:30"
-
-
-def test_batch_makes_every_script_and_survives_a_bad_one(offline, needs_gl):
-    series = project.Series.create("Batch")
-    opts = project.EpisodeOptions(length="short", resolution="480p", end_card=False)
-    text = (
-        "[TITLE] One\nNARRATOR: The first story starts.\n=====\n[TITLE] Two\n[SCENE] x\n=====\n"
-        "[TITLE] Three\nNARRATOR: The third story ends."
-    )
-    rep = Reporter(echo=False)
-    res = pipeline.generate(series, opts, text, rep)
-    assert res["episodes"] == [1, 3] and res["failed"] == [2]  # script 2 has no lines
-    assert rep.finished and "2 of 3 videos" in rep.text(400)
-    assert series.episode(3).load_script()["title"] == "Three"

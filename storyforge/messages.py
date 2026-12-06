@@ -1,7 +1,6 @@
 """Progress messages and friendly error messages.
 
-Every long task gets a `Reporter`. The web app reads it to draw the progress
-bar and log; the forms mode just prints it.
+Every long task gets a `Reporter`: it prints each step, and keeps the timings for the report.
 """
 
 from __future__ import annotations
@@ -34,39 +33,27 @@ def explain(exc: BaseException) -> tuple[str, str]:
     if isinstance(exc, FriendlyError):
         return exc.what, exc.todo
     if isinstance(exc, StopRequested):
-        return "Stopped.", "Your finished work is saved. Press the button again to continue."
+        return "Stopped.", "Your finished work is saved. Run the same command again to continue."
     text = f"{type(exc).__name__}: {exc}"
     low = text.lower()
     if "out of memory" in low or "outofmemory" in low or "cuda oom" in low:
         return (
-            "The GPU ran out of memory.",
-            "In Colab click Runtime → Restart session, then run the Launch cell again. "
-            "Finished scenes are saved, so you only lose the current one.",
+            "The computer ran out of memory.",
+            "Close other programs or use --res 720p, then run again. Finished scenes are kept.",
         )
     if isinstance(exc, OSError) and exc.errno == errno.ENOSPC or "no space left" in low:
         return (
             "The disk is full.",
-            "Delete old episodes in Google Drive (MyDrive/StoryForge/series) or empty the Drive trash, then try again.",
+            "Delete old episodes in work/series (or work/ renders you don't need), then try again.",
         )
     if isinstance(exc, FileNotFoundError) and "ffmpeg" in low:
-        return "FFmpeg is not installed.", "Run the Setup cell again."
-    if ("401" in low or "403" in low) and ("huggingface" in low or "hf.co" in low) or "gated repo" in low:
-        return (
-            "A model download was refused (it may need you to accept its license).",
-            "Open the model page on huggingface.co, click 'Agree', create a free token, "
-            "and save it in Colab Secrets as HF_TOKEN.",
-        )
+        return "FFmpeg is not installed.", "Run `bash tools/setup_env.sh`."
     if "connection" in low or "timed out" in low or "timeout" in low or "name resolution" in low:
-        return "Could not reach an online service.", "Check your internet, wait a minute, and press the button again."
-    if "cuda" in low and ("driver" in low or "device-side" in low or "illegal memory" in low):
-        return (
-            "The GPU had a problem.",
-            "Click Runtime → Restart session in Colab, then run the Launch cell again.",
-        )
+        return "Could not reach a download server.", "Check the network (github.com must be allowed), then run again."
     if isinstance(exc, ModuleNotFoundError):
-        return f"A Python package is missing ({exc.name}).", "Run the Setup cell again."
+        return f"A Python package is missing ({exc.name}).", "Run `bash tools/setup_env.sh`."
     return f"Something went wrong ({type(exc).__name__}: {str(exc)[:160]}).", (
-        "Press the button again (finished work is kept). If it keeps happening, restart the session."
+        "Run the same command again (finished work is kept)."
     )
 
 

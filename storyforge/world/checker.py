@@ -3,14 +3,12 @@
 1. Local checks (instant, no internet): is the camera's subject in the picture and big enough, is the camera
    inside a wall or under the floor, do labels overlap or fall off the screen, is the still frame empty?
    Problems are fixed in the plan right away (camera closer / further / higher, fewer labels).
-2. With a free Gemini key: Gemini looks at one still per shot (vision) together with the narration and says
-   which shots are broken or don't match the words. Those shots are fixed with the shot fixer.
+2. Claude looks at the contact sheet of the finished video (skill make-video) and fixes the plan.
 """
 
 from __future__ import annotations
 
 import copy
-import io
 
 import numpy as np
 
@@ -43,17 +41,6 @@ def coverage(world, i: int, T: float, eye, tgt, fov, grid=(18, 32)) -> float:
         y0, y1 = int(np.clip(p[:, 1].min() / H * gy, 0, gy)), int(np.clip(np.ceil(p[:, 1].max() / H * gy), 0, gy))
         cover[y0:y1, x0:x1] = True
     return float(cover.mean())
-
-
-VISION_SYSTEM = """You check still frames of a low poly 3D "how it works" explainer video (dark teal studio, glowing grid floor).
-For each shot you get the narration and one still frame from the middle of the shot.
-A shot is NOT ok only if something is clearly broken: the main object is missing, tiny (under 30 % of the frame) or
-cut off, it sits under the captions (top 15 %) or the app buttons (bottom 20 %), the camera is inside an object or wall,
-the frame is empty or mostly floor and sky, labels overlap, the first shot is a far-away wide shot instead of a close,
-funny or shocking hook, or the picture clearly doesn't fit the narration.
-Simple low poly shapes are the style: they are fine. For every bad shot give ONE short fix instruction in plain words,
-like "camera further away", "show the gas flowing in the pipe", "make the tank bigger", "remove the labels".
-Reply with JSON only: {"shots": [{"n": 1, "ok": true}, {"n": 2, "ok": false, "problem": "…", "fix": "…"}]}"""
 
 
 def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
@@ -200,52 +187,12 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
     return list(dict.fromkeys(done))
 
 
-def _jpeg(img: np.ndarray, width: int = 384) -> bytes:
-    from PIL import Image  # noqa: PLC0415
-
-    im = Image.fromarray(img)
-    h = int(im.height * width / im.width)
-    buf = io.BytesIO()
-    im.resize((width, h)).save(buf, "JPEG", quality=80)
-    return buf.getvalue()
-
-
-def ask_vision(stills: list[np.ndarray], texts: list[str], rep=None, batch: int = 8) -> dict[int, dict]:
-    """Gemini looks at the stills. Returns {shot index: {"problem", "fix"}} for the bad ones ({} without a key)."""
-    from .. import llm  # noqa: PLC0415
-
-    bad: dict[int, dict] = {}
-    if llm.gemini_busy():  # Gemini was busy a moment ago: don't wait on it again for an extra
-        if rep is not None:
-            rep.info("⏭️ Gemini is busy, so the picture check uses the local checks only.")
-        return bad
-    for a in range(0, len(stills), batch):
-        idx = list(range(a, min(len(stills), a + batch)))
-        text = (
-            "\n".join(f"Shot {k + 1}: {texts[k]}" for k in idx)
-            + f"\n\nThe {len(idx)} pictures below are shots {idx[0] + 1} to {idx[-1] + 1}, in order."
-        )
-        reply = llm.vision_json(VISION_SYSTEM, text, [_jpeg(stills[k]) for k in idx], rep=rep)
-        if reply is None:
-            return bad  # no key or no answer: the local checks are enough
-        for item in (reply.get("shots") if isinstance(reply, dict) else None) or []:
-            try:
-                n = int(item.get("n")) - 1
-            except (TypeError, ValueError):
-                continue
-            if n in idx and item.get("ok") is False and str(item.get("fix") or "").strip():
-                bad[n] = {"problem": str(item.get("problem") or "")[:120], "fix": str(item["fix"])[:160]}
-    return bad
-
-
 def check(
-    plan: dict, make_world, render_still, texts: list[str], rep=None, use_ai: bool = True, rounds: int = 2
+    plan: dict, make_world, render_still, texts: list[str], rep=None, rounds: int = 2
 ) -> tuple[dict, list[str], list]:
     """Check every shot, fix what's broken. make_world(plan) → World; render_still(world, i) → image (HxWx3).
 
     Returns (plan, report lines, stills of the final plan)."""
-    from . import fixer  # noqa: PLC0415
-
     plan = copy.deepcopy(plan)
     report: list[str] = []
     world = make_world(plan)
@@ -265,40 +212,6 @@ def check(
         world = make_world(plan)
         for i in changed:
             stills[i] = render_still(world, i)
-    if use_ai:
-        import time  # noqa: PLC0415
-
-        from .. import llm  # noqa: PLC0415
-
-        bad = ask_vision(stills, texts, rep)
-        changed = set()
-        t0 = time.time()
-        for i, info in sorted(bad.items()):
-            try:  # the light Gemini model, at most 2 minutes, nothing when Gemini is busy
-                plan, changes, _ = fixer.fix(
-                    plan,
-                    i,
-                    info["fix"],
-                    texts[i],
-                    rep,
-                    quick=True,
-                    use_ai=time.time() - t0 < 120 and not llm.gemini_busy(),
-                )
-            except ValueError:
-                report.append(
-                    f"Shot {i + 1}: Gemini saw a problem ({info['problem'] or info['fix']}), "
-                    "but I couldn't fix it automatically. Check it on step 2."
-                )
-                continue
-            changed.add(i)
-            report.append(f"Shot {i + 1} (Gemini: {info['problem'] or 'looked wrong'}): " + ", ".join(changes))
-        if changed:
-            from . import plan as P  # noqa: PLC0415
-
-            plan, _ = P.validate(plan, texts)
-            world = make_world(plan)
-            for i in changed:
-                stills[i] = render_still(world, i)
     return plan, report, stills
 
 

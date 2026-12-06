@@ -1,4 +1,4 @@
-"""Series and episode folders on Drive, plus `state.json` for resuming.
+"""Series and episode folders (work/series), plus `state.json` for resuming.
 
 How resume works: every finished step is saved in state.json together with a
 "fingerprint" (a short hash of everything that step used). When you run again,
@@ -125,9 +125,7 @@ def sfx_level(value) -> str:
 
 @dataclass
 class EpisodeOptions:
-    idea: str = ""  # the topic ("how cow poop becomes electricity") when the AI writes the script
-    script_text: str = ""  # your script (or the one the AI wrote)
-    source: str = "paste"  # paste = your script, ai = the AI writes it from `idea`
+    script_text: str = ""  # the script (Claude writes it in the session: plans/<slug>/script.txt)
     length: str = "short"  # short = vertical 9:16 1080x1920 (30 s - 3 min), long = 16:9 1920x1080 (8-10 min)
     seconds: int = 0  # target length in seconds; 0 = the format's default (How it works 80 s, documentary 150 s)
     languages: list = field(default_factory=lambda: ["en"])
@@ -138,13 +136,12 @@ class EpisodeOptions:
     music_volume: float = 0.10  # quiet: music sits well under the voice
     sfx: str = "subtle"  # sound effects: off, subtle (soft whooshes on flights + one soft sound per big moment), full
     creator_note: str = ""
-    quick_test: bool = False
     end_card: bool = False  # "Part X 👀" is for story series; explainers end on an overview that loops
     video_format: str = (
         "how_it_works"  # the channel's format (default); auto, what_if, how_made, history, top_list, story
     )
     final_episode: bool = False  # end card says "The End" instead
-    quality_check: bool = True  # check one still per scene (Gemini vision if you have a key) and fix
+    quality_check: bool = True  # check one still per scene (framing, logic) and fix
 
     def __post_init__(self):
         self.sfx = sfx_level(self.sfx)
@@ -159,7 +156,6 @@ class EpisodeOptions:
         opts.languages = [lang for lang in (opts.languages or ["en"]) if lang in LANGUAGES] or ["en"]
         opts.length = "long" if opts.length == "long" else "short"
         opts.formats = ["16x9"] if opts.length == "long" else ["9x16"]
-        opts.source = "ai" if opts.source == "ai" else "paste"
         return opts
 
     def to_dict(self) -> dict:
@@ -338,7 +334,7 @@ class Episode:
         return self.dir / "stills" / f"{sid}_{fmt}.jpg"
 
     def cleanup_work_files(self) -> int:
-        """Delete re-creatable scene clips to save Drive space. Returns MB freed."""
+        """Delete re-creatable scene clips to save disk space. Returns MB freed."""
         freed = 0
         for p in list((self.dir / "render").glob("*.mp4")):
             freed += p.stat().st_size

@@ -2,8 +2,8 @@
 
     python -m storyforge.make --script script.txt --plan plan.json --res 720p --out video.mp4 [--sfx subtle]
 
---plan is optional: without it the planner makes the plan (Gemini with a free key, else the built-in planner).
-The plan is checked and repaired exactly like a plan pasted in the app (docs/PLAN_CHEATSHEET.md).
+--plan is optional: without it the built-in planner makes the plan (Claude writes real ones: skill make-video).
+The plan is checked and repaired (docs/PLAN_CHEATSHEET.md); `python -m storyforge.validate_plan` lists problems.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--seconds", type=int, default=0, help="target length (0 = the format's default)")
     ap.add_argument("--long", action="store_true", help="a long 16:9 video (default: vertical 9:16)")
-    ap.add_argument("--root", help="StoryForge folder (default: the normal one for this computer)")
+    ap.add_argument("--root", help="work folder (default: work/ in the repo)")
     ap.add_argument("--series", default="", help="series name (default: from the format)")
     ap.add_argument("--no-check", action="store_true", help="skip the quality check before the render")
     ap.add_argument(
@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = ap.parse_args(argv)
 
-    from . import config, pipeline, script
+    from . import config, pipeline
     from .messages import FriendlyError, Reporter
     from .project import EpisodeOptions, Series
 
@@ -57,16 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     rep = Reporter(echo=True)
     try:
         series = Series.create(args.series) if args.series else pipeline.auto_series(opts, text)
-        number = pipeline.same_topic_episode(series, opts, text) or series.next_episode_number()
-        ep = series.episode(number)
-        ep.save_options(opts)
-        script.script_from_text(series, ep, opts, text, rep)
-        pipe = pipeline.Pipeline(series, ep, rep, opts)
-        if args.plan:
-            plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
-            plan = pipe.save_plan(plan)
-            rep.ok(f"Your plan is checked and used: {len(plan['scenes'])} shots")
-        result = pipe.make_video(final=False)
+        plan = json.loads(Path(args.plan).read_text(encoding="utf-8")) if args.plan else None
+        result = pipeline.make(series, opts, text, rep, plan)
     except FriendlyError as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1

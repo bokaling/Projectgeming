@@ -1,11 +1,11 @@
 """The 3D renderer: OpenGL 3.3 through moderngl, without a screen (EGL).
 
 Why moderngl (benchmarked Nov 2026, see README "Why this renderer"):
-* On a Colab GPU it renders on the NVIDIA card (hundreds of frames per second); without a GPU, Mesa's
-  llvmpipe renders on the CPU (about 7 fps at 1080x1920 on 4 cores), so a free CPU runtime works too.
+* Without a GPU (the normal case) Mesa's llvmpipe renders on the CPU (about 7 fps at 1080x1920 on 4 cores);
+  shots render in parallel processes, one per core. A GPU is used when there is one.
 * Frames come straight back as numpy arrays and go into FFmpeg (no browser, no screenshots).
   Three.js in headless Chrome did ~2 fps here (frame capture alone took ~0.5 s); Blender would need a
-  ~350 MB download every session and its Python module doesn't support Colab's Python version.
+  ~350 MB download and its Python module is tied to one Python version.
 
 Look: flat-shaded low poly, sun + sky light, soft shadows (shadow map + PCF), fog into a dark teal
 background, a glowing grid floor, bloom on glowing parts, cutaway (clip plane with a darker inside),
@@ -656,7 +656,7 @@ PAD = {"1f": "1x4", "2f": "2x4", "3f": "3x4", "4f": "4x4"}
 def attrs_of(prog, layout: list[tuple[str, str]]) -> tuple[str, list[str]]:
     """The vertex format for a program, keeping ONLY the attributes it really has.
 
-    GPU drivers (NVIDIA on Colab) remove inputs a shader never uses, e.g. the grid floor never reads the normal,
+    GPU drivers (NVIDIA) remove inputs a shader never uses, e.g. the grid floor never reads the normal,
     so asking for "in_nrm" raised KeyError on a T4. Missing attributes become padding bytes in the same buffer."""
     fmt, names = [], []
     for f, name in layout:

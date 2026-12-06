@@ -1,4 +1,18 @@
-# StoryForge history
+# StoryForge changelog
+
+## Launch upgrade (Dec 2026)
+
+* **Phase 2, no Gemini, no Colab.** Every Gemini call, key, setting, package, retry and "add a free GEMINI_API_KEY"
+  hint is deleted (`llm.py`, the vision checks, `fixer.py`, the AI object designer). The Colab and Kaggle notebooks,
+  Drive saving, the Gradio app (`ui/`), `forms.py`, `install.py`, `gpu.py` and `videos.py` are gone too. Claude
+  writes the script, plan, review, titles, descriptions and hashtags in the session (`plans/<slug>/`); the engine
+  reads them (`python -m storyforge.make --script … --plan …`). Downloads come only from GitHub releases
+  (`storyforge/models.py`: Kokoro ONNX, Piper fa_IR amir via sherpa-onnx; `tools/fetch_assets.py`: CC0 packs) into
+  `cache/`. Kokoro gives exact word times from its own phoneme durations. Shots render in parallel helper processes,
+  one per core (`world/render_worker.py`). New: `tools/setup_env.sh`, `tools/dump_catalog.py` (docs/CATALOG.md),
+  `storyforge/validate_plan.py`.
+
+## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and
 what was tested at the time; some names (Gemini, Colab, Drive, the Gradio app) are gone since the launch upgrade.

@@ -5,8 +5,7 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
 
 * **Renderer: moderngl** (OpenGL 3.3 core, headless EGL). Benchmarked at 1080×1920 on a 4-core CPU:
   moderngl 7.3 fps (MSAA4 + PCF shadows), Three.js in headless Chrome 2.0 fps (frame capture ~0.5 s),
-  Blender rejected (~350 MB per session, bpy doesn't match Colab's Python). GPU: NVIDIA EGL
-  (`install.setup_opengl` writes `/usr/share/glvnd/egl_vendor.d/10_nvidia.json`). CPU: Mesa llvmpipe; draws
+  Blender rejected (~350 MB per session). CPU is the normal case (`STORYFORGE_FORCE_CPU=1`): Mesa llvmpipe; draws
   at 2/3 size with MSAA4 and FFmpeg lanczos upscales to 1080p.
 * **Look** (`gl.py`): flat-shaded low poly, sun + hemisphere light, two stable shadow maps with PCF (Part 14), fog into a dark teal
   gradient, procedural glowing grid floor, HDR + bloom, vignette, fade (no flash). Cutaway = clip plane (back faces
@@ -40,8 +39,8 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
   sphere, capsule, torus, wedge, tube, extrude; kinds, pivots, shell, opacity, ports, paths). `model_from_recipe`
   checks and builds (clamps sizes, refuses > 120 m, stands it on the ground), `register` adds it to the library.
   Built-in recipes: `world/recipes/*.json` (loaded when `assets` is imported). `planner.make_plan` calls
-  `builder.ensure_objects`: unknown assets are designed by Gemini (`strong=True`) and saved to
-  `StoryForge/library/objects/`; without AI the closest asset is used. Objects with a `flow` path (blood vessel,
+  `builder.ensure_objects`: unknown assets are built from the mechanism kit when it knows the kind of machine,
+  else the closest asset is used (Claude designs new ones with the `design-object` skill). Objects with a `flow` path (blood vessel,
   intestine) carry flows without a `to`. A see-through surface is a `shell` part, so it is left out when it blocks.
 * **Formats (phase 5 B, `storyforge/formats.py`):** how_it_works, what_if, how_made, history, top_list, story
   (`EpisodeOptions.video_format`, "auto" = `formats.detect(title)`). Each has script rules (sent to the writer),
@@ -91,8 +90,8 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
 * **Ending:** explainers end on `END_OVERVIEW` (3.6 s): fly up to an overview of the whole system working (flows and
   sparks keep running), then back down to shot 1's camera so the video loops. "Part X" end cards are opt-in (story).
 * **🧐 Self-review** (`Pipeline.self_review`, after the render): `export/contact_sheet.jpg` (one frame per shot +
-  the ending), pixel check (`checker.content_fraction` ≥ 0.3) + Gemini vision with the framing rules; fixes the plan
-  and re-renders only the stale clips (one round).
+  the ending), pixel check (`checker.content_fraction` ≥ 0.3); Claude LOOKS at the sheet, fixes the plan and only the
+  stale clips are rendered again.
 * **Things work (phase 5 A, `world/logic.py`):** ports are model anchors (inlet, outlet, gas_out, wire, power…).
   Objects with `"from": "tank1.outlet", "to": "dig1.inlet"` are routed (pipes: out of the port, down to stand height,
   right-angle bends, into the other port, on `pipe_stand`s; cables hang between ends); flows follow the route.
@@ -107,14 +106,7 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
   (bigger tank) never moves other areas. `Pipeline.scene_fp` covers only `plan.relevant_objects(plan, i)` (the
   areas shot i and the shot before look at + what its actions/labels name), so a fix re-renders only the shots
   that show it.
-* **Long videos:** `planner.ai_plan` plans 14 shots per request (`CHUNK`); later requests get `world_so_far`
-  and must reuse ids; `merge_part` renames clashing ids and pads missing shots; a failing part (not the first)
-  uses the offline planner with prefixed ids.
-* **🔧 Fix a shot** (`world/fixer.py`, `Pipeline.fix_scene`): Gemini edits that shot's JSON (+ changed/new
-  objects); without AI `rule_fix` understands simple words. After a video exists, `make_video()` re-renders only
-  stale clips and joins again.
 * **🔍 Quality check** (`world/checker.py`, `Pipeline.quality_check`, before the render): small stills, local
   checks (subject in frame and ≥22% of it, camera not inside a solid object or under the floor, labels on screen
-  and apart, frame not empty) fixed by camera/label changes; then Gemini vision (`llm.vision_json`, batches of
-  8 stills, free key only) → `fixer.fix`. Saved as state "qc", so resume skips it.
+  and apart, frame not empty) fixed by camera/label changes (`checker.py`). Saved as state "qc", so resume skips it.
 

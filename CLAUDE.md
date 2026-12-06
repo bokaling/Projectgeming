@@ -42,12 +42,12 @@ code. End your reply with one or two lines: what you skipped or did not check, a
 | Objects, machines | `world/mesh.py` (shapes), `world/assets.py` + `assets_more.py` (library), `world/machines.py`, `world/kit.py`, `world/builder.py` (JSON recipes), `world/recipes/`, `world/cad.py` (build123d), `world/imported.py` + `world/packs.py` (CC0 models) |
 | Object checks | `world/quality.py` (every object), `world/sense.py` (physics sense), `tools/asset_qa.py` (contact sheets) |
 | Places | `world/settings.py` (rooms), `world/city.py` (city district), `world/presets.py`, `world/decor.py`, `world/logic.py` (pipes, grounding) |
-| Shot checks | `world/checker.py` (framing, logic, brightness jumps), `world/fixer.py` (rule fixes) |
+| Shot checks | `world/checker.py` (framing, logic, brightness jumps), `validate_plan.py` (plan vs real names and words) |
 | Voice, sound | `audio/tts.py`, `audio/align.py` (word times), `audio/music.py` (beds, SFX, mix, loudness) |
 | Captions, export | `captions.py` (ASS, Farsi RTL), `world/labels.py`, `publish.py` (thumbnail, metadata), `render.py` (join) |
 | Tests | `tests/` (CPU only; 3D tests draw with Mesa) |
 
-More: `docs/ENGINE.md` (how the 3D engine works), `docs/HISTORY.md` (every round's notes),
+More: `docs/ENGINE.md` (how the 3D engine works), `docs/CHANGELOG.md` (every round's notes),
 `docs/PLAN_CHEATSHEET.md` (plan format and exact part names). Folder rules load from `.claude/rules/`.
 
 ## Folders

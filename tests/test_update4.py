@@ -1,7 +1,5 @@
 """Script doctor, keyword/pop captions, end card, sound design, narrator speed (kept from update 4)."""
 
-import json
-
 import numpy as np
 from PIL import Image
 
@@ -38,43 +36,6 @@ def test_doctor_scores_and_flags_weak_lines():
     assert weak.scores["hook"] <= 3 and strong.scores["hook"] >= 8 and strong.scores["cliffhanger"] >= 8
     assert strong.has_style and strong.style_line.startswith("night, heavy rain")
     assert not weak.has_style and "night" in weak.style_line and "rain" in weak.style_line  # made from the script
-    html = doctor.report_html(weak)
-    assert "Line 4" in html and "/100" in html and "Mood lock" in html
-
-
-def test_improve_keeps_format_and_never_dead_ends(sf_root, monkeypatch):
-    from storyforge import llm
-
-    def fake(messages, json_mode, temperature, max_tokens):
-        orig = json.loads(messages[1]["content"])["original_script"]
-        body = orig.replace("[TITLE] The Night Radio\n", "").replace(
-            "NARRATOR: At exactly three in the morning, the old radio in the taxi turned itself on and started to play "
-            "a very strange song.",
-            "NARRATOR: The dead radio just said her name. Her husband's voice. He died three "
-            "years ago.\nnarrator: At 3 a.m. Exactly.",
-        )
-        body = body.replace(
-            "[CHARACTER] MIRA: woman, 30s, short silver hair, yellow raincoat", "[CHARACTER] MIRA: changed!"
-        )
-        return json.dumps({"script": body, "changes": ["new hook"]})
-
-    monkeypatch.setattr(llm, "providers", lambda allow_local=True: [("FakeAI", fake)])
-    res = doctor.improve(WEAK)
-    new = res["script"]
-    assert res["ai"] and res["provider"] == "FakeAI" and "The dead radio just said her name." in new
-    assert new.startswith("[TITLE] The Night Radio\n[CHARACTER] MIRA: woman, 30s, short silver hair, yellow raincoat")
-    assert "changed!" not in new and "[SCENE] a yellow taxi" in new
-    assert "NARRATOR: At 3 a.m. Exactly." in new  # speaker spelling fixed to yours
-    # a rewrite with a new speaker is refused; with every AI busy you get a light polish, never an error
-    monkeypatch.setattr(
-        llm,
-        "providers",
-        lambda allow_local=True: [("BadAI", lambda *a: json.dumps({"script": WEAK.replace("MIRA:", "BOB:")}))],
-    )
-    res2 = doctor.improve(WEAK)
-    assert not res2["ai"] and "light polish" in res2["changes"][0]
-    assert "NARRATOR: The old radio in the taxi turned itself on" in res2["script"]  # slow intro moved back
-    assert "very " not in res2["script"]
 
 
 # ---------------------------------------------------------------- B) mood lock, expressions
@@ -156,11 +117,10 @@ def test_voice_speed_keeps_captions_in_sync(sf_root, monkeypatch, tmp_path):
         calls.append(speed)
         n = len(text.split())
         dur = n * 0.4 / speed
-        words = [(k * 0.4 / speed, (k + 1) * 0.4 / speed, w) for k, w in enumerate(text.split())]
+        words = [{"w": w, "s": k * 0.4 / speed, "e": (k + 1) * 0.4 / speed} for k, w in enumerate(text.split())]
         return (np.ones(int(dur * tts.SR), np.float32) * 0.1), words
 
     monkeypatch.setattr(tts, "kokoro", fake_kokoro)
-    tts.reset_resolved()
     choice = {"engine": "kokoro", "voice": "am_fenrir", "speed": 1.1}
     used, words = tts.speak_lines(
         [("One two three.", choice), ("Then it spoke.", choice, 0.4)], "en", tmp_path / "x.wav"

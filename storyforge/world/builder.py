@@ -1,10 +1,10 @@
-"""Object builder: objects the library doesn't have are designed as low poly RECIPES (basic parts with sizes,
-colours, positions, ports and moving parts), checked, turned into models and saved for reuse.
+"""Object builder: objects the library doesn't have are low poly RECIPES (basic parts with sizes, colours,
+positions, ports and moving parts), checked and turned into models.
 
-* Built-in recipes live in storyforge/world/recipes/*.json; ones the AI designs are saved to Drive in
-  StoryForge/library/objects/<name>.json and loaded again next time.
-* With a free Gemini key, `ensure_objects` asks the AI to design every unknown object in a plan. Without a key
-  (or if the design fails the checks) the closest existing object is used, as before.
+* Built-in recipes live in storyforge/world/recipes/*.json (Claude designs new ones with the `design-object`
+  skill); recipes in work/library/objects/ are loaded too.
+* A plan object the library doesn't know is built from the mechanism kit when the kind of machine is known;
+  otherwise the closest existing object is used.
 """
 
 from __future__ import annotations
@@ -42,120 +42,6 @@ MATERIALS = {"metal", "paint", "plastic", "glass", "rubber", "ceramic", "water"}
 RECIPES_DIR = Path(__file__).parent / "recipes"
 _loaded: set = set()
 _BUILTIN: dict = {}  # {"on": True} while the built-in recipes load: their CAD meshes are kept in the repo
-
-DESIGN_SYSTEM = """You design ONE low poly 3D object for a "how it works" explainer as a recipe of basic shapes.
-It must be the REAL thing at its REAL size, with its REAL working parts inside, so the video can cut it open and show
-how it works (a fridge has a compressor, condenser coils, an evaporator, a capillary tube and refrigerant; a toilet
-has a tank, flapper, float, fill valve, bowl and siphon; a washing machine has a drum, motor and belt).
-Units are meters, y is up, the object stands on y = 0, its front faces +z (the camera side). 12-45 parts.
-Look and proportions: real proportions (measure from the real thing), believable colours and materials (white
-enamel, brushed steel, copper, black rubber, glass), rounded things round (lathe, dome, taper), never a pile of
-boxes. The outer casing is "shell": true so the cutaway shows the works inside.
-MECHANISM KIT: ready-made animated building blocks; add one as a part {"kit": "<piece>", "name": "<real part name>",
-"pos": [x,y,z], "size": main size in m, "axis": "x"|"y"|"z"|"-x"|"-y"|"-z" (shaft / travel direction), optional
-"teeth", "count", "stages", "blades", "turns"}. It becomes several moving parts named "<name>", "<name>_…", with
-its own flow paths "<name>_<path>" and ports. Pieces:
-KIT_LIST
-Prefer kit pieces for every moving mechanism (they move correctly); use basic shapes for the casing and details.
-Shapes and "size": box [w, h, d] (centred on pos), cylinder [r, h] (upright, centred), cone [r, h] (upright, base at pos),
-sphere [r], capsule [r, length] (along x), torus [R, r] (flat ring), wedge [w, h, d] (a roof/ramp shape),
-tube {"points": [[x,y,z],…]} with size [r] (pipes, coils, cables), extrude {"poly": [[x,y],…]} with size [depth],
-lathe {"profile": [[radius, y], …], "caps": true|false} (a CURVED round shape spun around y: toilet bowls, bottles,
-nacelles, tanks; "caps": false leaves the ends open), dome [r, h] (half a sphere: compressor domes, caps),
-taper [r_bottom, h, r_top] (a narrowing cylinder: nozzles, funnels), gear [r, thickness] + "teeth" (a toothed gear
-facing +z, spins about z), spring [radius, length, wire] + "turns" (a coil along y: springs, heating coils),
-blades [radius, width, thickness] + "count" (fan / turbine / propeller blades around z, twisted).
-Per part: "name" (the part's real name: compressor, coil, float, flapper… the camera can aim at it), "color",
-"rot" [rx, ry, rz] degrees, "pivot" [x,y,z] and "axis" (x/y/z) for moving parts, "material" (metal, paint, plastic,
-glass, rubber, ceramic, water), "opacity" (glass 0.3, water 0.75), "emissive" (0-1 glow),
-"shell": true for the OUTER casing (cut open in a cutaway, so the works inside show; put the works inside it),
-"kind": liquid (a liquid level that fills/drains; name it, e.g. "tank_water"), light (turns on), heater (glows orange
-when turned on: heating elements, toaster wires), flame. A moving part turns about its "pivot" (default: its pos),
-"motion" (how a working part moves; one dict or a list):
-  {"type": "spin", "axis": "x", "speed": 1}            fans, motors, gears, drums (while the machine runs)
-  {"type": "slide", "axis": "y", "amp": 0.02}          pistons, plungers (go up and down while it runs)
-  {"type": "swing", "axis": "z", "deg": 20}            rocker arms, levers, wipers (while it runs)
-  {"type": "open", "axis": "x", "amp": 0.5} or {"type": "open", "axis": "y", "deg": 100}   doors, lids, flappers, valves
-  {"type": "swing", "axis": "z", "deg": 30, "drive": "open"}   a handle/lever that moves when the thing opens
-  {"type": "level", "of": "tank_water", "axis": "y", "amp": 0.15}   a float riding on a liquid's level
-  {"type": "pulse", "speed": 1}                         a light/spark that flashes in time
-"paths": named polylines that flows travel along (refrigerant loop, water from tank to bowl, air in, gas out):
-  {"loop": [[x,y,z],…], "water": [[x,y,z],…]}. "ports": named points other things connect to (inlet, outlet, power).
-Believable colours (metal grey, copper coils, white enamel, black rubber), not toy colours.
-"tour": the key working parts in the order they work, each with one plain, true sentence of what it does
-([["compressor", "A compressor squeezes the gas, and it gets hot."], …]); no numbers.
-CAD SHAPES (smooth, real-looking parts: prefer these for casings, drums, nozzles, hoses, brackets and mechanical
-parts): a part with "cad": "<shape>" instead of "shape"; sizes in metres, centred on "pos" like the basic shapes:
-CAD_LIST
-Every casing has rounded edges ("fillet" 1-3 cm), round things are revolve/cylinder (never a box), hollow things are
-"hollow" (a cut shows a thin wall, not a solid slab), doors have windows/handles, motors and pumps sit on brackets
-and are bolted ("bolt"/"nut" parts), gears are "gear" parts that really mesh (centre distance = module x (n1 + n2) / 2).
-BUILD THE BLUEPRINT: you get "blueprint" (how the real thing is built). Follow it exactly: the same part names,
-sizes, positions, what sits inside the casing, which way parts face, shared axes, how they move. Every part must
-touch what holds it (nothing floats), spinning parts turn about the blueprint's axis and share it where it says so.
-REQUIRED: real part names (the camera aims at them: "drum", "magnetron", "compressor"), "key_part" (the most important
-working part: the cutaway plane goes through it), "ports" for pipes/cables (inlet, outlet, power…), "paths" for every
-flow (water in, air through, heat out, current), and a "tour".
-Reply with JSON only: {"name", "about", "tags", "aliases", "key_part", "parts": [...], "paths": {...}, "ports": {...},
-"tour": [...], "label": [x,y,z]}"""
-
-DESCRIBE_SYSTEM = """Before a 3D model of a real object is built, you write down HOW THE REAL THING IS BUILT, like an
-engineer looking at the real one. Real sizes in metres. Our axes: y is up, the object stands on y = 0, its FRONT
-faces +z (towards the camera), x goes to the right. Think about: its main parts and their real shapes, which way it
-stands and faces, what connects to what (a motor is bolted to the frame, a drum hangs on a shaft, a fan sits on its
-motor's shaft), which parts share one axis (a turbine's fan, compressor and shaft; a drum and its pulley), what sits
-inside a casing, which way things move, real dimensions, the details people recognise it by (buttons, a door
-window, vents, a handle, bolts, hoses), materials, and where it normally sits (floor, kitchen counter, table, wall,
-ceiling, in a car's engine bay).
-Reply with JSON only:
-{"what": "one plain sentence", "size_m": [width x, height y, depth z], "sits_on": "floor|counter|table|wall|ceiling|
-ground|vehicle", "front": "what you see on its front", "casing": "the outer shell part's name or null",
- "parts": [{"name": "real part name (snake_case)", "shape": "its real shape in words", "size_m": [w, h, d],
-   "pos": [x, y, z] (its centre), "inside": "casing name or null", "connects_to": ["part names it is fixed to"],
-   "moves": "spins|slides|swings|opens|still", "axis": "x|y|z or null", "faces": "front|back|left|right|top|bottom|null",
-   "material": "metal|paint|plastic|glass|rubber|ceramic|water", "color": "#rrggbb", "importance": "key|minor"}],
- "shared_axes": [["part", "part on the same axis"], …], "visible_details": ["…"]}"""
-
-CHECK_SYSTEM = """You check low poly 3D objects made for a "how it works" explainer channel. You see 3 views of ONE
-object: front 3/4, side, and cut open through its key part with the working parts moving. Judge only what you see.
-Reply with JSON only: {"ok": true|false, "looks_like": "what it looks like", "problems": ["…"],
-"fix": "what to change in the recipe: which parts, sizes, positions, shapes or colours"}.
-ok = it clearly looks like the named thing, with believable proportions, and its key working parts are visible."""
-
-
-def _design_system() -> str:
-    from . import cad, kit  # noqa: PLC0415
-
-    return DESIGN_SYSTEM.replace("KIT_LIST", kit.describe()).replace("CAD_LIST", cad.describe())
-
-
-def describe_real_thing(name: str, description: str = "", rep=None) -> dict | None:
-    """Step 1 of a design: how the real thing is built (parts, real sizes, axes, what is inside, which way it
-    faces, where it sits). Stored with the object as its "blueprint". None without an AI that answers."""
-    from .. import llm  # noqa: PLC0415
-
-    def validate(obj):
-        if not isinstance(obj.get("parts"), list) or len(obj["parts"]) < 3:
-            raise ValueError("a blueprint needs its main parts")
-
-    try:
-        _, bp = llm.generate_json(
-            DESCRIBE_SYSTEM,
-            json.dumps({"object": name, "what_it_is": description}),
-            validate=validate,
-            rep=rep,
-            task=f"describe a real {name}",
-            temperature=0.3,
-            max_tokens=3500,
-            strong=True,
-        )
-        return bp
-    except Exception as exc:  # noqa: BLE001
-        from ..messages import StopRequested  # noqa: PLC0415
-
-        if isinstance(exc, StopRequested):
-            raise
-        return None
 
 
 def _num(v, default, lo, hi) -> float:
@@ -449,7 +335,7 @@ def register_kit() -> list[str]:
 
 
 def load_all() -> None:
-    """Built-in recipes + the mechanism kit + the ones designed before (Drive)."""
+    """Built-in recipes + the mechanism kit + recipes in work/library/objects."""
     load_dir(RECIPES_DIR)
     register_kit()
     try:
@@ -459,7 +345,7 @@ def load_all() -> None:
     try:
         from . import imported  # noqa: PLC0415
 
-        imported.scan_folders()  # other CC0 packs you put on Drive (Kenney zips, Quaternius, Poly Haven)
+        imported.scan_folders()  # other CC0 packs you put in work/library/models
     except Exception:  # noqa: BLE001
         pass
 
@@ -475,153 +361,8 @@ def known(name: str) -> str | None:
     return None
 
 
-def self_check(name: str, recipe: dict, rep=None) -> tuple[bool | None, dict, list]:
-    """Render the object from 3 angles and ask Gemini vision whether it looks like the thing with its key parts.
-    → (ok: True/False, or None when it can't be checked (no OpenGL, no key, Gemini busy), the reply, the pictures)."""
-    from .. import llm  # noqa: PLC0415
-
-    model = model_from_recipe(recipe)
-    stills = preview_stills(model)
-    if not stills:
-        return None, {}, []
-    if llm.gemini_busy():
-        return None, {}, stills
-    import io  # noqa: PLC0415
-
-    from PIL import Image  # noqa: PLC0415
-
-    jpgs = []
-    for im in stills:
-        buf = io.BytesIO()
-        Image.fromarray(im).save(buf, "JPEG", quality=85)
-        jpgs.append(buf.getvalue())
-    parts = sorted({re.sub(r"\d+$", "", p.name) for p in model.parts})[:30]
-    bp = recipe.get("blueprint") or {}
-    text = (
-        f"Object: {name.replace('_', ' ')} ({recipe.get('about', '')}). Its parts: {', '.join(parts)}. "
-        f"Key part: {recipe.get('key_part', '')}. How the real one is built: {bp.get('what', '')} "
-        f"Front: {bp.get('front', '')}. Details: {', '.join(map(str, (bp.get('visible_details') or [])[:8]))}. "
-        f"Does it clearly look like a {name.replace('_', ' ')} (a normal person could name it), match that "
-        "description (parts facing the right way, lined up, nothing floating, the casing there), with believable "
-        "proportions, and are the key working parts visible in the cut-open view?"
-    )
-    reply = llm.vision_json(CHECK_SYSTEM, text, jpgs, rep=rep, max_tokens=800)
-    if not isinstance(reply, dict) or "ok" not in reply:
-        return None, {}, stills
-    return bool(reply.get("ok")), reply, stills
-
-
-def _save_check(name: str, stills: list) -> None:
-    try:
-        from PIL import Image  # noqa: PLC0415
-
-        folder = user_dir()
-        folder.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(np.hstack(stills)).save(folder / f"{name}_check.jpg", quality=85)
-    except Exception:  # noqa: BLE001
-        pass
-
-
-def design(name: str, description: str = "", rep=None, tries: int = 3) -> str | None:
-    """Ask the free AI to design an object as a recipe; check how it looks (3 views + Gemini vision), let the AI fix
-    it up to 2 times, then save it to the shared library on Drive and return its name (None if no AI answered)."""
-    from .. import llm  # noqa: PLC0415
-    from . import sense  # noqa: PLC0415
-
-    example = (
-        json.loads((RECIPES_DIR / "piston_pump.json").read_text(encoding="utf-8"))
-        if (RECIPES_DIR / "piston_pump.json").exists()
-        else {}
-    )
-    blueprint = describe_real_thing(name, description, rep)  # 1) how the real thing is built, first
-    payload = {"object": name, "what_it_is": description, "example_recipe": example, "blueprint": blueprint or {}}
-
-    def validate(obj):
-        model_from_recipe(obj)
-
-    best, verdict = None, None
-    for attempt in range(tries):
-        try:
-            _, recipe = llm.generate_json(
-                _design_system(),
-                json.dumps(payload, ensure_ascii=False),
-                validate=validate,
-                rep=rep,
-                task=f"design a {name}",
-                temperature=0.5,
-                max_tokens=6000,
-                strong=True,
-            )
-        except Exception as exc:  # noqa: BLE001
-            from ..messages import StopRequested  # noqa: PLC0415
-
-            if isinstance(exc, StopRequested):
-                raise
-            break
-        recipe["name"] = name
-        if blueprint:
-            recipe["blueprint"] = blueprint
-        best = recipe
-        physics = sense.check(model_from_recipe(recipe), blueprint)  # 2) does it hold together like the real thing?
-        recipe["sense"] = physics
-        if physics and attempt < tries - 1:
-            if rep is not None:
-                rep.info(
-                    f"🔩 The {name.replace('_', ' ')} doesn't make physical sense yet: {sense.summary(physics)[:160]}"
-                    " → redesigning"
-                )
-            payload = {
-                **payload,
-                "previous_recipe": recipe,
-                "fix_this": {"problems": physics, "fix": "fix exactly these problems"},
-            }
-            verdict = "failed"
-            continue
-        if physics:  # still not right after the redesigns: used for this video, not saved for next time
-            verdict = "failed"
-            break
-        ok, reply, stills = self_check(name, recipe, rep)  # 3) does it look like the thing? (3 views, vision)
-        if stills:
-            _save_check(name, stills)
-        if ok is None:  # can't judge it (no OpenGL / no key / Gemini busy): use it as it is
-            verdict = "unchecked"
-            break
-        if ok:
-            verdict = "checked"
-            if rep is not None:
-                rep.ok(f"👁️ The new {name.replace('_', ' ')} looks right (Gemini vision)")
-            break
-        verdict = "failed"
-        if rep is not None:
-            rep.info(
-                f"👁️ The {name.replace('_', ' ')} doesn't look right yet: "
-                f"{'; '.join(str(x) for x in (reply.get('problems') or [])[:2])[:160]} → redesigning"
-            )
-        payload = {
-            **payload,
-            "previous_recipe": recipe,
-            "fix_this": {
-                "problems": reply.get("problems"),
-                "fix": reply.get("fix"),
-                "looks_like": reply.get("looks_like"),
-            },
-        }
-    if best is None:
-        return None
-    best["checked"] = verdict or "unchecked"
-    try:
-        out = register(best)
-        if verdict != "failed":  # only good (or uncheckable) designs go into the shared library for next time
-            folder = user_dir()
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / f"{out}.json").write_text(json.dumps(best, indent=1), encoding="utf-8")
-        return out
-    except (ValueError, OSError):
-        return None
-
-
 def compose(name: str, about: str = "", rep=None) -> str | None:
-    """No AI designer: a machine made of mechanism kit pieces for a known kind of machine (not saved)."""
+    """A machine made of mechanism kit pieces for a known kind of machine (not saved)."""
     from . import kit  # noqa: PLC0415
 
     recipe = kit.compose(f"{name.replace('_', ' ')} {about}")
@@ -632,14 +373,15 @@ def compose(name: str, about: str = "", rep=None) -> str | None:
     try:
         out = register(recipe)
         if rep is not None:
-            rep.info(f"🧩 Built a {out.replace('_', ' ')} from the mechanism kit (no AI designer)")
+            rep.info(f"🧩 Built a {out.replace('_', ' ')} from the mechanism kit")
         return out
     except ValueError:
         return None
 
 
 def ensure_objects(plan: dict, rep=None, limit: int = 6) -> list[str]:
-    """Design the objects a plan needs that the library doesn't have (needs the AI; else the closest is used)."""
+    """Objects a plan needs that the library doesn't have: built from the mechanism kit when possible, else the
+    closest object is used (design a real one with the `design-object` skill)."""
     load_all()
     done = []
     for o in plan.get("objects") or []:
@@ -649,100 +391,13 @@ def ensure_objects(plan: dict, rep=None, limit: int = 6) -> list[str]:
         if not raw or known(raw) or len(done) >= limit:
             continue
         name = re.sub(r"[^a-z0-9_]+", "_", raw.lower()).strip("_")
-        if rep is not None:
-            rep.info(f"🧱 Designing a new object: {raw}")
-        about = str(o.get("about") or o.get("description") or "")
-        made = design(name, about, rep) or compose(name, about, rep)
+        made = compose(name, str(o.get("about") or o.get("description") or ""), rep)
         if made:
             o["asset"] = made
             done.append(made)
-            if rep is not None:
-                rep.ok(f"New object “{made}” saved to your library")
         elif rep is not None:
-            rep.info(f"↪ No AI designer free: using the closest object for {raw}")
+            rep.info(f"↪ No recipe for {raw}: the closest object is used (design it with the design-object skill)")
     return done
-
-
-def preview_stills(model: Model, size: int = 320, running: float = 0.7) -> list:
-    """Three pictures of an object for the self check: front 3/4, side, and cut open through its key part
-    (the working parts moving at time `running`). [] when there is no OpenGL."""
-    try:
-        from . import gl, presets  # noqa: PLC0415
-        from .scene import SHINE  # noqa: PLC0415
-
-        r = gl.Renderer((size, size), msaa=2, shadow_size=768)
-    except Exception:  # noqa: BLE001
-        return []
-    try:
-        lo, hi = model.bounds()
-        c = (lo + hi) / 2
-        rad = float(np.linalg.norm(hi - lo)) / 2 + 1e-3
-        st = {
-            "spin_on": True,
-            "spin": running * 2 * math.pi,
-            "lift": 0.5,
-            "open": 0.0,
-            "opens": {},
-            "fills": {},
-            "fill": 1.0,
-            "light": 1.0,
-        }
-        key = np.asarray(model.anchors.get("key", tuple(c)), np.float64)
-        keys = []
-        for i, p in enumerate(model.parts):
-            k = f"pv{id(model)}_{i}"
-            r.upload(k, p.geo)
-            keys.append(k)
-        out = []
-        for az, el, cut in ((35.0, 18.0, False), (100.0, 8.0, False), (25.0, 22.0, True)):
-            ra, re_ = math.radians(az), math.radians(el)
-            v = np.array([math.sin(ra) * math.cos(re_), math.sin(re_), math.cos(ra) * math.cos(re_)])
-            eye = c + v * (rad / math.sin(math.radians(18)))
-            n = np.array([v[0], 0.0, v[2]])
-            n /= max(np.linalg.norm(n), 1e-6)
-            draws = []
-            for i, p in enumerate(model.parts):
-                mat = np.eye(4, dtype=np.float32)
-                if p.motion:
-                    for mo in p.motion if isinstance(p.motion, list) else [p.motion]:
-                        mm, _, _ = motion_mod.evaluate(p, st, running, mo)
-                        if mm is not None:
-                            mat = mm @ mat
-                clip = (*n, float(np.dot(n, key))) if (cut and p.shell) else None
-                emi = p.emissive + (0.8 if p.kind in ("light", "heater") else 0.0)
-                draws.append(
-                    gl.Draw(
-                        keys[i],
-                        mat,
-                        gl.hex_rgb(p.color),
-                        emi,
-                        p.opacity,
-                        clip,
-                        tuple(max(0.05, x * 0.45) for x in gl.hex_rgb(p.color)),
-                        False,
-                        shine=SHINE.get(p.material, 0.0),
-                        additive=p.kind == "beam",
-                    )
-                )
-            out.append(
-                r.render(
-                    gl.Frame(
-                        eye=tuple(eye),
-                        target=tuple(c),
-                        fov=36.0,
-                        draws=draws,
-                        focus=tuple(c),
-                        focus_radius=rad * 1.6,
-                        grid_center=(c[0], c[2]),
-                        style=dict(presets.LOOKS["studio_light"]),
-                    )
-                )
-            )
-        return out
-    except Exception:  # noqa: BLE001
-        return []
-    finally:
-        r.release()
 
 
 from . import assets  # noqa: E402  (at the end: assets imports this module to load the built-in recipes)

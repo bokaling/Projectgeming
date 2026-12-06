@@ -1043,7 +1043,7 @@ def fix_literal(plan: dict, texts: list | None = None) -> tuple[dict, list[str]]
 
 
 def summary(plan: dict, timeline: dict | None = None) -> str:
-    """The plan in plain words (shown in the app)."""
+    """The plan in plain words (plan.md in the episode folder)."""
     objs = {o["id"]: o for o in plan.get("objects", [])}
     lines = [
         f"### {plan.get('title') or 'Scene plan'}",

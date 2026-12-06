@@ -1,7 +1,7 @@
 """Final assembly with FFmpeg: hard cuts, joined WITHOUT re-encoding.
 
 Every scene clip (plus the 1 s cold open and the end card) is already encoded once at final
-quality with its captions burned in, and saved to Drive (so a disconnect only loses the clip
+quality with its captions burned in, and saved in the episode folder (so a crash only loses the clip
 being made). The final video = all clips joined (stream copy, a few seconds) + the audio.
 Scene lengths are whole frames, so the 3D video and the voice never drift apart.
 """

@@ -4,9 +4,8 @@
   lowpassed at 8 kHz so nothing sounds sharp.
 * Built-in generated sound effects (whoosh, impact, riser, heartbeat, wind, rain, thunder, sting),
   all soft and lowpassed. Sound effects are OFF unless you switch them on.
-* Your own music library on Drive: StoryForge/library/music/<mood>/ with licenses.csv
+* Your own music library: work/library/music/<mood>/ with licenses.csv
   (credits are added to the description automatically).
-* Optional Freesound CC0 effects with a free FREESOUND_API_KEY.
 * Mix: voice + music (ducked under the voice) + effects, then loudness to -14 LUFS.
 """
 
@@ -23,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import config, media, net
+from .. import config, media
 
 SR = 44100
 AUDIO_EXT = {".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac"}
@@ -657,7 +656,7 @@ def make_sfx(name: str, seed: int = 0) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# Your own library and Freesound (optional)
+# Your own library (optional)
 # ---------------------------------------------------------------------------
 
 
@@ -682,11 +681,10 @@ def ensure_library_readme() -> None:
         (s.music_dir / mood).mkdir(parents=True, exist_ok=True)
     readme.write_text(
         "Put your own music here, in a folder named after the mood (tense, sad, epic, ...).\n"
-        "Safe sources: YouTube Audio Library (YouTube only), Freesound CC0, Incompetech (CC BY, needs credit).\n"
+        "Only CC0 (public domain) or your own music. Without any, StoryForge makes its own music.\n"
         "Add one line per track to licenses.csv so credits go into your video descriptions automatically:\n"
         "file,title,artist,source,url,license,credit\n"
-        "tense/Cipher.mp3,Cipher,Kevin MacLeod,Incompetech,https://incompetech.com,CC BY 4.0,"
-        '"Cipher" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0\n',
+        "tense/pulse.wav,Pulse,You,own,,CC0,\n",
         encoding="utf-8",
     )
     lic = s.music_dir / "licenses.csv"
@@ -733,57 +731,13 @@ def load_audio(path: Path) -> np.ndarray:
     return data.reshape(-1, 2)
 
 
-def freesound_sfx(name: str) -> tuple[np.ndarray, str] | None:
-    """A CC0 effect from Freesound (needs a free FREESOUND_API_KEY). Cached on Drive."""
-    key = config.secret("FREESOUND_API_KEY")
-    if not key:
-        return None
-    folder = config.get().sfx_dir / "freesound"
-    folder.mkdir(parents=True, exist_ok=True)
-    meta_path = folder / f"{name}.json"
-    audio_path = folder / f"{name}.mp3"
-    try:
-        if not audio_path.exists():
-            res = (
-                net.request(
-                    "GET",
-                    "https://freesound.org/apiv2/search/text/",
-                    timeout=30,
-                    retries=1,
-                    params={
-                        "query": name,
-                        "filter": 'license:"Creative Commons 0" duration:[0.3 TO 6]',
-                        "fields": "id,name,username,license,previews",
-                        "page_size": 5,
-                        "token": key,
-                    },
-                )
-                .json()
-                .get("results", [])
-            )
-            if not res:
-                return None
-            hit = res[0]
-            net.download(hit["previews"]["preview-hq-mp3"], audio_path, params={"token": key})
-            meta_path.write_text(
-                json.dumps({"name": hit["name"], "by": hit["username"], "license": "CC0"}), encoding="utf-8"
-            )
-        meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-        return load_audio(audio_path), f'"{meta.get("name", name)}" by {meta.get("by", "?")} (Freesound, CC0)'
-    except Exception:
-        return None
-
-
 def get_sfx(name: str, seed: int) -> tuple[np.ndarray, str]:
-    """Your own sfx folder > Freesound CC0 (if key) > generated. Returns (audio, credit)."""
+    """Your own sfx folder > generated. Returns (audio, credit)."""
     own = config.get().sfx_dir / name
     if own.is_dir():
         files = sorted(p for p in own.iterdir() if p.suffix.lower() in AUDIO_EXT)
         if files:
             return load_audio(random.Random(seed).choice(files)), ""
-    fs = freesound_sfx(name) if name not in DESIGN_SFX else None  # editing sounds: always our soft ones
-    if fs is not None:
-        return fs
     return make_sfx(name, seed), ""
 
 

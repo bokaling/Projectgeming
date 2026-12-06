@@ -5,11 +5,8 @@ pillow==13.0.0.post1
 requests==2.34.2
 moderngl==5.13.0          # the 3D renderer (OpenGL; GPU through EGL, or the CPU through Mesa)
 kokoro-onnx==0.6.1        # English voice (Apache 2.0, ONNX on the CPU)
-piper-tts==1.9.0          # Farsi voice (MIT)
+onnx==1.23.2              # adds Kokoro's word-timing output once (Apache 2.0)
 arabic-reshaper==3.1.0    # Farsi text in Pillow pictures
 python-bidi==0.6.12
 manifold3d==3.5.5         # exact cuts for hero cutaways (Apache 2.0)
 trimesh==5.2.2            # reads PLY/STL/DAE/3MF models of CC0 packs (MIT)
-gradio==6.33.0            # the old web app (removed in the next step)
-edge-tts==7.4.2
-huggingface_hub==2.6.0

@@ -3,7 +3,7 @@
 Every ready-made 3D model StoryForge downloads is **CC0 1.0 Universal** (public domain dedication): free for
 commercial use, changes allowed, **no attribution required** (we still name the authors here as a thank-you).
 Only CC0 packs are allowed. Never add PartNet-Mobility (non-commercial license) or anything with NC/ND/SA terms.
-Files are downloaded once into `MyDrive/StoryForge/library/models/<pack>/` (each folder gets a LICENSE.txt).
+Files are downloaded once into `cache/models/packs/<pack>/` (gitignored) (each folder gets a LICENSE.txt).
 
 | Pack (folder) | Author | Source | License |
 |---|---|---|---|

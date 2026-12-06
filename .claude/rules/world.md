@@ -5,7 +5,7 @@ paths:
 ---
 # Rules for the 3D engine (storyforge/world/)
 
-How the engine works: `docs/ENGINE.md`. History of every fix: `docs/HISTORY.md`.
+How the engine works: `docs/ENGINE.md`. History of every fix: `docs/CHANGELOG.md`.
 
 * Fix problems in the SYSTEM (a checker, a builder helper, a camera rule), never for one object or topic.
 * Changing the look (shaders, camera, captions, labels, effects): bump `video.RENDER_VERSION`, or old clips are reused.

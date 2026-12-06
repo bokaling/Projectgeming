@@ -37,7 +37,7 @@ python -m storyforge.make --script plans/kitchen-fridge-microwave/script.txt \
 |---|---|
 | `storyforge/` | the engine: pipeline, 3D world (`world/`), voice and sound (`audio/`), captions, export |
 | `tools/` | setup script, catalog and asset checks, commit hook |
-| `docs/` | guides: plan cheatsheet, catalog, script guide, voices, engine notes, history |
+| `docs/` | guides: plan cheatsheet, catalog, script guide, voices, engine notes, changelog |
 | `plans/` | the script and plan of every video made (`plans/<slug>/script.txt`, `plan.json`) |
 | `tests/` | automatic tests (`python -m pytest -q -n auto`) |
 | `.claude/skills/` | Claude skills: make-video, make-batch, ponytail, build123d |

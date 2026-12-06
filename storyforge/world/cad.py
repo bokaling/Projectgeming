@@ -24,9 +24,9 @@ Modifiers on any shape: holes [{"at", "r", "axis", "depth"?, "grid": [nx, ny, sp
 (rectangular openings), hollow t (a shell with walls t thick: a cut shows a thin rim, not a solid slab),
 open "top"/"front"/… (which face the hollow shell leaves open).
 
-Without build123d (CPU tests, Kaggle, a failed install) the same spec is approximated with our own mesh shapes
+Without build123d (CPU tests, a failed install) the same spec is approximated with our own mesh shapes
 (chamfered boxes, lathes, tubes, gears) and holes are cut with manifold3d when it is there: nothing breaks.
-Every mesh is cached by its spec (built-in parts in the repo: world/cad_meshes/, new ones on Drive: library/cad/),
+Every mesh is cached by its spec (built-in parts in the repo: world/cad_meshes/, new ones in work/library/cad/),
 so a shape is built once; videos never wait for the CAD kernel twice.
 """
 
@@ -119,7 +119,7 @@ def _drive_cache() -> Path | None:
     try:
         from .. import config  # noqa: PLC0415
 
-        return config.get().library_dir / "cad"
+        return config.get().cache / "cad"
     except Exception:  # noqa: BLE001
         return None
 

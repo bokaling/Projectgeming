@@ -11,17 +11,8 @@ def test_settings_folders(sf_root):
     assert s.series_dir.is_dir() and s.music_dir.is_dir()
     assert s.gpu.available is False  # forced CPU in tests
     assert "cpu" in s.gpu.label.lower()
-    assert s.model_cache("kokoro").startswith(str(sf_root))  # small model -> Drive
-
-
-def test_secrets_never_required(monkeypatch, sf_root):
-    for name in config.SECRET_NAMES:
-        monkeypatch.delenv(name, raising=False)
-    found = config.load_secrets()
-    assert set(found) == set(config.SECRET_NAMES) and not any(found.values())
-    monkeypatch.setenv("GROQ_API_KEY", " abc ")
-    assert config.load_secrets()["GROQ_API_KEY"] is True
-    assert config.secret("GROQ_API_KEY") == "abc"
+    assert s.model_dir == s.cache / "models" and s.cache != s.root  # downloads apart from the episodes
+    assert config.workers() >= 1
 
 
 def test_slugify():
@@ -52,7 +43,7 @@ def test_options_clamped():
     o = project.EpisodeOptions.from_dict({"hero_count": 99, "languages": ["xx"], "formats": [], "junk": 1})
     assert o.languages == ["en"] and o.formats == ["9x16"] and not hasattr(o, "hero_count")
     d = project.EpisodeOptions()
-    assert d.source == "paste" and d.sfx == "subtle" and d.captions  # your script, subtle sounds, keyword captions
+    assert d.sfx == "subtle" and d.captions  # subtle sounds, keyword captions
     assert not d.end_card and not d.final_episode and d.quality_check  # explainers: overview ending, no "Part 2"
     assert project.EpisodeOptions.from_dict({"length": "long"}).formats == ["16x9"]
 
@@ -72,7 +63,7 @@ def test_series_and_episodes(sf_root):
 
 def test_explain_messages():
     what, todo = messages.explain(RuntimeError("CUDA out of memory. Tried to allocate 2 GiB"))
-    assert "GPU ran out of memory" in what and "Restart" in todo
+    assert "ran out of memory" in what and "720p" in todo
     what, _ = messages.explain(OSError(28, "No space left on device"))
     assert "disk is full" in what
     what, todo = messages.explain(messages.FriendlyError("A", "B"))
@@ -120,33 +111,3 @@ def test_request_no_retry_on_401(monkeypatch):
     with pytest.raises(net.ServiceError) as err:
         net.request("GET", "http://x")
     assert err.value.status == 401
-
-
-def test_try_in_order_falls_back(sf_root):
-    def broken():
-        raise net.ServiceError("HTTP 503")
-
-    name, result = net.try_in_order("test", [("A", broken), ("B", lambda: 42)])
-    assert (name, result) == ("B", 42)
-    with pytest.raises(net.AllProvidersFailed):
-        net.try_in_order("test", [("A", broken)])
-    usage = json.loads((sf_root / "usage.json").read_text())
-    assert list(usage.values())[0]["B"] == 1
-
-
-def test_gpu_profiles(sf_root):
-    t4 = config.gpu_profile(config.GPUInfo(True, "Tesla T4", 15.0))
-    l4 = config.gpu_profile(config.GPUInfo(True, "NVIDIA L4", 22.5))
-    a100 = config.gpu_profile(config.GPUInfo(True, "NVIDIA A100-SXM4-40GB", 40.0))
-    cpu = config.gpu_profile(config.GPUInfo(False))
-    assert (t4.dtype, l4.dtype, a100.dtype) == ("fp16", "bf16", "bf16")
-    assert cpu.cu_per_hour < t4.cu_per_hour < l4.cu_per_hour < a100.cu_per_hour
-
-
-def test_session_meter_and_big_model_cache(sf_root, monkeypatch, tmp_path):
-    assert "units" in config.session_label() and config.session_seconds() > 0
-    monkeypatch.setattr(config, "free_disk_gb", lambda p: 120.0)
-    s = config.init(root=tmp_path / "x", cache_big_models_on_drive="auto")
-    assert s.cache_big_models_on_drive is False  # not on Drive: keep big models local
-    s = config.init(root=tmp_path / "y", cache_big_models_on_drive="yes")
-    assert s.cache_big_models_on_drive is True and s.big_model_cache == s.root / "models"

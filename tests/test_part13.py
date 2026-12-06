@@ -3,7 +3,6 @@ the shared library, laundry/hangar places and the no-AI composer."""
 
 import json
 
-import numpy as np
 import pytest
 
 from storyforge.world import assets, builder, kit
@@ -119,52 +118,6 @@ def test_machines_keep_their_part_names_when_merging(clean_registry):
     assert {"nozzle", "fuel_nozzles"} <= {p.name for p in assets.build("two_nozzles").parts}
 
 
-def test_checks_redesign_until_it_makes_sense_and_looks_right(sf_root, monkeypatch, clean_registry):
-    from storyforge import llm
-
-    bad = {
-        "name": "x",
-        "about": "a washing machine",
-        "key_part": "drum",
-        "parts": [{"name": "cabinet", "shape": "box", "size": [0.6, 0.85, 0.6], "pos": [0, 0.42, 0], "shell": True}],
-    }
-    good = json.loads(json.dumps(bad))
-    good["parts"].append({"kit": "drum", "name": "drum", "pos": [0, 0.5, 0], "size": 0.22, "axis": "z"})
-    good["parts"].append({"name": "drum_shaft", "shape": "box", "size": [0.04, 0.04, 0.3], "pos": [0, 0.5, -0.15]})
-    blueprint = {
-        "what": "a washing machine",
-        "parts": [{"name": "cabinet"}, {"name": "drum", "moves": "spins"}, {"name": "drum_shaft"}],
-    }
-    designs, asked = [blueprint, bad, good], []  # 1) the blueprint, then the designs
-    monkeypatch.setattr(
-        llm,
-        "generate_json",
-        lambda system, user, **k: asked.append(json.loads(user)) or ("FakeAI", json.loads(json.dumps(designs.pop(0)))),
-    )
-    verdicts = [{"ok": True}]
-    monkeypatch.setattr(builder, "preview_stills", lambda m, size=320, running=0.7: [np.zeros((8, 8, 3), np.uint8)] * 3)
-    monkeypatch.setattr(llm, "vision_json", lambda *a, **k: verdicts.pop(0))
-    name = builder.design("washer_test", "a washing machine")
-    assert name == "washer_test" and not designs and not verdicts
-    assert asked[1]["blueprint"]["what"] == "a washing machine"  # the design is built from the blueprint
-    assert any("drum is missing" in x for x in asked[2]["fix_this"]["problems"])  # the sense check caught it first
-    saved = json.loads((builder.user_dir() / "washer_test.json").read_text(encoding="utf-8"))
-    assert saved["checked"] == "checked" and any(p.get("kit") == "drum" for p in saved["parts"])
-    assert saved["blueprint"]["what"] == "a washing machine" and saved["sense"] == []  # stored with the object
-    assert (builder.user_dir() / "washer_test_check.jpg").exists()
-
-
-def test_a_design_that_never_looks_right_is_not_saved(sf_root, monkeypatch, clean_registry):
-    from storyforge import llm
-
-    recipe = {"name": "x", "about": "y", "parts": [{"name": "body", "shape": "box", "size": [1, 1, 1]}]}
-    monkeypatch.setattr(llm, "generate_json", lambda *a, **k: ("FakeAI", json.loads(json.dumps(recipe))))
-    monkeypatch.setattr(builder, "preview_stills", lambda m, size=320, running=0.7: [np.zeros((8, 8, 3), np.uint8)])
-    monkeypatch.setattr(llm, "vision_json", lambda *a, **k: {"ok": False, "problems": ["a plain box"]})
-    assert builder.design("blob_test", "z") == "blob_test"  # still used for this video
-    assert not (builder.user_dir() / "blob_test.json").exists()  # but not shared for next time
-
-
 def test_no_ai_composer_and_planner_build_new_machines(sf_root, clean_registry):
     from storyforge.world import planner
 
@@ -198,15 +151,8 @@ def test_new_places_for_new_machines():
     assert "laundry" in settings.SETTINGS and "hangar" in settings.SETTINGS
 
 
-def test_preview_stills_draw_three_views(needs_gl, clean_registry):
-    m = builder.model_from_recipe(kit.compose("microwave"))
-    ims = builder.preview_stills(m, size=96)
-    assert len(ims) == 3 and all(im.shape == (96, 96, 3) for im in ims)
-    assert ims[2].std() > 5  # the cut-open view shows something
-
-
 def test_a_pasted_plan_uses_objects_from_the_shared_library(offline, clean_registry):
-    """Regression: a plan naming a design saved on Drive must not turn into a crate."""
+    """Regression: a plan naming a design from the shared library must not turn into a crate."""
     from storyforge import pipeline, project, script
     from storyforge.messages import Reporter
 

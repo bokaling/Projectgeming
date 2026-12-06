@@ -1,7 +1,9 @@
-"""Round 2 (mega prompt): busy Gemini, real part names, lengths, looks, hero / macro shots, rope snap, two-layer
-captions, the StoryForge Videos folder, the plan cheatsheet and the CLI."""
+"""Round 2 (mega prompt): real part names, lengths, looks, hero / macro shots, rope snap, two-layer
+captions, the plan cheatsheet and the CLI."""
 
 import json
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -59,24 +61,20 @@ def test_same_topic_replaces_its_episode(sf_root):
 
     s = project.Series.create("How it works")
     ep = s.episode(1)
-    ep.save_options(project.EpisodeOptions(idea="How an elevator works"))
-    assert pipeline.same_topic_episode(s, project.EpisodeOptions(idea="how an ELEVATOR works"), "") == 1
-    assert pipeline.same_topic_episode(s, project.EpisodeOptions(idea="how a fridge works"), "") is None
+    ep.save_script({"title": "How an elevator works", "scenes": []})
+    opts = project.EpisodeOptions()
+    assert pipeline.same_topic_episode(s, opts, "[TITLE] how an ELEVATOR works\nNARRATOR: Hi.") == 1
+    assert pipeline.same_topic_episode(s, opts, "[TITLE] how a fridge works\nNARRATOR: Hi.") is None
 
 
 def test_noisy_library_warnings_are_hidden(capsys):
     import logging
-    import warnings
 
     from storyforge import config
 
     config.quiet_warnings()
     logging.getLogger("phonemizer").warning("words count mismatch on 100.0% of the lines (1/1)")
-    with warnings.catch_warnings(record=True) as got:
-        warnings.simplefilter("default")
-        config.quiet_warnings()
-        warnings.warn("The secret `HF_TOKEN` does not exist in your Colab secrets.", UserWarning)
-    assert not got and "mismatch" not in capsys.readouterr().err
+    assert "mismatch" not in capsys.readouterr().err
 
 
 # ---------------------------------------------------------------- Parts 3-5
@@ -230,31 +228,13 @@ def test_new_renderer_effects_draw(needs_gl):
 
 
 # ---------------------------------------------------------------- Parts 8-9
-def test_videos_folder_names_captions_and_posted(sf_root, tmp_path):
-    from storyforge import videos
-
-    v = tmp_path / "x.mp4"
-    v.write_bytes(b"video")
-    th = tmp_path / "t.jpg"
-    th.write_bytes(b"jpg")
-    meta = {
-        "titles": ["How an elevator works"],
-        "description": "Ropes and a counterweight.",
-        "hashtags": {"youtube": ["#shorts"], "tiktok": ["#elevator"], "instagram": ["#howitworks"]},
-    }
-    out = videos.add(v, "How an elevator works?", "9x16", "en", meta, th)
-    assert out.parent.name == "StoryForge Videos" and out.name.endswith("How an elevator works (Short 9x16).mp4")
-    txt = out.with_suffix(".txt").read_text(encoding="utf-8")
-    assert "TikTok" in txt and "Instagram" in txt and "Facebook" in txt and "#elevator" in txt
-    assert out.with_suffix(".jpg").exists()
-    moved = videos.mark_posted(out)
-    assert moved.exists() and moved.parent.name == "Posted" and not out.exists()
 
 
-def test_cheatsheet_is_short_and_has_real_part_names(tmp_path):
-    from storyforge.world import cheatsheet
+def test_cheatsheet_is_short_and_has_real_part_names():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import dump_catalog
 
-    text = cheatsheet.write(tmp_path / "c.md").read_text(encoding="utf-8")
+    text = dump_catalog.cheatsheet()
     assert len(text.splitlines()) < 150 and "safety_brakes" in text and "`hero`" in text
     plan = json.loads(text.split("```json")[1].split("```")[0])
     from storyforge.world import plan as P

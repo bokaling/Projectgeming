@@ -1,4 +1,4 @@
-"""Round 6: bugs from the real Colab T4 test, and the "How it works" planning / visual quality rules."""
+"""Round 6: bugs from a real GPU test, and the "How it works" planning / visual quality rules."""
 
 import numpy as np
 import pytest
@@ -126,16 +126,11 @@ def test_flow_without_to_uses_the_nearest_inlet_or_is_removed():
 def test_auto_series_is_made_from_the_format_and_files_are_named_by_title(sf_root):
     from storyforge import pipeline, project
 
-    old = project.Series.create("The Signal")
-    old.data["voices"] = {"en": "kokoro:am_fenrir"}
-    old.save()
-    pipeline.set_current_episode(old, old.episode(2))
-    opts = project.EpisodeOptions(idea="How an elevator works", source="ai")
-    s = pipeline.auto_series(opts)
-    assert s.slug == "how-it-works" and s.data["voices"]["en"] == "kokoro:am_fenrir"  # voice carried over
+    s = pipeline.auto_series(project.EpisodeOptions(), "[TITLE] How an elevator works\nNARRATOR: Up.")
+    assert s.slug == "how-it-works"
     story = pipeline.auto_series(
-        project.EpisodeOptions(idea="A story about a lost robot", source="ai", video_format="auto")
-    )  # (the default format is How it works)
+        project.EpisodeOptions(video_format="story"), "[TITLE] A story about a lost robot\nNARRATOR: Beep."
+    )
     assert story.slug.startswith("a-story-about")
     ep = s.episode(1)
     ep.save_script({"title": "How an Elevator Works", "scenes": []})
@@ -143,66 +138,15 @@ def test_auto_series_is_made_from_the_format_and_files_are_named_by_title(sf_roo
     assert "the-signal" not in str(ep.video_path("en", "9x16"))
 
 
-def test_an_episode_with_another_video_is_never_overwritten(sf_root):
-    from storyforge import pipeline, project
-
-    s = project.Series.create("Old Show")
-    s.episode(2).save_options(project.EpisodeOptions(script_text="NARRATOR: old video"))
-    new = project.EpisodeOptions(script_text="NARRATOR: a brand new video")
-    assert pipeline.episode_number(s, 2, new) is None  # → the next free number
-    same = project.EpisodeOptions(script_text="NARRATOR: old video")
-    assert pipeline.episode_number(s, 2, same) == 2  # the same video again: resume it
-    assert pipeline.episode_number(s, 7, new) == 7  # a free number is fine
+# ---------------------------------------------------------------- 1d: the quality check renders on any computer
 
 
-# ---------------------------------------------------------------- 1d: Gemini vision works on CPU and GPU runtimes
-def test_vision_tries_the_next_model_and_says_why_it_failed(sf_root, monkeypatch):
-    from storyforge import llm, net
-    from storyforge.messages import Reporter
-
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(
-        llm, "_list_models", lambda *a: ["gemma-3-27b-it", "gemini-flash-lite-latest", "gemini-2.5-flash"]
-    )
-    calls = []
-
-    def fake_chat(base, key, model, messages, json_mode, temperature, max_tokens):
-        calls.append(model)
-        parts = messages[1]["content"]
-        assert parts[0]["type"] == "text" and parts[1]["image_url"]["url"].startswith("data:image/jpeg;base64,")
-        if model == "gemini-2.5-flash":
-            raise net.ServiceError("model overloaded", 503)
-        return '{"shots": [{"n": 1, "ok": true}]}'
-
-    monkeypatch.setattr(llm, "_openai_chat", fake_chat)
-    rep = Reporter(echo=False)
-    assert llm.vision_json("s", "t", [b"jpeg"], rep=rep) == {"shots": [{"n": 1, "ok": True}]}
-    assert calls[0] == "gemini-2.5-flash" and "gemma-3-27b-it" not in calls  # Flash first, never Gemma
-    assert "Gemini vision" in rep.text(20)
-
-    def always_fails(*a, **k):
-        raise net.ServiceError("quota", 429)
-
-    monkeypatch.setattr(llm, "_openai_chat", always_fails)
-    rep = Reporter(echo=False)
-    assert llm.vision_json("s", "t", [b"jpeg"], rep=rep) is None
-    assert "didn't answer" in rep.text(20) and "quota" in rep.text(20)  # the real reason, not silence
-
-
-def test_quality_check_sends_real_stills_from_the_renderer(offline, needs_gl, monkeypatch):
-    """The QC renders stills with whatever renderer this runtime has (Mesa here, NVIDIA on Colab) and sends them as JPEG."""
-    from storyforge import llm, pipeline, project, script
+def test_quality_check_renders_real_stills(offline, needs_gl):
+    """The QC renders a still per shot with whatever renderer this computer has (Mesa here) and checks it."""
+    from storyforge import pipeline, project, script
     from storyforge.messages import Reporter
     from storyforge.world import examples
 
-    got = []
-
-    def fake_vision(system, text, images, rep=None, max_tokens=3000):
-        got.extend(images)
-        return {"shots": []}
-
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(llm, "vision_json", fake_vision)
     series = project.Series.create("QC")
     ep = series.episode(1)
     opts = project.EpisodeOptions(length="short", resolution="480p")
@@ -212,8 +156,7 @@ def test_quality_check_sends_real_stills_from_the_renderer(offline, needs_gl, mo
     pipe = pipeline.Pipeline(series, ep, rep, opts)
     pipe.all_voices()
     pipe.quality_check(pipe.scene_plan())
-    assert got and all(b[:2] == b"\xff\xd8" for b in got)  # real JPEG pictures
-    assert "quality check didn't work" not in rep.text(80) and "with Gemini vision" in rep.text(80)
+    assert "quality check didn't work" not in rep.text(80) and "shots checked" in rep.text(80)
 
 
 # ---------------------------------------------------------------- Part 2/3: machines with real working parts
@@ -417,52 +360,6 @@ def test_literal_check_aims_the_camera_at_what_the_line_is_about():
     assert p["scenes"][0]["camera"]["part"] == "counterweight"
 
 
-def test_two_step_planner_asks_for_visual_ideas_then_the_plan_then_retries(sf_root, monkeypatch):
-    from storyforge import llm
-    from storyforge.world import planner
-
-    calls = []
-    script = {
-        "title": "How an elevator works",
-        "scenes": [
-            {"lines": [{"text": "The counterweight goes down."}], "visual": ""},
-            {"lines": [{"text": "A person waits."}], "visual": ""},
-        ],
-    }
-
-    def fake(system, user, validate=None, rep=None, task="", **kw):
-        calls.append(task)
-        if task == "visual ideas":
-            obj = {
-                "machine": "elevator",
-                "shots": [{"n": 1, "subject": "counterweight", "part": "counterweight"}, {"n": 2, "subject": "person"}],
-            }
-        elif "fix_these_shots" in user:
-            obj = {
-                "objects": [
-                    {"id": "lift1", "asset": "elevator", "area": "b"},
-                    {"id": "guy", "asset": "person", "area": "b", "pos": [5, 2]},
-                ],
-                "areas": [{"id": "b"}],
-                "scenes": [{"camera": {"target": "lift1.counterweight"}}, {"camera": {"target": "guy"}}],
-            }
-        else:
-            obj = {
-                "objects": [{"id": "lift1", "asset": "elevator", "area": "b"}],
-                "areas": [{"id": "b"}],
-                "scenes": [{"camera": {"target": "lift1"}}, {"camera": {"target": "lift1"}}],
-            }
-        if validate:
-            validate(obj)
-        return "Gemini", obj
-
-    monkeypatch.setattr(llm, "generate_json", fake)
-    plan, prov, fixes = planner.make_plan(script, "short")
-    assert calls == ["visual ideas", "scene plan", "scene plan"]  # ideas, plan, one retry for the person shot
-    assert plan["scenes"][1]["camera"]["target"] == "guy" and plan["ideas"][0]["subject"] == "counterweight"
-    assert plan["scenes"][0]["camera"].get("part") == "counterweight"
-
-
 def test_builder_recipes_carry_motions_materials_and_paths():
     import json
 
@@ -528,11 +425,10 @@ def test_labels_point_at_their_part():
 
 
 def test_how_it_works_is_the_default_format_and_scripts_are_fact_safe():
-    from storyforge import formats, project, script
+    from storyforge import formats, project
 
     assert project.EpisodeOptions().video_format == "how_it_works"
     assert formats.CHOICES[0][1] == "how_it_works"
-    assert "engineers estimate" in script.SCRIPT_SYSTEM and "Never invent" in script.SCRIPT_SYSTEM
 
 
 # ---------------------------------------------------------------- loop 2-3 engine fixes
@@ -545,11 +441,14 @@ def test_find_assets_takes_the_longest_name_only():
 
 def test_offline_plan_aims_at_machine_parts_and_adds_no_strays():
     from storyforge import paste, project, script
+    from storyforge.world import assets, planner
     from storyforge.world import plan as P
-    from storyforge.world import planner
 
-    txt = script.template_script("How an elevator works")
-    assert "sheave" in txt and "counterweight" in txt  # the machine's own tour, not a generic template
+    tour = assets.build("elevator").tour  # the machine's own tour: its key parts, one plain sentence each
+    txt = "[TITLE] How an elevator works\n" + "".join(
+        f"[SCENE] close on the {part.replace('_', ' ')}\nNARRATOR: {line}\n" for part, line in tour
+    )
+    assert "sheave" in txt and "counterweight" in txt
     parsed = paste.parse_lines(txt)
     sc = script.normalize_script(
         {"title": parsed["title"], "language": "en", "scenes": paste.to_scenes(parsed, "short")},

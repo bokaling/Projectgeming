@@ -1,6 +1,6 @@
 # Licenses of downloaded 3D model packs
 
-StoryForge only uses packs whose own license file says **CC0 1.0** (public domain: free for commercial use, changes allowed, no credit needed; we name the authors as a thank-you). `tools/fetch_assets.py` reads each pack's license file after downloading and deletes the pack if it is not CC0 (CC BY, non commercial, no derivatives or an unknown license are never used). The files live in `MyDrive/StoryForge/library/models/<pack>/` (Colab) or `~/StoryForge/library/models/` and are never committed to git.
+StoryForge only uses packs whose own license file says **CC0 1.0** (public domain: free for commercial use, changes allowed, no credit needed; we name the authors as a thank-you). `tools/fetch_assets.py` reads each pack's license file after downloading and deletes the pack if it is not CC0 (CC BY, non commercial, no derivatives or an unknown license are never used). The files live in `cache/models/packs/<pack>/` (gitignored) and are never committed to git.
 
 | Pack (folder) | Author | Where it comes from | License | Checked by |
 |---|---|---|---|---|

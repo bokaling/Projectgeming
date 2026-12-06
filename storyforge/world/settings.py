@@ -771,7 +771,7 @@ def turntable(r=1.0):
 
 
 def _cc0(*names: str) -> bool:
-    """Are these free CC0 models already on Drive? (else the box-built pieces are used: no download mid-render)"""
+    """Are these free CC0 models already downloaded? (else the box-built pieces are used: no download mid-render)"""
     try:
         from . import imported  # noqa: PLC0415
 

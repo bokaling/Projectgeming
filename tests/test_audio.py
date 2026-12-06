@@ -22,31 +22,22 @@ def test_proportional_covers_span_in_order():
     assert (w[1]["e"] - w[1]["s"]) > (w[0]["e"] - w[0]["s"])  # longer word, longer time
 
 
-def test_map_engine_timings_onto_script_words():
+def test_kokoro_phoneme_words_are_matched_onto_script_words():
     script = ["It's", "2026,", "and", "Mira", "runs!"]
-    engine = [
-        (0.0, 0.3, "It's"),
-        (0.3, 0.6, "twenty"),
-        (0.6, 0.9, "twenty-six"),
-        (1.0, 1.2, "and"),
-        (1.2, 1.5, "Mira"),
-        (1.5, 1.9, "runs"),
+    per_word = [["ɪts"], ["twˈɛnti", "twˈɛnti", "sˈɪks,"], ["ˈænd"], ["mˈiɹə"], ["ɹˈʌnz!"]]  # each word alone
+    spoken = [  # what the model said, with its own stress marks
+        (0.0, 0.3, "ɪts"),
+        (0.3, 0.5, "twˈɛnti"),
+        (0.5, 0.7, "twˌɛnti"),
+        (0.7, 0.9, "sˈɪks,"),
+        (1.0, 1.2, "ænd"),
+        (1.2, 1.5, "mˈiɹə"),
+        (1.5, 1.9, "ɹˈʌnz!"),
     ]
-    out = align.map_timings(script, engine, 2.0)
+    out = tts.match_words(script, per_word, spoken, 2.0)
     assert [o["w"] for o in out] == script
     assert out[3]["s"] == 1.2 and out[4]["e"] == 1.9
-    assert out[1]["s"] >= 0.3 and out[1]["e"] <= 1.0  # "2026," gets the "twenty twenty-six" span
-
-
-def test_ctc_viterbi_finds_tokens():
-    # 3 tokens (ids 1,2,3) clearly spoken at frames 2-3, 6, 9-10; blank = 0
-    T, V = 12, 4
-    lp = np.full((T, V), -8.0)
-    lp[:, 0] = -0.1
-    for f, tok in ((2, 1), (3, 1), (6, 2), (9, 3), (10, 3)):
-        lp[f, tok], lp[f, 0] = -0.05, -6
-    spans = align.ctc_viterbi(lp, [1, 2, 3], blank=0)
-    assert spans == [(2, 3), (6, 6), (9, 10)]
+    assert out[1]["s"] == 0.3 and out[1]["e"] == 0.9  # "2026," gets the whole "twenty twenty six" span
 
 
 def test_snap_to_silence_finds_the_gap():
@@ -125,15 +116,9 @@ def test_mix_ducks_music_under_voice_and_loudnorm(sf_root, tmp_path):
         ("fa", "رادیو نیمه شب روشن شد. هیچ‌کس به آن دست نزد."),
     ],
 )
-def test_speak_falls_back_to_espeak_offline(sf_root, tmp_path, monkeypatch, lang, text):
-    def broken(*a, **k):
-        raise RuntimeError("offline")
-
-    monkeypatch.setattr(tts, "kokoro", broken)
-    monkeypatch.setattr(tts, "edge", broken)
-    monkeypatch.setattr(tts, "piper", broken)
+def test_espeak_speaks_offline_with_word_times(sf_root, tmp_path, lang, text):
     out = tmp_path / f"{lang}.wav"
-    engine, words = tts.speak(text, lang, tts.DEFAULT_VOICE[lang], out)
+    engine, words = tts.speak(text, lang, {"engine": "espeak", "voice": "m3"}, out)
     assert engine.startswith("espeak")
     assert [w["w"] for w in words] == align.split_words(text)
     total = media.duration(out)
@@ -156,11 +141,3 @@ def test_own_recording_split_into_scenes(sf_root, tmp_path):
     lengths = [media.duration(w) for w, _ in scenes]
     assert all(0.8 < d < 4.0 for d in lengths), lengths
     assert scenes[1][1][0]["w"] == "The" and scenes[2][1][-1]["w"] == "out."
-
-
-def test_voice_choices_and_engine_order():
-    labels = [v for _, v in tts.voice_choices("fa")]
-    assert "edge:fa-IR-FaridNeural" in labels and not any(v.startswith("kokoro") for v in labels)
-    order = tts.engine_order("en", {"engine": "edge", "voice": "en-GB-RyanNeural"})
-    assert order[0] == ("edge", "en-GB-RyanNeural") and order[-1][0] == "espeak"
-    assert tts.engine_order("fa", {"engine": "kokoro", "voice": "x"})[0][0] == "edge"  # Kokoro has no Farsi

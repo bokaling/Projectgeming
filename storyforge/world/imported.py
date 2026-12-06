@@ -3,8 +3,8 @@
 Packs (all CC0 1.0: free for commercial use, no credit needed; listed in LICENSES/assets.md):
 * KayKit (Kay Lousberg) on GitHub: Furniture Bits, Restaurant Bits (a whole kitchen + food), City Builder Bits.
 * Kenney on GitHub (starter kits): small buildings, trees, trucks, a motorcycle.
-* Kenney zips from kenney.nl, Quaternius packs and Poly Haven models: any pack folder put in
-  `StoryForge/library/models/<pack>/` with a LICENSE that says CC0 is read too
+* Any other CC0 pack folder (Kenney zips, Quaternius) put in `work/library/models/<pack>/` with a LICENSE that says
+  CC0 is read too
   (`scan_folders`): every model in it becomes an object `<pack>_<file name>`.
 
 Things that need cutaways and moving insides (engines, elevators, fridges with a compressor) stay our own machines.
@@ -12,7 +12,7 @@ Things that need cutaways and moving insides (engines, elevators, fridges with a
 How a model is made to fit our look (`to_model`): the pack's palette texture is sampled once per triangle (flat
 colours, like the rest of the library), triangles of one colour become one part, colours are pulled a little toward
 our palette, metal-looking greys get the metal material, the model stands on y = 0 centred on x/z and is scaled to its
-real size, front = +z (our machines' front). Files are downloaded once and kept on Drive (library/models), so the
+real size, front = +z (our machines' front). Files are downloaded once from GitHub (work/library/models), so the
 next session needs no network. Without the files (no network, tests) the old procedural object is used instead.
 """
 
@@ -511,14 +511,14 @@ BY_NAME = {it.name: it for it in CATALOG}
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Where the files live (Drive) and how they get there
+# Where the files live (work/library/models) and how they get there
 # ---------------------------------------------------------------------------------------------------------------
 
 
 def models_dir() -> Path:
     from .. import config  # noqa: PLC0415
 
-    return config.get().library_dir / "models"
+    return config.get().model_dir / "packs"  # downloads live in the gitignored cache
 
 
 def _fetch(url: str, dest: Path) -> None:
@@ -544,7 +544,7 @@ def _gltf_deps(path: Path) -> list[str]:
 
 
 def fetch_item(item: Item) -> Path:
-    """The model file on Drive (downloaded once with its buffers and textures). Raises on failure."""
+    """The model file on disk (downloaded once with its buffers and textures). Raises on failure."""
     pack = PACKS[item.pack]
     folder = models_dir() / item.pack
     path = folder / item.file
@@ -1017,7 +1017,7 @@ def load(name: str) -> M.Model:
 
 
 def at_size(model: M.Model, size: tuple, longest: float | None = None) -> M.Model:
-    """A stand-in (the box-built object used while the model file is not on Drive) at the real size of the thing it
+    """A stand-in (the box-built object used while the model file is not downloaded) at the real size of the thing it
     stands for, so a scene without the downloaded packs keeps every size right. longest: the real thing's longest
     side (the library's size table): a stand-in of another shape matches that, not one side."""
     kind, value = size
@@ -1096,7 +1096,7 @@ def register() -> list[str]:
 
 
 def available(name: str) -> bool:
-    """Is this curated model's file already on Drive (no download needed)?"""
+    """Is this curated model's file already downloaded?"""
     it = BY_NAME.get(name)
     if it is None:
         return False
@@ -1107,7 +1107,7 @@ def available(name: str) -> bool:
 
 
 def scan_folders() -> list[str]:
-    """Any other CC0 pack in StoryForge/library/models/<pack>/ (Kenney zips, Quaternius, Poly Haven, packs fetched with
+    """Any other CC0 pack in work/library/models/<pack>/ (Kenney zips, Quaternius, packs fetched with
     tools/fetch_assets.py): each checked model becomes `<pack>_<name>` with its tags, real size and resting place
     (packs.register_all). A pack whose license file does not say CC0 is skipped."""
     from .packs import register_all  # noqa: PLC0415
@@ -1116,23 +1116,6 @@ def scan_folders() -> list[str]:
         return register_all()
     except Exception:  # noqa: BLE001  (a broken pack never stops the app)
         return []
-
-
-def fetch_polyhaven(asset_id: str, rep=None) -> Path:
-    """A Poly Haven model (CC0) by id, as glTF at 1k, into library/models/polyhaven/<id>/ (Colab: open internet).
-    Poly Haven models are realistic scans: to_model reduces them to flat low poly colours (≤ 6000 triangles)."""
-    from .. import net  # noqa: PLC0415
-
-    folder = models_dir() / "polyhaven" / asset_id
-    files = net.request("GET", f"https://api.polyhaven.com/files/{asset_id}", timeout=30).json()
-    gl = files["gltf"]["1k"]["gltf"]
-    _fetch(gl["url"], folder / f"{asset_id}.gltf")
-    for rel, info in (gl.get("include") or {}).items():
-        _fetch(info["url"], folder / rel)
-    lic = models_dir() / "polyhaven" / "LICENSE.txt"
-    if not lic.exists():
-        lic.write_text(f"Poly Haven (polyhaven.com): {CC0}\n", encoding="utf-8")
-    return folder / f"{asset_id}.gltf"
 
 
 def placement(name: str) -> str:

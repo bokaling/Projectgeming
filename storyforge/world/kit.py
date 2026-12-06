@@ -2,7 +2,7 @@
 belts, chains, pulleys, hydraulics, springs, levers, wheels, motors, batteries + wires, heating coils, tanks, drums,
 lights, glowing emitters).
 
-A kit piece is a list of recipe parts (the same JSON the object builder uses), so Gemini, hand-written recipes and
+A kit piece is a list of recipe parts (the same JSON the object builder uses), so Claude's recipes, hand-written recipes and
 the built-in planner can all combine them. In a recipe:
 
     {"kit": "turbine", "name": "compressor", "pos": [0.4, 1.0, 0], "size": 0.8, "axis": "x", "stages": 4}

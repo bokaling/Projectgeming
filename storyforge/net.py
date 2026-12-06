@@ -1,17 +1,11 @@
-"""One place for every internet call: retries, backoff, provider fallback, usage log.
+"""One place for internet calls (CC0 model downloads from GitHub): retries with backoff.
 
-If a free service is busy (HTTP 429), out of free quota (402) or broken (5xx),
-we wait a little and retry, then move on to the next service in the list.
+If a server is busy (HTTP 429) or broken (5xx), we wait a little and retry.
 """
 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
-from datetime import date
-
-from . import config
-from .project import read_json, write_json
 
 USER_AGENT = "StoryForge/1.0 (free story video maker)"
 RETRY_STATUS = {408, 425, 429, 500, 502, 503, 504, 520, 522, 524}
@@ -22,14 +16,6 @@ class ServiceError(Exception):
         super().__init__(message)
         self.status = status
         self.retryable = retryable
-
-
-class AllProvidersFailed(Exception):
-    def __init__(self, task: str, errors: list[tuple[str, str]]):
-        self.task = task
-        self.errors = errors
-        detail = "; ".join(f"{name}: {err}" for name, err in errors)
-        super().__init__(f"All services failed for {task}: {detail}")
 
 
 def _sleep(seconds: float) -> None:
@@ -44,14 +30,9 @@ def request(
     backoff: float = 2.0,
     timeout: float = 60,
     max_wait: float = 30,
-    waits=None,
-    on_wait=None,
     **kwargs,
 ):
-    """requests.request with retries. Raises ServiceError on failure.
-
-    waits: exact seconds to wait before each retry (e.g. (5, 15, 30) for a busy Gemini); on_wait(seconds, status)
-    is called before each wait (the log says "Gemini busy, retrying…")."""
+    """requests.request with retries. Raises ServiceError on failure."""
     import requests  # noqa: PLC0415
 
     headers = {"User-Agent": USER_AGENT, **(kwargs.pop("headers", None) or {})}
@@ -72,54 +53,15 @@ def request(
             wait_hdr = resp.headers.get("Retry-After")
             if wait_hdr and wait_hdr.replace(".", "", 1).isdigit():
                 wait = float(wait_hdr)
-                if wait > max_wait:  # a long ban: give up on this provider now
+                if wait > max_wait:  # a long ban: give up now
                     raise last
-                if attempt < retries and waits is None:
+                if attempt < retries:
                     _sleep(wait)
                     continue
         if attempt < retries:
-            sec = waits[min(attempt, len(waits) - 1)] if waits else min(max_wait, backoff * (2**attempt))
-            if on_wait is not None:
-                on_wait(sec, getattr(last, "status", None) or "network")
-            _sleep(sec)
+            _sleep(min(max_wait, backoff * (2**attempt)))
     assert last is not None
     raise last
-
-
-def try_in_order(task: str, providers: list[tuple[str, Callable[[], object]]], rep=None):
-    """Run providers one after another until one works. Returns (provider_name, result)."""
-    errors: list[tuple[str, str]] = []
-    for name, fn in providers:
-        if rep is not None:
-            rep.check_stop()
-        try:
-            result = fn()
-            log_usage(name)
-            return name, result
-        except Exception as exc:  # noqa: BLE001 - we really want to try the next one
-            from .messages import StopRequested  # noqa: PLC0415
-
-            if isinstance(exc, StopRequested):
-                raise
-            msg = str(exc)[:160] or type(exc).__name__
-            errors.append((name, msg))
-            if rep is not None:
-                rep.info(f"↪ {name} didn't work ({msg[:90]}). Trying the next one…")
-    raise AllProvidersFailed(task, errors)
-
-
-def log_usage(provider: str) -> None:
-    """Count calls per provider per day in StoryForge/usage.json (helps you see free limits)."""
-    try:
-        path = config.get().root / "usage.json"
-        data = read_json(path, {}) or {}
-        today = data.setdefault(date.today().isoformat(), {})
-        today[provider] = today.get(provider, 0) + 1
-        for old in sorted(data)[:-14]:  # keep two weeks
-            data.pop(old, None)
-        write_json(path, data)
-    except Exception:
-        pass
 
 
 def download(url: str, dest, *, timeout: float = 120, retries: int = 2, **kwargs) -> None:

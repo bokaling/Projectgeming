@@ -3,7 +3,7 @@ pack (what every model is: id, tags, real size, what it rests on, pack, license)
 must pass, and a trimesh reader for file types our own glTF/OBJ reader doesn't know.
 
 How it works, simply:
-1. `fetch(pack)` downloads a pack ONCE into `StoryForge/library/models/<pack>/` (Drive on Colab).
+1. `fetch(pack)` downloads a pack ONCE into `work/library/models/<pack>/`.
 2. `license_ok(folder)` reads the pack's license file. Not CC0 (CC BY, non commercial, unknown) = the pack is deleted
    and skipped. Only CC0 packs are ever used.
 3. `build_manifest(folder)` reads every model, scales it to its real size (`guess(name)`: a car 4.5 m long, a chair
@@ -33,8 +33,7 @@ MODEL_EXT = (".glb", ".gltf", ".obj", ".ply", ".stl", ".off", ".dae", ".3mf")
 PREFER = {".glb": 0, ".gltf": 1, ".obj": 2, ".dae": 3, ".ply": 4, ".3mf": 5, ".stl": 6, ".off": 7}
 Z_UP = (".stl", ".3mf", ".ply", ".off")  # these formats are usually Z-up: turned to our Y-up on import
 
-# Every pack the tool knows. kind: github (raw files, a list in imported.CATALOG), kenney (the zip linked from the
-# asset page on kenney.nl), polyhaven (models by id from api.polyhaven.com), zip (any CC0 zip URL you pass).
+# Every pack the tool knows. kind: github (raw files, a list in imported.CATALOG); `fetch_zip` takes any CC0 zip URL.
 SOURCES: dict[str, dict] = {
     "kaykit_city": {
         "kind": "github",
@@ -72,53 +71,7 @@ SOURCES: dict[str, dict] = {
         "tags": ["vehicle"],
         "home": "https://github.com/KenneyNL/Starter-Kit-Racing",
     },
-    "kenney_city_roads": {
-        "kind": "kenney",
-        "slug": "city-kit-roads",
-        "author": "Kenney (kenney.nl)",
-        "tags": ["city", "road"],
-    },
-    "kenney_city_commercial": {
-        "kind": "kenney",
-        "slug": "city-kit-commercial",
-        "author": "Kenney (kenney.nl)",
-        "tags": ["city", "building"],
-    },
-    "kenney_city_suburban": {
-        "kind": "kenney",
-        "slug": "city-kit-suburban",
-        "author": "Kenney (kenney.nl)",
-        "tags": ["city", "building"],
-    },
-    "kenney_city_industrial": {
-        "kind": "kenney",
-        "slug": "city-kit-industrial",
-        "author": "Kenney (kenney.nl)",
-        "tags": ["city", "industry"],
-    },
-    "kenney_car_kit": {"kind": "kenney", "slug": "car-kit", "author": "Kenney (kenney.nl)", "tags": ["vehicle"]},
-    "kenney_furniture_kit": {
-        "kind": "kenney",
-        "slug": "furniture-kit",
-        "author": "Kenney (kenney.nl)",
-        "tags": ["home"],
-    },
-    "kenney_building_kit": {
-        "kind": "kenney",
-        "slug": "building-kit",
-        "author": "Kenney (kenney.nl)",
-        "tags": ["building"],
-    },
-    "polyhaven": {
-        "kind": "polyhaven",
-        "author": "Poly Haven contributors",
-        "tags": [],
-        "home": "https://polyhaven.com/models",
-    },
-    # Quaternius packs (all CC0) are shared through download pages that change: download the zip in a browser (or
-    # copy its direct link) and run `python tools/fetch_assets.py --zip <url> --pack quaternius_<name>`.
 }
-KENNEY_PAGE = "https://kenney.nl/assets/{slug}"
 
 # real size + resting place from the words of a model's name: (pattern, size kind, metres, rests on, tags)
 # size kind: h = height, l = longest side on the ground, max = longest side
@@ -417,22 +370,7 @@ def register_all(root: Path | None = None) -> list[str]:
     return found
 
 
-# ------------------------------------------------------------------ downloading (Colab: open internet)
-def fetch_kenney(pack: str, rep=print) -> Path:
-    """A Kenney kit: the zip linked from its page on kenney.nl, unpacked into library/models/<pack>/."""
-    from .. import net  # noqa: PLC0415
-
-    info = SOURCES[pack]
-    page = KENNEY_PAGE.format(slug=info["slug"])
-    html = net.request("GET", page, timeout=30, retries=1).text
-    links = re.findall(r'href="([^"]+\.zip)"', html)
-    if not links:
-        raise RuntimeError(f"no download link on {page}")
-    url = links[0] if links[0].startswith("http") else "https://kenney.nl" + links[0]
-    info["url"] = page
-    return fetch_zip(pack, url, info["author"], rep=rep)
-
-
+# ------------------------------------------------------------------ downloading (GitHub, or a CC0 zip you name)
 def fetch_zip(pack: str, url: str, author: str = "", rep=print) -> Path:
     """Any CC0 zip into library/models/<pack>/ (models, textures and the license file). The license inside the zip
     is checked: not CC0 → the folder is deleted again."""
@@ -495,22 +433,3 @@ def fetch_github(pack: str, rep=print) -> tuple[int, list[str]]:
         except Exception as exc:  # noqa: BLE001
             bad.append(f"{it.name}: {type(exc).__name__}")
     return ok, bad
-
-
-def fetch_polyhaven(
-    count: int = 12, categories=("furniture", "props", "appliances", "decorative"), rep=print
-) -> list[str]:
-    """Up to `count` Poly Haven models (CC0) from these categories, as glTF 1k."""
-    from .. import net  # noqa: PLC0415
-    from . import imported  # noqa: PLC0415
-
-    got = []
-    data = net.request("GET", "https://api.polyhaven.com/assets", params={"t": "models"}, timeout=30).json()
-    ids = [k for k, v in sorted(data.items()) if set(v.get("categories", [])) & set(categories)][:count]
-    for aid in ids:
-        try:
-            imported.fetch_polyhaven(aid)
-            got.append(aid)
-        except Exception as exc:  # noqa: BLE001
-            rep(f"   ⚠️ Poly Haven {aid}: {type(exc).__name__}")
-    return got

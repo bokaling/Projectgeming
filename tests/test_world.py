@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from storyforge import captions, media, paste, project, script
-from storyforge.audio import music, tts
+from storyforge.audio import music
 from storyforge.world import assets, examples, mesh, plan, planner
 from storyforge.world.scene import World
 
@@ -155,25 +155,14 @@ def test_planner_without_ai(offline):
     assert provider2.startswith("Built-in example") and len(p2["scenes"]) == 13
 
 
-def test_ai_plan_is_checked_and_fixed(sf_root, monkeypatch):
-    import json
-
-    from storyforge import llm
-
-    tiny = make_script("[TITLE] T\n[SCENE] a cow\nNARRATOR: One cow.\n[SCENE] a tank\nNARRATOR: One tank.")
-
-    def fake(messages, json_mode, temperature, max_tokens):
-        return json.dumps(
-            {
-                "areas": [{"id": "farm"}],
-                "objects": [{"id": "c", "asset": "cow", "area": "farm"}],
-                "scenes": [{"camera": {"move": "orbit", "target": "c"}, "actions": []}],
-            }
-        )
-
-    monkeypatch.setattr(llm, "providers", lambda allow_local=True: [("FakeAI", fake)])
-    p, provider, fixes = planner.make_plan(tiny, "short")
-    assert provider == "FakeAI" and len(p["scenes"]) == 2 and fixes  # the missing shot was added
+def test_claudes_plan_is_checked_and_fixed():
+    raw = {
+        "areas": [{"id": "farm"}],
+        "objects": [{"id": "c", "asset": "cow", "area": "farm"}],
+        "scenes": [{"camera": {"move": "orbit", "target": "c"}, "actions": []}],
+    }
+    p, fixes = plan.validate(raw, ["One cow.", "One tank."])
+    assert len(p["scenes"]) == 2 and fixes  # the missing shot was added
 
 
 # ---------------------------------------------------------------- world: timing, events, camera, labels
@@ -274,12 +263,6 @@ def test_mechanical_sounds_are_soft(name):
     spec = np.abs(np.fft.rfft(x[:, 0]))
     freqs = np.fft.rfftfreq(len(x), 1 / music.SR)
     assert spec[freqs > 8000].sum() / spec.sum() < 0.01  # nothing above 8 kHz
-
-
-def test_onnx_kokoro_is_the_first_backup():
-    order = [e for e, _ in tts.engine_order("en", tts.DEFAULT_VOICE["en"])]
-    assert order[:3] == ["kokoro", "kokoro_onnx", "edge"]
-    assert dict(tts.engine_order("en", tts.DEFAULT_VOICE["en"]))["kokoro_onnx"] == "am_fenrir"  # the same voice
 
 
 # ---------------------------------------------------------------- the renderer (EGL / Mesa on the CPU)

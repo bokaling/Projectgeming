@@ -1,4 +1,4 @@
-"""One consistent narrator voice, gender-safe backups, character voices."""
+"""One narrator voice, no silent switches, a blocked download names its URL, character voices."""
 
 import numpy as np
 import pytest
@@ -8,13 +8,9 @@ from storyforge.audio import tts
 from storyforge.messages import FriendlyError
 
 
-def test_backups_keep_the_same_gender():
-    for lang in ("en", "fa"):
-        male = tts.engine_order(lang, tts.DEFAULT_VOICE[lang])
-        assert all(tts.voice_gender(e, v) == "male" for e, v in male), male
-    fem = tts.engine_order("en", {"engine": "kokoro", "voice": "af_heart"})
-    assert all(tts.voice_gender(e, v) == "female" for e, v in fem), fem
-    assert tts.DEFAULT_VOICE["en"]["voice"].startswith("am_")  # ONE male narrator by default
+def test_default_voices():
+    assert tts.DEFAULT_VOICE["en"] == {"engine": "kokoro", "voice": "am_fenrir", "speed": 1.0}  # ONE male narrator
+    assert tts.DEFAULT_VOICE["fa"]["engine"] == "piper" and tts.voice_gender("kokoro", "af_heart") == "female"
 
 
 def fake_engine(monkeypatch, behaviour):
@@ -23,12 +19,9 @@ def fake_engine(monkeypatch, behaviour):
 
     def synth(eng, voice, text, lang, speed):
         calls.append((eng, voice, text))
-        x = behaviour(eng, voice, text)
-        return x, [(0.0, len(x) / tts.SR, w) for w in text.split()[:1]]
+        return behaviour(eng, voice, text), None
 
     monkeypatch.setattr(tts, "_synth", synth)
-    monkeypatch.setattr(tts.time, "sleep", lambda s: None)
-    tts.reset_resolved()
     return calls
 
 
@@ -36,29 +29,21 @@ def tone(sec=0.6):
     return (0.3 * np.sin(np.arange(int(tts.SR * sec)) / tts.SR * 2 * np.pi * 180)).astype(np.float32)
 
 
-def test_resolve_once_then_never_switch_mid_video(sf_root, tmp_path, monkeypatch):
-    state = {"kokoro_ok": False}
+def test_blocked_voice_download_stops_with_the_url(sf_root, monkeypatch):
+    import requests
 
-    def behaviour(eng, voice, text):
-        if eng == "kokoro" and not state["kokoro_ok"]:
-            raise RuntimeError("kokoro broken")
-        return tone()
+    def blocked(*a, **k):
+        raise requests.ConnectionError("403 Forbidden by proxy")
 
-    calls = fake_engine(monkeypatch, behaviour)
-    eng, voice = tts.resolve("en", tts.DEFAULT_VOICE["en"])
-    assert (eng, voice) == ("kokoro_onnx", "am_fenrir")  # the same voice from the ONNX backup, chosen once
-    tts.speak("Scene one.", "en", tts.DEFAULT_VOICE["en"], tmp_path / "a.wav")
-    state["kokoro_ok"] = True  # Kokoro comes back: this video still keeps the same voice
-    tts.speak("Scene two.", "en", tts.DEFAULT_VOICE["en"], tmp_path / "b.wav")
-    assert [c[0] for c in calls if c[2].startswith("Scene")] == ["kokoro_onnx", "kokoro_onnx"]
+    monkeypatch.setattr(requests, "get", blocked)
+    with pytest.raises(FriendlyError) as err:
+        tts.resolve("en", tts.DEFAULT_VOICE["en"])
+    assert "github.com/thewh1teagle/kokoro-onnx" in err.value.what and "setup_env.sh" in err.value.todo
 
 
-def test_both_kokoros_broken_falls_back_to_a_male_edge_voice(sf_root, monkeypatch):
-    fake_engine(
-        monkeypatch,
-        lambda eng, voice, text: (_ for _ in ()).throw(RuntimeError("no")) if eng.startswith("kokoro") else tone(),
-    )
-    assert tts.resolve("en", tts.DEFAULT_VOICE["en"]) == ("edge", "en-US-AndrewMultilingualNeural")
+def test_a_voice_for_the_wrong_language_is_refused(sf_root):
+    with pytest.raises(FriendlyError, match="can't speak fa"):
+        tts.resolve("fa", {"engine": "kokoro", "voice": "am_fenrir"})
 
 
 def test_voice_failing_in_the_middle_stops_instead_of_switching(sf_root, tmp_path, monkeypatch):
@@ -70,12 +55,11 @@ def test_voice_failing_in_the_middle_stops_instead_of_switching(sf_root, tmp_pat
             raise RuntimeError("network down")
         return tone()
 
-    fake_engine(monkeypatch, behaviour)
+    calls = fake_engine(monkeypatch, behaviour)
     tts.speak("One.", "en", tts.DEFAULT_VOICE["en"], tmp_path / "a.wav")
-    with pytest.raises(FriendlyError) as err:  # never a silent switch inside one scene…
+    with pytest.raises(FriendlyError) as err:  # never a silent switch to another voice
         tts.speak("Two.", "en", tts.DEFAULT_VOICE["en"], tmp_path / "b.wav")
-    assert isinstance(err.value, tts.VoiceFailed) and "network down" in err.value.what
-    assert ("kokoro", "am_fenrir") in tts._broken  # …the pipeline then redoes the WHOLE video with the backup
+    assert "network down" in err.value.what and {c[0] for c in calls} == {"kokoro"}
 
 
 def test_two_speakers_in_one_scene(sf_root, tmp_path, monkeypatch):
