@@ -23,6 +23,14 @@ Also:
 * Numbers: one big number per video, said simply and compared ("two and a half billion times a second").
 * Length: Shorts 120-160 words (45-60 s). Long videos: chapters of 6-10 scenes, each with its own mini hook.
 
+## Series (Part 1, Part 2)
+
+* Part 1 keeps the answer for Part 2: the last line is a **cliffhanger** (an open question or a threat), not a
+  comment question. "Then they opened the motor room, and found something nobody expected…"
+* Part 2 opens with ONE recap line, then a new hook. The last part pays off and asks the comment question.
+* Score a part with `python -m storyforge.doctor script.txt --series`. Render with `--end-card` ("PART 2" card), the
+  last part with `--final` ("THE END").
+
 ## The process
 
 1. Write **3 hooks**. Pick the one that is a real question, shortest, and shows something.

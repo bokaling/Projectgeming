@@ -423,6 +423,60 @@ def sync_words(scene: dict, model, i: int) -> list[str]:
     return notes
 
 
+HUD_KINDS = {  # kind: (label, unit)
+    "speed": ("SPEED", "km/h"),
+    "pressure": ("PRESSURE", "bar"),
+    "temperature": ("TEMP", "°C"),
+    "volts": ("VOLTAGE", "V"),
+    "money": ("COST", "$"),
+    "time": ("TIME", "s"),
+}
+
+
+def _viral(p: dict, out: dict, n: int, fixes: list) -> None:
+    """Live counters (`hud`: kind + one value per shot, null = hidden), a countdown timer (`countdown`:
+    seconds, from scene) and an A or B question at the end (`choice`: question, a, b)."""
+    huds = p.get("hud") if isinstance(p.get("hud"), list) else [p["hud"]] if isinstance(p.get("hud"), dict) else []
+    keep = []
+    for h in huds[:2]:  # two counters at most: more is clutter
+        kind = h.get("kind") if isinstance(h, dict) else None
+        if kind not in HUD_KINDS:
+            fixes.append(f"hud: unknown kind '{kind}' removed (use {', '.join(HUD_KINDS)})")
+            continue
+        vals = [float(v) if isinstance(v, NUM) else None for v in (h.get("values") or [])][:n]
+        if not any(v is not None for v in vals):
+            fixes.append(f"hud '{kind}' has no values (one number per scene): removed")
+            continue
+        label, unit = HUD_KINDS[kind]
+        keep.append(
+            {
+                "kind": kind,
+                "label": _short(str(h.get("label") or label), 2),
+                "unit": str(h.get("unit") or unit)[:6],
+                "values": vals + [None] * (n - len(vals)),
+            }
+        )
+    if keep:
+        out["hud"] = keep
+    cd = p.get("countdown")
+    if isinstance(cd, NUM):
+        cd = {"seconds": cd}
+    if isinstance(cd, dict) and isinstance(cd.get("seconds"), NUM) and cd["seconds"] > 0:
+        out["countdown"] = {
+            "seconds": _num(cd["seconds"], 30, 1, 3600),
+            "scene": int(_num(cd.get("scene", 1), 1, 1, max(1, n))),  # 1-based, like the script
+        }
+    ch = p.get("choice")
+    if isinstance(ch, dict) and all(str(ch.get(k) or "").strip() for k in ("question", "a", "b")):
+        out["choice"] = {
+            "question": _short(str(ch["question"]), 12),
+            "a": _short(str(ch["a"]), 3),
+            "b": _short(str(ch["b"]), 3),
+        }
+    elif ch:
+        fixes.append("choice needs a question, a and b: removed")
+
+
 def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, list[str]]:
     """Clean and repair a plan. Returns (plan, fixes). Never raises for bad content."""
     fixes: list[str] = []
@@ -881,6 +935,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             fixes += sync_words(scene, built[tgt], i)
         scenes.append(scene)
     out["scenes"] = scenes
+    _viral(p, out, len(scenes), fixes)
     if isinstance(p.get("ideas"), list):  # step 1 of the AI planner: what every shot must show (kept for the checks)
         out["ideas"] = [
             {
@@ -1174,6 +1229,10 @@ def schema_text() -> str:
         "actions [{do, target ('obj' or 'obj.part'), at, to?, path?, color?, color2?, keep?, speed?}], labels "
         "[{target, text, kind, at, from?, to?}], keywords [{text, kind, at}], look?, cut?, stat? {big, small} "
         "(documentary card: '700 M' / 'UNDERGROUND'), map? {lat, lon, place} (a small map with a marker)}.\n"
+        "Overlays (top level, optional): hud [{kind: speed|pressure|temperature|volts|money|time, values: one number "
+        "per scene or null, unit?, label?}] (≤ 2 live counters, count smoothly shot to shot); countdown {seconds, "
+        "scene} (a TIME LEFT timer from that scene); choice {question, a, b} (an A or B question on the last shot: "
+        "'comment A or B').\n"
         "Looks (per area or shot): studio_light (clean light studio), outdoor_day (sunny sky, grass), macro_dark "
         "(dark, glowing), documentary (dark cinematic). cut: true = hard cut (big change of place or time).\n"
         "Camera moves: " + "; ".join(f"{k} = {v}" for k, v in CAMERA_MOVES.items()) + ".\n"

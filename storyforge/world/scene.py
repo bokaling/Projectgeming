@@ -2963,17 +2963,28 @@ class World:
                     and abs(la.y - lb2.y) < la.image.shape[0] * 1.05
                 ):
                     la.y = lb2.y + la.image.shape[0] * 1.08
-        out += self.overlays(i, T, label_tex)
+        cards = self.overlays(i, T, label_tex)
+        boxes = [
+            (
+                c.x - c.image.shape[1] * c.scale / 2,
+                c.y - c.image.shape[0] * c.scale / 2,
+                c.x + c.image.shape[1] * c.scale / 2,
+                c.y + c.image.shape[0] * c.scale / 2,
+            )
+            for c in cards
+            if c.alpha > 0.01
+        ]
         for lb in out:  # never cut off at the frame edge: shrink a too-wide label, keep it inside the picture
-            if getattr(lb, "anchor", "") == "center":
-                continue  # stat cards and map insets are placed by overlays()
             w, h = lb.image.shape[1], lb.image.shape[0]
             fit = min(1.0, (W * 0.92) / max(w, 1))
             lb.scale *= fit
             half = w * lb.scale / 2
             lb.x = min(max(lb.x, half + 0.03 * W), W - half - 0.03 * W)
             lb.y = min(max(lb.y, h * lb.scale + 0.14 * H), H - label_floor(W, H))  # above the subtitles + buttons
-        return out
+            for x0, y0, x1, y1 in boxes:  # never hidden under a card (counter, timer, map, stat card)
+                if lb.x + half > x0 and lb.x - half < x1 and lb.y > y0 and lb.y - h * lb.scale < y1:
+                    lb.y = y1 + h * lb.scale + 0.01 * H if y1 < H / 2 else y0 - 0.01 * H
+        return out + cards
 
     def overlays(self, i: int, T: float, label_tex) -> list:
         """Documentary cards: a stat card at the bottom (700 M / UNDERGROUND, DAY 17) and a small map with a
@@ -2985,6 +2996,7 @@ class World:
         out = []
         if not hasattr(label_tex, "stat_card"):
             return out
+        out += self.hud_labels(i, T, label_tex)
         k_in = min(1.0, max(0.0, (t - 0.35) / 0.35))
         k_out = min(1.0, max(0.0, (sc["dur"] - t) / 0.3))
         a = ease(k_in) * k_out
@@ -3005,6 +3017,63 @@ class World:
             out.append(Label(key, img, W - img.shape[1] / 2 - W * 0.05, float(y), scale=1.0, alpha=a, anchor="center"))
         return out
 
+
+def hud_text(value: float, unit: str) -> str:
+    """9.8 m/s · 1,250 km/h · $4,000 (money units go in front)."""
+    num = f"{value:,.0f}" if abs(value) >= 100 or value % 1 == 0 else f"{value:.1f}"
+    return f"{unit}{num}" if unit in ("$", "€", "£") else f"{num} {unit}".strip()
+
+
+def _hud_labels(self, i: int, T: float, label_tex) -> list:
+    """The viral overlays a plan asks for: live counters (`hud`, one value per shot, counting smoothly to the
+    shot's value) top left, a countdown timer (`countdown`) top right, both above the map inset, and an A or B
+    question (`choice`) in the last shot, above the captions."""
+    W, H = self.size
+    tall = H > W
+    top = H * (0.1 if tall else 0.06)
+    sc = self.scenes[i]
+    t = T - sc["start"]
+    out = []
+    ch = self.plan.get("choice")
+    k_ch = min(1.0, max(0.0, (t - sc["dur"] * 0.35) / 0.4)) if ch and i == len(self.scenes) - 1 else 0.0
+    fade = 1.0 - k_ch  # counters make room for the question
+    y = top
+    for h in self.plan.get("hud") or []:
+        vals = h["values"]
+        now = vals[i] if i < len(vals) else None
+        if now is None or fade < 0.01:
+            continue
+        prev = next((v for v in reversed(vals[:i]) if v is not None), now)
+        u = smoother(min(1.0, max(0.0, (t - 0.2) / max(0.6 * sc["dur"], 0.3))))
+        img, key = label_tex.hud_card(h["label"], hud_text(prev + (now - prev) * u, h["unit"]), h["kind"])
+        out.append(Label(key, img, W * 0.05 + img.shape[1] / 2, y + img.shape[0] / 2, alpha=fade, anchor="center"))
+        y += img.shape[0] * 1.12
+    cd = self.plan.get("countdown")
+    t0 = self.scenes[min(cd["scene"] - 1, len(self.scenes) - 1)]["start"] if cd else 0.0
+    if cd and T >= t0 and fade > 0.01:
+        left = max(0.0, cd["seconds"] - (T - t0))
+        img, key = label_tex.timer_card(f"{int(left) // 60:02d}:{int(left) % 60:02d}", left <= 10)
+        a = min(1.0, (T - t0) / 0.3) * fade
+        out.append(Label(key, img, W * 0.95 - img.shape[1] / 2, top + img.shape[0] / 2, alpha=a, anchor="center"))
+    if k_ch > 0.0:
+        words = ch["question"].upper().split()
+        cut = (len(words) + 1) // 2 if len(words) > 5 else len(words)  # a long question on two lines
+        rows = [" ".join(words[:cut]), " ".join(words[cut:])]
+        q, kq = label_tex.panel([(r, 0.05, (255, 255, 255)) for r in rows if r])
+        ys = (0.28, 0.43, 0.56) if tall else (0.2, 0.45, 0.66)  # captions sit below 0.6 (tall) / 0.82 (wide)
+        out.append(Label(kq, q, W / 2, H * ys[0], scale=min(1.0, W * 0.9 / q.shape[1]), alpha=k_ch, anchor="center"))
+        for k, (letter, text, col) in enumerate((("A", ch["a"], (90, 200, 255)), ("B", ch["b"], (255, 120, 90)))):
+            img, key = label_tex.panel([(letter, 0.08, col), (text.upper(), 0.038, (255, 255, 255))], accent=col)
+            sx = W * (0.28 + 0.44 * k)
+            out.append(
+                Label(key, img, sx, H * ys[1], scale=min(1.0, W * 0.4 / img.shape[1]), alpha=k_ch, anchor="center")
+            )
+        c, kc = label_tex.panel([("COMMENT A OR B", 0.032, (255, 214, 10))])
+        out.append(Label(kc, c, W / 2, H * ys[2], alpha=k_ch, anchor="center"))
+    return out
+
+
+World.hud_labels = _hud_labels
 
 WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", "stretch"}
 

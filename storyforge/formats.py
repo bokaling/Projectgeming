@@ -121,8 +121,8 @@ def get(key: str) -> dict:
 
 
 def end_card(key: str, wanted: bool = False) -> bool:
-    """ "Part X" end cards only for stories. Explainers and documentaries never get one, whatever the setting."""
-    return get(key)["ending"] == "card" or (wanted and key == "story")
+    """ "Part X" end cards: stories always, any other format only as a series part (`--end-card`)."""
+    return get(key)["ending"] == "card" or wanted
 
 
 EXPLAINER_MOODS = {"explainer", "hopeful", "playful", "calm", "action", "epic"}  # curious / upbeat beds

@@ -61,7 +61,10 @@ RULES = """\
 * `hero` (target `obj.part`): one key part alone, big, cut in half. 1-3 per video. `macro`: the most dramatic
   moment, dark, with glow/sparks/flow. Once per video. A part with nothing interesting inside: `close_up`.
 * Numbers become pictures: a comparison area (`setting: table`, cut to it with `"cut": true` and back) with 2-3
-  everyday things at real size (bottle, coin, phone, plate, person, car); counters (`hud`), a stat card, a scale.
+  everyday things at real size (bottle, coin, phone, plate, person, car); a stat card, a scale.
+* Viral overlays (top level): `hud` counters for a number that changes (speed, pressure, temperature, volts, money,
+  time; one value per scene, null hides it), `countdown` for a race against time, `choice` (A or B) to end a
+  documentary with a comment question. Use them only when the script says the numbers.
 * Flows show cause and effect: `flow`/`sparks` ALWAYS have `to` (object id) or `path` (one of the object's paths).
 * Every action, label, keyword and camera target starts `at` the exact spoken word that names it (left out,
   `validate` sets it to the naming word). A scene that names two parts gets two shots: `camera {target:

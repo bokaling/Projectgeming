@@ -298,8 +298,9 @@ VIEWER = re.compile(r"\b(you|your|would|which|guess|comment)\b", re.I)
 ANSWER = re.compile(r"\b(that's why|which is why|so|because|now you know|the answer|that's how)\b", re.I)
 
 
-def guide_score(text: str, video_format: str = "how_it_works") -> dict[str, tuple[int, str]]:
-    """{rule: (0-10, what to fix or '')} for the 7 rules of docs/SCRIPT_GUIDE.md."""
+def guide_score(text: str, video_format: str = "how_it_works", series: bool = False) -> dict[str, tuple[int, str]]:
+    """{rule: (0-10, what to fix or '')} for the 7 rules of docs/SCRIPT_GUIDE.md. series = a part with a next
+    part: rule 7 asks for a cliffhanger instead of the answer and a comment question."""
     first = (paste.split_scripts(text) or [""])[0]
     sents = [x for ln in spoken_lines(first) for x in _sentences(ln.text)]
     if not sents:
@@ -350,6 +351,16 @@ def guide_score(text: str, video_format: str = "how_it_works") -> dict[str, tupl
     tip += ["use contractions (it's, don't)"] if nc < 2 else []
     out["spoken"] = (int(max(0, min(10, round(sp)))), "; ".join(tip))
     last, before = sents[-1], (sents[-2] if len(sents) > 1 else "")
+    if series:  # Part 1 of 2: keep the answer for the next part, end on an open question or a threat
+        open_end = last.rstrip().endswith(("?", "؟", "…", "...")) or beats.has_any(
+            last, beats.SHOCK + beats.SCARY + beats.REVEAL
+        )
+        c = (6 if open_end else 0) + (0 if beats.RESOLVED_END.search(last) else 4)
+        out["payoff"] = (
+            c,
+            "" if c >= PASS else "end on a cliffhanger for the next part (an open question or a threat)",
+        )
+        return out
     pay, tip = 0, []
     if last.rstrip().endswith(("?", "؟")) and VIEWER.search(last):
         pay += 5
@@ -373,6 +384,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m storyforge.doctor", description="Score a script, rule by rule")
     ap.add_argument("script", type=Path)
     ap.add_argument("--format", default="how_it_works")
+    ap.add_argument("--series", action="store_true", help="a series part with a next part: end on a cliffhanger")
     args = ap.parse_args(argv)
     try:
         text = args.script.read_text(encoding="utf-8")
@@ -383,7 +395,7 @@ def main(argv=None) -> int:
         rep = score(text, video_format="story")
         rows = [(label, rep.scores[k], "") for k, label in CATEGORIES]
     else:
-        g = guide_score(text, args.format)
+        g = guide_score(text, args.format, args.series)
         rows = [(label, g[k][0], g[k][1]) for k, label in GUIDE]
     for label, sc, tip in rows:
         print(f"{'✅' if sc >= PASS else '❌'} {sc:2d}/10  {label}" + (f"  → {tip}" if tip and sc < PASS else ""))

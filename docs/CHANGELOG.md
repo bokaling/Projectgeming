@@ -45,6 +45,14 @@
   sentences, payoff + one comment question), the 3-hooks process and a bad vs good example of the same topic.
   `doctor.guide_score` scores each rule 0-10; `python -m storyforge.doctor script.txt` fails under 7.
 
+* **Phase 7, viral overlays.** Top-level plan fields (`plan._viral`): `hud` (≤ 2 live counters: speed, pressure,
+  temperature, volts, money, time; one value per scene, counting smoothly from the last shot's value), `countdown`
+  (a TIME LEFT timer from a scene, red in the last 10 s) and `choice` (an A or B question on the last shot, "comment
+  A or B"). Drawn by `World.hud_labels` with `LabelMaker.panel` cards (Farsi words for the fixed text); counters fade
+  out when the question comes in; part labels are pushed out from under any card. Series parts: `make --end-card`
+  ("PART N+1", any format) and `--final` ("THE END"); `doctor --series` asks for a cliffhanger as the last line.
+  RENDER_VERSION 3d-18-viral.
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

@@ -377,5 +377,78 @@ def _map_inset(self, lat: float, lon: float, place: str = "", region: str = "", 
     return arr, key
 
 
+FA = {  # the fixed overlay words in Farsi
+    "TIME LEFT": "زمان باقی‌مانده",
+    "COMMENT A OR B": "در کامنت بنویس: A یا B",
+    "SPEED": "سرعت",
+    "PRESSURE": "فشار",
+    "TEMP": "دما",
+    "VOLTAGE": "ولتاژ",
+    "COST": "هزینه",
+    "TIME": "زمان",
+}
+HUD_COLORS = {
+    "speed": (90, 200, 255),
+    "pressure": (255, 160, 60),
+    "temperature": (255, 90, 70),
+    "volts": (255, 214, 10),
+    "money": (90, 220, 120),
+    "time": (200, 170, 255),
+}
+
+
+def _panel(self, rows: list, accent=(255, 214, 10)):
+    """A dark rounded card with centred lines of text. rows = [(text, size as a share of the short side, rgb)]."""
+    key = f"panel|{self.lang}|{self.size}|{rows}|{accent}"
+    if key in self.cache:
+        return self.cache[key], key
+    from PIL import Image, ImageDraw  # noqa: PLC0415
+
+    from ..publish import shape_text  # noqa: PLC0415
+
+    base = min(self.size)
+    pad = int(base * 0.025)
+    tmp = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    items = []
+    for text, k, rgb in rows:
+        f = _font(self.lang, max(12, int(base * k)))
+        txt, kw = shape_text(FA.get(text, text) if self.lang == "fa" else str(text), self.lang)
+        items.append((txt, kw, f, tmp.textbbox((0, 0), txt, font=f, **kw), rgb))
+    gap = int(pad * 0.4)
+    w = max(bb[2] - bb[0] for *_, bb, _ in items) + pad * 2
+    h = sum(bb[3] - bb[1] for *_, bb, _ in items) + gap * (len(items) - 1) + pad * 2
+    img = Image.new("RGBA", (w + 4, h + 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(
+        [2, 2, w + 1, h + 1],
+        radius=int(pad * 0.7),
+        fill=(10, 12, 16, 205),
+        outline=(*accent, 230),
+        width=max(2, pad // 8),
+    )
+    y = 2 + pad
+    for txt, kw, f, bb, rgb in items:
+        d.text(((w + 4 - (bb[2] - bb[0])) / 2 - bb[0], y - bb[1]), txt, font=f, fill=(*rgb, 255), **kw)
+        y += bb[3] - bb[1] + gap
+    arr = np.asarray(img, np.uint8)
+    self.cache[key] = arr
+    return arr, key
+
+
+def _hud_card(self, label: str, value: str, kind: str):
+    """A live counter (speed, pressure, temperature, volts, money, time): its name small, the number big."""
+    c = HUD_COLORS.get(kind, (255, 214, 10))
+    return self.panel([(label.upper(), 0.028, c), (value, 0.062, (255, 255, 255))], accent=c)
+
+
+def _timer_card(self, text: str, urgent: bool):
+    """The countdown: TIME LEFT and mm:ss, red in the last 10 seconds."""
+    red = (255, 70, 60)
+    return self.panel([("TIME LEFT", 0.026, red), (text, 0.07, red if urgent else (255, 255, 255))], accent=red)
+
+
+LabelMaker.panel = _panel
+LabelMaker.hud_card = _hud_card
+LabelMaker.timer_card = _timer_card
 LabelMaker.stat_card = _stat_card
 LabelMaker.map_inset = _map_inset

@@ -391,6 +391,7 @@ class Pipeline:
             [s["camera"] for s in sc[max(0, i - 1) : i + 1]],
             sc[i]["labels"],
             sc[i]["keywords"],
+            [plan.get(k) for k in ("hud", "countdown", "choice")],  # overlays on every shot
             tl["scenes"][max(0, i - 1) : i + 1],
             [
                 w

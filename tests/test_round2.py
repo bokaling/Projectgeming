@@ -13,8 +13,9 @@ from storyforge.messages import Reporter
 
 
 # ---------------------------------------------------------------- Part 1
-def test_explainers_never_get_a_part_x_card_and_never_sad_music():
-    assert not formats.end_card("how_it_works", True) and not formats.end_card("documentary", True)
+def test_explainers_get_a_part_x_card_only_as_a_series_and_never_sad_music():
+    assert not formats.end_card("how_it_works", False) and not formats.end_card("documentary", False)
+    assert formats.end_card("how_it_works", True) and formats.end_card("documentary", True)  # --end-card
     assert formats.end_card("story", False) and formats.end_card("story", True)
     assert formats.music_mood("how_it_works", "auto", "sad") == "explainer"
     assert formats.music_mood("how_it_works", "sad") == "explainer"  # even a stale "sad" setting

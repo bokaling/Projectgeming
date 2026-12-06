@@ -230,3 +230,73 @@ def test_script_guide_rules_score_the_bad_and_good_examples():
     assert b["story"][0] < doctor.PASS and b["payoff"][0] < doctor.PASS and b["hook"][0] < doctor.PASS
     assert "First/Next" in b["story"][1]
     assert doctor.guide_score(bad, "top_list")["story"][0] == 10  # a countdown may be a list
+
+
+def test_viral_overlays_counters_timer_and_an_a_or_b_ending():
+    from test_world import fake_timeline
+
+    from storyforge.world import plan as P
+    from storyforge.world.labels import LabelMaker
+    from storyforge.world.scene import World, hud_text
+
+    assert hud_text(1250, "km/h") == "1,250 km/h" and hud_text(9.84, "m/s") == "9.8 m/s"
+    assert hud_text(4000, "$") == "$4,000" and hud_text(3.0, "bar") == "3 bar"
+    texts = ["Why is the soup so hot?", "The magnetron fires waves into it.", "Soup or pizza, which heats faster?"]
+    raw = {
+        "areas": [{"id": "k", "setting": "kitchen"}],
+        "objects": [{"id": "mw", "asset": "microwave", "area": "k"}],
+        "scenes": [
+            {"camera": {"move": "orbit", "target": "mw"}},
+            {
+                "camera": {"move": "close_up", "target": "mw.magnetron"},
+                "labels": [{"text": "magnetron", "target": "mw.magnetron"}],
+            },
+            {"camera": {"move": "orbit", "target": "mw"}},
+        ],
+        "hud": [{"kind": "temperature", "values": [20, 80]}, {"kind": "rpm", "values": [1]}],
+        "countdown": {"seconds": 30, "scene": 2},
+        "choice": {"question": "Soup or pizza?", "a": "Soup", "b": "Pizza"},
+    }
+    p, fixes = P.validate(raw, texts)
+    assert [h["kind"] for h in p["hud"]] == ["temperature"] and p["hud"][0]["values"] == [20.0, 80.0, None]
+    assert p["hud"][0]["unit"] == "°C" and any("rpm" in f for f in fixes)
+    assert p["countdown"] == {"seconds": 30.0, "scene": 2} and p["choice"]["b"] == "Pizza"
+    assert P.validate(p, texts)[0] == p  # idempotent
+    w = World(p, fake_timeline(texts), (270, 480))
+    lab = LabelMaker((270, 480))
+
+    def keys(i, frac):
+        sc = w.scenes[i]
+        return " ".join(lb.texture_key for lb in w.hud_labels(i, sc["start"] + sc["dur"] * frac, lab))
+
+    assert "20 °C" in keys(1, 0.02) and "80 °C" in keys(1, 0.98)  # counts up from the last shot's value
+    assert "TIME LEFT" not in keys(0, 0.5) and "00:30" in keys(1, 0.0)  # the timer starts on scene 2
+    assert "°C" not in keys(2, 0.1)  # null = hidden
+    assert "SOUP OR PIZZA?" in keys(2, 0.9) and "SOUP" not in keys(1, 0.9)  # the question only at the end
+    sc = w.scenes[1]
+    T = sc["start"] + sc["dur"] * 0.8
+    eye, tgt, fov, _ = w.camera(1, T - sc["start"])
+    out = w.labels(1, T, eye, tgt, fov, lab)
+    cards = [lb for lb in out if lb.anchor == "center"]
+    for lb in (lb for lb in out if lb.anchor != "center"):  # a part label is never hidden under a card
+        h, half = lb.image.shape[0] * lb.scale, lb.image.shape[1] * lb.scale / 2
+        for c in cards:
+            ch, cw = c.image.shape[0] * c.scale / 2, c.image.shape[1] * c.scale / 2
+            assert not (abs(lb.x - c.x) < half + cw and lb.y > c.y - ch and lb.y - h < c.y + ch)
+
+
+def test_a_series_part_ends_on_a_cliffhanger_and_a_part_card(tmp_path, monkeypatch):
+    from storyforge import doctor, make, pipeline
+
+    part1 = "[TITLE] The Tower 9 File, Part 1\n[SCENE] a\nNARRATOR: Why did the Tower 9 elevator stop?\n"
+    part1 += "[SCENE] b\nNARRATOR: Then they opened the motor room, and found something nobody expected…"
+    assert doctor.guide_score(part1, series=True)["payoff"][0] == 10
+    closed = part1.replace("and found something nobody expected…", "and that's how they fixed it.")
+    assert doctor.guide_score(closed, series=True)["payoff"][0] < doctor.PASS
+    seen = {}
+    monkeypatch.setattr(pipeline, "make", lambda s, opts, *a: seen.update(opts=opts) or {"videos": ["v.mp4"]})
+    (tmp_path / "s.txt").write_text(part1)
+    assert make.main(["--script", str(tmp_path / "s.txt"), "--root", str(tmp_path), "--series", "t", "--end-card"]) == 0
+    assert seen["opts"].end_card and not seen["opts"].final_episode
+    make.main(["--script", str(tmp_path / "s.txt"), "--root", str(tmp_path), "--series", "t", "--final"])
+    assert seen["opts"].end_card and seen["opts"].final_episode

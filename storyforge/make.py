@@ -32,6 +32,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--series", default="", help="series name (default: from the format)")
     ap.add_argument("--no-check", action="store_true", help="skip the quality check before the render")
     ap.add_argument("--lang", default="en", choices=["en", "fa"], help="narration language (default en)")
+    ap.add_argument("--end-card", action="store_true", help="a series part: end on a 'PART N+1' card")
+    ap.add_argument("--final", action="store_true", help="the last part of a series: end on a 'THE END' card")
     ap.add_argument("--voice", default="", help="e.g. kokoro:bm_fable (docs/VOICES.md); default: the language's own")
     ap.add_argument(
         "--sfx",
@@ -56,6 +58,8 @@ def main(argv: list[str] | None = None) -> int:
         quality_check=not args.no_check,
         sfx=args.sfx,
         languages=[args.lang],
+        end_card=args.end_card or args.final,
+        final_episode=args.final,
     )
     rep = Reporter(echo=True)
     try:
