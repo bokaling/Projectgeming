@@ -61,5 +61,5 @@ def test_explainer_music_is_the_default_and_soft():
 def test_keywords_are_big_enough_for_a_phone():
     head = [ln for ln in captions.keyword_header((1080, 1920), "9x16", "en") if ln.startswith("Style: Key_part")][0]
     assert int(head.split(",")[2]) >= 75  # font size in pixels on a 1080×1920 video
-    ev = captions.keyword_events([{"text": "agitator", "kind": "part", "start": 0, "end": 2}], "en", 2)
+    ev = captions.keyword_events([{"text": "agitator", "kind": "part", "start": 0, "end": 2}], (1080, 1920), "en", 2)
     assert "\\blur" in ev[0][3]

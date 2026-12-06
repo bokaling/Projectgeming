@@ -113,8 +113,9 @@ def test_two_layer_captions():
     head = captions.two_layer_header((1080, 1920), "9x16", "en")
     assert any(h.startswith("Style: Sub,") for h in head) and any(h.startswith("Style: Key_wow,") for h in head)
     words = [{"w": w, "s": k * 0.3, "e": k * 0.3 + 0.25} for k, w in enumerate("It lets in more air.".split())]
-    ev = captions.subtitle_events(words, "9x16", "en", 3.0)
-    assert all(e[2] == "Sub" for e in ev) and all(1 <= len(e[3].split("}")[-1].split()) <= 3 for e in ev)
+    ev = captions.subtitle_events(words, (1080, 1920), "en", 3.0)
+    shown = [captions.re.sub(r"\{[^}]*\}", "", e[3]).replace("\\N", " ").split() for e in ev]
+    assert all(e[2] == "Sub" for e in ev) and all(2 <= len(x) <= 4 for x in shown)
 
 
 def test_one_wow_keyword_per_shot_and_new_fields():

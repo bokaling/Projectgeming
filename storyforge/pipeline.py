@@ -422,24 +422,13 @@ class Pipeline:
         events = []
         words_mode = formats.get(self.video_format())["captions"] == "words"
         if self.opts.captions and words_mode:  # story: single big words, red key words
-            events = captions.caption_events(
-                tl["words"], size, fmt, lang, style="pop", accent="red", total=tl["total"], single=True
-            )
-        karaoke = formats.get(self.video_format())["captions"] == "karaoke"
-        if self.opts.captions and karaoke:  # documentaries: the full sentence, the current word bold, key words boxed
-            keys = {w for s in plan["scenes"] for k in s.get("keywords", []) for w in k["text"].lower().split()}
-            keys |= {w for s in plan["scenes"] if s.get("stat") for w in s["stat"]["big"].lower().split()}
-            keys = {w for w in keys if any(ch.isdigit() for ch in w) or (len(w) >= 4 and w not in beats.STOP)}
-            events = captions.karaoke_events(tl["words"], fmt, lang, tl["total"], keys)
-        elif self.opts.captions and not words_mode:  # 3D explainers: the words at the bottom + one big wow keyword
-            events = captions.keyword_events(self.keyword_items(world), lang, tl["total"]) + captions.subtitle_events(
-                tl["words"], fmt, lang, tl["total"]
-            )
+            events = captions.caption_events(tl["words"], size, fmt, lang, accent="red", total=tl["total"], single=True)
+        elif self.opts.captions:  # explainers and documentaries: 2-4 karaoke words low + one big wow keyword on top
+            subs = [e for e in captions.subtitle_events(tl["words"], size, lang, tl["total"]) if not world.card_at(e)]
+            events = captions.keyword_events(self.keyword_items(world), size, lang, tl["total"]) + subs
         head = (
             captions.header(size, fmt, lang, style="pop", accent="red")
             if words_mode
-            else captions.karaoke_header(size, fmt, lang)
-            if karaoke
             else captions.two_layer_header(size, fmt, lang)
         )
         outs, todo = [], []

@@ -205,7 +205,7 @@ def test_story_captions_are_single_pop_words_with_red_accents(tmp_path):
         {"w": w, "s": k * 0.4, "e": k * 0.4 + 0.35}
         for k, w in enumerate("Mira found a DEAD tree in the village".split())
     ]
-    ev = captions.caption_events(words, (1080, 1920), "9x16", "en", style="pop", accent="red", total=4.0, single=True)
+    ev = captions.caption_events(words, (1080, 1920), "9x16", "en", accent="red", total=4.0, single=True)
     head = captions.header((1080, 1920), "9x16", "en", style="pop", accent="red")
     text = captions.to_text(head, captions.slice_events(ev, 0.0, 4.0))
     assert "Dialogue:" in text and "[Script Info]" in text

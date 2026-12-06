@@ -55,21 +55,21 @@ def _words(text, start=0.0, total=6.0):
 
 def test_pop_captions_hook_text_and_scene_slices():
     w = _words("Nobody touched the radio. But at 3 a.m. it spoke her name", 0, 5)
-    ev = captions.caption_events(w, (1080, 1920), "9x16", "en", style="pop")
+    ev = captions.caption_events(w, (1080, 1920), "9x16", "en", accent="yellow")
     groups = captions.group_pop(w, "9x16", "en")
     assert all(1 <= len(g) <= 3 for g in groups) and len(ev) == len(groups)
     assert all("\\t(" in e[3] for e in ev)  # pop animation
     assert any("&H0000E6FF" in e[3] for e in ev)  # key word highlighted
-    full = captions.build_ass(w, (1080, 1920), "9x16", "en", style="pop", hook="Nobody touched the radio")
+    full = captions.build_ass(w, (1080, 1920), "9x16", "en", hook="Nobody touched the radio")
     assert "Style: Hook," in full and ",Hook,," in full and "NOBODY TOUCHED THE RADIO" in full
     sl = captions.slice_events([captions.hook_event("X", "en")] + ev, 2.0, 4.0)
     assert all(0 <= s < e <= 2.0 + 1e-6 for s, e, _, _ in sl) and sl[0][2] == "Hook"
     fa = captions.build_ass(
-        _words("هیچ‌کس به رادیو دست نزد", 0, 3), (1080, 1920), "9x16", "fa", style="pop", hook="هیچ‌کس دست نزد"
+        _words("هیچ‌کس به رادیو دست نزد", 0, 3), (1080, 1920), "9x16", "fa", hook="هیچ‌کس دست نزد"
     )
     events = [ln for ln in fa.splitlines() if ln.startswith("Dialogue:")]
     assert all(captions.RLE in e and captions.PDF in e for e in events)  # Farsi rules kept
-    style = [ln for ln in fa.splitlines() if ln.startswith("Style: Main")][0].split(",")
+    style = [ln for ln in fa.splitlines() if ln.startswith("Style: Sub")][0].split(",")
     assert style[1] == "Vazirmatn" and style[13] == "0" and style[-1] == "-1"
 
 

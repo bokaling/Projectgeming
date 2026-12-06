@@ -187,20 +187,9 @@ def _xy(v, default=(0.0, 0.0)):
     return list(default)
 
 
-def _short(text: str, words: int, words_only: bool = False) -> str:
-    """At most `words` words ('+', '-', 'x' between words don't count when words_only)."""
-    t = " ".join(str(text or "").split())
-    w = t.split()
-    if words_only:
-        out, n = [], 0
-        for x in w:
-            real = any(ch.isalnum() for ch in x)
-            if real and n >= words:
-                break
-            out.append(x)
-            n += real
-        return " ".join(out)
-    return " ".join(w[:words]) if len(w) > words else t
+def _clean(text) -> str:
+    """Screen text with single spaces. Never cut: a long label or keyword is drawn smaller (validate_plan warns)."""
+    return " ".join(str(text or "").split())
 
 
 @functools.lru_cache(maxsize=256)
@@ -452,7 +441,7 @@ def _viral(p: dict, out: dict, n: int, fixes: list) -> None:
         keep.append(
             {
                 "kind": kind,
-                "label": _short(str(h.get("label") or label), 2),
+                "label": _clean(str(h.get("label") or label)),
                 "unit": str(h.get("unit") or unit)[:6],
                 "values": vals + [None] * (n - len(vals)),
             }
@@ -473,9 +462,9 @@ def _viral(p: dict, out: dict, n: int, fixes: list) -> None:
     ch = p.get("choice")
     if isinstance(ch, dict) and all(str(ch.get(k) or "").strip() for k in ("question", "a", "b")):
         out["choice"] = {
-            "question": _short(str(ch["question"]), 12),
-            "a": _short(str(ch["a"]), 3),
-            "b": _short(str(ch["b"]), 3),
+            "question": _clean(str(ch["question"])),
+            "a": _clean(str(ch["a"])),
+            "b": _clean(str(ch["b"])),
         }
     elif ch:
         fixes.append("choice needs a question, a and b: removed")
@@ -873,7 +862,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 continue
             tg = target(lb.get("target"), tgt)
             kind = lb.get("kind") if lb.get("kind") in KINDS else "part"
-            item = {"target": tg.split(".")[0], "text": _short(lb["text"], 4), "kind": kind}
+            item = {"target": tg.split(".")[0], "text": _clean(lb["text"]), "kind": kind}
             lpart = tg.split(".", 1)[1] if "." in tg else str(lb.get("part") or "")
             if lpart and focus_ok(item["target"], lpart):
                 item["part"] = lpart  # points at that part of the machine
@@ -895,7 +884,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             if not isinstance(kw, dict) or not str(kw.get("text", "")).strip():
                 continue
             item = {
-                "text": _short(kw["text"], 4, words_only=True),
+                "text": _clean(kw["text"]),
                 "kind": kw.get("kind") if kw.get("kind") in KINDS else "info",
             }
             if kw.get("at") is not None:
@@ -922,13 +911,13 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         if isinstance(st, str) and st.strip():
             st = {"big": st}
         if isinstance(st, dict) and str(st.get("big") or "").strip():  # documentary stat card: "700 M" / "UNDERGROUND"
-            scene["stat"] = {"big": _short(str(st["big"]), 4), "small": _short(str(st.get("small") or ""), 5)}
+            scene["stat"] = {"big": _clean(str(st["big"])), "small": _clean(str(st.get("small") or ""))}
         mp = s.get("map")
         if isinstance(mp, dict) and isinstance(mp.get("lat"), NUM) and isinstance(mp.get("lon"), NUM):
             scene["map"] = {
                 "lat": _num(mp["lat"], 0, -90, 90),
                 "lon": _num(mp["lon"], 0, -180, 180),
-                "place": _short(str(mp.get("place") or ""), 4),
+                "place": _clean(str(mp.get("place") or "")),
                 "region": str(mp.get("region") or "")[:20],
             }
         if scenes_text is not None and i < len(scenes_text):

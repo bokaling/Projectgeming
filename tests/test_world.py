@@ -127,7 +127,8 @@ def test_validate_repairs_a_broken_plan():
     s0 = fixed["scenes"][0]
     assert s0["camera"]["move"] in plan.CAMERA_MOVES and s0["camera"]["target"] in ids
     assert all(a["do"] in plan.ACTIONS and a["target"].split(".")[0] in ids for a in s0["actions"])
-    assert len(s0["keywords"][0]["text"].split()) <= 4 and s0["keywords"][0]["kind"] in plan.KINDS
+    assert s0["keywords"][0]["text"] == "a very long keyword line that never ends"  # never cut (drawn smaller)
+    assert s0["keywords"][0]["kind"] in plan.KINDS
     assert len(s0["labels"]) <= 4
     md = plan.summary(fixed)
     assert "Scene 1" in md and "cow" in md
@@ -246,13 +247,14 @@ def test_keyword_captions_are_colored_by_meaning():
             {"text": "CRUST", "kind": "problem", "start": 2.0, "end": 4.0},
             {"text": "agitator", "kind": "part", "start": 4.0, "end": 5.0},
         ],
+        (1080, 1920),
         "en",
         5.0,
     )
     assert [e[2] for e in ev] == ["Key_number", "Key_problem", "Key_part"]
     assert ev[0][1] <= ev[1][0]  # one keyword at a time
     assert "AGITATOR" in ev[2][3].upper()
-    fa = captions.keyword_events([{"text": "مخزن", "kind": "part", "start": 0, "end": 1}], "fa", 1.0)
+    fa = captions.keyword_events([{"text": "مخزن", "kind": "part", "start": 0, "end": 1}], (1080, 1920), "fa", 1.0)
     assert captions.RLE in fa[0][3] and captions.PDF in fa[0][3]
 
 

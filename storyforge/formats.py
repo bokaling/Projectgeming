@@ -62,7 +62,7 @@ FORMATS = {
     "documentary": dict(
         seconds=150,
         label="3D Documentary",
-        captions="karaoke",
+        captions="keywords",
         ending="overview",
         mood="tense",
         rules="A TRUE story (disaster, rescue, history, survival) told in a dark cinematic way. Structure: "

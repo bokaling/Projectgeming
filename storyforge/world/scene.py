@@ -19,6 +19,7 @@ from . import assets, motion
 from . import mesh as M
 from . import plan as P
 from .gl import Draw, Frame, Label, hex_rgb, project_points
+from ..captions import zone
 from .mesh import rot_matrix, section
 
 NO_SHADOW = {"wall", "tool_wall", "city_block"}
@@ -39,7 +40,9 @@ FLOORS = {
 SHINE = {"metal": 0.85, "paint": 0.55, "glass": 0.9, "plastic": 0.3, "water": 0.7, "rubber": 0.05, "ceramic": 0.45}
 
 OWN_LOOK = ("waves", "arc", "heat")  # flow effects drawn instead of dots and arrows (air and water keep both)
-SAFE_TOP, SAFE_BOTTOM = 0.15, 0.20  # keep the top 15 % for captions and the bottom 20 % clear for app buttons
+SAFE_TOP, SAFE_BOTTOM = 0.15, 0.20  # keep the top 15 % for keywords and the bottom 20 % clear for app buttons
+LABEL_MARGIN = 0.12  # labels stay 12 % away from every edge of the frame
+CARD_SECONDS = 3.0  # a stat or date card stays this long (the captions hide under it)
 
 
 def safe_band(size, w: float, h: float) -> tuple[float, float]:
@@ -51,11 +54,9 @@ def safe_band(size, w: float, h: float) -> tuple[float, float]:
 
 
 def label_floor(W: int, H: int) -> float:
-    """Pixels at the bottom a label must stay above: the app buttons plus the line of subtitles over them
-    (captions.two_layer_header: margin 21.5 % / 7.5 % of the height, font 6 % / 4.5 % of the short side)."""
-    if H >= W:
-        return 0.215 * H + 1.4 * 0.06 * W
-    return 0.075 * H + 1.4 * 0.045 * H
+    """Pixels at the bottom a label must stay above: the narration caption band (captions.ZONES) and the app
+    buttons under it."""
+    return H - zone((W, H), "subtitle")[0]
 
 
 FILL = 0.78  # how big the subject is (1 = as big as allowed): see W_DIV / H_DIV
@@ -2958,18 +2959,25 @@ class World:
 
     # ------------------------------------------------------------------ labels
     def labels(self, i: int, T: float, eye, tgt, fov, label_tex) -> list:
+        """Part labels: each follows its part, inside the safe area (12 % from every edge, under the keyword band,
+        over the captions). A label hands over to the next one named later in the shot (the part being talked
+        about now) and is left out while its part is out of the picture (never pinned on the wrong thing)."""
         sc = self.scenes[i]
         t = T - sc["start"]
         W, H = self.size
         out = []
-        for lb in sc["plan"]["labels"]:
-            t0 = self.at_time(i, lb.get("at"), 0.15)
+        starts = [self.at_time(i, lb.get("at"), 0.15) for lb in sc["plan"]["labels"]]
+        floor = H - label_floor(W, H)
+        for n, lb in enumerate(sc["plan"]["labels"]):
+            t0 = starts[n]
             if t < t0 or lb["target"] not in self.groups:
                 continue
+            later = [s2 for s2 in starts if s2 > t0 + 0.3]  # labels said together stay together
+            t_end = min(later) + 0.25 if later else sc["dur"]
             p = self.label_point(i, lb, T)
             x, y, w = project_points(eye, tgt, fov, self.size, [p])[0]
-            if w <= 0.1:
-                continue
+            if w <= 0.1 or t > t_end or not (0.06 * W <= x <= 0.94 * W and 0.1 * H <= y <= floor + 0.05 * H):
+                continue  # its part is out of the picture (or under the captions): a moved label would lie
             text = lb["text"]
             if lb.get("count"):
                 a, b = lb["count"]
@@ -2978,9 +2986,7 @@ class World:
                 text = text.replace("{n}", num) if "{n}" in text else f"{num} {text}"
             img, key = label_tex(text, lb["kind"])
             k = min(1.0, (t - t0) / 0.22)
-            out_fade = min(1.0, (sc["dur"] - t) / 0.2)
-            x = min(max(x, img.shape[1] * 0.5 + 12), W - img.shape[1] * 0.5 - 12)
-            y = min(max(y, img.shape[0] + 0.14 * H), H - label_floor(W, H))
+            out_fade = min(1.0, (min(sc["dur"], t_end) - t) / 0.2)
             out.append(Label(key, img, float(x), float(y), scale=pop(k) * 0.98 + 0.02, alpha=min(k * 1.5, out_fade)))
         out.sort(key=lambda lb: lb.y)  # push overlapping labels apart
         for a in range(1, len(out)):
@@ -3002,17 +3008,35 @@ class World:
             for c in cards
             if c.alpha > 0.01
         ]
-        for lb in out:  # never cut off at the frame edge: shrink a too-wide label, keep it inside the picture
+        top = max(LABEL_MARGIN * H, zone(self.size, "keyword")[1] + 0.01 * H)
+        for lb in out:  # never cut off: shrink a too-wide label, keep it inside the safe area
             w, h = lb.image.shape[1], lb.image.shape[0]
-            fit = min(1.0, (W * 0.92) / max(w, 1))
+            fit = min(1.0, (W * (1 - 2 * LABEL_MARGIN)) / max(w, 1))
             lb.scale *= fit
             half = w * lb.scale / 2
-            lb.x = min(max(lb.x, half + 0.03 * W), W - half - 0.03 * W)
-            lb.y = min(max(lb.y, h * lb.scale + 0.14 * H), H - label_floor(W, H))  # above the subtitles + buttons
+            lb.x = min(max(lb.x, half + LABEL_MARGIN * W), W - half - LABEL_MARGIN * W)
+            lb.y = min(max(lb.y, h * lb.scale + top), H - label_floor(W, H))  # above the captions + buttons
             for x0, y0, x1, y1 in boxes:  # never hidden under a card (counter, timer, map, stat card)
                 if lb.x + half > x0 and lb.x - half < x1 and lb.y > y0 and lb.y - h * lb.scale < y1:
                     lb.y = y1 + h * lb.scale + 0.01 * H if y1 < H / 2 else y0 - 0.01 * H
         return out + cards
+
+    def card_spans(self) -> dict:
+        """{scene index: (t0, t1)} when a full card (stat/date card, the A or B question) owns the caption band."""
+        out = {}
+        for i, sc in enumerate(self.scenes):
+            if sc["plan"].get("stat"):
+                out[i] = (sc["start"] + 0.35, min(sc["end"], sc["start"] + 0.35 + CARD_SECONDS))
+        last = len(self.scenes) - 1
+        if self.plan.get("choice") and last >= 0:
+            sc = self.scenes[last]
+            out.setdefault(last, (sc["start"] + sc["dur"] * 0.35, sc["end"]))
+        return out
+
+    def card_at(self, ev) -> bool:
+        """Does a full card cover most of this caption event (start, end, …)? Then the caption hides."""
+        mid = (ev[0] + ev[1]) / 2
+        return any(a <= mid <= b for a, b in self.card_spans().values())
 
     def overlays(self, i: int, T: float, label_tex) -> list:
         """Documentary cards: a stat card at the bottom (700 M / UNDERGROUND, DAY 17) and a small map with a
@@ -3028,10 +3052,15 @@ class World:
         k_in = min(1.0, max(0.0, (t - 0.35) / 0.35))
         k_out = min(1.0, max(0.0, (sc["dur"] - t) / 0.3))
         a = ease(k_in) * k_out
-        if a > 0.01 and p.get("stat"):
-            img, key = label_tex.stat_card(p["stat"].get("big", ""), p["stat"].get("small", ""))
-            y = H * (0.70 if H > W else 0.80) + (1 - ease(k_in)) * H * 0.03
-            out.append(Label(key, img, W / 2, float(y), scale=1.0, alpha=a, anchor="center"))
+        if p.get("stat"):  # a stat or date card has the caption band for a few seconds (the captions hide)
+            t0, t1 = self.card_spans()[i]
+            a_st = ease(min(1.0, max(0.0, (T - t0) / 0.35))) * min(1.0, max(0.0, (t1 - T) / 0.3))
+            if a_st > 0.01:
+                img, key = label_tex.stat_card(p["stat"].get("big", ""), p["stat"].get("small", ""))
+                lo, hi = zone(self.size, "subtitle")
+                fit = min(1.0, (hi - lo) * 1.15 / img.shape[0], W * 0.84 / img.shape[1])
+                y = (lo + hi) / 2 + (1 - ease(min(1.0, (T - t0) / 0.35))) * H * 0.03
+                out.append(Label(key, img, W / 2, float(y), scale=fit, alpha=a_st, anchor="center"))
         if a > 0.01 and p.get("map"):
             pulse = 0.5 + 0.5 * math.sin(t * 5.0)
             img, key = label_tex.map_inset(

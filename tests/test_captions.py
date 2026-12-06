@@ -12,37 +12,25 @@ def words_for(text, total=4.0):
     return align.proportional(align.split_words(text), 0.0, total)
 
 
-def test_lines_are_short_and_break_at_sentences():
-    w = words_for("The radio woke up. Nobody touched it, but it kept talking about tomorrow")
-    lines = captions.group_lines(w, "9x16", "en")
-    assert all(len(line) <= 4 for line in lines)
-    assert lines[0][-1]["w"] == "up."  # a sentence end closes the line, and "up." isn't left alone
-    assert all(len(line) > 1 for line in lines)
-    assert max(len(line) for line in captions.group_lines(w, "16x9", "en")) > 3
+def test_captions_are_two_to_four_words_and_break_at_sentences():
+    w = words_for("The radio woke up. Nobody touched it, but it kept talking about tomorrow and the day after")
+    for size in ((1080, 1920), (1920, 1080)):
+        groups = captions.subtitle_groups(w, size, "en")
+        assert all(2 <= len(g) <= 4 for g in groups), [[x["w"] for x in g] for g in groups]
+        assert groups[0][-1]["w"] == "up."  # a sentence end closes the caption
 
 
 def test_ass_has_one_event_per_word_and_farsi_rules():
     w = words_for("در سال ۱۴۰۵، میرا صدایی شنید!")
     ass = captions.build_ass(w, (1080, 1920), "9x16", "fa")
-    style = [ln for ln in ass.splitlines() if ln.startswith("Style:")][0].split(",")
-    assert style[1] == "Vazirmatn" and style[13] == "0"  # Spacing must be 0 for Persian
+    style = [ln for ln in ass.splitlines() if ln.startswith("Style: Sub")][0].split(",")
+    assert style[1] == "Vazirmatn" and style[7] == "-1" and style[13] == "0"  # bold, Spacing 0 for Persian
     assert style[-1] == "-1"  # Encoding -1: libass detects right-to-left (else words come out mirrored)
     events = [ln for ln in ass.splitlines() if ln.startswith("Dialogue:")]
     assert len(events) == len(w)
     assert all(captions.RLE in e and captions.PDF in e for e in events)
-    en = captions.build_ass(words_for("Run now"), (1920, 1080), "16x9", "en")
-    assert "RUN" in en and en.splitlines()[
-        [i for i, ln in enumerate(en.splitlines()) if ln.startswith("Style:")][0]
-    ].endswith(",1")
-
-
-def test_karaoke_and_plain_styles():
-    w = words_for("One two three")
-    assert "\\kf" in captions.build_ass(w, (1080, 1920), "9x16", "en", style="karaoke")
-    fa_k = captions.build_ass(words_for("یک دو سه"), (1080, 1920), "9x16", "fa", style="karaoke")
-    assert "\\kf" not in fa_k  # RTL karaoke falls back to word highlight
-    plain = captions.build_ass(w, (1080, 1920), "9x16", "en", style="plain")
-    assert sum(ln.startswith("Dialogue:") for ln in plain.splitlines()) == 1
+    en = [ln for ln in captions.build_ass(words_for("Run now"), (1920, 1080), "16x9", "en").splitlines()]
+    assert next(ln for ln in en if ln.startswith("Style: Sub")).endswith(",1")
 
 
 def _yellow_position(png):

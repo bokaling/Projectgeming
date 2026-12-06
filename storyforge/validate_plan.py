@@ -63,6 +63,11 @@ def check(plan: dict, texts: list[str]) -> tuple[dict, list[str], list[str]]:
                 at = item.get("at") if isinstance(item, dict) else None
                 if isinstance(at, str) and at.strip() and not said(at, text):
                     problems.append(f"scene {i + 1}: {kind[:-1]} 'at': “{at}” is never said in “{text[:60]}”")
+        for kind, most in (("labels", 4), ("keywords", 4)):
+            for item in sc.get(kind) or []:
+                n = len(str(item.get("text", "") if isinstance(item, dict) else item).split())
+                if n > most:  # drawn smaller to fit, never cut: shorter reads better on a phone
+                    problems.append(f"scene {i + 1}: {kind[:-1]} “{item['text']}” has {n} words: use 2-{most}")
     fixed, fixes = P.validate(plan, texts)
     problems += [f for f in fixes if any(w in f for w in PROBLEM_WORDS) and f not in problems]
     notes = [f for f in fixes if f not in problems]

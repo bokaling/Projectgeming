@@ -105,7 +105,9 @@ def test_clean_composition_no_ghosts_no_props_in_front(cow):
         fr = w.frame(s["start"] + s["dur"] * 0.6)
         assert not any(d.xray for d in fr.draws), i  # blocking walls are left out, never drawn as ghost lines
         assert not checker.logic_problems(w, i), (i, checker.logic_problems(w, i))
-    ev = captions.keyword_events([{"text": "the scraper", "kind": "part", "start": 0, "end": 2}], "en", 2)
+    ev = captions.keyword_events(
+        [{"text": "the scraper", "kind": "part", "start": 0, "end": 2}], (1080, 1920), "en", 2
+    )
     assert "\\fad" not in ev[0][3]  # captions are always fully opaque
 
 
