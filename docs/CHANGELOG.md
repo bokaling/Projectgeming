@@ -1,5 +1,26 @@
 # StoryForge changelog
 
+## Director pass (Dec 2026)
+
+* **Part 0, videos stay out of git.** Videos and thumbnails are sent in the chat (`SendUserFile`), never committed,
+  pushed or uploaded as a release. The commit hook blocks MP4s, thumbnails, contact sheets, a push to `videos` and
+  release uploads. `tools/upload_video.py` is gone. Work from `main`, one feature branch per task.
+* **Part 1, captions people can read.** 2-4 words per caption, the spoken word turns yellow (a colour, never a box),
+  letters 6.5 % of the frame height (libass draws smaller than the font size: `captions.ass_size`), thick outline,
+  lower middle inside the safe zone. Layout zones (`captions.ZONES`) for keyword, HUD, subtitle and app buttons.
+  Farsi: Vazirmatn bold, RTL, numbers and Latin stay left to right. Keywords and labels are never cut (drawn smaller).
+* **Part 2, a calm pace and a clean voice.** Pace is measured from word times (150-170 wpm); a fast voice is slowed
+  down, above 185 wpm the render stops. bm_fable is the English default. Speech text is normalized (numbers, years,
+  units, "A or B"); captions keep the written words. Every clip is trimmed after the last word with a short fade.
+  A Short is 45-60 s.
+* **Part 3, every shot shows what is said.** `validate_plan.world_problems`: description words match the part's look
+  (copper, black, glass, long tubes, round wheels, "four ropes" counts merged pieces), "floor 30" needs 30 floors,
+  counted people and objects exist, a mentioned person is in the world, cards use the script's names and numbers,
+  shot 1 films what the hook asks about (a hook about "the back" films it from behind), the first shot of a machine
+  is not a hero or macro. In the render, a cutaway or x-ray on a machine's first shot waits 1.5 s (`ESTABLISH`), and
+  a macro shot keeps the rest of the machine as a faint outline behind the filmed part (`World._macro_ghosts`, once
+  per shot). Elevators go up to 40 floors.
+
 ## Launch upgrade (Dec 2026)
 
 * **Phase 2, no Gemini, no Colab.** Every Gemini call, key, setting, package, retry and "add a free GEMINI_API_KEY"

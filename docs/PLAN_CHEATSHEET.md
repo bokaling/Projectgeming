@@ -47,6 +47,10 @@ Layouts for count > 1: row, column, grid, circle, scatter.
 * 0-2 labels per shot (the part's real name, kind `part`). Keywords 0-1, only a wow fact (≤ 3 words, a number or a
   myth buster). Labels use only words from the narration.
 * City: `{"setting": "city", "time": "day|sunset|night", "blocks": 5-11}`; night or sunset only when the script says.
+* The words and the world agree (validate_plan checks): a description word fits the part ("copper tubes" are
+  copper and long, "four ropes" are four), "floor 30" needs `params.floors` 30, a mentioned person is in the
+  world, cards use the script's names and numbers. Shot 1 films what the hook asks about ("the back": angle 180).
+  The first shot of a machine shows it whole (not hero/macro); a cutaway on it waits 1.5 s.
 * Check: `python -m storyforge.validate_plan plans/<slug>/plan.json --script plans/<slug>/script.txt`.
 
 ## Camera moves

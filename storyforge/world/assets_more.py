@@ -174,6 +174,7 @@ def skyscraper(floors=12, w=4.0, color="#6f8aa3"):
     floors = max(2, int(floors))
     h = floors * 1.1
     m = Model().add("tower", M.box(w, h, w, base=True), col(color, "#6f8aa3"), shell=True)
+    m.floors = floors
     _windows(m, w, w, floors, 1.1, y0=0.2, per=3, color="#24323f")
     m.add("top", M.xf(M.box(w * 0.6, 0.6, w * 0.6, base=True), (0, h, 0)), "#4b5a68")
     m.anchors["label"] = (0.0, h + 1.4, 0.0)

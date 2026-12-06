@@ -148,3 +148,74 @@ def test_a_short_is_45_to_60_seconds_at_a_calm_pace():
     assert doctor.length_score("[SCENE] a\n" + line * 9)[0] == 10  # 126 words ≈ 54 s
     assert doctor.length_score("[SCENE] a\n" + line * 14)[0] < 7  # 196 words: too long for a Short
     assert doctor.length_score("[SCENE] a\n" + line * 3, length="long")[0] == 10
+
+
+# ---------------------------------------------------------------- Part 3: every shot shows what is said
+
+
+def test_description_words_must_match_the_part_they_describe():
+    from storyforge import validate_plan as V
+    from storyforge.world import mesh as M
+    from storyforge.world.mesh import Model
+
+    m = Model()
+    m.add("coil", M.box(0.4, 0.4, 0.4), "#8a8f95", material="metal")  # grey block
+    m.add("ropes", M.merge(*[M.xf(M.cylinder(0.02, 3.0, 6), (x, 0, 0)) for x in (-0.2, 0, 0.2)]), "#2e3338")
+    assert any("copper" in p for p in V.look_problems(m, "coil", ["copper"]))
+    assert not V.look_problems(m, "coil", ["steel"])
+    assert any("has 3" in p for p in V.look_problems(m, "ropes", ["four"]))  # three ropes merged in one mesh
+    assert not V.look_problems(m, "ropes", ["three"])
+    m.add("tubes", M.box(0.5, 0.5, 0.6), "#b87333")
+    assert any("long tubes" in p for p in V.look_problems(m, "tubes", []))
+
+
+def test_the_script_and_the_world_agree_on_numbers_people_names_and_the_hook():
+    from storyforge import validate_plan as V
+
+    lift = {"id": "lift", "asset": "elevator", "params": {"floors": 4}}
+    plan = {"objects": [lift], "scenes": [{"camera": {"target": "lift", "move": "orbit"}}] * 2}
+    probs = V.world_problems(plan, ["Why do lifts never fall?", "It stops at floor 30. Two passengers ride."])
+    assert any("floor 30" in p for p in probs) and any("2 passengers" in p for p in probs)
+    lift["params"]["floors"] = 30
+    assert not any("floor" in p for p in V.world_problems(plan, ["Why?", "It stops at floor 30."]))
+
+    fridge = {"objects": [{"id": "f", "asset": "fridge"}, {"id": "p", "asset": "person"}],
+              "scenes": [{"camera": {"target": "p", "move": "orbit", "angle": 20}}]}  # fmt: skip
+    probs = V.world_problems(fridge, ["Why is the back of your fridge warm?"])
+    assert any("hook asks about" in p for p in probs) and any("from behind" in p for p in probs)
+    fridge["scenes"][0]["camera"] = {"target": "f", "move": "orbit", "angle": 180}
+    assert not V.world_problems(fridge, ["Why is the back of your fridge warm?"])
+    assert any("nobody is in the world" in p for p in V.world_problems({"objects": [], "scenes": [{}]}, ["A worker."]))
+
+    cards = {"objects": [], "scenes": [{"keywords": [{"text": "TOWER 7"}, {"text": "2.5 BILLION"}]}]}
+    probs = V.world_problems(cards, ["Tower Nine has a secret."])
+    assert any("Tower Nine" in p for p in probs) and any("2.5 is never said" in p for p in probs)
+
+
+def test_a_machine_is_seen_whole_before_it_is_cut_open():
+    from storyforge import validate_plan as V
+    from storyforge.world.scene import ESTABLISH
+
+    from test_round2 import _world
+
+    w = _world(
+        [{"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "cutaway", "target": "e"}]},
+         {"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "xray", "target": "e"}]}],
+        [{"id": "e", "asset": "car_engine", "area": "a"}],
+    )  # fmt: skip
+    cuts = sorted((e.scene, e.start) for e in w.events if e.do in ("cutaway", "xray"))
+    assert cuts[0][1] >= ESTABLISH - 1e-6  # shot 1 opens it only after the establishing look
+    assert cuts[1][1] < w.scenes[1]["start"] + ESTABLISH  # it was seen whole already: shot 2 may open it at once
+    plan = {"objects": [{"id": "e", "asset": "car_engine"}], "scenes": [{"camera": {"target": "e", "move": "macro"}}]}
+    assert any("show it whole first" in p for p in V.world_problems(plan, ["An engine."]))
+
+
+def test_a_macro_shot_keeps_its_machine_as_a_faint_outline_behind_the_part():
+    from test_round2 import _world
+
+    w = _world(
+        [{"camera": {"move": "macro", "target": "e.spark"}}], [{"id": "e", "asset": "car_engine", "area": "a"}]
+    )
+    ghosts = [d for d in w.frame(2.5).draws if d.opacity == 0.22 and not d.shadow]
+    assert ghosts, "the rest of the engine must show as a faint outline (context), not a part floating alone"
+    assert len(ghosts) == len([d for d in w.frame(4.0).draws if d.opacity == 0.22 and not d.shadow])  # one per shot

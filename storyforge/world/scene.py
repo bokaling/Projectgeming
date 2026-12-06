@@ -43,6 +43,7 @@ OWN_LOOK = ("waves", "arc", "heat")  # flow effects drawn instead of dots and ar
 SAFE_TOP, SAFE_BOTTOM = 0.15, 0.20  # keep the top 15 % for keywords and the bottom 20 % clear for app buttons
 LABEL_MARGIN = 0.12  # labels stay 12 % away from every edge of the frame
 CARD_SECONDS = 3.0  # a stat or date card stays this long (the captions hide under it)
+ESTABLISH = 1.5  # the first shot of a machine shows it whole and closed this long before it is cut or x-rayed
 
 
 def safe_band(size, w: float, h: float) -> tuple[float, float]:
@@ -664,7 +665,10 @@ class World:
 
     def _events(self) -> None:
         self.events: list[Event] = []
+        seen = set()
         for i, sc in enumerate(self.scenes):
+            tgt = sc["plan"]["camera"]["target"].split(".")[0]
+            first_look, _ = tgt not in seen, seen.add(tgt)
             for a in sc["plan"]["actions"]:
                 oid, _, part = a["target"].partition(".")
                 if oid not in self.groups:
@@ -675,6 +679,8 @@ class World:
                     a.get("at"),
                     0.0 if do in ("spin", "float", "flow", "bubbles", "smoke", "sparks", "glow") else 0.12,
                 )
+                if do in ("cutaway", "xray") and first_look and oid == tgt:  # establishing: seen whole and closed,
+                    t0 = max(t0, sc["start"] + min(ESTABLISH, 0.4 * sc["dur"]))  # as people know it, THEN opened
                 if do == "move":
                     dur = a.get("dur") or max(1.0, sc["end"] - t0 - 0.25)
                 else:
@@ -1917,7 +1923,13 @@ class World:
                     if beam_ok <= 0.01:
                         continue
                 if near_keep is not None and k not in near_keep:
-                    continue  # macro: walls and far parts stay dark
+                    if k not in self._macro_ghosts(i, inst, near_box):
+                        continue  # in front of the filmed part (a white haze), a shell, or too big
+                    local, _, _ = self.part_local(part, k, st, T)
+                    col = tuple(0.35 + 0.5 * x for x in hex_rgb(part.color))
+                    draws.append(Draw(inst.keys[k], m0 @ local, col, 0.0, 0.22, None, cap_color(col), 0.8,
+                                      shadow=False, shine=0.0))  # fmt: skip
+                    continue
                 m = m0
                 local, extra_glow, recolor = self.part_local(part, k, st, T)
                 if vis < 0.999:
@@ -2239,6 +2251,30 @@ class World:
         elif inst.oid not in self._focus[i] and any(p.shell for p in inst.model.parts):
             hidden_parts |= self._shell_parts_over_subject(inst, st, eye, tgt, fov, i)
         return False, hidden_parts, see_through - hidden_parts
+
+    def _macro_ghosts(self, i: int, inst, near_box) -> set:
+        """The parts of the filmed machine a macro shot keeps as a faint outline: BEHIND the filmed part (its
+        context: never a part floating alone), never between the lens and it. Decided once per shot (no pops)."""
+        cache = self.__dict__.setdefault("_ghost_cache", {})
+        if i in cache:
+            return cache[i]
+        sc = self.scenes[i]
+        tr = self.flight(i)
+        old_aim, self._aim_i = getattr(self, "_aim_i", None), i
+        eye = np.asarray(self._camera(i, tr + (sc["dur"] - tr) * 0.5)[0], np.float32)
+        self._aim_i = old_aim
+        m0 = self.inst_matrix(inst, self.state(inst, sc["start"] + sc["dur"] * 0.5))
+        nc, nsz = (near_box[0] + near_box[1]) / 2, float(np.max(near_box[1] - near_box[0]))
+        out = set()
+        for k, part in enumerate(inst.model.parts):
+            lo, hi = part.geo.bounds()
+            if part.shell or part.opacity < 0.5 or part.kind == "beam" or float(np.max(hi - lo)) > 3.0 * nsz:
+                continue
+            c = (m0 @ np.append((lo + hi) / 2, 1.0).astype(np.float32))[:3]
+            if np.linalg.norm(c - eye) >= np.linalg.norm(nc - eye) + 0.25 * nsz:
+                out.add(k)
+        cache[i] = out
+        return out
 
     def _shot_vis(self, i: int) -> dict:
         """What shot i leaves out, decided ONCE for the whole shot from a few camera positions after the flight in

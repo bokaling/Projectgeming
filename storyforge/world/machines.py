@@ -456,13 +456,14 @@ def car(color="#d9534f", length=4.5):
     ],
 )
 def elevator(floors=4, color="#e9eef1"):
-    nf = max(2, min(8, int(floors)))
+    nf = max(2, min(40, int(floors)))  # a story's "floor thirty" gets a 30 floor tower (validate_plan checks)
     fh, ground = 3.2, 1.2  # floor height; the lobby floor sits 1.2 m up (the pit is below it)
     top = ground + fh * (nf - 1)  # floor of the top landing
     travel = top - ground
     mr = top + fh + 0.4  # machine room floor
     sheave_y, R, cz = mr + 0.7, 0.475, -0.475
     m = Model()
+    m.floors = nf
     # building: back wall, floor slabs with a hole for the shaft, side walls and the front glass (shells)
     W, D = 8.0, 5.6
     m.add("back_wall", M.xf(M.box(W, mr + 2.6, 0.25), (0, (mr + 2.6) / 2, -D / 2)), "#e7e2d8", material="facade")

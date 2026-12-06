@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -70,8 +71,217 @@ def check(plan: dict, texts: list[str]) -> tuple[dict, list[str], list[str]]:
                     problems.append(f"scene {i + 1}: {kind[:-1]} “{item['text']}” has {n} words: use 2-{most}")
     fixed, fixes = P.validate(plan, texts)
     problems += [f for f in fixes if any(w in f for w in PROBLEM_WORDS) and f not in problems]
+    problems += world_problems(fixed, texts)
     notes = [f for f in fixes if f not in problems]
     return fixed, problems, notes
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The words and the world must agree (director pass): what the narration describes is what the shot shows
+# ---------------------------------------------------------------------------------------------------------------
+
+NUMBER_WORDS = {w: k for k, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())}  # fmt: skip
+NUMBER_WORDS.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "hundred": 100, "single": 1, "a": 1, "an": 1})
+ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
+            "ninth": 9, "tenth": 10, "twelfth": 12, "twentieth": 20, "thirtieth": 30, "fortieth": 40}  # fmt: skip
+PEOPLE = {"person", "people", "passenger", "passengers", "worker", "workers", "man", "men", "woman", "women",
+          "rider", "riders", "engineer", "engineers", "inventor", "kid", "child", "driver"}  # fmt: skip
+FLOOR_WORDS = {"floor", "floors", "story", "stories", "storey", "storeys"}
+STARTERS = {"The", "A", "An", "In", "On", "At", "Why", "How", "What", "When", "But", "So", "And", "Your", "This", "That",
+            "It", "Its", "Then", "Now", "Inside", "Here", "There", "Every", "One", "Our"}  # fmt: skip
+
+
+def _rgb(part) -> tuple[float, float, float]:
+    h = str(part.color).lstrip("#")
+    return tuple(int(h[k : k + 2], 16) / 255 for k in (0, 2, 4)) if len(h) >= 6 else (0.8, 0.8, 0.8)
+
+
+def _lum(c) -> float:
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+LOOKS = {  # a word that describes a part → (does the part look like that?, what it should look like)
+    "copper": (lambda p, c: c[0] > 0.4 and c[0] > c[1] + 0.08 and c[1] > c[2] - 0.05, "copper (orange-brown)"),
+    "brass": (lambda p, c: c[0] > 0.55 and c[1] > 0.4 and c[2] < c[1] - 0.1, "brass (yellow metal)"),
+    "golden": (lambda p, c: c[0] > 0.55 and c[1] > 0.4 and c[2] < c[1] - 0.1, "gold"),
+    "steel": (lambda p, c: p.material == "metal" or max(c) - min(c) < 0.15, "steel (grey metal)"),
+    "metal": (lambda p, c: p.material == "metal" or max(c) - min(c) < 0.15, "metal"),
+    "glass": (lambda p, c: p.material == "glass" or p.opacity < 0.9, "glass (see-through)"),
+    "rubber": (lambda p, c: p.material == "rubber" or _lum(c) < 0.3, "rubber (dark, matte)"),
+    "black": (lambda p, c: _lum(c) < 0.25, "black"),
+    "white": (lambda p, c: _lum(c) > 0.7 and max(c) - min(c) < 0.2, "white"),
+    "red": (lambda p, c: c[0] > 0.45 and c[0] > 1.4 * c[1] and c[0] > 1.4 * c[2], "red"),
+    "blue": (lambda p, c: c[2] > c[0] + 0.08 and c[2] >= c[1], "blue"),
+    "green": (lambda p, c: c[1] > c[0] + 0.08 and c[1] > c[2], "green"),
+    "glowing": (lambda p, c: p.emissive > 0.2 or p.kind in ("light", "heater"), "glowing"),
+}
+LONG = {"tube", "tubes", "pipe", "pipes", "hose", "hoses", "rope", "ropes", "cable", "cables", "wire", "wires",
+        "rod", "rods", "shaft", "rail", "rails"}  # fmt: skip
+ROUND_FLAT = {"wheel", "wheels", "disc", "disk", "ring", "pulley", "sheave", "plate", "turntable"}
+
+
+def _members(model, part_names) -> list:
+    """The pieces a part name means, each as (part, its box): 4 ropes merged in one mesh are 4 pieces."""
+    from .world.quality import components  # noqa: PLC0415
+
+    if len(part_names) > 1:
+        return [(model.parts[k], model.parts[k].geo.bounds()) for k in part_names]
+    p = model.parts[part_names[0]]
+    boxes = p.boxes or [(c.min(0), c.max(0)) for c in components(p.geo)] or [p.geo.bounds()]
+    return [(p, b) for b in boxes]
+
+
+def look_problems(model, part: str, words: list[str]) -> list[str]:
+    """What the narration says about a part (copper, black, tubes, four) that the part does not show."""
+    from .world.scene import World  # noqa: PLC0415
+
+    ks = World.part_names(model, part)
+    if not ks:
+        return []
+    out = []
+    members = _members(model, ks)
+    for w in words:
+        if w in LOOKS:
+            ok, want = LOOKS[w]
+            if not any(ok(p, _rgb(p)) for p, _ in members):
+                out.append(f"says “{w}” but '{part}' does not look {want} (its colour is {members[0][0].color})")
+        elif w in NUMBER_WORDS or w.isdigit():
+            n = NUMBER_WORDS.get(w, int(w) if w.isdigit() else 0)
+            if 1 < n < 100 and len(members) != n:
+                out.append(f"says “{w}” but '{part}' has {len(members)}")
+    name = part.split("_")[-1]
+    ext = [sorted(float(x) for x in (hi - lo)) for _, (lo, hi) in members]
+    if name in LONG and not any(e[2] >= 2.5 * max(e[1], 1e-6) for e in ext):
+        e = max(ext, key=lambda e: e[2])
+        out.append(f"'{part}' should read as a long {name} but is a block ({e[2]:.2f} × {e[1]:.2f} m)")
+    if name in ROUND_FLAT and not any(e[2] <= 1.6 * max(e[1], 1e-6) for e in ext):
+        e = max(ext, key=lambda e: e[2])
+        out.append(f"'{part}' should read as a round {name} but is long ({e[2]:.2f} × {e[1]:.2f} m)")
+    return out
+
+
+def _models(plan: dict) -> dict:
+    from .world import assets  # noqa: PLC0415
+
+    out = {}
+    for o in plan.get("objects") or []:
+        try:
+            out[o["id"]] = assets.build(o["asset"], **(o.get("params") or {}))
+        except Exception:  # noqa: BLE001 - a broken object is reported by plan.validate
+            continue
+    return out
+
+
+def _stems(model) -> list[str]:
+    return list(dict.fromkeys(p.name.rstrip("0123456789").rstrip("_") for p in model.parts if p.name))
+
+
+def _num(tok: str) -> int | None:
+    t = tok.strip(".,!?;:…").lower()
+    if t.isdigit():
+        return int(t)
+    m = re.fullmatch(r"(\d+)(st|nd|rd|th)", t)
+    return int(m.group(1)) if m else NUMBER_WORDS.get(t, ORDINALS.get(t))
+
+
+def world_problems(plan: dict, texts: list[str]) -> list[str]:
+    """The script and the world must agree: description words (copper, four, tubes) match the part they describe,
+    numbers match the world (floors, ropes, people, objects), people who are mentioned are there, names on cards
+    are the script's names, shot 1 films what the hook asks about, a machine is seen whole before it is cut."""
+    from .world import plan as P  # noqa: PLC0415
+    from .world.scene import word_norm  # noqa: PLC0415
+
+    models = _models(plan)
+    objects = {o["id"]: o for o in plan.get("objects") or []}
+    scenes = plan.get("scenes") or []
+    out = []
+    people = sum(int(o.get("count") or 1) for o in objects.values() if o.get("asset") in ("person", "people", "worker"))
+    people += sum(1 for m in models.values() if any(p.name.startswith("passenger") for p in m.parts))
+    floors = [m.floors for m in models.values() if getattr(m, "floors", None)]
+    for i, (sc, text) in enumerate(zip(scenes, texts, strict=False)):
+        toks = [word_norm(w) for w in text.split()]
+        cam = (sc.get("camera") or {}).get("target", "")
+        shown = {cam.split(".")[0]} | {str(a.get("target", "")).split(".")[0] for a in sc.get("actions") or []}
+        for oid in shown & set(models):  # 1. description words → the part's look
+            for stem in _stems(models[oid]):
+                hit = P.named_at(text, stem)
+                if hit is None:
+                    continue
+                k, raw = hit[0], text.split()
+                j = k  # the words right before the name, in the same clause ("four steel ropes", not "thirty, the")
+                while j > max(0, k - 3) and not re.search(r"[,.;:!?…]$", raw[j - 1]):
+                    j -= 1
+                before = [t for t in toks[j:k] if t not in ("the", "its", "of", "and", "this", "that")]
+                for msg in look_problems(models[oid], stem, before + [toks[k]]):
+                    out.append(f"scene {i + 1}: {msg}")
+        for k, t in enumerate(toks):  # 2. numbers → the world
+            nxt = toks[k + 1] if k + 1 < len(toks) else ""
+            prev = toks[k - 1] if k else ""
+            n = _num(t)
+            if n and nxt in FLOOR_WORDS and floors and nxt.endswith(("s", "ies")) and max(floors) != n:
+                out.append(f"scene {i + 1}: says {n} {nxt} but the building has {max(floors)}: set params.floors")
+            ordinal = prev in ORDINALS or re.fullmatch(r"\d+(st|nd|rd|th)", prev)
+            if t in FLOOR_WORDS and floors and (m := _num(nxt) or (_num(prev) if ordinal else None)):
+                if m > max(floors):
+                    out.append(f"scene {i + 1}: says floor {m} but the building has {max(floors)} floors")
+            if n and n > 1 and nxt in PEOPLE and people < n:
+                out.append(f"scene {i + 1}: says {n} {nxt} but only {people} people are in the world")
+            if n and n > 1:
+                for oid, o in objects.items():
+                    if word_norm(o.get("asset", "")) in (nxt, nxt.rstrip("s")) and int(o.get("count") or 1) != n:
+                        out.append(f"scene {i + 1}: says {n} {nxt} but '{oid}' has count {o.get('count') or 1}")
+        if set(toks) & PEOPLE and not people:  # 3. a person who is mentioned is in the world
+            out.append(f"scene {i + 1}: mentions a person but nobody is in the world: add a 'person' object")
+    if scenes and texts:  # 4. the hook shot films what the hook asks about
+        hook = texts[0].split("?")[0].split(".")[0]
+        cam = (scenes[0].get("camera") or {}).get("target", "")
+        named = []
+        for oid, m in models.items():
+            o = objects[oid]
+            if P.named_at(hook, o.get("asset", "")) or P.named_at(hook, oid):
+                named.append(oid)
+            named += [f"{oid}.{s}" for s in _stems(m) if P.named_at(hook, s)]
+        if named and not any(cam == n or cam == n.split(".")[0] or n == cam.split(".")[0] for n in named):
+            out.append(f"scene 1: the hook asks about {', '.join(named[:3])} but shot 1 films '{cam}'")
+        if any(w in hook.lower().split() for w in ("back", "behind", "rear")):
+            ang = (scenes[0].get("camera") or {}).get("angle")
+            if not isinstance(ang, (int, float)) or not 110 <= ang % 360 <= 250:
+                out.append("scene 1: the hook is about the back: film it from behind (camera angle 180)")
+    first = set()  # 5. establishing: a machine is first seen whole, as people know it
+    for i, sc in enumerate(scenes):
+        cam = sc.get("camera") or {}
+        oid = str(cam.get("target", "")).split(".")[0]
+        if oid in first or oid not in models:
+            continue
+        first.add(oid)
+        if cam.get("move") in ("hero", "macro") and len(models[oid].parts) > 3:
+            out.append(f"scene {i + 1}: the first shot of '{oid}' is a {cam['move']}: show it whole first")
+    script = " ".join(texts).lower()  # 6. one name per thing: the cards use the script's names and numbers
+    said_nums = {str(v) for w, v in {**NUMBER_WORDS, **ORDINALS}.items() if re.search(rf"\b{w}\b", script)}
+    names = set()
+    for nm in re.findall(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+)*(?: \d+)?)", " ".join(texts)):
+        words = nm.split()
+        while words and words[0] in STARTERS:
+            words = words[1:]
+        if len(words) > 1:
+            names.add(" ".join(words))
+    cards = [k["text"] for s in scenes for k in (s.get("keywords") or []) + (s.get("labels") or [])]
+    cards += [s["stat"].get(x, "") for s in scenes if isinstance(s.get("stat"), dict) for x in ("big", "small")]
+    ch = plan.get("choice") or {}
+    cards += [str(ch.get(x, "")) for x in ("question", "a", "b") if ch.get(x)]
+    for card in cards:
+        low = str(card).lower()
+        for nm in names:
+            head = nm.split()[0].lower()
+            if " " in nm and re.search(rf"\b{head}\b", low) and nm.lower() not in low:
+                out.append(f"card “{card}”: use the script's name “{nm}”")
+        for num in re.findall(r"\d[\d,.]*", low):
+            bare = num.strip(".,").replace(",", "")
+            if bare not in script.replace(",", "") and bare not in said_nums:
+                out.append(f"card “{card}”: the number {num} is never said in the script")
+    return list(dict.fromkeys(out))
 
 
 def main(argv=None) -> int:
