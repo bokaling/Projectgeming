@@ -40,6 +40,11 @@
   compared on the same 3 lines (docs/VOICES.md): am_fenrir stays the default, bm_fable for documentaries.
   Pocket TTS and Chatterbox need Hugging Face weights (blocked) and PyTorch: not used. `make.py --lang --voice`.
 
+* **Phase 6, scripts people finish.** docs/SCRIPT_GUIDE.md: 7 rules (a question hook in 2 s, the second
+  sentence keeps the promise, a story not a list, one analogy, a "wait, what?" moment halfway, short spoken
+  sentences, payoff + one comment question), the 3-hooks process and a bad vs good example of the same topic.
+  `doctor.guide_score` scores each rule 0-10; `python -m storyforge.doctor script.txt` fails under 7.
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

@@ -36,7 +36,7 @@ code. End your reply with one or two lines: what you skipped or did not check, a
 | Task | Files |
 |---|---|
 | Whole pipeline, resume | `storyforge/pipeline.py` (`Pipeline`: plan → voice → timeline → render → sound → export), `make.py` (CLI), `project.py` (episodes, `state.json`, `EpisodeOptions`) |
-| Script text | `paste.py` (read `[TITLE]/[SCENE]/NARRATOR:`), `script.py`, `doctor.py` (offline score), `beats.py`, `formats.py` (6 formats) |
+| Script text | `docs/SCRIPT_GUIDE.md` (the 7 rules), `paste.py` (read `[TITLE]/[SCENE]/NARRATOR:`), `script.py`, `doctor.py` (offline score, `python -m storyforge.doctor`), `beats.py`, `formats.py` (6 formats) |
 | Plan | `world/plan.py` (`validate` auto-fixes + lists fixes), `world/planner.py` (offline planner), `world/examples.py`, `docs/PLAN_CHEATSHEET.md` |
 | Look, shadows, flicker | `world/gl.py` (shaders, shadows, SSAO, bloom, grade, instancing), `world/scene.py` (`World.frame`, cameras, framing, visibility), `world/video.py` (frames → FFmpeg, `RENDER_VERSION`) |
 | Objects, machines | `world/mesh.py` (shapes), `world/assets.py` + `assets_more.py` (library), `world/machines.py`, `world/kit.py`, `world/builder.py` (JSON recipes), `world/recipes/`, `world/cad.py` (build123d), `world/imported.py` + `world/packs.py` (CC0 models) |

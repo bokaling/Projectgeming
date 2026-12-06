@@ -19,8 +19,9 @@ FORMATS = {
         "in the first 10 seconds (what people believe vs what really happens). Then follow the "
         "thing step by step in the real order it works: cut it open and name each real working "
         "part as it does its job, one clear idea with a simple 'why' per step, 1-3 sentences per "
-        "shot. Add 1-2 everyday comparisons for big or tiny numbers. Calm and curious; punchy only "
-        "for the hook, reveals and ending. End with the whole machine working.",
+        "shot, told as a story (each step causes the next), one everyday analogy, a 'wait, what?' "
+        "fact halfway. Calm and curious; punchy only for the hook, reveals and ending. End with the "
+        "whole machine working: the payoff, then one comment question (docs/SCRIPT_GUIDE.md).",
     ),
     "what_if": dict(
         seconds=60,

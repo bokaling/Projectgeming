@@ -1,13 +1,10 @@
-"""🩺 Script doctor: scores your script for retention and can rewrite it (you choose which one to use).
+"""🩺 Script doctor: scores a script offline (never changes it).
 
-Scores (0-10 each, never changes your script by itself):
-  🪝 hook in the first 2 seconds · ⚠️ stakes · ⚡ something new every 5 seconds ·
-  ❓ curiosity gaps · 🎁 payoff (a twist every ~15 s) · 🧗 cliffhanger.
-Weak lines are listed with the reason and what to do.
+* `score`: retention for stories (0-10 each): 🪝 hook · ⚠️ stakes · ⚡ something new every 5 s · ❓ curiosity ·
+  🎁 payoff · 🧗 cliffhanger, plus explainer checks; weak lines with the reason and what to do.
+* `guide_score`: the 7 rules of docs/SCRIPT_GUIDE.md (0-10 each) for explainers and documentaries.
 
-✨ Improve: the free AI chain rewrites the wording for retention and keeps your format
-([TITLE], [CHARACTER], [STYLE], [SCENE] lines and speaker names). Without any AI it does a
-light polish (slow intro moved, long sentences split, filler words removed).
+    python -m storyforge.doctor plans/<slug>/script.txt [--format documentary]   # exit 1 if a rule is under 7
 """
 
 from __future__ import annotations
@@ -264,3 +261,136 @@ def score(text: str, length: str = "short", video_format: str = "how_it_works") 
     elif rep.words > target * 1.3:
         rep.tips.append(f"📏 {rep.words} words (~{rep.seconds:.0f} s). Aim for about {target}: cut slow parts.")
     return rep
+
+
+# ------------------------------------------------------------------ the 7 rules of docs/SCRIPT_GUIDE.md
+GUIDE = [
+    ("hook", "🪝 Hook: a question in the first 2 s"),
+    ("promise", "🤝 The second sentence keeps the promise"),
+    ("story", "📖 A story, not a list"),
+    ("analogy", "🍳 One everyday analogy"),
+    ("wait_what", "😮 A “wait, what?” moment in the middle"),
+    ("spoken", "🗣️ Short spoken sentences, contractions"),
+    ("payoff", "🎁 Payoff, then one comment question"),
+]
+PASS = 7  # a rule under this gets rewritten
+PROMISE = re.compile(
+    r"\b(here's|here is|let's|watch|inside|the answer|the secret|the reason|it's not|it isn't|actually|turns out|"
+    r"you're about to|what happens|hiding|hidden)\b",
+    re.I,
+)
+LIST_START = re.compile(
+    r"^(first|firstly|second|secondly|third|fourth|fifth|next|finally|lastly|also|number \w+|"
+    r"step \w+|#\d)\b",
+    re.I,
+)
+CAUSE = re.compile(r"\b(so|then|but|because|which means|that's why|until|when|and that)\b", re.I)
+ANALOGY = re.compile(
+    r"\b(like an?|like the|as \w+ as|imagine|think of|picture this|it's basically|the size of)\b", re.I
+)
+WOW = re.compile(
+    r"\b(wait|weird|crazy|strange|insane|here's the thing|here's the weird|turns out|actually|"
+    r"don't|doesn't|isn't|aren't|never|not at all|myth)\b",
+    re.I,
+)
+CONTRACTION = re.compile(r"\b\w+'(s|re|t|ll|ve|d|m)\b", re.I)
+VIEWER = re.compile(r"\b(you|your|would|which|guess|comment)\b", re.I)
+ANSWER = re.compile(r"\b(that's why|which is why|so|because|now you know|the answer|that's how)\b", re.I)
+
+
+def guide_score(text: str, video_format: str = "how_it_works") -> dict[str, tuple[int, str]]:
+    """{rule: (0-10, what to fix or '')} for the 7 rules of docs/SCRIPT_GUIDE.md."""
+    first = (paste.split_scripts(text) or [""])[0]
+    sents = [x for ln in spoken_lines(first) for x in _sentences(ln.text)]
+    if not sents:
+        return {k: (0, "Write the script first.") for k, _ in GUIDE}
+    out = {}
+    s1, n1 = sents[0], len(sents[0].split())
+    h, why = 10, []
+    if not s1.rstrip().endswith(("?", "؟")):
+        h -= 3
+        why.append("make it a question")
+    if n1 > 10:
+        h -= 3 if n1 <= 14 else 5
+        why.append(f"{n1} words: keep it to 10 (2 seconds)")
+    if beats.SLOW_INTRO.match(s1):
+        h -= 4
+        why.append("a slow intro: start with the question")
+    out["hook"] = (max(0, h), "; ".join(why))
+    s2 = sents[1] if len(sents) > 1 else ""
+    shared = {w for w in re.findall(r"\w{4,}", s1.lower()) if w not in beats.STOP} & set(
+        re.findall(r"\w{4,}", s2.lower())
+    )
+    ok = bool(s2) and (PROMISE.search(s2) or shared)
+    out["promise"] = (10, "") if ok else (4, "say the answer is coming, or name the hidden thing it's about")
+    lists = sum(1 for x in sents if LIST_START.match(x.strip()))
+    causes = len(CAUSE.findall(" ".join(sents)))
+    st = 10 - 3 * lists - max(0, 3 - causes)
+    if video_format == "top_list":  # a countdown is a list on purpose
+        st = 10
+    out["story"] = (max(0, min(10, st)), "" if st >= PASS else "link the lines: so, then, but, because (no First/Next)")
+    na = len(ANALOGY.findall(" ".join(sents)))
+    out["analogy"] = {0: (3, "add one everyday picture: “like a …”"), 1: (10, ""), 2: (8, "")}.get(
+        na, (6, f"{na} analogies: keep the best one")
+    )
+    third = max(1, len(sents) // 3)
+    middle = " ".join(sents[third : len(sents) - third] or sents)
+    if WOW.search(middle) or re.search(r"\d|billion|million|thousand", middle):
+        out["wait_what"] = (10, "")
+    elif WOW.search(" ".join(sents)):
+        out["wait_what"] = (6, "move the surprise to the middle")
+    else:
+        out["wait_what"] = (2, "add a surprising fact or a busted myth halfway")
+    lens = [len(x.split()) for x in sents]
+    avg, long = sum(lens) / len(lens), sum(1 for n in lens if n > 18)
+    nc = len(CONTRACTION.findall(" ".join(sents)))
+    sp = 10 - max(0.0, avg - 11) * 0.8 - 1.5 * long - (2 if nc == 0 else 1 if nc == 1 else 0)
+    tip = [f"{long} sentences over 18 words"] if long else []
+    tip += [f"average {avg:.0f} words"] if avg > 13 else []
+    tip += ["use contractions (it's, don't)"] if nc < 2 else []
+    out["spoken"] = (int(max(0, min(10, round(sp)))), "; ".join(tip))
+    last, before = sents[-1], (sents[-2] if len(sents) > 1 else "")
+    pay, tip = 0, []
+    if last.rstrip().endswith(("?", "؟")) and VIEWER.search(last):
+        pay += 5
+    else:
+        tip.append("end with ONE question to the viewer")
+    if ANSWER.search(before) or ANSWER.search(last.split("?")[0] if "?" in last else ""):
+        pay += 5
+    else:
+        tip.append("answer the hook just before the last line")
+    if sum(x.count("?") for x in sents[-2:]) > 1:
+        pay -= 2
+        tip.append("only one question at the end")
+    out["payoff"] = (max(0, pay), "; ".join(tip))
+    return out
+
+
+def main(argv=None) -> int:
+    import argparse  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(prog="python -m storyforge.doctor", description="Score a script, rule by rule")
+    ap.add_argument("script", type=Path)
+    ap.add_argument("--format", default="how_it_works")
+    args = ap.parse_args(argv)
+    try:
+        text = args.script.read_text(encoding="utf-8")
+    except OSError as e:
+        print(f"❌ Couldn't read the script ({e}). Check the path.")
+        return 2
+    if args.format == "story":
+        rep = score(text, video_format="story")
+        rows = [(label, rep.scores[k], "") for k, label in CATEGORIES]
+    else:
+        g = guide_score(text, args.format)
+        rows = [(label, g[k][0], g[k][1]) for k, label in GUIDE]
+    for label, sc, tip in rows:
+        print(f"{'✅' if sc >= PASS else '❌'} {sc:2d}/10  {label}" + (f"  → {tip}" if tip and sc < PASS else ""))
+    bad = [r for r in rows if r[1] < PASS]
+    print(f"{'✅ Every rule scores 7 or more.' if not bad else f'✏️ Rewrite {len(bad)} rule(s) under 7.'}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

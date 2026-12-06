@@ -214,3 +214,19 @@ def test_a_line_is_spoken_clause_by_clause_like_a_person(monkeypatch):
     assert abs(float(x[0])) < 0.02 and abs(float(x[-1])) < 0.02  # soft edges: no clicks
     gap = x[int(tts.SR * 0.6) : int(tts.SR * 0.7)]
     assert 0 < float(np.abs(gap).max()) < 0.01  # the pause is a quiet room, not digital silence
+
+
+def test_script_guide_rules_score_the_bad_and_good_examples():
+    import pathlib
+    import re
+
+    from storyforge import doctor
+
+    guide = (pathlib.Path(__file__).parent.parent / "docs" / "SCRIPT_GUIDE.md").read_text(encoding="utf-8")
+    bad, good = re.findall(r"```\n(.*?)```", guide, re.S)[:2]
+    g, b = doctor.guide_score(good), doctor.guide_score(bad)
+    assert set(g) == {k for k, _ in doctor.GUIDE}
+    assert all(sc >= doctor.PASS for sc, _ in g.values()), g  # the good example passes every rule
+    assert b["story"][0] < doctor.PASS and b["payoff"][0] < doctor.PASS and b["hook"][0] < doctor.PASS
+    assert "First/Next" in b["story"][1]
+    assert doctor.guide_score(bad, "top_list")["story"][0] == 10  # a countdown may be a list
