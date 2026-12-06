@@ -276,26 +276,31 @@ GUIDE = [
 PASS = 7  # a rule under this gets rewritten
 PROMISE = re.compile(
     r"\b(here's|here is|let's|watch|inside|the answer|the secret|the reason|it's not|it isn't|actually|turns out|"
-    r"you're about to|what happens|hiding|hidden)\b",
+    r"you're about to|what happens|hiding|hidden|جواب|راز|پنهان|مخفی|داخل|درون|ببینیم|دلیلش)\b",
     re.I,
 )
 LIST_START = re.compile(
     r"^(first|firstly|second|secondly|third|fourth|fifth|next|finally|lastly|also|number \w+|"
-    r"step \w+|#\d)\b",
+    r"step \w+|#\d|اول|دوم|سوم|بعدی|در آخر|سپس)\b",
     re.I,
 )
-CAUSE = re.compile(r"\b(so|then|but|because|which means|that's why|until|when|and that)\b", re.I)
+CAUSE = re.compile(
+    r"\b(so|then|but|because|which means|that's why|until|when|and that|پس|بعد|اما|ولی|چون|برای همین|وقتی|تا)\b", re.I
+)
 ANALOGY = re.compile(
-    r"\b(like an?|like the|as \w+ as|imagine|think of|picture this|it's basically|the size of)\b", re.I
+    r"\b(like an?|like the|as \w+ as|imagine|think of|picture this|it's basically|the size of|مثل|مانند|تصور کن)\b",
+    re.I,
 )
 WOW = re.compile(
     r"\b(wait|weird|crazy|strange|insane|here's the thing|here's the weird|turns out|actually|"
-    r"don't|doesn't|isn't|aren't|never|not at all|myth)\b",
+    r"don't|doesn't|isn't|aren't|never|not at all|myth|عجیب|اصلاً|هرگز|در واقع|باورت|جالب)\b",
     re.I,
 )
 CONTRACTION = re.compile(r"\b\w+'(s|re|t|ll|ve|d|m)\b", re.I)
-VIEWER = re.compile(r"\b(you|your|would|which|guess|comment)\b", re.I)
-ANSWER = re.compile(r"\b(that's why|which is why|so|because|now you know|the answer|that's how)\b", re.I)
+VIEWER = re.compile(r"\b(you|your|would|which|guess|comment|تو|شما|کامنت|بنویس|کدام|کدوم|حدس)\b", re.I)
+ANSWER = re.compile(
+    r"\b(that's why|which is why|so|because|now you know|the answer|that's how|برای همین|به همین دلیل|پس|چون)\b", re.I
+)
 
 
 def guide_score(text: str, video_format: str = "how_it_works", series: bool = False) -> dict[str, tuple[int, str]]:
@@ -345,10 +350,11 @@ def guide_score(text: str, video_format: str = "how_it_works", series: bool = Fa
     lens = [len(x.split()) for x in sents]
     avg, long = sum(lens) / len(lens), sum(1 for n in lens if n > 18)
     nc = len(CONTRACTION.findall(" ".join(sents)))
-    sp = 10 - max(0.0, avg - 11) * 0.8 - 1.5 * long - (2 if nc == 0 else 1 if nc == 1 else 0)
+    fa = bool(re.search("[\u0600-\u06ff]", first))  # Farsi has no contractions to ask for
+    sp = 10 - max(0.0, avg - 11) * 0.8 - 1.5 * long - (0 if fa else 2 if nc == 0 else 1 if nc == 1 else 0)
     tip = [f"{long} sentences over 18 words"] if long else []
     tip += [f"average {avg:.0f} words"] if avg > 13 else []
-    tip += ["use contractions (it's, don't)"] if nc < 2 else []
+    tip += ["use contractions (it's, don't)"] if nc < 2 and not fa else []
     out["spoken"] = (int(max(0, min(10, round(sp)))), "; ".join(tip))
     last, before = sents[-1], (sents[-2] if len(sents) > 1 else "")
     if series:  # Part 1 of 2: keep the answer for the next part, end on an open question or a threat

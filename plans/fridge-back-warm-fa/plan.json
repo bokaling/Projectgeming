@@ -1,0 +1,239 @@
+{
+ "title": "چرا پشت یخچال گرم است؟",
+ "preset": "studio",
+ "time": "day",
+ "areas": [
+  {
+   "id": "kitchen",
+   "setting": "kitchen"
+  }
+ ],
+ "objects": [
+  {
+   "id": "fr1",
+   "asset": "fridge",
+   "area": "kitchen",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "hud": [
+  {
+   "kind": "temperature",
+   "label": "دما",
+   "values": [
+    null,
+    null,
+    null,
+    4,
+    4,
+    4,
+    45,
+    45,
+    null
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.condenser"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    },
+    {
+     "do": "glow",
+     "target": "fr1.condenser",
+     "at": 0.3
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "fr1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "fr1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "open",
+     "target": "fr1.door",
+     "at": 0.15
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.compressor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    }
+   ],
+   "labels": [
+    {
+     "target": "fr1.compressor",
+     "text": "کمپرسور",
+     "kind": "part",
+     "at": 0.4
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "fr1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "سرما نمی‌سازد",
+     "kind": "wow",
+     "at": 0.6
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.evaporator"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "cold",
+     "color": "#53b4ff",
+     "at": 0.3
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.milk"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "cold",
+     "color": "#53b4ff",
+     "at": 0.1
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.compressor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "loop",
+     "color": "#ff7a45",
+     "color2": "#53b4ff",
+     "at": 0.2
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fr1.condenser"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "fr1.condenser",
+     "at": 0.2
+    },
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "heat",
+     "style": "heat",
+     "at": 0.2
+    }
+   ],
+   "labels": [
+    {
+     "target": "fr1.condenser",
+     "text": "کویل‌های",
+     "kind": "part",
+     "at": 0.1
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "fr1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fr1",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "fr1",
+     "path": "loop",
+     "color": "#ff7a45",
+     "color2": "#53b4ff",
+     "at": 0.1
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

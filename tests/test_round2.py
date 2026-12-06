@@ -66,6 +66,8 @@ def test_same_topic_replaces_its_episode(sf_root):
     opts = project.EpisodeOptions()
     assert pipeline.same_topic_episode(s, opts, "[TITLE] how an ELEVATOR works\nNARRATOR: Hi.") == 1
     assert pipeline.same_topic_episode(s, opts, "[TITLE] how a fridge works\nNARRATOR: Hi.") is None
+    s.episode(2).save_script({"title": "چرا پشت یخچال گرم است؟", "scenes": []})
+    assert pipeline.same_topic_episode(s, opts, "[TITLE] چرا پشت یخچال گرم است؟\nNARRATOR: سلام.") == 2
 
 
 def test_noisy_library_warnings_are_hidden(capsys):

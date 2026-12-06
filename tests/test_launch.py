@@ -230,6 +230,13 @@ def test_script_guide_rules_score_the_bad_and_good_examples():
     assert b["story"][0] < doctor.PASS and b["payoff"][0] < doctor.PASS and b["hook"][0] < doctor.PASS
     assert "First/Next" in b["story"][1]
     assert doctor.guide_score(bad, "top_list")["story"][0] == 10  # a countdown may be a list
+    fa = "[TITLE] یخچال\n[SCENE] a\nNARRATOR: چرا پشت یخچال تو گرم است؟\n[SCENE] b\n"
+    fa += "NARRATOR: جوابش داخل یخچال پنهان است. اما راز عجیب اینجاست. گاز مثل یک اسفنج گرما را جمع می‌کند.\n"
+    fa += "[SCENE] c\nNARRATOR: بعد گرما بیرون می‌رود. برای همین پشت یخچال گرم است. تو تا حالا آن را لمس کرده‌ای؟"
+    assert all(sc >= doctor.PASS for sc, _ in doctor.guide_score(fa).values())  # Farsi words count too
+    from storyforge.publish import shape_text
+
+    assert shape_text("4 °C", "fa") == ("4 °C", {}) and shape_text("دما", "fa")[0]  # numbers stay left to right
 
 
 def test_viral_overlays_counters_timer_and_an_a_or_b_ending():
@@ -240,7 +247,7 @@ def test_viral_overlays_counters_timer_and_an_a_or_b_ending():
     from storyforge.world.scene import World, hud_text
 
     assert hud_text(1250, "km/h") == "1,250 km/h" and hud_text(9.84, "m/s") == "9.8 m/s"
-    assert hud_text(4000, "$") == "$4,000" and hud_text(3.0, "bar") == "3 bar"
+    assert hud_text(4000, "$") == "$4,000" and hud_text(3.0, "bar", 0) == "3 bar"
     texts = ["Why is the soup so hot?", "The magnetron fires waves into it.", "Soup or pizza, which heats faster?"]
     raw = {
         "areas": [{"id": "k", "setting": "kitchen"}],
@@ -326,3 +333,55 @@ def test_upload_falls_back_to_the_videos_branch(tmp_path, monkeypatch):
     )
     assert files.stdout.decode().split() == ["v1/v1.mp4", "v2/v2.mp4"]
     assert up.main(["x", str(tmp_path / "missing.mp4")]) == 2
+
+
+def test_effects_and_steam_read_in_every_shot(monkeypatch):
+    from test_world import fake_timeline
+
+    from storyforge.world import plan as P
+    from storyforge.world import scene as S
+
+    assert S.hud_text(27.6, "°C", 0) == "28 °C" and S.hud_text(27.64, "°C") == "27.6 °C"  # whole plan values
+    texts = ["It fires invisible waves into the box.", "The soup steams."]
+    raw = {"areas": [{"id": "k", "setting": "kitchen"}], "objects": [{"id": "mw", "asset": "microwave", "area": "k"}]}
+    raw["scenes"] = [
+        {
+            "camera": {"move": "orbit", "target": "mw"},
+            "actions": [{"do": "flow", "target": "mw", "path": "magnetron_waves", "style": "waves", "at": 0.0}],
+        },
+        {
+            "camera": {"move": "close_up", "target": "mw.food_soup"},
+            "actions": [{"do": "smoke", "target": "mw.food_soup", "at": 0.0}],
+        },
+    ]
+    p, _ = P.validate(raw, texts)
+    w = S.World(p, fake_timeline(texts), (270, 480))
+    assert w._flow_part(0, "mw") == "cavity" and w._flow_part(1, "mw") == ""  # wide shot: from the cavity's side
+    tubes, torus = [], S.M.torus
+    monkeypatch.setattr(S.M, "torus", lambda R, r, *a: tubes.append(r) or torus(R, r, *a))
+    sc = w.scenes[0]
+    assert w.effects(0, sc["start"] + sc["dur"] * 0.7) and min(tubes) > 0.01 * w.groups["mw"][0].radius  # thick enough
+    sc = w.scenes[1]
+    box = w.part_box("mw", "food_soup", sc["start"], margin=False)
+    puffs = w.puffs(1, sc["start"] + sc["dur"] * 0.8)
+    assert puffs and max(d.model[0, 0] for d in puffs) <= 0.4 * float(np.linalg.norm(box[1] - box[0])) + 1e-6
+
+
+def test_a_hero_leaves_out_the_kits_long_bracket():
+    from test_world import fake_timeline
+
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World
+
+    texts = ["The magnetron makes the waves.", "Done."]
+    raw = {"areas": [{"id": "k", "setting": "kitchen"}], "objects": [{"id": "mw", "asset": "microwave", "area": "k"}]}
+    raw["scenes"] = [
+        {"camera": {"move": "hero", "target": "mw.magnetron"}},
+        {"camera": {"move": "orbit", "target": "mw"}},
+    ]
+    p, _ = P.validate(raw, texts)
+    w = World(p, fake_timeline(texts), (270, 480))
+    _, keep, lo, hi = w.hero_parts(0, 0.5)
+    names = {w.groups["mw"][0].model.parts[k].name for k in keep}
+    assert "magnetron_vanes" in names and "magnetron_bracket" not in names  # the bracket stays a ghost
+    assert float(np.max(hi - lo)) < 0.15

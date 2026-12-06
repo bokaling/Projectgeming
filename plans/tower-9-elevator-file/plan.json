@@ -1,0 +1,302 @@
+{
+ "title": "The Tower 9 Elevator File",
+ "preset": "city",
+ "time": "night",
+ "areas": [
+  {
+   "id": "tower",
+   "setting": "city",
+   "time": "night",
+   "blocks": 7
+  }
+ ],
+ "objects": [
+  {
+   "id": "lift1",
+   "asset": "elevator",
+   "area": "tower",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "hud": [
+  {
+   "kind": "speed",
+   "label": "CAR SPEED",
+   "unit": "m/s",
+   "values": [
+    null,
+    null,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    2.5,
+    3.1,
+    0,
+    null,
+    0,
+    null
+   ]
+  }
+ ],
+ "choice": {
+  "question": "Would you ride Tower 9's elevator tomorrow?",
+  "a": "Yes, brakes work",
+  "b": "No, stairs"
+ },
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.car"
+   },
+   "actions": [
+    {
+     "do": "light_on",
+     "target": "lift1",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "lift1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "lift1",
+     "at": 0.1,
+     "keep": true
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "lift1.car"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "lift1",
+     "to": 0.85,
+     "at": "rides"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.motor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lift1",
+     "at": "turns"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lift1.motor",
+     "text": "motor",
+     "kind": "part",
+     "at": "motor"
+    },
+    {
+     "target": "lift1.sheave",
+     "text": "sheave",
+     "kind": "part",
+     "at": "sheave"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.ropes"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lift1",
+     "at": 0.05
+    }
+   ],
+   "labels": [
+    {
+     "target": "lift1.ropes",
+     "text": "steel ropes",
+     "kind": "part",
+     "at": "ropes"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "lift1.counterweight"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "lift1",
+     "to": 1,
+     "at": 0.05
+    }
+   ],
+   "labels": [
+    {
+     "target": "lift1.counterweight",
+     "text": "counterweight",
+     "kind": "part",
+     "at": "counterweight"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.sheave"
+   },
+   "actions": [
+    {
+     "do": "snap",
+     "target": "lift1.ropes",
+     "at": "snaps"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "SNAP",
+     "kind": "problem",
+     "at": "snaps"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "lift1"
+   },
+   "actions": [
+    {
+     "do": "shake",
+     "target": "lift1.car",
+     "at": "twist"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "ONE IS ENOUGH",
+     "kind": "wow",
+     "at": "alone"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.governor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lift1",
+     "at": 0.05,
+     "speed": 1.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "lift1.governor",
+     "text": "speed governor",
+     "kind": "part",
+     "at": "governor"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.safety_brakes"
+   },
+   "actions": [
+    {
+     "do": "clamp",
+     "target": "lift1.safety_brakes",
+     "at": "trips"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lift1.safety_brakes",
+     "text": "safety brakes",
+     "kind": "part",
+     "at": "brakes"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "lift1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [],
+   "stat": {
+    "big": "1854",
+    "small": "ELISHA OTIS"
+   },
+   "map": {
+    "lat": 40.75,
+    "lon": -73.99,
+    "place": "New York"
+   }
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lift1.car"
+   },
+   "actions": [
+    {
+     "do": "shake",
+     "target": "lift1.car",
+     "at": "jolt"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "lift1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

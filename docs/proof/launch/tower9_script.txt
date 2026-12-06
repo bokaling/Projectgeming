@@ -1,0 +1,27 @@
+[TITLE] The Tower 9 Elevator File
+[SCENE] a tall tower at night, one lit elevator car
+NARRATOR: What happens if an elevator cable snaps at midnight?
+[SCENE] the tower cut open to show the shaft
+NARRATOR: The answer's hiding in this shaft. Tower 9 is made up, but every part you'll see is real.
+[SCENE] the car rising with one passenger
+NARRATOR: It's midnight. One passenger rides the car up toward the top floor.
+[SCENE] the motor room on the roof
+NARRATOR: On the roof, an electric motor turns a big grooved wheel called the sheave.
+[SCENE] the steel ropes over the sheave
+NARRATOR: Steel ropes run over the sheave. On one side hangs the car.
+[SCENE] the counterweight
+NARRATOR: On the other side hangs a heavy counterweight, so the motor barely works.
+[SCENE] a rope snaps
+NARRATOR: Then, at floor thirty, a rope snaps.
+[SCENE] the car shudders but holds
+NARRATOR: But here's the twist. The car never hangs from just one rope. Each rope could hold it alone.
+[SCENE] the speed governor
+NARRATOR: And if every rope broke, the speed governor is watching how fast it falls.
+[SCENE] the safety brakes clamp onto the rails
+NARRATOR: Too fast, and it trips the safety brakes. They grab the rails like a hand squeezing a pole.
+[SCENE] 1854, New York
+NARRATOR: That trick is old. Elisha Otis showed it in New York in 1854, with his own rope cut on stage.
+[SCENE] the car stopped, the passenger safe
+NARRATOR: So the car just stops with a hard jolt. That's why a snapped cable doesn't mean a fall.
+[SCENE] the tower at night
+NARRATOR: Would you ride Tower 9's elevator tomorrow, A or B?

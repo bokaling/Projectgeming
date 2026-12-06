@@ -1,0 +1,285 @@
+{
+ "title": "Why your microwave heats the soup but not the plate",
+ "preset": "studio",
+ "time": "day",
+ "areas": [
+  {
+   "id": "kitchen",
+   "setting": "kitchen"
+  },
+  {
+   "id": "water",
+   "micro": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "mw",
+   "asset": "microwave",
+   "area": "kitchen",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mol",
+   "asset": "molecule",
+   "area": "water",
+   "pos": [
+    0,
+    0
+   ],
+   "count": 5,
+   "layout": "scatter",
+   "spacing": 0.6
+  }
+ ],
+ "hud": [
+  {
+   "kind": "temperature",
+   "label": "SOUP",
+   "values": [
+    20,
+    28,
+    36,
+    null,
+    null,
+    null,
+    68,
+    74
+   ]
+  },
+  {
+   "kind": "temperature",
+   "label": "PLATE",
+   "values": [
+    20,
+    20,
+    21,
+    null,
+    null,
+    null,
+    22,
+    22
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "mw.food_soup"
+   },
+   "actions": [
+    {
+     "do": "light_on",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
+     "do": "spin",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
+     "do": "smoke",
+     "target": "mw.food_soup",
+     "at": "soup"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "mw.magnetron"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "mw",
+     "at": 0.05,
+     "keep": true
+    },
+    {
+     "do": "glow",
+     "target": "mw.magnetron",
+     "at": "magnetron"
+    }
+   ],
+   "labels": [
+    {
+     "target": "mw.magnetron",
+     "text": "magnetron",
+     "kind": "part",
+     "at": "magnetron"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "mw.cavity"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "mw",
+     "path": "magnetron_waves",
+     "style": "waves",
+     "at": "fires",
+     "keep": true
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "mol"
+   },
+   "cut": true,
+   "actions": [
+    {
+     "do": "float",
+     "target": "mol",
+     "at": 0.05
+    },
+    {
+     "do": "spin",
+     "target": "mol",
+     "at": "spin"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "THEY SPIN IT",
+     "kind": "wow",
+     "at": "spin"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "mol"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mol",
+     "at": 0.05,
+     "speed": 1.6
+    },
+    {
+     "do": "shake",
+     "target": "mol",
+     "at": "flips"
+    }
+   ],
+   "labels": [
+    {
+     "target": "mol",
+     "text": "water molecule",
+     "kind": "part",
+     "at": "molecule"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "mol"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mol",
+     "at": 0.05,
+     "speed": 2
+    },
+    {
+     "do": "glow",
+     "target": "mol",
+     "at": "heat"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "2.5 BILLION / SEC",
+     "kind": "number",
+     "at": "billion"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "mw.turntable"
+   },
+   "cut": true,
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "mw",
+     "path": "magnetron_waves",
+     "style": "waves",
+     "at": "waves"
+    }
+   ],
+   "labels": [
+    {
+     "target": "mw.turntable",
+     "text": "plate",
+     "kind": "part",
+     "at": "plate"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "mw"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
+     "do": "flow",
+     "target": "mw",
+     "path": "magnetron_waves",
+     "style": "waves",
+     "at": 0.1
+    },
+    {
+     "do": "xray",
+     "target": "mw",
+     "at": 0.05
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

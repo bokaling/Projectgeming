@@ -59,8 +59,8 @@ def _has_raqm() -> bool:
 
 def shape_text(text: str, lang: str) -> tuple[str, dict]:
     """Text + Pillow kwargs so Farsi letters join and read right to left."""
-    if lang != "fa":
-        return text, {}
+    if lang != "fa" or not any("\u0600" <= ch <= "\u06ff" for ch in text):
+        return text, {}  # "4 °C" or "2.5 BILLION" in a Farsi video still reads left to right
     if _has_raqm():
         return text, {"direction": "rtl", "language": "fa"}
     try:  # Pillow without raqm: reshape + reorder ourselves (fine for Pillow, never for libass)

@@ -1,0 +1,17 @@
+[TITLE] Why your microwave heats the soup but not the plate
+[SCENE] a bowl of soup steaming in a microwave, the plate under it cold
+NARRATOR: Why does your microwave heat soup but not the plate?
+[SCENE] the magnetron inside the microwave
+NARRATOR: The answer's hiding inside, in a little copper tube called the magnetron.
+[SCENE] waves leaving the magnetron
+NARRATOR: It fires invisible waves. They bounce around the metal box, so they hit the soup from every side.
+[SCENE] water molecules spinning
+NARRATOR: But here's the weird part. The waves don't heat the soup at all. They spin its water.
+[SCENE] water molecules flipping faster
+NARRATOR: Each tiny water molecule flips back and forth, like a crowd doing the wave in a stadium.
+[SCENE] the big number
+NARRATOR: That's two and a half billion flips every second. And all that rubbing is heat.
+[SCENE] the cold plate
+NARRATOR: The plate has almost no water, so the waves fly straight through it. That's why it stays cool.
+[SCENE] the whole microwave working
+NARRATOR: What would you microwave first, if you could see the waves?

@@ -425,6 +425,8 @@ class World:
         if 0 < len(assembly) <= 14:
             for k in assembly:
                 b = self._part_k_box(inst, k, T)
+                if float(np.max(b[1] - b[0])) > size * 2.2:
+                    continue  # the kit's long bracket or frame is not the hero (it stays a ghost around it)
                 keep.add(k)
                 lo, hi = np.minimum(lo, b[0]), np.maximum(hi, b[1])
         return oid, keep, lo, hi
@@ -1247,7 +1249,7 @@ class World:
         if part and "angle" not in cam and cam["move"] not in ("hero", "macro"):  # film the part from its clear side
             az = self._clear_side(i, tgt, part, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
         elif not part and "angle" not in cam and cam["move"] not in ("hero", "macro", "top_down"):
-            named = self._label_part(i, tgt)  # the whole machine, a label on one part: the side where it shows
+            named = self._label_part(i, tgt) or self._flow_part(i, tgt)  # a label or a flow: the side where it shows
             if named:
                 az = self._clear_side(i, tgt, named, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
         prev_look = self._looks[i - 1][0] if i > 0 else self._looks[i][0]
@@ -1287,6 +1289,28 @@ class World:
             name = lab.get("part") or sub
             if oid == tgt and name and self.part_names(model, name):
                 return name
+        return ""
+
+    def _flow_part(self, i: int, tgt: str) -> str:
+        """The part where this shot's flow on the filmed machine shows (the smallest part around the middle of its
+        path): a wide shot is filmed from the side where the waves, water or air are seen ('' = none)."""
+        sc = self.scenes[i]
+        model = self.groups[tgt][0].model
+        for a in sc["plan"].get("actions", []):
+            if a.get("do") != "flow" or str(a.get("target", "")).split(".")[0] != tgt:
+                continue
+            pts = self.path_world(tgt, sc["start"], a.get("path") or "flow")
+            if not pts:
+                continue
+            mid, best = pts[len(pts) // 2], None
+            for name in dict.fromkeys(pt.name for pt in model.parts):
+                box = self.part_box(tgt, name, sc["start"], margin=False)
+                if box is None or min(box[1] - box[0]) < 0.02 or not (np.all(box[0] <= mid) and np.all(mid <= box[1])):
+                    continue
+                vol = float(np.prod(box[1] - box[0]))
+                best = (vol, name) if best is None or vol < best[0] else best
+            if best:
+                return best[1]
         return ""
 
     def _clear_side(
@@ -2678,6 +2702,9 @@ class World:
             total = float(lengths.sum()) or 1.0
             k, t = self._flow_scale(e), T - e.start
             kr = float(self.groups[e.oid][0].radius)  # effects sized by the object (k is for dots)
+            eye, _, fov, _ = self.camera(i, T - self.scenes[i]["start"])
+            px = 2.0 * float(np.linalg.norm(np.mean(path, 0) - eye)) * math.tan(math.radians(fov) / 2) / self.size[1]
+            thin = max(0.01 * kr, 1.6 * px)  # one line stays ~2 pixels thick in a wide shot (else it vanishes)
             fade = smoother(min(1.0, t / 0.6)) * (min(1.0, max(0.0, (e.end - T) / 0.35)) if e.end != math.inf else 1.0)
             col = hex_rgb(e.params["color"]) if e.params.get("color") else EFFECT_COLORS[style]
             seed = zlib.crc32(f"{e.oid}/{e.scene}/{style}".encode())
@@ -2686,13 +2713,13 @@ class World:
                     s = ((f / 5 + 0.35 * max(0.25, k) * t / total) % 1.0) * total
                     p, d = _along(path, lengths, s), _dir_along(path, lengths, s, total)
                     u = s / total
-                    ring = M.torus(kr * (0.05 + 0.2 * u), kr * 0.01, 20, 4).pos @ _y_to(d).T + p
+                    ring = M.torus(max(kr * (0.05 + 0.2 * u), 4 * thin), thin, 20, 4).pos @ _y_to(d).T + p
                     out.append((ring, col, 1.2 * fade * (1.0 - 0.6 * u)))
             elif style == "arc":
                 rng = np.random.default_rng(seed + int(T * 15))  # a new jagged path 15 times a second: it flickers
                 pts = [_along(path, lengths, total * q) for q in np.linspace(0, 1, 9)]
                 pts = [pts[0]] + [q + rng.normal(0, 0.04 * total, 3) for q in pts[1:-1]] + [pts[-1]]
-                out.append((M.tube(pts, 0.01 * kr, 5, joints=True).pos, col, 1.6 * fade))
+                out.append((M.tube(pts, thin, 5, joints=True).pos, col, 1.6 * fade))
             elif style == "heat":
                 for w in range(5):  # wavy lines rising off the hot part, each wobbling on its own
                     base = path[0] + np.array([kr * 0.5 * (w / 4 - 0.5), 0.0, kr * 0.15 * math.sin(w * 2.1)])
@@ -2700,7 +2727,7 @@ class World:
                         base + np.array([0.06 * kr * math.sin(5.0 * T + 7 * h + 1.7 * w), 1.1 * kr * h, 0.0])
                         for h in np.linspace(0, 1, 10)
                     ]
-                    out.append((M.tube(pts, 0.012 * kr, 5, joints=False).pos, col, 0.8 * fade))
+                    out.append((M.tube(pts, 1.2 * thin, 5, joints=False).pos, col, 0.8 * fade))
             else:  # air / water: short streaks racing along the path
                 rng = np.random.default_rng(seed)
                 n, speed = (14, 1.6) if style == "air" else (10, 0.9)
@@ -2709,7 +2736,7 @@ class World:
                     off = rng.normal(0, 0.12 * kr, 3)
                     a_, b_ = _along(path, lengths, s) + off, _along(path, lengths, min(total, s + 0.35 * kr)) + off
                     if float(np.linalg.norm(b_ - a_)) > 1e-4:
-                        r = (0.008 if style == "air" else 0.016) * kr
+                        r = max((0.008 if style == "air" else 0.016) * kr, thin)
                         out.append((M.tube([a_, b_], r, 5).pos, col, 0.5 * fade))
         return out
 
@@ -2784,16 +2811,17 @@ class World:
             t = T - e.start
             src = self.anchor(e.oid, "exhaust" if "exhaust" in self.groups[e.oid][0].model.anchors else "top", T)
             part = self._scene_part(e.scene, e.oid)
+            kk = float(min(1.0, max(0.15, self.groups[e.oid][0].radius / 3.0)))  # a fridge's mist is small
             if part and "exhaust" not in self.groups[e.oid][0].model.anchors:  # mist from the opened door, steam
                 box = self.part_box(e.oid, part, T, margin=False)  # from the valve: where the shot is
                 if box is not None:
                     src = (box[0] + box[1]) / 2
+                    kk = min(kk, max(0.03, 0.4 * float(np.linalg.norm(box[1] - box[0]))))  # steam fits a bowl
             color = hex_rgb(e.params["color"]) if e.params.get("color") else FLOW_COLORS["smoke"]
             for k in range(8):
                 h = (k / 8 + t * 0.32) % 1.0
                 if h > t * 0.32 + 0.02:
                     continue
-                kk = float(min(1.0, max(0.15, self.groups[e.oid][0].radius / 3.0)))  # a fridge's mist is small
                 drift = np.array([0.9 * h + 0.2 * math.sin(k * 2.1 + t), 3.2 * h, 0.35 * math.sin(k * 1.3)]) * kk
                 s = (0.25 + 0.75 * h) * kk
                 m = np.eye(4, dtype=np.float32)
@@ -3018,9 +3046,9 @@ class World:
         return out
 
 
-def hud_text(value: float, unit: str) -> str:
-    """9.8 m/s · 1,250 km/h · $4,000 (money units go in front)."""
-    num = f"{value:,.0f}" if abs(value) >= 100 or value % 1 == 0 else f"{value:.1f}"
+def hud_text(value: float, unit: str, decimals: int = 1) -> str:
+    """9.8 m/s · 1,250 km/h · $4,000 (money units go in front). decimals = 0 when the plan's values are whole."""
+    num = f"{value:,.0f}" if abs(value) >= 100 or not decimals else f"{value:.{decimals}f}"
     return f"{unit}{num}" if unit in ("$", "€", "£") else f"{num} {unit}".strip()
 
 
@@ -3045,7 +3073,8 @@ def _hud_labels(self, i: int, T: float, label_tex) -> list:
             continue
         prev = next((v for v in reversed(vals[:i]) if v is not None), now)
         u = smoother(min(1.0, max(0.0, (t - 0.2) / max(0.6 * sc["dur"], 0.3))))
-        img, key = label_tex.hud_card(h["label"], hud_text(prev + (now - prev) * u, h["unit"]), h["kind"])
+        dec = int(any(v % 1 for v in vals if v is not None))  # 20 → 74 °C counts in whole degrees
+        img, key = label_tex.hud_card(h["label"], hud_text(prev + (now - prev) * u, h["unit"], dec), h["kind"])
         out.append(Label(key, img, W * 0.05 + img.shape[1] / 2, y + img.shape[0] / 2, alpha=fade, anchor="center"))
         y += img.shape[0] * 1.12
     cd = self.plan.get("countdown")

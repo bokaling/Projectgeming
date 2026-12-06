@@ -59,6 +59,15 @@
   upload. `/make-batch <n> <theme>`. `tools/upload_video.py`: a GitHub Release `video-<slug>` with the MP4 and
   thumbnail, else the orphan branch `videos` (never a code branch).
 
+* **Phase 9, proof videos** (docs/proof/launch/). Fixes found by watching them, all in the system: a wide shot of
+  a whole machine with a flow is filmed from the side where the flow shows (`World._flow_part`, like a labelled
+  part); effect lines (waves, arcs, heat, streaks) stay about 2 pixels thick in wide shots (they vanished); steam
+  from a part is sized to that part (no giant puffs over a bowl); a hero shot leaves out its kit's long bracket or
+  frame (> 2.2 × the part); counters count in whole numbers when the plan's values are whole; thumbnails carry no
+  live counters (the EP badge sat on them); Latin text in a Farsi video (4 °C, 2.5 BILLION) stays left to right
+  (`publish.shape_text`); the script doctor knows Farsi words. Releases are refused for cloud sessions (HTTP 403):
+  `upload_video.py` falls back to the `videos` branch. RENDER_VERSION 3d-20-proof.
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

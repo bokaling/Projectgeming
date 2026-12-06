@@ -710,7 +710,10 @@ class Pipeline:
 
                     size = (1280, 720) if fmt == "16x9" else (1080, 1920)
                     renderer, rsize, _ = video.make_renderer(size)
-                    world = World(plan, tl, rsize, lang)
+                    clean = {
+                        k: v for k, v in plan.items() if k not in ("hud", "countdown", "choice")
+                    }  # no live counters
+                    world = World(clean, tl, rsize, lang)
                     try:
                         world.upload(renderer)
                         s = world.scenes[best]
@@ -1002,7 +1005,7 @@ def same_topic_episode(series: Series, opts: EpisodeOptions, text: str) -> int |
     import difflib  # noqa: PLC0415
 
     def norm(t):
-        return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+        return re.sub(r"[\W_]+", " ", (t or "").lower()).strip()  # any language's letters (Farsi titles too)
 
     title = norm(paste.parse_lines(text or "").get("title", ""))
     for n in reversed(series.episode_numbers()):
