@@ -53,6 +53,12 @@
   ("PART N+1", any format) and `--final` ("THE END"); `doctor --series` asks for a cliffhanger as the last line.
   RENDER_VERSION 3d-18-viral.
 
+* **Phase 8, skills.** `/make-video <topic>` (`.claude/skills/make-video`): setup, script + doctor score, plan +
+  validate, a 480p preview, look at the contact sheet and fix (2 rounds), the 1080p final, meta.json (title,
+  description, hashtags for YouTube, TikTok, Instagram, Facebook, Snapchat, thumbnail), commit `plans/<slug>/`,
+  upload. `/make-batch <n> <theme>`. `tools/upload_video.py`: a GitHub Release `video-<slug>` with the MP4 and
+  thumbnail, else the orphan branch `videos` (never a code branch).
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

@@ -300,3 +300,29 @@ def test_a_series_part_ends_on_a_cliffhanger_and_a_part_card(tmp_path, monkeypat
     assert seen["opts"].end_card and not seen["opts"].final_episode
     make.main(["--script", str(tmp_path / "s.txt"), "--root", str(tmp_path), "--series", "t", "--final"])
     assert seen["opts"].end_card and seen["opts"].final_episode
+
+
+def test_upload_falls_back_to_the_videos_branch(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import upload_video as up
+
+    assert up.repo_name("https://github.com/a/b.git") == "a/b" and up.repo_name("git@github.com:a/b") == "a/b"
+    bare = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+
+    def refused(*a, **k):
+        raise RuntimeError("403")
+
+    monkeypatch.setattr(up, "release", refused)
+    for name in ("v1.mp4", "v2.mp4"):  # the second upload adds to the branch, keeps the first
+        (tmp_path / name).write_bytes(b"mp4")
+        assert up.main([name[:2], str(tmp_path / name), "--remote", str(bare)]) == 0
+    files = subprocess.run(
+        ["git", "--git-dir", str(bare), "ls-tree", "-r", "--name-only", "videos"], capture_output=True
+    )
+    assert files.stdout.decode().split() == ["v1/v1.mp4", "v2/v2.mp4"]
+    assert up.main(["x", str(tmp_path / "missing.mp4")]) == 2

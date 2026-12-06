@@ -36,7 +36,7 @@ python -m storyforge.make --script plans/kitchen-fridge-microwave/script.txt \
 | Folder | What is in it |
 |---|---|
 | `storyforge/` | the engine: pipeline, 3D world (`world/`), voice and sound (`audio/`), captions, export |
-| `tools/` | setup script, catalog and asset checks, commit hook |
+| `tools/` | setup script, catalog and asset checks, video upload (`upload_video.py`), commit hook |
 | `docs/` | guides: plan cheatsheet, catalog, script guide, voices, engine notes, changelog |
 | `plans/` | the script and plan of every video made (`plans/<slug>/script.txt`, `plan.json`) |
 | `tests/` | automatic tests (`python -m pytest -q -n auto`) |

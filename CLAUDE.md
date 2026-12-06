@@ -45,6 +45,7 @@ code. End your reply with one or two lines: what you skipped or did not check, a
 | Shot checks | `world/checker.py` (framing, logic, brightness jumps), `validate_plan.py` (plan vs real names and words) |
 | Voice, sound | `audio/tts.py` (clause by clause, pauses), `audio/align.py` (word times), `audio/music.py` (beds, SFX, mix, loudness), `docs/VOICES.md` |
 | Captions, export | `captions.py` (ASS, Farsi RTL), `world/labels.py`, `publish.py` (thumbnail, metadata), `render.py` (join) |
+| Share a video | `tools/upload_video.py` (GitHub Release `video-<slug>`, else orphan branch `videos`), skills `make-video`, `make-batch` |
 | Tests | `tests/` (CPU only; 3D tests draw with Mesa) |
 
 More: `docs/ENGINE.md` (how the 3D engine works), `docs/CHANGELOG.md` (every round's notes),
