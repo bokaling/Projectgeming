@@ -465,7 +465,7 @@ def elevator(floors=4, color="#e9eef1"):
     m = Model()
     # building: back wall, floor slabs with a hole for the shaft, side walls and the front glass (shells)
     W, D = 8.0, 5.6
-    m.add("back_wall", M.xf(M.box(W, mr + 2.6, 0.25), (0, (mr + 2.6) / 2, -D / 2)), "#e7e2d8")
+    m.add("back_wall", M.xf(M.box(W, mr + 2.6, 0.25), (0, (mr + 2.6) / 2, -D / 2)), "#e7e2d8", material="facade")
     slabs = []
     for k in range(nf + 1):
         y = ground + fh * k if k < nf else mr
@@ -478,13 +478,19 @@ def elevator(floors=4, color="#e9eef1"):
     m.add("floors", M.merge(*slabs), "#cfc8bc", shell=True)
     m.add("roof", M.xf(M.box(W, 0.25, D), (0, mr + 2.6, 0)), "#b9b2a6", shell=True)
     for x in (-W / 2, W / 2):
-        m.add("side_wall", M.xf(M.box(0.25, mr + 2.6, D), (x, (mr + 2.6) / 2, 0)), "#ddd6ca", shell=True)
+        m.add(
+            "side_wall",
+            M.xf(M.box(0.25, mr + 2.6, D), (x, (mr + 2.6) / 2, 0)),
+            "#ddd6ca",
+            shell=True,
+            material="facade",
+        )
     for k in range(nf):
         y = ground + fh * k
-        m.add(
+        m.add(  # the street side: a glass curtain wall (see-through: the works show, nothing pops in a flight)
             "front_glass",
             M.xf(M.box(W, fh - 0.3, 0.06), (0, y + fh / 2, D / 2)),
-            "#a7d8ee",
+            "#8fb8cc",
             opacity=0.3,
             shell=True,
             material="glass",

@@ -38,7 +38,7 @@ SHAPES = {
     "taper",
 }
 KINDS = {"", "blade", "wheel", "piston", "rocker", "flame", "liquid", "light", "lamp", "load", "heater"}
-MATERIALS = {"metal", "paint", "plastic", "glass", "rubber", "ceramic", "water"}
+MATERIALS = {"metal", "paint", "plastic", "glass", "rubber", "ceramic", "water", "facade"}
 RECIPES_DIR = Path(__file__).parent / "recipes"
 _loaded: set = set()
 _BUILTIN: dict = {}  # {"on": True} while the built-in recipes load: their CAD meshes are kept in the repo
@@ -140,14 +140,15 @@ def model_from_recipe(recipe: dict) -> Model:
             g = M.sweep(pts, w, 8)
         elif shape == "blades":  # fan / turbine / propeller blades around z: size [radius, width, thickness]
             n = int(_num(p.get("count"), 6, 2, 60))  # real twisted blades (mesh.blades): no staircase look
+            dense = n >= 24  # a compressor / turbine stage: many SHORT blades on a big drum, not a fan's long ones
             g = M.blades(
                 s[0],
                 s[1],
                 s[2],
                 n,
-                hub=s[0] * 0.18,
-                pitch_root=_num(p.get("pitch_root"), 58.0, 10.0, 85.0),
-                pitch_tip=_num(p.get("pitch_tip"), 24.0, 5.0, 80.0),
+                hub=s[0] * _num(p.get("hub"), 0.55 if dense else 0.18, 0.05, 0.9),
+                pitch_root=_num(p.get("pitch_root"), 48.0 if dense else 58.0, 10.0, 85.0),
+                pitch_tip=_num(p.get("pitch_tip"), 36.0 if dense else 24.0, 5.0, 80.0),
             )
         elif shape == "taper":  # a cylinder that narrows: size [bottom radius, height, top radius]
             g = M.cylinder(

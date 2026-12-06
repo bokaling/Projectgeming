@@ -195,6 +195,16 @@ def wall(length=4.0, h=2.7, color="#efe9de", tiles="", tile_h=1.2, window=0.0, w
             M.xf(M.box(0.06, wy1 - wy0, t + 0.04), (x, (wy0 + wy1) / 2, 0)) for x in (wx - ww / 2, wx, wx + ww / 2)
         ]
         m.add("window_frame", M.merge(*frame), "#f7f5f0", shell=True)
+    # a big plain wall looks unfinished: flat low-poly detail on its face (never sticks out into a shot)
+    f = t / 2 + 0.015
+    trim = [M.xf(M.box(length, 0.1, 0.03), (0, 0.05, f)), M.xf(M.box(length, 0.07, 0.03), (0, h - 0.035, f))]
+    m.add("wall_trim", M.merge(*trim), "#f7f5f0", shell=True)
+    if length > 1.6:
+        m.add("socket", M.xf(M.box(0.09, 0.09, 0.02), (-length / 2 + 0.5, 0.32, f)), "#fafafa", shell=True)
+    if length > 2.4 and not window and (not tiles or tile_h < h * 0.45) and h > 2.2:  # a picture high on the wall
+        px = length * 0.36
+        m.add("picture_frame", M.xf(M.box(0.66, 0.5, 0.03), (px, h * 0.66, f)), "#5b4636", shell=True)
+        m.add("picture", M.xf(M.box(0.56, 0.4, 0.02), (px, h * 0.66, f + 0.01)), "#7fa6b8", shell=True)
     return m
 
 

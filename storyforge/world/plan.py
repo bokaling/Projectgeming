@@ -23,7 +23,7 @@ import re
 
 import numpy as np
 
-from . import assets
+from . import assets, quality
 from . import settings as settings_mod
 
 CAMERA_MOVES = {
@@ -52,7 +52,8 @@ ACTIONS = {
     "spin": "run the machine: engines, motors, compressors, pumps, fans and wheels move (speed 0.3-2)",
     "fill": "liquid level rises (from → to)",
     "drain": "liquid level falls",
-    "flow": "particles flow from the target to 'to' (REQUIRED: the object id it goes into, or a pipe id)",
+    "flow": "particles flow from the target to 'to' (REQUIRED: the object id it goes into, or a pipe id); "
+    "style: waves (rippling wave fronts), arc (electricity), heat (shimmer), air (streaks), water (streaks)",
     "bubbles": "bubbles rise from it",
     "smoke": "smoke puffs rise",
     "sparks": "electric sparks travel from the target to 'to' (REQUIRED: an object id)",
@@ -344,6 +345,26 @@ PART_WORDS = {
 }
 
 
+FLOW_STYLES = ("waves", "arc", "heat", "air", "water")
+
+
+def flow_style(params: dict) -> str:
+    """How a flow looks: its own "style", else guessed from the path it runs along ('' = glowing dots)."""
+    if params.get("style") in FLOW_STYLES:
+        return params["style"]
+    name = str(params.get("path") or "")
+    for style, words in (
+        ("waves", ("wave", "micro", "radio", "signal")),
+        ("arc", ("power", "wire", "current", "electric", "spark")),
+        ("heat", ("heat", "hot")),
+        ("air", ("air", "wind", "intake", "exhaust", "bypass", "draft")),
+        ("water", ("water", "drain", "rinse")),
+    ):
+        if any(w in name for w in words):
+            return style
+    return ""
+
+
 def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, list[str]]:
     """Clean and repair a plan. Returns (plan, fixes). Never raises for bad content."""
     fixes: list[str] = []
@@ -382,10 +403,10 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
 
         if _pr.look(a.get("look")):
             area["look"] = _pr.look(a.get("look"))
-        if a.get("time"):  # a city by day, at sunset or at night (world/city.py)
+        if a.get("time") or p.get("time"):  # a place by day, at sunset or at night (indoors too)
             from . import city as _city  # noqa: PLC0415
 
-            area["time"] = _city.options({"time": a.get("time")}, {})["time"]
+            area["time"] = _city.options({"time": a.get("time") or p.get("time")}, {})["time"]
         if area.get("setting") == "city":
             if isinstance(a.get("blocks"), NUM):
                 area["blocks"] = int(_num(a.get("blocks"), 7, 5, 11))
@@ -466,8 +487,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             continue  # a comparison: your sizes (a droplet as thin as a hair), side by side on the table
         real = assets.real_scale(obj["asset"], obj["params"])
         if real is None:  # built at its real size (world/real_sizes.json): a plan may stretch it, within reason,
-            from . import quality  # noqa: PLC0415  so a bottle never towers over the truck beside it
-
+            # so a bottle never towers over the truck beside it
             size = quality.real_size(obj["asset"])
             if size is not None and not 0.5 - 1e-6 <= obj["scale"] <= 2.0 + 1e-6 and "symbol" not in info.tags:
                 obj["scale"] = round(min(2.0, max(0.5, obj["scale"])), 4)
@@ -513,7 +533,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 and any(o["area"] == a["id"] for o in objects)
             ):
                 a["setting"] = "city"  # "in a big city", "downtown": the whole district, not one street
-        if a.get("setting") == "city" and "time" not in a:  # the time of day the words name (else day)
+        if not a.get("micro") and "time" not in a:  # the time of day the words name (else day)
             if NIGHT_WORDS.search(all_words):
                 a["time"] = "night"
             elif SUNSET_WORDS.search(all_words):
@@ -635,6 +655,11 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         if part:
             if focus_ok(tgt, part):
                 camera["part"] = part  # aim at one part of the machine (lift1.car, eng1.piston)
+                if move == "hero" and quality.plain_part(built[tgt], part):  # its cut would show one flat face
+                    fixes.append(
+                        f"scene {i + 1}: hero on {tgt}.{part}: a plain shape, cut open it shows nothing → close_up"
+                    )
+                    camera["move"] = move = "close_up"
             else:
                 fixes.append(f"scene {i + 1}: camera part '{part}' is not a part of {tgt}: the whole object")
         for k, lo, hi in (
@@ -700,6 +725,8 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 for k in ("color2",):
                     if isinstance(a.get(k), str) and a[k].strip():
                         act[k] = a[k].strip()
+                if a.get("style") in FLOW_STYLES:  # how it looks: waves, arc, heat, air, water (else from the path)
+                    act["style"] = a["style"]
             if do == "lift" and "to_value" not in act and isinstance(a.get("level"), NUM):
                 act["to_value"] = float(a["level"])
             if do == "lift" and "to_value" in act:

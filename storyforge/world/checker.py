@@ -13,7 +13,7 @@ import copy
 import numpy as np
 
 from .gl import project_points
-from .scene import SAFE_BOTTOM, SAFE_TOP
+from .scene import safe_band
 
 MIN_FILL = 0.30  # the main object must fill at least 30 % of the frame (width or height)
 MIN_COVERAGE = 0.30  # at least 30 % of the picture shows things (not just floor and sky)
@@ -76,12 +76,16 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         if size < MIN_FILL:
             out.append("target_too_small")
         elif spec["move"] not in ("zoom_into", "close_up", "macro") and (
-            x0 < -0.02 * W or x1 > 1.02 * W or y0 < (SAFE_TOP - 0.03) * H or y1 > (1 - SAFE_BOTTOM + 0.03) * H
+            x0 < -0.02 * W
+            or x1 > 1.02 * W
+            or y0 < (safe_band((W, H), x1 - x0, y1 - y0)[0] - 0.03) * H
+            or y1 > (1 - safe_band((W, H), x1 - x0, y1 - y0)[1] + 0.03) * H
         ):
             out.append("cut_off")  # not fully visible, or under the captions / the app buttons
         if (x1 - x0) > W * 2.6 and (y1 - y0) > H * 2.6 and spec["move"] not in ("zoom_into", "close_up"):
             out.append("target_too_big")
-        if not iso and coverage(world, i, T, eye, tgt, fov) < MIN_COVERAGE:  # (a hero part is alone on purpose)
+        # (a hero part is alone on purpose; a tall thin subject filling the height is framed as well as it can be)
+        if not iso and size < 0.75 and coverage(world, i, T, eye, tgt, fov) < MIN_COVERAGE:
             out.append("mostly_empty")
     for inst in world.insts:  # the camera inside something solid
         if iso in ("hero", "macro", "subject"):
@@ -136,6 +140,37 @@ def content_fraction(img: np.ndarray) -> float:
     return float(1.0 - (dark_teal | grid).mean())
 
 
+def dark_style(style: dict) -> bool:
+    """A look meant to be dark (macro on black, night, documentary, space, deep sea): its sky is near black."""
+    c = str(style.get("background", "#ffffff")).lstrip("#")
+    r, g, b = (int(c[k : k + 2], 16) / 255 for k in (0, 2, 4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2 or float(style.get("night", 0)) > 0.5
+
+
+def dark_problems(frames: list, dark_looks: list[bool]) -> dict[int, list[str]]:
+    """Shots that go dark by accident (shot i = frames[i]; dark_looks[i]: its look is meant to be dark):
+    * dark_frame: a light look, but the picture is mostly dark (the camera inside something, a black wall);
+    * black_background: a light look with a big area of pure black (nothing drawn there, a hole in the world);
+    * dark_after_big: a shot less than half as bright as the shot before, both light looks
+      (a big moment must not drop into darkness). Dark looks may be dark."""
+    out: dict[int, list[str]] = {}
+    lum = []
+    for img in frames:
+        a = np.asarray(img, np.float32)[::4, ::4]
+        y = (a[..., 0] * 0.2126 + a[..., 1] * 0.7152 + a[..., 2] * 0.0722) / 255.0
+        lum.append((float(y.mean()), float((y < 0.04).mean())))
+    for i, ((mean, black), dark) in enumerate(zip(lum, dark_looks, strict=False)):
+        if dark:
+            continue
+        if mean < 0.18:
+            out.setdefault(i, []).append("dark_frame")
+        elif black > 0.25:
+            out.setdefault(i, []).append("black_background")
+        elif i and not dark_looks[i - 1] and mean < 0.5 * lum[i - 1][0]:
+            out.setdefault(i, []).append("dark_after_big")
+    return out
+
+
 def empty_picture(img: np.ndarray) -> bool:
     """A still with (almost) nothing in it: only the background and grid."""
     small = img[::8, ::8].astype(np.float32)
@@ -184,6 +219,12 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
         elif p == "label_off_screen":
             sc["labels"] = sc["labels"][:1]
             done.append("label kept on screen")
+        elif p in ("dark_frame", "black_background", "dark_after_big"):  # out of the dark thing, lit like the rest
+            cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.4), 2)
+            cam["height"] = min(60.0, float(cam.get("height", 24.0)) + 10)
+            cam.pop("distance", None)
+            sc.pop("look", None)
+            done.append("brighter: camera out of the dark, the place's own light")
     return list(dict.fromkeys(done))
 
 

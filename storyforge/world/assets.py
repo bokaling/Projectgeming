@@ -82,6 +82,7 @@ def build(name: str, **params) -> Model:
     from . import quality  # noqa: PLC0415
 
     quality.open_buried(model)  # a solid block around moving works becomes a casing (cutaways open it)
+    quality.detail_plain(model)  # a plain key part (a grey box) gets collars and bolts: it reads as made
     quality.ground(model, info.name)  # stands ON its floor / counter / table: never floating, never sunk in
     model = _merge_static(model, by_name=bool({"machine", "cutaway", "kit"} & set(info.tags)))
     lo, hi = model.bounds()

@@ -40,7 +40,8 @@ class LabelMaker:
     def __init__(self, size: tuple[int, int], lang: str = "en"):
         self.size = tuple(size)
         self.lang = lang
-        self.px = max(14, int(min(size) * 0.036))  # small: the labels name parts, the keyword up top is the star
+        # small (the keyword up top is the star), but readable on a phone: a 16:9 video is seen smaller there
+        self.px = max(14, int(min(size) * (0.036 if size[1] >= size[0] else 0.042)))
         self.cache: dict = {}
 
     def __call__(self, text: str, kind: str = "part"):

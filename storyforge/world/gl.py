@@ -158,7 +158,9 @@ class Frame:
     dof: float = 0.0  # depth of field (0 = sharp everywhere, 1 = close-up/macro blur outside the subject)
     focus_dist: float = 0.0  # metres from the eye to what is sharp (0 = the target)
     time: float = 0.0  # seconds (film grain, drifting clouds)
-    dyn: list = field(default_factory=list)  # [(world triangles (K*3, 3), rgb, emissive[, shine, normals])]: made
+    dyn: list = field(
+        default_factory=list
+    )  # [(world triangles (K*3, 3), rgb, emissive[, shine, normals, layer])]: made
     # this frame (hero cuts: the cut body and its cut face)
     far_center: tuple | None = None  # centre of the wide shadow map: what the shot's camera sees (None = focus)
     cross: tuple | None = None  # (other Frame, weight 0-1): a short crossfade from the other picture (no flash)
@@ -182,10 +184,10 @@ STYLE = {
 # Colour grading per look (Part 6): exposure, saturation, contrast, lift (shadows tint), gain (highlights tint),
 # vignette, film grain, SSAO strength, height fog
 GRADES = {
-    "bright": dict(
-        exposure=1.12,
-        sat=1.1,
-        contrast=1.04,
+    "bright": dict(  # light looks: less exposure and more contrast than before, so whites don't wash into haze
+        exposure=1.0,
+        sat=1.14,
+        contrast=1.12,
         lift=(0.0, 0.0, 0.004),
         gain=(1.0, 0.995, 0.985),
         vignette=0.16,
@@ -1272,7 +1274,10 @@ class Renderer:
             vao = self.vertex_array(p, vbo, [("3f", "in_pos"), ("3f", "in_nrm")])
             set_uniform(p, "u_color", tuple(rgb))
             set_uniform(p, "u_emissive", float(emi))
+            layer = int(item[5]) if len(item) > 5 else 0
+            self.ctx.polygon_offset = (0.0, -2.0 * layer)  # overlapping cut faces: the smaller piece's wins (no moiré)
             vao.render()
+            self.ctx.polygon_offset = (0.0, 0.0)
             vao.release()
             vbo.release()
 

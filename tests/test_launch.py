@@ -1,0 +1,135 @@
+"""Launch upgrade: key parts look real, effects, brightness, sync, voice, scripts."""
+
+import numpy as np
+
+from storyforge.world import checker, presets
+
+
+def test_dark_frames_in_a_light_look_are_found_and_fixed():
+    light, black = np.full((64, 36, 3), 180, np.uint8), np.zeros((64, 36, 3), np.uint8)
+    hole = light.copy()
+    hole[:32] = 0  # half the picture is a black hole in the world
+    dim = np.full((64, 36, 3), 70, np.uint8)
+    probs = checker.dark_problems([light, black, light, hole, light, dim], [False] * 6)
+    assert probs == {1: ["dark_frame"], 3: ["black_background"], 5: ["dark_after_big"]}
+    assert checker.dark_problems([light, black], [False, True]) == {}  # a macro on black may be black
+    assert checker.dark_style(presets.LOOKS["macro_dark"]) and checker.dark_style(presets.LOOKS["city_night"])
+    assert not checker.dark_style(presets.LOOKS["studio_light"])
+    plan = {"scenes": [{"camera": {"move": "push_in", "zoom": 2.0}, "look": "macro"}]}
+    assert checker.fix_local(plan, 0, ["dark_frame"]) and "look" not in plan["scenes"][0]
+    assert plan["scenes"][0]["camera"]["zoom"] < 2.0
+
+
+def test_captions_and_labels_are_readable_on_a_phone():
+    from storyforge import captions
+    from storyforge.world.labels import LabelMaker
+
+    for size, fmt in (((1080, 1920), "9x16"), ((1920, 1080), "16x9")):
+        style = next(ln for ln in captions.header(size, fmt, "en") if ln.startswith("Style: Main"))
+        assert int(style.split(",")[2]) >= 0.065 * min(size)  # caption letters: ≥ 6.5% of the short side
+        lm = LabelMaker(size)
+        assert lm.px >= 0.035 * min(size)
+        img, _ = lm("Condenser coils and fan")  # a long part name still fits the picture
+        assert img.shape[1] < 0.9 * size[0]
+
+
+def test_a_tall_thin_subject_fills_a_wide_frame():
+    from test_world import fake_timeline
+
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, safe_band
+
+    assert safe_band((1920, 1080), 1.0, 3.0) == (0.05, 0.06) and safe_band((1080, 1920), 1.0, 3.0)[1] == 0.2
+    texts = ["Look at this rocket.", "It is very tall."]
+    raw = {"areas": [{"id": "a"}], "objects": [{"id": "o", "asset": "rocket", "area": "a"}]}
+    raw["scenes"] = [{"camera": {"move": "push_in", "target": "o"}}] * 2
+    p, _ = P.validate(raw, texts)
+    w = World(p, fake_timeline(texts), (480, 270))
+    t = w.scenes[0]["dur"] * 0.6
+    eye, tgt, fov, _ = w.camera(0, t)
+    lo, hi = w.focus_box(0, t)
+    c = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    pts = checker.project_points(eye, tgt, fov, (480, 270), c)
+    assert np.ptp(pts[:, 1]) / 270 > 0.78  # (it was 0.6: the phone margins of a tall video)
+    assert checker.local_problems(w, 0) == []
+
+
+def test_key_parts_are_recognizable_and_plain_parts_are_never_a_hero_cut():
+    from storyforge.world import assets, quality
+    from storyforge.world import mesh as M
+    from storyforge.world import plan as P
+
+    mw = assets.build("microwave")
+    for name in ("magnetron", "transformer"):  # round finned body + antenna dome; laminated core + coils
+        assert not quality.plain_part(mw, name) and len(quality.group(mw, name)) >= 5
+    assert {"waveguide_collar", "waveguide_bolts"} <= {p.name for p in mw.parts}  # a plain key part got detail
+    assert quality.plain_part(mw, "chassis") and not quality.plain_key_parts(mw)
+    lump = M.Model().add("core", M.xf(M.box(0.6, 0.5, 0.5), (0, 0.25, 0)))
+    lump.tour = [("core", "it does the work")]
+    assert quality.plain_key_parts(lump) and quality.detail_plain(lump) and not quality.plain_part(lump, "core")
+    texts = ["The metal box holds it all.", "Then the magnetron fires."]
+    raw = {"areas": [{"id": "k", "setting": "kitchen"}], "objects": [{"id": "mw", "asset": "microwave", "area": "k"}]}
+    raw["scenes"] = [{"camera": {"move": "hero", "target": f"mw.{n}"}} for n in ("chassis", "magnetron")]
+    p, fixes = P.validate(raw, texts)
+    assert [s["camera"]["move"] for s in p["scenes"]] == ["close_up", "hero"]
+    assert any("plain shape" in f and "close_up" in f for f in fixes)
+
+
+def test_cut_faces_layer_by_size_and_compressor_stages_are_filmed_together():
+    from storyforge.world import builder
+    from storyforge.world import mesh as M
+    from storyforge.world.scene import _cap_layer, _stages
+
+    small, big = M.Part("coil", M.box(0.1, 0.1, 0.1)), M.Part("core", M.box(1.0, 1.0, 1.0))
+    assert _cap_layer(small, np.eye(4), None) > _cap_layer(big, np.eye(4), None)  # the small one wins (no moiré)
+    spin = {"type": "spin", "axis": "x"}
+    rotor = M.Model()
+    for x in (0.0, 0.5, 1.0):  # three stages along the shaft
+        rotor.add("stage", M.xf(M.cylinder(0.4, 0.1, 12), (x, 0, 0)), motion=spin)
+    assert _stages(rotor, [0, 1, 2])
+    pistons = M.Model()
+    for z in (0.0, 0.5, 1.0):  # side by side across their axis: four pistons, not stages
+        pistons.add("piston", M.xf(M.box(0.3, 0.3, 0.3), (0, 0, z)), motion={**spin, "axis": "y"})
+    assert not _stages(pistons, [0, 1, 2])
+
+    def hub(count, seen={}):  # noqa: B006
+        real = M.blades
+
+        def spy(radius, *a, **kw):
+            seen["hub"] = kw["hub"] / radius
+            return real(radius, *a, **kw)
+
+        M.blades = spy
+        try:
+            builder.model_from_recipe(
+                {"name": "t", "parts": [{"name": "b", "shape": "blades", "size": [1, 0.2, 0.05], "count": count}]}
+            )
+        finally:
+            M.blades = real
+        return seen["hub"]
+
+    assert hub(32) > 2 * hub(6)  # a compressor stage: short blades on a big drum, a fan: long blades
+
+
+def test_flows_get_real_effects():
+    from test_world import fake_timeline
+
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World
+
+    assert P.flow_style({"path": "microwaves"}) == "waves" and P.flow_style({"style": "arc"}) == "arc"
+    assert P.flow_style({"path": "hot_air"}) in ("heat", "air") and P.flow_style({}) == ""
+    texts = ["The magnetron sends out waves.", "They bounce around."]
+    raw = {"areas": [{"id": "k"}], "objects": [{"id": "mw", "asset": "microwave", "area": "k"}]}
+    flows = [
+        {"do": "flow", "target": "mw", "path": "waves"},
+        {"do": "flow", "target": "mw", "to": [1.5, 0.6], "style": "arc"},
+    ]
+    raw["scenes"] = [{"camera": {"move": "orbit", "target": "mw"}, "actions": [f]} for f in flows]
+    p, _ = P.validate(raw, texts)
+    w = World(p, fake_timeline(texts), (270, 480))
+    for i in range(2):
+        T = w.scenes[i]["start"] + w.scenes[i]["dur"] * 0.6
+        assert w.effects(i, T), f"no effect for {flows[i]}"
+        assert not w.effects(i, w.scenes[i]["start"] - 0.5)  # only in its own shot
+

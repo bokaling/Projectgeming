@@ -958,6 +958,10 @@ class Pipeline:
         from .world.scene import World  # noqa: PLC0415
 
         world = World(plan, tl, (270, 480), lang)  # the logic check: connected, touching, nothing in the way
+        dark = [checker.dark_style(world.look_of(i)[1]) for i in range(n)]
+        for i, probs in checker.dark_problems(frames[:n], dark).items():
+            bad.setdefault(i, []).extend(probs)
+            self.rep.info(f"🌑 Shot {i + 1}: " + ", ".join(x.replace("_", " ") for x in probs))
         for i in range(n):
             logic = checker.logic_problems(world, i)
             if logic:

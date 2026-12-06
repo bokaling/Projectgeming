@@ -232,7 +232,7 @@ def turbine(s=0.6, stages=3, **_):
                 [s * (0.95 - 0.05 * k), s * 0.12, s * 0.05],
                 (x, 0, 0),
                 "#c3c9cf",
-                count=14,
+                count=28,
                 rot=[0, 90, 0],
                 material="metal",
                 motion=_spin(3.0, "x"),
@@ -474,33 +474,175 @@ def wheel_axle(s=0.35, **_):
 
 
 def motor(s=0.25, **_):
-    """An electric motor: coils and magnets spin the shaft."""
+    """An electric motor: coils and magnets spin the shaft. Cooling ribs, end bells, terminal box and feet."""
+    parts = [
+        _p("", "cylinder", [s * 0.5, s * 1.2], (0, 0, 0), "#2f6fb5", rot=[0, 0, 90], shell=True, material="paint"),
+        _p(
+            "rotor",
+            "cylinder",
+            [s * 0.32, s * 0.9],
+            (0, 0, 0),
+            COPPER,
+            rot=[0, 0, 90],
+            material="metal",
+            motion=_spin(2.0, "x"),
+        ),
+        _p(
+            "shaft",
+            "cylinder",
+            [s * 0.07, s * 0.6],
+            (s * 0.85, 0, 0),
+            STEEL,
+            rot=[0, 0, 90],
+            material="metal",
+            motion=_spin(2.0, "x"),
+        ),
+        _p("terminal_box", "box", [s * 0.4, s * 0.2, s * 0.35], (0, s * 0.58, 0), "#255a94", material="paint"),
+        _p("feet", "box", [s * 0.9, s * 0.08, s * 0.9], (0, -s * 0.52, 0), DARK, material="metal"),
+    ]
+    for x in (-s * 0.62, s * 0.62):  # end bells
+        parts.append(
+            _p("end_bell", "cylinder", [s * 0.46, s * 0.1], (x, 0, 0), "#9aa3ab", rot=[0, 0, 90], material="metal")
+        )
+    for k in range(6):  # cooling ribs along the body
+        a = math.pi * (0.15 + 0.7 * k / 5)
+        parts.append(
+            _p(
+                "ribs",
+                "box",
+                [s * 1.1, s * 0.05, s * 0.06],
+                (0, s * 0.5 * math.sin(a), s * 0.5 * math.cos(a)),
+                "#255a94",
+                rot=[math.degrees(a) - 90, 0, 0],
+                material="paint",
+            )
+        )
+    return {"parts": parts, "ports": {"power": [-s * 0.65, s * 0.3, 0]}}
+
+
+def magnetron(s=0.1, **_):
+    """A magnetron (the heart of a microwave): a copper anode with vanes inside, a glowing cathode in the middle,
+    two ring magnets, a stack of cooling fins and the antenna dome that sends the microwaves out (along +x)."""
+    parts = [
+        _p("", "cylinder", [s * 0.24, s * 0.5], (0, 0, 0), COPPER, rot=[0, 0, 90], material="metal", hollow=s * 0.04),
+        _p("cathode", "cylinder", [s * 0.035, s * 0.46], (0, 0, 0), HOT, rot=[0, 0, 90], emissive=0.8, kind="heater"),
+        _p("antenna", "cylinder", [s * 0.05, s * 0.32], (s * 0.5, 0, 0), "#d9dde1", rot=[0, 0, 90], material="metal"),
+        _p("insulator", "cylinder", [s * 0.12, s * 0.1], (s * 0.38, 0, 0), WHITE, rot=[0, 0, 90], material="ceramic"),
+        _p("dome", "dome", [s * 0.11, s * 0.1], (s * 0.66, 0, 0), "#c9a227", rot=[0, 0, -90], material="metal"),
+        _p("filament_box", "box", [s * 0.18, s * 0.42, s * 0.42], (-s * 0.42, 0, 0), DARK, material="metal"),
+    ]
+    for k in range(8):  # the anode's vanes: the cut shows the cavities that make the waves
+        a = math.pi * k / 4
+        parts.append(
+            _p(
+                "vanes",
+                "box",
+                [s * 0.48, s * 0.03, s * 0.12],
+                (0, s * 0.12 * math.sin(a), s * 0.12 * math.cos(a)),
+                COPPER,
+                rot=[math.degrees(a), 0, 0],
+                material="metal",
+            )
+        )
+    for x in (-s * 0.29, s * 0.29):  # ring magnets
+        parts.append(
+            _p("magnets", "cylinder", [s * 0.36, s * 0.08], (x, 0, 0), "#3b4148", rot=[0, 0, 90], material="metal")
+        )
+    for k in range(4):  # aluminium cooling fins around the anode, with air gaps between them
+        parts.append(
+            _p(
+                "fins",
+                "box",
+                [s * 0.015, s * 0.82, s * 0.82],
+                (-s * 0.18 + s * 0.12 * k, 0, 0),
+                "#d3d8dc",
+                material="metal",
+            )
+        )
+    return {
+        "parts": parts,
+        "paths": {"waves": [[s * 0.7, 0, 0], [s * 2.2, 0, 0], [s * 3.4, 0, s * 0.8]]},
+        "ports": {"antenna": [s * 0.72, 0, 0], "power": [-s * 0.55, 0, 0]},
+    }
+
+
+def transformer(s=0.12, **_):
+    """A transformer: a core of thin stacked iron plates (laminations) with two copper coils on its middle leg."""
+    parts = []
+    for k in range(9):  # laminations touching (no gaps: thin slits alias into a moiré), alternating shades
+        z = -s * 0.36 + s * 0.09 * k
+        parts.append(
+            _p("", "box", [s * 1.0, s * 0.8, s * 0.09], (0, 0, z), "#5d656d" if k % 2 else "#4a5158", material="metal")
+        )
+    for name, y in (("primary", -s * 0.2), ("secondary", s * 0.2)):  # coils stick out in front of and behind the core
+        parts.append(_p(name, "box", [s * 0.5, s * 0.34, s * 1.05], (0, y, 0), COPPER, material="metal"))
+        for d in (-0.1, 0.0, 0.1):  # winding bands
+            parts.append(
+                _p(
+                    f"{name}_wire",
+                    "box",
+                    [s * 0.52, s * 0.025, s * 1.07],
+                    (0, y + s * d, 0),
+                    "#a85f2c",
+                    material="metal",
+                )
+            )
+    parts.append(_p("shunts", "box", [s * 0.5, s * 0.05, s * 0.8], (0, 0, 0), DARK, material="metal"))
+    parts.append(
+        _p("terminals", "box", [s * 0.08, s * 0.1, s * 0.08], (-s * 0.3, s * 0.45, s * 0.3), BRASS, material="metal")
+    )
+    parts.append(  # the high-voltage side: it glows softly with every pulse of power while the machine runs
+        _p(
+            "terminals",
+            "box",
+            [s * 0.08, s * 0.1, s * 0.08],
+            (s * 0.3, s * 0.45, s * 0.3),
+            BRASS,
+            material="metal",
+            motion={"type": "pulse", "speed": 1.0},
+        )
+    )
+    return {"parts": parts, "ports": {"power": [0, s * 0.5, s * 0.3], "out": [s * 0.5, 0, 0]}}
+
+
+def poppet_valve(s=0.1, **_):
+    """An engine valve (along x, head at -x): a mushroom head on a long stem, closed by a spring; a cam pushes it
+    open once every two turns."""
+    mo = {"type": "valve", "axis": "x", "amp": -s * 0.12, "speed": 0.5, "phase": 135}
     return {
         "parts": [
-            _p("", "cylinder", [s * 0.5, s * 1.2], (0, 0, 0), "#2f6fb5", rot=[0, 0, 90], shell=True, material="paint"),
             _p(
-                "rotor",
-                "cylinder",
-                [s * 0.32, s * 0.9],
-                (0, 0, 0),
-                COPPER,
-                rot=[0, 0, 90],
-                material="metal",
-                motion=_spin(2.0, "x"),
-            ),
-            _p(
-                "shaft",
-                "cylinder",
-                [s * 0.07, s * 0.6],
-                (s * 0.85, 0, 0),
+                "",
+                "taper",
+                [s * 0.32, s * 0.08, s * 0.1],
+                (-s * 0.5, 0, 0),
                 STEEL,
                 rot=[0, 0, 90],
                 material="metal",
-                motion=_spin(2.0, "x"),
+                motion=mo,
             ),
-            _p("fins", "box", [s * 1.0, s * 1.08, s * 0.05], (0, 0, 0), "#255a94", material="paint"),
-        ],
-        "ports": {"power": [-s * 0.65, s * 0.3, 0]},
+            _p("stem", "cylinder", [s * 0.045, s * 0.9], (0, 0, 0), STEEL, rot=[0, 0, 90], material="metal", motion=mo),
+            _p(
+                "spring",
+                "spring",
+                [s * 0.13, s * 0.4, s * 0.025],
+                (s * 0.22, 0, 0),
+                "#b8c1c6",
+                rot=[0, 0, -90],
+                turns=6,
+                material="metal",
+            ),
+            _p(
+                "retainer",
+                "cylinder",
+                [s * 0.16, s * 0.04],
+                (s * 0.44, 0, 0),
+                DARK,
+                rot=[0, 0, 90],
+                material="metal",
+                motion=mo,
+            ),
+        ]
     }
 
 
@@ -626,11 +768,13 @@ def drum(s=0.4, **_):
 
 
 def light(s=0.15, **_):
-    """A lamp that turns on (light_on)."""
+    """A lamp that turns on (light_on): a glass bulb with a glowing filament on a screw base."""
     return {
         "parts": [
             _p("", "sphere", [s], (0, 0, 0), "#fff6d8", kind="light", opacity=0.85, material="glass"),
+            _p("filament", "spring", [s * 0.15, s * 0.5, s * 0.03], (0, 0, 0), HOT, turns=5, kind="light"),
             _p("socket", "cylinder", [s * 0.5, s * 0.6], (0, s * 0.9, 0), DARK, material="metal"),
+            _p("thread", "spring", [s * 0.52, s * 0.5, s * 0.04], (0, s * 0.9, 0), STEEL, turns=4, material="metal"),
         ]
     }
 
@@ -677,6 +821,9 @@ KIT = {
         drum,
         light,
         emitter,
+        magnetron,
+        transformer,
+        poppet_valve,
     )
 }
 ALIASES = {
@@ -705,7 +852,7 @@ ALIASES = {
     "tank": "tank_pipe",
     "lamp": "light",
     "bulb": "light",
-    "magnetron": "emitter",
+    "engine_valve": "poppet_valve",
 }
 
 
@@ -940,7 +1087,7 @@ TEMPLATES = {
                     motion={"type": "open", "axis": "y", "deg": -95},
                     pivot=[-0.24, 0.15, 0.2],
                 ),
-                {"kit": "emitter", "name": "magnetron", "pos": [0.17, 0.08, 0], "size": 0.07},
+                {"kit": "magnetron", "name": "magnetron", "pos": [0.17, 0.08, 0], "size": 0.07},
                 _p("waveguide", "box", [0.06, 0.04, 0.1], (0.13, 0.25, 0), "#9aa3ab", material="metal"),
                 _p(
                     "turntable",

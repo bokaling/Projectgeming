@@ -109,4 +109,14 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
 * **🔍 Quality check** (`world/checker.py`, `Pipeline.quality_check`, before the render): small stills, local
   checks (subject in frame and ≥22% of it, camera not inside a solid object or under the floor, labels on screen
   and apart, frame not empty) fixed by camera/label changes (`checker.py`). Saved as state "qc", so resume skips it.
-
+* **Real-looking parts (launch phase 3):** `quality.plain_part` (one lump, hidden pieces ignored) → `detail_plain`
+  (collars + bolts on plain key parts, in `assets.build`); `plan.validate` turns a hero on a plain part into a
+  close_up. Hero cuts: pieces the plane barely cuts are drawn whole (kept > 80 %) or left out (< 20 %); overlapping
+  cut faces are layered by volume (`_cap_layer`). Effects for styled flows: waves (growing ring fronts), arc
+  (flickering jagged bolt), heat (wavy rising shimmer), air and water streaks (`World.effects`, `EFFECT_COLORS`).
+* **Time of day everywhere:** `area.time` (or the plan's `time`, or night/sunset words) → `presets.at_time` dims a
+  light look, tints it, sets `night` (lit windows, brighter small lights) and `World.frame` adds a warm work light on
+  the subject. Studio looks never change. `material: "facade"` = shader windows on a wall (`Draw.windows`).
+* **Brightness check:** `checker.dark_problems` (dark frame, black background, dark after a bright shot) in the
+  self-review; dark looks (`checker.dark_style`: near-black sky or night) are left alone. Fix: camera out and up, the
+  place's own look.

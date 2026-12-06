@@ -366,8 +366,8 @@ LOOKS = {
         horizon="#f3f6f8",
         floor="#e4e9ed",
         grid="#000000",
-        sky="#ffffff",
-        ground_light="#b9c4cc",
+        sky="#dfe6ec",  # less flat ambient light: faces turned from the sun read darker (shape, not haze)
+        ground_light="#9aa7b1",
         sun="#fff6ea",
         fog=1.0,
         sky_mode=0,
@@ -504,6 +504,33 @@ def look(name) -> str:
     n = str(name or "").strip().lower().replace(" ", "_")
     n = LOOK_ALIASES.get(n, n)
     return n if n in LOOKS else ""
+
+
+def at_time(style: dict, time: str) -> dict:
+    """A place's look at sunset or at night: indoors and out, the room dims, the light turns warm or moon-blue,
+    lit windows and lamps glow (`World.frame` adds a warm work light on the subject). Day: unchanged."""
+    from .gl import hex_rgb  # noqa: PLC0415
+
+    if time not in ("sunset", "night"):
+        return style
+
+    def scale(c, k, tint=(1.0, 1.0, 1.0)):
+        r, g, b = (min(1.0, x * k * t) for x, t in zip(hex_rgb(c), tint, strict=True))
+        return f"#{round(r * 255):02x}{round(g * 255):02x}{round(b * 255):02x}"
+
+    bg = hex_rgb(style.get("background", "#ffffff"))
+    out = dict(style)
+    if 0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2] >= 0.2:  # already dark looks only get the glow
+        night = time == "night"
+        k, tint = (0.3, (0.85, 0.92, 1.12)) if night else (0.7, (1.15, 0.9, 0.75))
+        for key in ("background", "horizon", "floor", "sky", "ground_light"):
+            if key in out:
+                out[key] = scale(out[key], k * (1.6 if key in ("sky", "floor") else 1.0), tint)
+        out["sun"] = "#4a5a7e" if night else "#ffb272"
+        out["grade"] = "night" if night else "sunset"
+        out["sky_mode"] = 0
+    out["night"] = max(float(style.get("night", 0.0)), 0.8 if time == "night" else 0.4)
+    return out
 
 
 def style_of(preset: str) -> dict:

@@ -12,6 +12,21 @@
   one per core (`world/render_worker.py`). New: `tools/setup_env.sh`, `tools/dump_catalog.py` (docs/CATALOG.md),
   `storyforge/validate_plan.py`.
 
+* **Phase 3, parts and pictures look real.** `quality.plain_part` finds key parts that are one plain lump (a box,
+  a can) and `quality.detail_plain` gives them collars and bolts; the kit has a real `magnetron` (copper anode,
+  cooling fins, magnets, antenna dome), `transformer` (laminated core, copper coils), `poppet_valve`, `motor` and
+  `light`. A hero shot on a plain part becomes a close_up (its cut would show nothing). Cut faces of overlapping
+  pieces get a polygon-offset layer by size (`scene._cap_layer`: no moiré); pieces the hero plane barely touches are
+  shown whole or left out (no slivers); only parts no bigger than the hero part are ghosted (no haze). Flows with a
+  `style` (waves, arc, heat, air, water; guessed from the path name) are drawn as real effects (`World.effects`).
+  Dense blade rows (≥24) are short blades on a big drum; a hero on a multi-stage rotor films all stages. Places
+  follow the time of day (`presets.at_time`): rooms at night are dim, lamps and small lights glow, and a warm work
+  light sits on the subject. New `facade` material: building walls get shader windows (lit at night); the elevator's
+  building has real walls that the cutaway opens. Room walls get flat detail (trim, socket, a picture).
+  `checker.dark_problems` finds dark frames, black holes and drops into darkness after a bright shot, and the
+  self-review fixes them. Tall thin subjects use nearly the full height of a 16:9 frame (`scene.safe_band`).
+  Labels are a little bigger in 16:9. RENDER_VERSION 3d-16-launch.
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

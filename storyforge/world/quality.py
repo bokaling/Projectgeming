@@ -345,7 +345,9 @@ def housing(model, name: str, tags) -> list[str]:
     movers = [
         p
         for p in model.parts
-        if _motions(p) and not any(m.get("type") in ("open", "pulse", "flicker") for m in _motions(p))
+        if _motions(p)
+        and p.kind != "detail"  # collars and bolts ride on their part: the part itself is judged
+        and not any(m.get("type") in ("open", "pulse", "flicker") for m in _motions(p))
     ]
     shells = [p for p in model.parts if p.shell]
     if len(movers) < 2:
@@ -630,6 +632,116 @@ def size_problems(model, name: str) -> list[str]:
     return []
 
 
+def group(model, name: str) -> list[int]:
+    """A part and its own pieces: 'magnetron' → magnetron, magnetron_fins, magnetron_antenna (and piston1..4)."""
+    return [
+        k
+        for k, p in enumerate(model.parts)
+        if p.name == name
+        or p.name.startswith(name + "_")
+        or (p.name.startswith(name) and p.name[len(name) :].isdigit())
+    ]
+
+
+def plain_part(model, name: str) -> bool:
+    """True when a part is ONE plain lump (a box, a can, a ball, maybe with a stick on it): nobody can tell what it
+    is. Judged on the part and its own pieces; pieces hidden inside the main one don't count. Water, glass, rods
+    (shafts, ropes) and plates (doors, panels) are recognizable in their machine, so they are never plain."""
+    from scipy.spatial import ConvexHull  # noqa: PLC0415
+
+    ks = group(model, name)
+    if not ks or any(model.parts[k].kind == "liquid" or model.parts[k].opacity < 0.6 for k in ks):
+        return False
+    solid = [k for k in ks if not model.parts[k].shell] or ks  # a cutaway opens the shell: judge what is inside
+    pieces = sorted((c for k in solid for c in components(model.parts[k].geo)), key=len, reverse=True)
+    if not pieces:
+        return False
+    lo, hi = pieces[0].min(0), pieces[0].max(0)
+    grow = (hi - lo) * 0.15
+    pieces = [pieces[0]] + [c for c in pieces[1:] if np.mean(np.all((c >= lo - grow) & (c <= hi + grow), 1)) < 0.8]
+    if len(pieces) > 2:
+        return False
+    pts = np.concatenate(pieces)
+    if _shape_pts(pts)[0] != "blob":
+        return False
+    t = pts.reshape(-1, 3, 3).astype(np.float64)
+    vol = abs(float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum()) / 6.0)
+    try:
+        hull = ConvexHull(pts.astype(np.float64)).volume
+    except Exception:  # noqa: BLE001  (flat: a plate)
+        return False
+    return hull > 0 and vol / hull > 0.8
+
+
+def key_parts(model) -> list[str]:
+    """The parts a video names and films up close: the key part and the tour (in working order)."""
+    names = [getattr(model, "key", "")] + [t for t, _ in model.tour]
+    return [n for n in dict.fromkeys(names) if n and group(model, n)]
+
+
+def plain_key_parts(model) -> list[str]:
+    return [
+        f"key part '{n}' is one plain shape: build it from kit pieces" for n in key_parts(model) if plain_part(model, n)
+    ]
+
+
+def detail_plain(model) -> list[str]:
+    """Every plain key part gets low poly detail, so it reads as a made part and not a grey lump: a collar at each
+    end of its long axis (round on round parts) and four bolts on one collar. They move with the part."""
+    from . import mesh as M  # noqa: PLC0415
+
+    done = []
+    for name in key_parts(model):
+        if not plain_part(model, name):
+            continue
+        part = model.parts[group(model, name)[0]]
+        lo, hi = part.geo.bounds()
+        c, d = (lo + hi) / 2, np.maximum(hi - lo, 1e-4)
+        q = (part.geo.pos - c) / (d / 2)
+
+        def round_about(a):  # no vertex in the corners of the cross-section: the part is round about axis a
+            u, v = [i for i in range(3) if i != a]
+            return float(np.max(q[:, u] ** 2 + q[:, v] ** 2)) < 1.5
+
+        rounds = [a for a in range(3) if round_about(a)]
+        ax = max(rounds, key=lambda a: d[a]) if rounds else int(np.argmax(d))  # a can stands on its round axis
+        u, v = [i for i in range(3) if i != ax]
+        rnd = bool(rounds)
+        rot = [(0, 0, 90), (0, 0, 0), (90, 0, 0)][ax]  # y-up shapes turned onto the long axis
+        cl = d[ax] * 0.09
+        dark = "#{:02x}{:02x}{:02x}".format(*[int(x * 255 * 0.7) for x in _rgb(part.color)])
+        for sgn in (-1, 1):
+            at = c.copy()
+            at[ax] += sgn * (d[ax] / 2 - cl * 1.2)  # a little in from the end: no face flush with the part's end
+            if rnd:
+                g = M.xf(M.cylinder(max(d[u], d[v]) * 0.68, cl, 14, base=False), tuple(at), rot)
+            else:
+                size = d * 1.36
+                size[ax] = cl
+                g = M.xf(M.box(*size), tuple(at))
+            model.parts.append(_detail(part, f"{name}_collar", g, dark))
+        r = min(d[u], d[v]) * 0.07
+        for su, sv in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+            at = c.copy()
+            at[ax] += d[ax] / 2 + r * 0.4
+            at[u] += su * d[u] * 0.32
+            at[v] += sv * d[v] * 0.32
+            model.parts.append(_detail(part, f"{name}_bolts", M.xf(M.box(r * 2, r * 2, r * 2), tuple(at)), "#c3c9ce"))
+        done.append(name)
+    return done
+
+
+def _rgb(color: str) -> tuple:
+    h = str(color).lstrip("#")
+    return tuple(int(h[i : i + 2], 16) / 255 for i in (0, 2, 4)) if len(h) == 6 else (0.6, 0.6, 0.6)
+
+
+def _detail(part, name: str, g, color: str):
+    from .mesh import Part  # noqa: PLC0415
+
+    return Part(name, g, color, pivot=part.pivot, axis=part.axis, motion=part.motion, material="metal", kind="detail")
+
+
 # ------------------------------------------------------------------ all together
 def check(name: str, model=None) -> list[str]:
     """Every rule for one library object: [] = fine."""
@@ -643,4 +755,5 @@ def check(name: str, model=None) -> list[str]:
     out += [f"mesh: {x}" for x in mesh_problems(model, name)]
     out += [f"placement: {x}" for x in placement_problems(model, name)]
     out += [f"size: {x}" for x in size_problems(model, name)]
+    out += [f"plain: {x}" for x in plain_key_parts(model)]
     return out
