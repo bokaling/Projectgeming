@@ -29,7 +29,8 @@ PERSIAN = re.compile(r"[؀-ۿ]")
 LATIN = re.compile(r"[A-Za-z]")
 NARRATOR_SPEED = 1.0  # explainers and documentaries: calm, clear 1.0x (stories: STORY_SPEED)
 STORY_SPEED = 1.1  # stories talk a little faster (more energy)
-WORDS_PER_MINUTE = 150  # at 1.0x
+WORDS_PER_MINUTE = 140  # at 1.0x, pauses included (speaking itself: 150-170, tts.PACE)
+SHORT_SECONDS = (45, 60)  # a Short: 45-60 s at that calm pace, not 40 s of rushed speech
 WORDS_PER_SECOND = WORDS_PER_MINUTE / 60 * NARRATOR_SPEED
 WORDS_PER_SCENE = {"short": 15, "long": 22}  # a shot = 1-3 sentences about one thing (4-8 s of voice)
 TARGET_SECONDS = {"short": 80, "long": 540}

@@ -13,6 +13,13 @@ Every line is spoken **clause by clause** (`tts.clauses`), like a person reading
 | a question (`?`, `…`) | 0.5 s (a beat to think) |
 | before a big fact (a number) or a reveal ("But…", "Here's…", "Turns out…") | + 0.22 s |
 
+* **Pace: 150-170 words a minute while speaking** (`tts.pace`, pauses over 0.3 s not counted). Every voice starts at
+  the speed that gives about 160 (`tts.base_speed`, from the table below); a line outside 150-170 is said again at
+  the right speed (the engine's own speed setting: no pitch change). The render stops above 185 (`tts.PACE_FAIL`).
+* What is said is normalized, the captions keep the written words (`tts.speech_words`): "A or B" → "A, or B",
+  years ("in 1947" → nineteen forty-seven), units (4 °C → degrees Celsius, 100% → percent, 2.45GHz → gigahertz),
+  formulas (H2O → H two O).
+* Every clip is cut 80 ms after its last timed word and faded out (`tts.clean_tail`): no garbled tails.
 * Clauses with numbers are said 8 % slower, so key facts land.
 * "So," and "Then," stay with what follows (no choppy one-word clauses).
 * Every clause gets the same loudness, soft 6 ms edges (no clicks) and a very quiet room tone under the pauses.
@@ -24,12 +31,12 @@ Every line is spoken **clause by clause** (`tts.clauses`), like a person reading
 
 Measured on the same 3 lines (a hook question, a fact with a big number, a reveal). I can't listen, so the
 "liveliness" is measured: the range of the voice's pitch (90th minus 10th percentile, in semitones). A monotone,
-robotic read has a small range. Pace = words per minute while speaking (pauses not counted).
+robotic read has a small range. Pace = words per minute while speaking at speed 1.0 (pauses not counted).
 
 | Voice | Pitch range | Pace | Use it for |
 |---|---|---|---|
-| `kokoro:am_fenrir` (US man, deep) | 9.9 st | 258 wpm | **Default (English).** Lively, punchy: Shorts and explainers |
-| `kokoro:bm_fable` (UK man, storyteller) | 11.6 st | 176 wpm | Documentaries and long videos: slow, the most expressive |
+| `kokoro:bm_fable` (UK man, storyteller) | 11.6 st | 176 wpm | **Default (English).** The calmest, most expressive |
+| `kokoro:am_fenrir` (US man, deep) | 9.9 st | 258 wpm | Lively, punchy (slowed to ~160 wpm like every voice) |
 | `kokoro:af_heart` (US woman, warm) | 8.6 st | 251 wpm | A female narrator |
 | `kokoro:am_michael` (US man) | 7.7 st | 230 wpm | Calm, even explainers |
 | `kokoro:bm_george` (UK man) | 7.4 st | 194 wpm | Calm, slower |

@@ -10,7 +10,7 @@ import re
 
 FORMATS = {
     "how_it_works": dict(
-        seconds=80,
+        seconds=55,
         label="How it works",
         captions="keywords",
         ending="overview",
@@ -24,7 +24,7 @@ FORMATS = {
         "whole machine working: the payoff, then one comment question (docs/SCRIPT_GUIDE.md).",
     ),
     "what_if": dict(
-        seconds=60,
+        seconds=55,
         label="What happens if",
         captions="keywords",
         ending="overview",
@@ -33,7 +33,7 @@ FORMATS = {
         "stamps and numbers (after 1 second, after 1 hour, after 1 day…). End with the final outcome.",
     ),
     "how_made": dict(
-        seconds=80,
+        seconds=55,
         label="How it's made",
         captions="keywords",
         ending="overview",
@@ -42,7 +42,7 @@ FORMATS = {
         "numbers (tons, days, workers). End with the finished product, big.",
     ),
     "history": dict(
-        seconds=90,
+        seconds=55,
         label="History of",
         captions="keywords",
         ending="overview",
@@ -51,7 +51,7 @@ FORMATS = {
         "people, and one surprising fact per shot. End on how it changed the world.",
     ),
     "top_list": dict(
-        seconds=60,
+        seconds=55,
         label="Top 5 / 10",
         captions="keywords",
         ending="overview",
@@ -74,7 +74,7 @@ FORMATS = {
         "make the place clear. Calm, serious voice; short punchy lines for the big moments.",
     ),
     "story": dict(
-        seconds=60,
+        seconds=55,
         label="Story",
         captions="words",
         ending="card",

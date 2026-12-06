@@ -77,3 +77,74 @@ def test_farsi_numbers_and_latin_stay_left_to_right():
     assert "4 °C" in shaped  # the Latin run keeps its order
     ev = captions.subtitle_events(align.proportional(["سال", "1947"], 0, 2), (1080, 1920), "fa", 2.0)
     assert all("1947" in e[3] and e[3].count(captions.RLE) == e[3].count(captions.PDF) for e in ev)
+
+
+# ---------------------------------------------------------------- Part 2: pace and voice
+def test_pace_is_measured_while_speaking_and_corrected(monkeypatch):
+    from storyforge.audio import tts
+
+    words = [{"w": "w", "s": k * 0.5, "e": k * 0.5 + 0.35} for k in range(10)]  # 0.35 s a word, 0.15 s gaps
+    assert abs(tts.pace(words) - 10 / (10 * 0.35 + 9 * 0.15) * 60) < 0.1
+    words[5:] = [{**w, "s": w["s"] + 2, "e": w["e"] + 2} for w in words[5:]]  # a long pause is not speaking time
+    assert abs(tts.pace(words) - 10 / (10 * 0.35 + 8 * 0.15) * 60) < 0.1
+    speeds = []
+
+    def synth(eng, voice, text, lang, speed):  # a fast voice: 0.2 s a word at speed 1
+        speeds.append(speed)
+        n = len(text.split())
+        ws = [{"w": w, "s": k * 0.2 / speed, "e": (k + 1) * 0.2 / speed} for k, w in enumerate(text.split())]
+        return np.full(int(n * 0.2 / speed * tts.SR), 0.1, np.float32), ws
+
+    monkeypatch.setattr(tts, "_synth", synth)
+    x, w = tts._speak_samples("one two three four five six seven eight", "en", "kokoro", "bm_fable", 1.0)
+    assert speeds[0] == 1.0 and speeds[-1] < 1.0  # 300 wpm was said again, slower
+    assert tts.PACE[0] - 5 <= tts.pace(w) <= tts.PACE[1] + 5
+    assert tts.DEFAULT_VOICE["en"]["voice"] == "bm_fable" and 0.85 <= tts.base_speed(tts.DEFAULT_VOICE["en"]) <= 0.95
+
+
+def test_a_rushed_voice_fails_the_render_check(tmp_path, monkeypatch):
+    from storyforge.audio import tts
+
+    fast = [{"w": "w", "s": k * 0.3, "e": k * 0.3 + 0.28} for k in range(40)]  # 200 wpm
+    assert tts.pace(fast) > tts.PACE_FAIL
+
+
+def test_speech_text_is_normalized_and_captions_keep_the_written_words():
+    from storyforge.audio import tts
+
+    said = dict(tts.speech_words("In 1947, it was A or B at 4 °C and 100% and 2.45GHz with 1500 watts."))
+    assert said["1947,"] == "nineteen forty-seven," and said["A"] == "A," and said["°C"] == "degrees Celsius"
+    assert said["100%"] == "100 percent" and said["2.45GHz"] == "2.45 gigahertz" and said["1500"] == "1500"
+    pairs = tts.speech_words("In 1947 it")
+    spoken = [{"w": x, "s": k, "e": k + 0.5} for k, x in enumerate("In nineteen forty-seven it".split())]
+    assert [(w["w"], w["s"], w["e"]) for w in tts.regroup(pairs, spoken)] == [
+        ("In", 0, 0.5), ("1947", 1, 2.5), ("it", 3, 3.5)]  # fmt: skip
+
+
+def test_no_garbled_tails(sf_root, tmp_path):
+    """The last 0.5 s of every line: nothing but room tone after the last word (a garbled tail is noise there)."""
+    from storyforge.audio import tts
+
+    rng = np.random.default_rng(1)
+    speech = 0.3 * np.sin(np.arange(int(tts.SR * 1.0)) / tts.SR * 2 * np.pi * 180).astype(np.float32)
+    garble = 0.15 * rng.normal(size=int(tts.SR * 0.4)).astype(np.float32)  # what Kokoro sometimes adds
+    words = [{"w": "hello", "s": 0.0, "e": 1.0}]
+    raw = np.concatenate([speech, garble])
+    assert tts.tail_noise(raw, words) > -20  # the check sees the garble…
+    clean = tts.clean_tail(raw, words)
+    assert tts.tail_noise(clean, words) < -40  # …and clean_tail removes it
+    for line in ("The soup gets hot.", "Is it A or B?"):
+        out = tmp_path / "l.wav"
+        _, w = tts.speak(line, "en", {"engine": "espeak", "voice": "m3"}, out)
+        x, _sr = tts.read_wav(out)
+        assert tts.tail_noise(x, w) < -35, line
+
+
+def test_a_short_is_45_to_60_seconds_at_a_calm_pace():
+    from storyforge import doctor
+
+    line = "NARRATOR: The soup gets hot because water molecules spin back and forth very fast.\n"  # 14 words
+    assert doctor.length_score("[SCENE] a\n" + line * 3)[0] < 7  # 42 words: a rushed 18 s
+    assert doctor.length_score("[SCENE] a\n" + line * 9)[0] == 10  # 126 words ≈ 54 s
+    assert doctor.length_score("[SCENE] a\n" + line * 14)[0] < 7  # 196 words: too long for a Short
+    assert doctor.length_score("[SCENE] a\n" + line * 3, length="long")[0] == 10

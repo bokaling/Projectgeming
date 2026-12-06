@@ -49,10 +49,30 @@ CHARACTER_POOL = {
     ("fa", "female"): ["piper:fa_IR-amir-medium"],  # shortcut: no free female Farsi voice yet, add one when there is
 }
 DEFAULT_VOICE = {
-    "en": {"engine": "kokoro", "voice": "am_fenrir", "speed": 1.0},
+    "en": {"engine": "kokoro", "voice": "bm_fable", "speed": 1.0},  # the calmest natural voice (docs/VOICES.md)
     "fa": {"engine": "piper", "voice": "fa_IR-amir-medium", "speed": 1.0},
 }
 ENGINES = {"en": ("kokoro", "espeak"), "fa": ("piper", "espeak")}
+PACE = (150, 170)  # words per minute while speaking (pauses not counted): calm and clear
+PACE_FAIL = 185  # the render check stops a video faster than this
+WPM_AT_1X = {  # measured pace at speed 1.0 (docs/VOICES.md): each voice starts at the speed that gives ~160 wpm
+    "am_fenrir": 258, "bm_fable": 176, "af_heart": 251, "am_michael": 230, "bm_george": 194, "af_bella": 255,
+    "bm_lewis": 215, "am_puck": 242, "fa_IR-amir-medium": 187,
+}  # fmt: skip
+
+
+def base_speed(choice: dict) -> float:
+    """The speed setting that makes this voice speak at about 160 words a minute (measured: ~6 % under the table)."""
+    return round(166.0 / WPM_AT_1X.get(choice.get("voice") or "", 166), 2)
+
+
+def pace(words: list[dict]) -> float:
+    """Words per minute while speaking: the words' own time plus gaps under 0.3 s (longer pauses don't count)."""
+    if len(words) < 2:
+        return 0.0
+    talk = sum(w["e"] - w["s"] for w in words)
+    talk += sum(min(b["s"] - a["e"], 0.3) for a, b in zip(words, words[1:], strict=False) if 0 < b["s"] - a["e"] < 0.3)
+    return len(words) / max(talk, 1e-6) * 60.0
 ENGINE_NAMES = {"kokoro": "Kokoro", "piper": "Piper", "espeak": "espeak-ng (robotic)"}
 
 
@@ -69,6 +89,79 @@ def voice_gender(engine: str, voice: str) -> str:
     if engine == "kokoro":
         return "female" if voice[:2] in ("af", "bf") else "male"
     return "female" if voice.endswith("f3") else "male"
+
+
+# ---------------------------------------------------------------------------
+# Speech text: what the voice should SAY for a word (captions keep the written word)
+# ---------------------------------------------------------------------------
+
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen " \
+       "seventeen eighteen nineteen".split()  # fmt: skip
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+UNITS = {  # written unit → spoken (after a number)
+    "°c": "degrees Celsius", "°f": "degrees Fahrenheit", "°": "degrees", "%": "percent", "km/h": "kilometers per hour",
+    "mph": "miles per hour", "m/s": "meters per second", "kg": "kilograms", "km": "kilometers", "cm": "centimeters",
+    "mm": "millimeters", "m": "meters", "w": "watts", "kw": "kilowatts", "ghz": "gigahertz", "mhz": "megahertz",
+    "hz": "hertz", "kpa": "kilopascals", "mpa": "megapascals", "x": "times", "ms": "milliseconds",
+}  # fmt: skip
+SAY = {"h2o": "H two O", "co2": "C O two", "led": "L E D", "leds": "L E Ds", "wi-fi": "wifi", "tv": "T V"}
+UNIT_RE = re.compile(r"^(-?\d[\d,]*(?:\.\d+)?)\s*(°[cf]|°|%|km/h|mph|m/s|kg|km|cm|mm|kw|ghz|mhz|hz|kpa|mpa|ms|x|w|m)?$", re.I)
+YEAR_WORDS = {"in", "since", "by", "from", "until", "year", "around", "before", "after", "till"}
+COUNTED = {"watts", "degrees", "meters", "metres", "kilometers", "miles", "people", "floors", "times", "rpm", "volts",
+           "kilograms", "tons", "feet", "pounds", "years", "dollars", "liters", "litres", "seconds", "minutes", "hours",
+           "percent", "cars", "homes"}  # fmt: skip
+
+
+def _two(n: int) -> str:
+    return ONES[n] if n < 20 else TENS[n // 10] + ("" if n % 10 == 0 else "-" + ONES[n % 10])
+
+
+def year_words(y: int) -> str:
+    """1947 → nineteen forty-seven, 2005 → two thousand five, 2024 → twenty twenty-four, 1900 → nineteen hundred."""
+    hi, lo = divmod(y, 100)
+    if 2000 <= y < 2010:
+        return "two thousand" + ("" if y == 2000 else " " + ONES[y - 2000])
+    if lo == 0:
+        return _two(hi) + " hundred"
+    return _two(hi) + " " + ("oh-" + ONES[lo] if lo < 10 else _two(lo))
+
+
+def speech_words(text: str, lang: str = "en") -> list[tuple[str, str]]:
+    """[(written word, what to say)] for one line: "A or B" gets a breath ("A, or B"), years are said like years,
+    units are spelled out (4 °C → 4 degrees Celsius), a few names and formulas are spelled (H2O → H two O)."""
+    toks = text.split()
+    out = []
+    for k, w in enumerate(toks):
+        say = w
+        if lang != "fa":
+            core = w.strip(".,!?;:…\"'()").lower()
+            tail = w[len(w.rstrip(".,!?;:…\"')")) :]
+            nxt = toks[k + 1].strip(".,!?;:…").lower() if k + 1 < len(toks) else ""
+            prev = toks[k - 1].strip(".,!?;:…").lower() if k else ""
+            if core in SAY:
+                say = SAY[core] + tail
+            elif re.fullmatch(r"1[1-9]\d\d|20\d\d", core) and prev in YEAR_WORDS and nxt not in COUNTED | set(UNITS):
+                say = year_words(int(core)) + tail  # a year (not "1500 watts")
+            elif (m := UNIT_RE.match(core)) and m.group(2):
+                say = m.group(1) + " " + UNITS[m.group(2).lower()] + tail
+            elif core in UNITS and core not in ("m", "x", "w") and re.fullmatch(r"-?\d[\d,]*(\.\d+)?", prev):
+                say = UNITS[core] + tail  # "4 °C" (the unit is its own word)
+            if re.fullmatch(r"[A-Z]", w) and nxt == "or" and k + 2 < len(toks):
+                say += ","  # "A or B": a breath after the A
+        out.append((w, say))
+    return out
+
+
+def regroup(pairs: list[tuple[str, str]], spoken: list[dict]) -> list[dict]:
+    """Word times of what was SAID → times of the WRITTEN words (one written word can be several said ones)."""
+    out, j = [], 0
+    for written, say in pairs:
+        n = max(1, len(align.split_words(say)))
+        part = spoken[j : j + n] or spoken[-1:]
+        if part:
+            out.append({"w": written, "s": part[0]["s"], "e": part[-1]["e"]})
+        j += n
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -336,7 +429,16 @@ def room_tone(n: int, seed: int) -> np.ndarray:
 
 
 def _speak_samples(text: str, lang: str, eng: str, voice: str, speed: float, rep=None):
-    """Speak with exactly this voice, clause by clause (`clauses`). Returns (samples, words)."""
+    """Speak with exactly this voice, clause by clause, at a calm pace: a line said faster or slower than PACE is
+    said again at the speed that lands it at 160 words a minute (the engine's own speed: no pitch change)."""
+    x, words = _speak_at(text, lang, eng, voice, speed)
+    p = pace(words)
+    if eng != "espeak" and len(words) >= 6 and not PACE[0] <= p <= PACE[1]:
+        x, words = _speak_at(text, lang, eng, voice, min(1.3, max(0.5, speed * 160.0 / p)))
+    return x, words
+
+
+def _speak_at(text: str, lang: str, eng: str, voice: str, speed: float):
     parts, words, t = [], [], 0.0
     for clause, pause, pace in clauses(text):
         x, w = _clause_samples(clause, lang, eng, voice, speed * pace)
@@ -348,11 +450,36 @@ def _speak_samples(text: str, lang: str, eng: str, voice: str, speed: float, rep
     return x + room_tone(len(x), zlib.crc32(text.encode("utf-8"))), words
 
 
+def clean_tail(x: np.ndarray, words: list[dict] | None) -> np.ndarray:
+    """No garbled tail: cut 80 ms after the last word the engine timed (or where speech ends) and fade out."""
+    end = (words[-1]["e"] + 0.08) if words else align.speech_bounds(x, SR, -38)[1] + 0.04
+    x = x[: max(int(SR * 0.05), min(len(x), int(end * SR)))].copy()
+    f = min(int(SR * 0.04), len(x) // 3)
+    if f:
+        x[-f:] *= np.linspace(1.0, 0.0, f) ** 2
+    return x
+
+
+def tail_noise(x: np.ndarray, words: list[dict], sr: int = SR) -> float:
+    """How loud (dB, against the speech) the last 0.5 s is after the last word ends: noise there = a garbled tail."""
+    if not words:
+        return -120.0
+    a = max(int((words[-1]["e"] + 0.12) * sr), len(x) - int(0.5 * sr))
+    rest = x[a:]
+    if len(rest) < sr * 0.02:
+        return -120.0
+    speech = x[: int(words[-1]["e"] * sr)]
+    ref = float(np.sqrt(np.mean(speech.astype(np.float64) ** 2))) or 1e-9
+    return 20 * np.log10(float(np.sqrt(np.mean(rest.astype(np.float64) ** 2))) / ref + 1e-12)
+
+
 def _clause_samples(text: str, lang: str, eng: str, voice: str, speed: float):
-    """Speak one clause with exactly this voice (2 tries). Returns (samples, words)."""
+    """Speak one clause with exactly this voice (2 tries). Returns (samples, words of the written text)."""
+    pairs = speech_words(text, lang)
+    said = " ".join(say for _, say in pairs)
     for attempt in range(2):
         try:
-            x, words = _synth(eng, voice, text, lang, speed)
+            x, words = _synth(eng, voice, said, lang, speed)
             if len(x) < SR * 0.05:
                 raise RuntimeError("no audio came back")
             break
@@ -362,12 +489,15 @@ def _clause_samples(text: str, lang: str, eng: str, voice: str, speed: float):
                     f"The voice {ENGINE_NAMES[eng]} stopped working ({error_text(exc)}).",
                     "Make the video again: finished scenes are kept.",
                 ) from exc
+    x = clean_tail(x, words)
     x, cut = trim_silence(x, SR)
     total = len(x) / SR
     if words:
-        return x, [{**w, "s": round(max(0.0, w["s"] - cut), 3), "e": round(min(total, w["e"] - cut), 3)} for w in words]
-    s, e = align.speech_bounds(x, SR)
-    return x, align.proportional(align.split_words(text), s, e)
+        words = [{**w, "s": round(max(0.0, w["s"] - cut), 3), "e": round(min(total, w["e"] - cut), 3)} for w in words]
+    else:
+        s, e = align.speech_bounds(x, SR)
+        words = align.proportional(align.split_words(said), s, e)
+    return x, regroup(pairs, words)
 
 
 def label(eng: str, voice: str) -> str:

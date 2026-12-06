@@ -104,9 +104,10 @@ def test_pause_before_reveals_and_narrator_speed(offline):
     series = project.Series.create("Speed")
     ep = series.episode(1)
     pipe = pipeline.Pipeline(series, ep, Reporter(echo=False), project.EpisodeOptions())
-    assert pipe.voice_choice("en")["speed"] == paste.NARRATOR_SPEED == 1.0  # explainers: calm 1.0x
+    calm = tts.base_speed(tts.DEFAULT_VOICE["en"])  # the speed that makes the voice say ~160 words a minute
+    assert pipe.voice_choice("en")["speed"] == round(paste.NARRATOR_SPEED * calm, 2)  # explainers: calm
     pipe.opts.video_format = "story"
-    assert pipe.voice_choice("en")["speed"] == paste.STORY_SPEED == 1.1
+    assert pipe.voice_choice("en")["speed"] == round(paste.STORY_SPEED * calm, 2)  # stories a little faster
 
 
 def test_voice_speed_keeps_captions_in_sync(sf_root, monkeypatch, tmp_path):

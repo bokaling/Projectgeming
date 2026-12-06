@@ -82,7 +82,7 @@ def test_noisy_library_warnings_are_hidden(capsys):
 
 # ---------------------------------------------------------------- Parts 3-5
 def test_lengths_speed_and_pauses():
-    assert paste.target_seconds("short") == 80 and paste.target_seconds("short", 180) == 180
+    assert paste.target_seconds("short") == 55 and paste.target_seconds("short", 180) == 180  # a Short: 45-60 s
     assert paste.target_seconds("short", 999) == 180 and paste.target_seconds("long", 540) == 540
     assert paste.narrator_speed("how_it_works") == 1.0 and paste.narrator_speed("story") == 1.1
     assert paste.count_words("It doesn't. [PAUSE] It lets in air.") == 6

@@ -132,9 +132,11 @@ class Pipeline:
         return dims(fmt, self.opts.resolution)
 
     def voice_choice(self, lang: str) -> dict:
-        """The narrator: about 1.1x speed (more energy). Word times come from the engine, so captions stay in sync."""
+        """The narrator at a calm pace (about 160 words a minute: tts.base_speed; stories a little faster). Word
+        times come from the engine, so captions stay in sync."""
         c = tts.parse_voice(self.series.data.get("voices", {}).get(lang), lang)
-        c["speed"] = paste.narrator_speed(self.video_format()) if c.get("engine") != "own" else 1.0
+        own = c.get("engine") == "own"
+        c["speed"] = 1.0 if own else round(paste.narrator_speed(self.video_format()) * tts.base_speed(c), 2)
         return c
 
     def narrator_value(self, lang: str) -> str:
@@ -349,6 +351,14 @@ class Pipeline:
             "end": {"start": round(t, 3), "dur": end, "kind": "card" if card else "overview"},
             "beats": beats.find_beats(words, total, self.opts.length),
         }
+        tl["pace"] = round(tts.pace([w for w in words if w["e"] > w["s"]]), 1)
+        if tl["pace"] > tts.PACE_FAIL:  # a rushed voice: nobody follows 190 words a minute
+            raise FriendlyError(
+                f"The narration is too fast: {tl['pace']:.0f} words a minute while speaking (the limit is "
+                f"{tts.PACE_FAIL}, the target {tts.PACE[0]}-{tts.PACE[1]}).",
+                "Use a calmer voice (--voice kokoro:bm_fable) or shorter sentences, then make the video again.",
+            )
+        self.rep.ok(f"🗣️ Pace {tl['pace']:.0f} words a minute while speaking (target {tts.PACE[0]}-{tts.PACE[1]})")
         write_json(adir / "timeline.json", tl)
         return tl
 

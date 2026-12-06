@@ -383,6 +383,19 @@ def guide_score(text: str, video_format: str = "how_it_works", series: bool = Fa
     return out
 
 
+def length_score(text: str, length: str = "short", video_format: str = "how_it_works") -> tuple[int, str]:
+    """A Short lasts 45-60 s at a calm pace (paste.WORDS_PER_MINUTE, pauses included): not 40 s of rushed speech."""
+    if length != "short":
+        return 10, ""
+    words = paste.count_words(" ".join(ln.text for ln in spoken_lines(text)))
+    sec = words / (paste.WORDS_PER_MINUTE / 60 * paste.narrator_speed(video_format))
+    lo, hi = paste.SHORT_SECONDS
+    off = max(lo - sec, sec - hi, 0.0)
+    per = paste.WORDS_PER_MINUTE / 60 * paste.narrator_speed(video_format)
+    tip = f"{words} words ≈ {sec:.0f} s: a Short is {lo}-{hi} s, about {lo * per:.0f}-{hi * per:.0f} words"
+    return max(0, 10 - int(off * 1.2 + 0.999)), tip if off else ""  # 2.5 s off still passes (7)
+
+
 def main(argv=None) -> int:
     import argparse  # noqa: PLC0415
     from pathlib import Path  # noqa: PLC0415
@@ -391,6 +404,7 @@ def main(argv=None) -> int:
     ap.add_argument("script", type=Path)
     ap.add_argument("--format", default="how_it_works")
     ap.add_argument("--series", action="store_true", help="a series part with a next part: end on a cliffhanger")
+    ap.add_argument("--length", default="short", choices=["short", "long"], help="short = a 45-60 s Short")
     args = ap.parse_args(argv)
     try:
         text = args.script.read_text(encoding="utf-8")
@@ -403,6 +417,7 @@ def main(argv=None) -> int:
     else:
         g = guide_score(text, args.format, args.series)
         rows = [(label, g[k][0], g[k][1]) for k, label in GUIDE]
+    rows.append(("Length (calm pace)", *length_score(text, args.length, args.format)))
     for label, sc, tip in rows:
         print(f"{'✅' if sc >= PASS else '❌'} {sc:2d}/10  {label}" + (f"  → {tip}" if tip and sc < PASS else ""))
     bad = [r for r in rows if r[1] < PASS]

@@ -9,7 +9,7 @@ from storyforge.messages import FriendlyError
 
 
 def test_default_voices():
-    assert tts.DEFAULT_VOICE["en"] == {"engine": "kokoro", "voice": "am_fenrir", "speed": 1.0}  # ONE male narrator
+    assert tts.DEFAULT_VOICE["en"] == {"engine": "kokoro", "voice": "bm_fable", "speed": 1.0}  # ONE calm narrator
     assert tts.DEFAULT_VOICE["fa"]["engine"] == "piper" and tts.voice_gender("kokoro", "af_heart") == "female"
 
 
@@ -67,7 +67,7 @@ def test_two_speakers_in_one_scene(sf_root, tmp_path, monkeypatch):
     narr = tts.DEFAULT_VOICE["en"]
     mira = tts.parse_voice("kokoro:af_heart", "en")
     used, words = tts.speak_lines([("The radio spoke.", narr), ("Who is there?", mira)], "en", tmp_path / "s.wav")
-    assert used == ["Kokoro (am_fenrir)", "Kokoro (af_heart)"]
+    assert used == ["Kokoro (bm_fable)", "Kokoro (af_heart)"]
     assert words[-1]["s"] >= 0.5  # the second speaker starts after the first + a short pause
     x, sr = tts.read_wav(tmp_path / "s.wav")
     assert abs(len(x) / sr - 1.2) < 0.05  # 0.5 + 0.2 pause + 0.5

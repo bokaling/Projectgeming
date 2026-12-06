@@ -202,6 +202,7 @@ def test_a_line_is_spoken_clause_by_clause_like_a_person(monkeypatch):
         return x.astype(np.float32), None
 
     monkeypatch.setattr(tts, "_synth", synth)
+    monkeypatch.setattr(tts, "PACE", (0, 1e9))  # this test is about clauses: no pace correction
     x, words = tts._speak_samples("The waves bounce. It heats 2,450 times a second.", "en", "kokoro", "am_fenrir", 1.0)
     assert [s for s, _ in said] == ["The waves bounce.", "It heats 2,450 times a second."]
     assert said[1][1] < said[0][1]  # a number is said a little slower
