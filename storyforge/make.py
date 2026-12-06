@@ -31,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", help="work folder (default: work/ in the repo)")
     ap.add_argument("--series", default="", help="series name (default: from the format)")
     ap.add_argument("--no-check", action="store_true", help="skip the quality check before the render")
+    ap.add_argument("--lang", default="en", choices=["en", "fa"], help="narration language (default en)")
+    ap.add_argument("--voice", default="", help="e.g. kokoro:bm_fable (docs/VOICES.md); default: the language's own")
     ap.add_argument(
         "--sfx",
         default="subtle",
@@ -53,10 +55,14 @@ def main(argv: list[str] | None = None) -> int:
         seconds=args.seconds,
         quality_check=not args.no_check,
         sfx=args.sfx,
+        languages=[args.lang],
     )
     rep = Reporter(echo=True)
     try:
         series = Series.create(args.series) if args.series else pipeline.auto_series(opts, text)
+        if args.voice:  # the narrator's voice for this series (checked when the voice is made)
+            series.data.setdefault("voices", {})[args.lang] = args.voice
+            series.save()
         plan = json.loads(Path(args.plan).read_text(encoding="utf-8")) if args.plan else None
         result = pipeline.make(series, opts, text, rep, plan)
     except FriendlyError as exc:

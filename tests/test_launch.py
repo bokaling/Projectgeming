@@ -188,3 +188,29 @@ def test_own_recording_is_timed_by_its_real_pauses():
     words, how = align.align_audio(x, sr, "One two three, four.", "en")
     assert how == "timed by the pauses"
     assert abs(words[3]["s"] - 2.3) < 0.05 and words[2]["e"] <= 1.75  # “four” starts after the real pause
+
+
+def test_a_line_is_spoken_clause_by_clause_like_a_person(monkeypatch):
+    from storyforge.audio import tts
+
+    said = []
+
+    def synth(eng, voice, text, lang, speed):  # loud first clause, quiet second, a click at both ends
+        said.append((text, speed))
+        x = (0.3 if len(said) == 1 else 0.12) * np.sin(np.arange(int(tts.SR * 0.5)) / tts.SR * 2 * np.pi * 160)
+        x[0], x[-1] = 0.9, -0.9
+        return x.astype(np.float32), None
+
+    monkeypatch.setattr(tts, "_synth", synth)
+    x, words = tts._speak_samples("The waves bounce. It heats 2,450 times a second.", "en", "kokoro", "am_fenrir", 1.0)
+    assert [s for s, _ in said] == ["The waves bounce.", "It heats 2,450 times a second."]
+    assert said[1][1] < said[0][1]  # a number is said a little slower
+    pause = tts.PAUSE["stop"] + tts.PAUSE["beat"]  # a full stop + a beat before the big number
+    assert abs(len(x) / tts.SR - (0.5 + pause + 0.5)) < 0.12
+    assert words[3]["s"] > 0.5 + pause - 0.05  # “It” starts after the pause: captions stay in sync
+    a, b = x[: int(tts.SR * 0.45)], x[-int(tts.SR * 0.45) :]
+    rms = [float(np.sqrt((v**2).mean())) for v in (a, b)]
+    assert max(rms) / min(rms) < 1.3  # every clause at the same loudness
+    assert abs(float(x[0])) < 0.02 and abs(float(x[-1])) < 0.02  # soft edges: no clicks
+    gap = x[int(tts.SR * 0.6) : int(tts.SR * 0.7)]
+    assert 0 < float(np.abs(gap).max()) < 0.01  # the pause is a quiet room, not digital silence

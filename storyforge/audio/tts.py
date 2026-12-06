@@ -1,7 +1,9 @@
 """Text to speech with word timings. Offline after `bash tools/setup_env.sh`, CPU only, no keys.
 
 English: Kokoro 82M (ONNX, Apache 2.0): exact word times from the model's own phoneme durations.
-Farsi:   Piper fa_IR amir (ONNX through onnxruntime): word times spread over the line by length.
+Farsi:   Piper fa_IR amir (ONNX through onnxruntime): word times spread over each clause by length.
+Every line is spoken clause by clause (`clauses`): natural pauses after commas, full stops and questions, a beat
+before a big fact, numbers a little slower; every clause at the same loudness, soft edges, a light room tone.
 espeak-ng: robotic, only when asked for by name (tests use it).
 A voice that can't load stops the video with the reason (a blocked download names its URL). There is no silent
 switch to another voice, and never a silent video.
@@ -15,6 +17,7 @@ import shutil
 import subprocess
 import time
 import wave
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -280,8 +283,73 @@ def resolve(lang: str, choice: dict, rep=None) -> tuple[str, str]:
     return eng, voice
 
 
+CLAUSE_END = re.compile(r"[,;:،؛—–]$")
+FACT = re.compile(r"\d|\b(hundred|thousand|million|billion|percent|degrees?|times)\b", re.I)
+REVEAL = re.compile(r"(but|turns out|here's|here is|the answer|the secret|that's why|and that's|it's actually)\b", re.I)
+PAUSE = {"clause": 0.16, "stop": 0.36, "question": 0.5, "beat": 0.22}  # seconds of silence after each
+
+
+def clauses(text: str) -> list[tuple[str, float, float]]:
+    """A line → [(clause, pause after it, speed factor)]: a short pause after a comma, a longer one after a full
+    stop, a beat after a question and before a big fact or a reveal; clauses with numbers are said a bit slower."""
+    words, out, cur = text.split(), [], []
+    for k, w in enumerate(words):
+        cur.append(w)
+        end = w.rstrip("\"'”’)»")
+        stop = end[-1:] in (".", "!", "?", "؟", "…")
+        if k < len(words) - 1 and not stop and not CLAUSE_END.search(end):
+            continue
+        if not stop and len(cur) <= 2 and k < len(words) - 1:  # "So," "Then," stay with what follows
+            continue
+        kind = "question" if end[-1:] in ("?", "؟", "…") else "stop" if stop else "clause"
+        out.append([" ".join(cur), PAUSE[kind] if k < len(words) - 1 else 0.0])
+        cur = []
+    for k in range(len(out) - 1):  # an extra beat before a big fact or a reveal (after a full stop)
+        nxt = out[k + 1][0]
+        if out[k][1] >= PAUSE["stop"] and (REVEAL.match(nxt) or FACT.search(nxt)):
+            out[k][1] += PAUSE["beat"]
+    return [(c, round(pz, 2), 0.92 if FACT.search(c) else 1.0) for c, pz in out]
+
+
+def _level(x: np.ndarray, target: float = 0.1) -> np.ndarray:
+    """One clause at the same loudness as the others (RMS of its voiced part), with 6 ms soft edges (no clicks)."""
+    hop = int(SR * 0.02)
+    n = len(x) // hop
+    if n:
+        rms = np.sqrt((x[: n * hop].reshape(n, hop).astype(np.float64) ** 2).mean(axis=1) + 1e-12)
+        voiced = rms[rms > rms.max() * 0.1]
+        x = x * float(np.clip(target / max(float(np.sqrt((voiced**2).mean())), 1e-6), 0.5, 2.0))
+    f = min(int(SR * 0.006), len(x) // 2)
+    if f:
+        ramp = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, f))
+        x = x.copy()
+        x[:f] *= ramp
+        x[-f:] *= ramp[::-1]
+    return x.astype(np.float32)
+
+
+def room_tone(n: int, seed: int) -> np.ndarray:
+    """A very quiet, soft noise (about -62 dB): the pauses sound like a room, not dead digital silence."""
+    w = np.random.default_rng(seed).normal(0.0, 1.0, n)
+    soft = np.convolve(w, np.ones(24) / 24, mode="same")  # low-passed: a hush, no hiss
+    return (soft / max(float(np.std(soft)), 1e-9) * 0.0008).astype(np.float32)
+
+
 def _speak_samples(text: str, lang: str, eng: str, voice: str, speed: float, rep=None):
-    """Speak with exactly this voice (2 tries). Returns (samples, words)."""
+    """Speak with exactly this voice, clause by clause (`clauses`). Returns (samples, words)."""
+    parts, words, t = [], [], 0.0
+    for clause, pause, pace in clauses(text):
+        x, w = _clause_samples(clause, lang, eng, voice, speed * pace)
+        x = _level(x)
+        words += [{**d, "s": round(d["s"] + t, 3), "e": round(d["e"] + t, 3)} for d in w]
+        parts += [x, np.zeros(int(SR * pause), np.float32)]
+        t += (len(x) + int(SR * pause)) / SR
+    x = np.concatenate(parts) if parts else np.zeros(int(SR * 0.3), np.float32)
+    return x + room_tone(len(x), zlib.crc32(text.encode("utf-8"))), words
+
+
+def _clause_samples(text: str, lang: str, eng: str, voice: str, speed: float):
+    """Speak one clause with exactly this voice (2 tries). Returns (samples, words)."""
     for attempt in range(2):
         try:
             x, words = _synth(eng, voice, text, lang, speed)

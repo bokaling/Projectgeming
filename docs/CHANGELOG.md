@@ -34,6 +34,12 @@
   timing that every named key part is on screen 0.5 s after its word; the quality check fixes it (a glide, or a
   hero shot that becomes a close_up).
 
+* **Phase 5, a human voice.** Lines are spoken clause by clause (`tts.clauses`): short pauses after commas,
+  longer after full stops, a beat after questions and before big facts or reveals, numbers 8 % slower; every
+  clause at the same loudness with soft edges and a quiet room tone (`tts._level`, `tts.room_tone`). Voices
+  compared on the same 3 lines (docs/VOICES.md): am_fenrir stays the default, bm_fable for documentaries.
+  Pocket TTS and Chatterbox need Hugging Face weights (blocked) and PyTorch: not used. `make.py --lang --voice`.
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

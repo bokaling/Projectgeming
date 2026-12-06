@@ -43,7 +43,7 @@ code. End your reply with one or two lines: what you skipped or did not check, a
 | Object checks | `world/quality.py` (every object), `world/sense.py` (physics sense), `tools/asset_qa.py` (contact sheets) |
 | Places | `world/settings.py` (rooms), `world/city.py` (city district), `world/presets.py`, `world/decor.py`, `world/logic.py` (pipes, grounding) |
 | Shot checks | `world/checker.py` (framing, logic, brightness jumps), `validate_plan.py` (plan vs real names and words) |
-| Voice, sound | `audio/tts.py`, `audio/align.py` (word times), `audio/music.py` (beds, SFX, mix, loudness) |
+| Voice, sound | `audio/tts.py` (clause by clause, pauses), `audio/align.py` (word times), `audio/music.py` (beds, SFX, mix, loudness), `docs/VOICES.md` |
 | Captions, export | `captions.py` (ASS, Farsi RTL), `world/labels.py`, `publish.py` (thumbnail, metadata), `render.py` (join) |
 | Tests | `tests/` (CPU only; 3D tests draw with Mesa) |
 
