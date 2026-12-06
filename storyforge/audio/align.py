@@ -104,13 +104,56 @@ def _fill_gaps(words: list[str], times: list, total: float) -> list[dict]:
     return out
 
 
+def pauses(samples: np.ndarray, sr: int, min_gap: float = 0.18, thresh_db: float = -38.0) -> list[tuple]:
+    """(start, end) of every silence of at least min_gap seconds inside the speech."""
+    if samples.ndim > 1:
+        samples = samples.mean(axis=1)
+    hop = max(1, int(sr * 0.01))
+    n = len(samples) // hop
+    if n < 3:
+        return []
+    rms = np.sqrt((samples[: n * hop].reshape(n, hop).astype(np.float64) ** 2).mean(axis=1) + 1e-12)
+    quiet = 20 * np.log10(rms / (rms.max() + 1e-12) + 1e-12) < thresh_db
+    out, k = [], 0
+    while k < n:
+        if quiet[k]:
+            j = k
+            while j < n and quiet[j]:
+                j += 1
+            if k > 0 and j < n and (j - k) * hop / sr >= min_gap:
+                out.append((k * hop / sr, j * hop / sr))
+            k = j
+        else:
+            k += 1
+    return out
+
+
 def align_audio(samples: np.ndarray, sr: int, text: str, lang: str) -> tuple[list[dict], str]:
     """Timings for `text` spoken in `samples` (your own recording). Returns (words, method).
 
-    shortcut: spread by word length over the speech (no aligner model is reachable from GitHub); a CTC aligner
+    The real pauses split the speech into clauses (after , . ! ? : ;), then each clause is spread by word length.
+    shortcut: inside a clause the timing is estimated (no aligner model is reachable from GitHub); a CTC aligner
     would be exact, add one when a free model is downloadable."""
+    words = split_words(text)
     s, e = speech_bounds(samples, sr)
-    return proportional(split_words(text), s, e), "estimated timing"
+    ends = [k for k, w in enumerate(words[:-1]) if w[-1] in _PUNCT_PAUSE]  # a clause ends after these words
+    gaps = [g for g in pauses(samples, sr) if s < g[0] and g[1] < e]
+    if not ends or not gaps:
+        return proportional(words, s, e), "estimated timing"
+    guess = proportional(words, s, e)
+    cuts, used = [], set()
+    for k in ends:  # each clause end → the nearest real pause (in order, each pause once)
+        t = guess[k]["e"]
+        free = [(abs((g[0] + g[1]) / 2 - t), j) for j, g in enumerate(gaps) if j > max(used, default=-1)]
+        if free and min(free)[0] < 1.2:
+            j = min(free)[1]
+            used.add(j)
+            cuts.append((k, gaps[j]))
+    out, start, w0 = [], s, 0
+    for k, (g0, g1) in cuts + [(len(words) - 1, (e, e))]:
+        out += proportional(words[w0 : k + 1], start, g0)
+        start, w0 = g1, k + 1
+    return out, "timed by the pauses"
 
 
 def snap_to_silence(samples: np.ndarray, sr: int, t: float, window: float = 0.8) -> float:

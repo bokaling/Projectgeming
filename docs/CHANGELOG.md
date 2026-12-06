@@ -27,6 +27,13 @@
   self-review fixes them. Tall thin subjects use nearly the full height of a 16:9 frame (`scene.safe_band`).
   Labels are a little bigger in 16:9. RENDER_VERSION 3d-16-launch.
 
+* **Phase 4, the picture matches the words.** Kokoro gives exact word times; other voices are timed clause by
+  clause (Phase 5) and your own recording is split at its real pauses (`align.pauses`). `plan.sync_words` starts
+  every label, action and keyword without an `at` on the word that names it, and a camera on one part glides to a
+  second named part on its word (`camera.then`, `World._cam_path`). `checker.sync_problems` checks on the real
+  timing that every named key part is on screen 0.5 s after its word; the quality check fixes it (a glide, or a
+  hero shot that becomes a close_up).
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

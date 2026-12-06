@@ -120,3 +120,7 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
 * **Brightness check:** `checker.dark_problems` (dark frame, black background, dark after a bright shot) in the
   self-review; dark looks (`checker.dark_style`: near-black sky or night) are left alone. Fix: camera out and up, the
   place's own look.
+* **Picture follows the words (launch phase 4):** `plan.named_at` finds the word naming a part (plurals, the last
+  word of a long name); `plan.sync_words` sets missing `at`s and `camera.then` (a second part of the same machine);
+  `_cam_spec` stores (time, box) and `_cam_path` blends the framing box over 0.6 s from 0.1 s before the word.
+  `checker.sync_problems` (SYNC_LAG 0.5 s) runs in `checker.check` (the pre-render quality check).

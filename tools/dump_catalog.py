@@ -63,8 +63,11 @@ RULES = """\
 * Numbers become pictures: a comparison area (`setting: table`, cut to it with `"cut": true` and back) with 2-3
   everyday things at real size (bottle, coin, phone, plate, person, car); counters (`hud`), a stat card, a scale.
 * Flows show cause and effect: `flow`/`sparks` ALWAYS have `to` (object id) or `path` (one of the object's paths).
-* Every action, label, keyword and camera target starts `at` the exact spoken word that names it. A scene that
-  names two parts gets two shots (split the script scene). Visible changes (open, lift, fill) on an early word.
+* Every action, label, keyword and camera target starts `at` the exact spoken word that names it (left out,
+  `validate` sets it to the naming word). A scene that names two parts gets two shots: `camera {target:
+  'mw.magnetron', then: {part: 'turntable', at: 'turntable'}}` glides on to the second part on its word (added
+  automatically). A named part must be on screen 0.5 s after its word (checked before the render, fixed).
+  Visible changes (open, lift, fill) on an early word.
 * Calm pacing: shots 4-8 s, eased moves (orbit, push_in, close_up, follow, static, reveal). `"cut": true` only for a
   big change of place or time. Shot 1 is close and shows the hook happening; never start wide. The last shot shows
   the whole machine working.

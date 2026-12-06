@@ -133,3 +133,58 @@ def test_flows_get_real_effects():
         assert w.effects(i, T), f"no effect for {flows[i]}"
         assert not w.effects(i, w.scenes[i]["start"] - 0.5)  # only in its own shot
 
+
+def test_the_picture_follows_the_words():
+    from test_world import fake_timeline
+
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World
+
+    assert P.named_at("Then the steel ropes pull.", "ropes") == (3, "ropes")
+    assert P.named_at("The speed governor spins.", "governor")[1] == "governor"
+    assert P.named_at("The brakes grab the rail.", "safety_brakes") == (1, "brakes")
+    assert P.named_at("Nothing here.", "magnetron") is None
+    texts = ["The magnetron makes the waves, and then the turntable spins the soup.", "That is all."]
+    raw = {"areas": [{"id": "k", "setting": "kitchen"}], "objects": [{"id": "mw", "asset": "microwave", "area": "k"}]}
+    raw["scenes"] = [
+        {
+            "camera": {"move": "close_up", "target": "mw.magnetron"},
+            "labels": [{"text": "Turntable", "target": "mw.turntable"}],
+        },
+        {"camera": {"move": "orbit", "target": "mw"}},
+    ]
+    p, fixes = P.validate(raw, texts)
+    cam = p["scenes"][0]["camera"]
+    assert cam["then"] == {"part": "turntable", "at": "turntable"}  # two parts named → two framings
+    assert p["scenes"][0]["labels"][0]["at"] == "turntable"  # the label starts on its word
+    assert P.validate(p, texts)[0] == p  # idempotent
+    w = World(p, fake_timeline(texts), (270, 480))
+    assert checker.sync_problems(w, 0) == []  # the turntable is on screen 0.5 s after its word
+    t_word = next(x["s"] for x in w.scenes[0]["words"] if x["w"].startswith("turntable"))
+    early, late = w.camera(0, 0.3)[1], w.camera(0, t_word + 0.6)[1]
+    assert np.linalg.norm(np.asarray(late) - np.asarray(early)) > 0.05  # the camera moved over to it
+    hero = {**raw, "scenes": [{"camera": {"move": "hero", "target": "mw.magnetron"}}, raw["scenes"][1]]}
+    p2, _ = P.validate(hero, texts)
+    w2 = World(p2, fake_timeline(texts), (270, 480))
+    probs = checker.sync_problems(w2, 0)
+    assert probs == ["unsynced:turntable:turntable"]  # a hero shot draws the magnetron alone
+    assert checker.fix_local(p2, 0, probs) and p2["scenes"][0]["camera"]["then"]["part"] == "turntable"
+
+
+def test_own_recording_is_timed_by_its_real_pauses():
+    from storyforge.audio import align
+
+    sr = 16000
+    rng = np.random.default_rng(1)
+
+    def talk(sec):
+        return rng.normal(0, 0.3, int(sr * sec)).astype(np.float32)
+
+    def hush(sec):
+        return np.zeros(int(sr * sec), np.float32)
+
+    # "One two three," (1.5 s of speech, a long pause) "four." (0.4 s)
+    x = np.concatenate([hush(0.2), talk(1.5), hush(0.6), talk(0.4), hush(0.2)])
+    words, how = align.align_audio(x, sr, "One two three, four.", "en")
+    assert how == "timed by the pauses"
+    assert abs(words[3]["s"] - 2.3) < 0.05 and words[2]["e"] <= 1.75  # “four” starts after the real pause

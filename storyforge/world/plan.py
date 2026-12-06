@@ -365,6 +365,64 @@ def flow_style(params: dict) -> str:
     return ""
 
 
+NO_THEN = ("hero", "macro", "follow", "zoom_into")  # moves that film ONE thing: no glide to a second part
+
+
+def named_at(text: str, name: str) -> tuple[int, str] | None:
+    """(word index, word) where the narration names a part ('safety_brakes' → “brakes”), None if never said.
+    Plurals count ('rope' = “ropes”); a long last word alone counts too ('speed governor' = “governor”)."""
+    from .scene import word_norm  # noqa: PLC0415
+
+    toks = [word_norm(w) for w in str(text).split()]
+    phrase = [word_norm(x) for x in str(name).replace("_", " ").split() if word_norm(x)]
+
+    def same(a, b):
+        return a == b or a in (b + "s", b + "es") or b in (a + "s", a + "es")
+
+    if not phrase:
+        return None
+    for k in range(len(toks) - len(phrase) + 1):
+        if all(same(toks[k + j], phrase[j]) for j in range(len(phrase))):
+            return k, toks[k]
+    if len(phrase) > 1 and len(phrase[-1]) >= 5:
+        return next(((k, t) for k, t in enumerate(toks) if same(t, phrase[-1])), None)
+    return None
+
+
+def sync_words(scene: dict, model, i: int) -> list[str]:
+    """The picture follows the words: a label, action or keyword without an 'at' starts on the word that names
+    it, and a camera on one part glides to a second part of the machine on the word that names it."""
+    from .scene import World  # noqa: PLC0415
+
+    text, notes = scene.get("text", ""), []
+    for kind in ("labels", "actions", "keywords"):
+        for it in scene[kind]:
+            if "at" in it:
+                continue
+            tg = str(it.get("target", ""))
+            names = [it.get("text", "")] + [it.get("part") or (tg.split(".", 1)[1] if "." in tg else "")]
+            hit = next((h for h in (named_at(text, n) for n in names if n) if h), None)
+            if hit:
+                it["at"] = hit[1]
+                notes.append(f"scene {i + 1}: {kind[:-1]} '{names[0] or names[1]}' starts on the word “{hit[1]}”")
+    cam = scene["camera"]
+    p0 = cam.get("part")
+    if not p0 or cam["move"] in NO_THEN or "then" in cam:
+        return notes
+    own = set(World.part_names(model, p0))
+    first = named_at(text, p0)
+    cands = quality.key_parts(model) + [lb["part"] for lb in scene["labels"] if lb.get("part")]
+    later = sorted(
+        (h[0], q, h[1])
+        for q in dict.fromkeys(cands)
+        if (h := named_at(text, q)) and (first is None or h[0] > first[0]) and not own & set(World.part_names(model, q))
+    )
+    if later:
+        cam["then"] = {"part": later[0][1], "at": later[0][2]}
+        notes.append(f"scene {i + 1}: the camera moves on to {later[0][1]} on the word “{later[0][2]}”")
+    return notes
+
+
 def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, list[str]]:
     """Clean and repair a plan. Returns (plan, fixes). Never raises for bad content."""
     fixes: list[str] = []
@@ -662,6 +720,10 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                     camera["move"] = move = "close_up"
             else:
                 fixes.append(f"scene {i + 1}: camera part '{part}' is not a part of {tgt}: the whole object")
+        th = cam.get("then") if isinstance(cam.get("then"), dict) else {}
+        if camera.get("part") and move not in NO_THEN and th and focus_ok(tgt, str(th.get("part") or "")):
+            at = th.get("at")  # a second part of the same machine, from the word that names it
+            camera["then"] = {"part": str(th["part"]), "at": at if isinstance(at, NUM) else str(at or "")}
         for k, lo, hi in (
             ("angle", -720, 720),
             ("to_angle", -720, 720),
@@ -815,6 +877,8 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             scene["text"] = scenes_text[i]
         elif s.get("text"):
             scene["text"] = str(s["text"])
+        if scene.get("text") and built.get(tgt) is not None:
+            fixes += sync_words(scene, built[tgt], i)
         scenes.append(scene)
     out["scenes"] = scenes
     if isinstance(p.get("ideas"), list):  # step 1 of the AI planner: what every shot must show (kept for the checks)
@@ -1106,7 +1170,7 @@ def schema_text() -> str:
     return (
         "Areas: {id, setting, micro?}. Objects: {id, asset, area, pos [x, z], y?, rot?, count?, layout?, spacing?, "
         "params?, color?, hidden?, from?/to? (pipes: 'tank1.outlet'), mount? ('car1.engine_bay'), about? (new assets: "
-        "what it is + its working parts)}. Scenes: {camera {move, target ('obj' or 'obj.part'), angle?, height?}, "
+        "what it is + its working parts)}. Scenes: {camera {move, target ('obj' or 'obj.part'), angle?, height?, then? {part, at}}, "
         "actions [{do, target ('obj' or 'obj.part'), at, to?, path?, color?, color2?, keep?, speed?}], labels "
         "[{target, text, kind, at, from?, to?}], keywords [{text, kind, at}], look?, cut?, stat? {big, small} "
         "(documentary card: '700 M' / 'UNDERGROUND'), map? {lat, lon, place} (a small map with a marker)}.\n"

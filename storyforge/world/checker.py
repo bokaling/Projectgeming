@@ -219,6 +219,17 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
         elif p == "label_off_screen":
             sc["labels"] = sc["labels"][:1]
             done.append("label kept on screen")
+        elif p.startswith("unsynced:"):  # the named part must be seen: the camera goes to it on its word
+            q, word = p.split(":")[1:3]
+            if cam.get("then") or q == cam.get("part"):
+                continue
+            if cam.get("move") in ("hero", "macro", "follow", "zoom_into"):
+                cam["move"] = "close_up"
+            if not cam.get("part"):
+                cam["part"] = q
+            else:
+                cam["then"] = {"part": q, "at": word}
+            done.append(f"camera on {q} when “{word}” is said")
         elif p in ("dark_frame", "black_background", "dark_after_big"):  # out of the dark thing, lit like the rest
             cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.4), 2)
             cam["height"] = min(60.0, float(cam.get("height", 24.0)) + 10)
@@ -242,6 +253,7 @@ def check(
         changed = set()
         for i in range(len(world.scenes)):
             probs = local_problems(world, i, label_tex=getattr(world, "label_tex", None)) + logic_problems(world, i)
+            probs += sync_problems(world, i)
             if empty_picture(stills[i]):
                 probs.append("empty_picture")
             fixes = fix_local(plan, i, probs)
@@ -254,6 +266,39 @@ def check(
         for i in changed:
             stills[i] = render_still(world, i)
     return plan, report, stills
+
+
+SYNC_LAG = 0.5  # a part the narrator names must be on screen this soon after its word (seconds)
+
+
+def sync_problems(world, i: int) -> list[str]:
+    """'unsynced:<part>:<word>' for every key part of the filmed machine the narrator names in shot i that is not
+    in the picture SYNC_LAG s after its word (off screen, or left out of a shot that films one part alone)."""
+    from . import plan as P  # noqa: PLC0415
+    from . import quality  # noqa: PLC0415
+
+    sc = world.scenes[i]
+    tgt = world._target(i)
+    model = world.groups[tgt][0].model
+    text = " ".join(w["w"] for w in sc["words"])
+    own = world._cam_part(i)
+    out = []
+    for q in quality.key_parts(model):
+        hit = P.named_at(text, q)
+        if hit is None or hit[0] >= len(sc["words"]):
+            continue
+        t = min(sc["words"][hit[0]]["s"] - sc["start"] + SYNC_LAG, sc["dur"] * 0.98)
+        if world.isolated(i) in ("hero", "macro"):  # only the filmed part is drawn
+            shown = bool(set(world.part_names(model, q)) & set(world.part_names(model, own)))
+        else:
+            box = world.part_box(tgt, q, sc["start"] + t)
+            eye, look, fov, _ = world.camera(i, t)
+            W, H = world.size
+            pt = project_points(eye, look, fov, (W, H), ((box[0] + box[1]) / 2)[None]) if box is not None else None
+            shown = pt is not None and pt[0, 2] > 0.05 and 0 <= pt[0, 0] <= W and 0 <= pt[0, 1] <= H
+        if not shown:
+            out.append(f"unsynced:{q}:{hit[1]}")
+    return out
 
 
 def logic_problems(world, i: int) -> list[str]:

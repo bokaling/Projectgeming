@@ -1254,9 +1254,16 @@ class World:
         cut = bool(sc["plan"].get("cut")) or (
             i > 0 and (prev_look != self._looks[i][0] or self.isolated(i) or self.isolated(i - 1))
         )
+        then = None
+        th = cam.get("then")
+        if th and part and cam["move"] not in ("hero", "macro", "follow", "zoom_into"):
+            t_then = sc["start"] + self.at_time(i, th.get("at"), 0.5)
+            box = self.part_box(tgt, th["part"], t_then)
+            then = (t_then, box[0], box[1]) if box is not None else None
         return {
             "move": cam["move"],
             "target": tgt,
+            "then": then,  # (time, lo, hi): the camera glides on to a second part when the narrator names it
             "lo": lo,
             "hi": hi,
             "c": (lo + hi) / 2,
@@ -1387,6 +1394,10 @@ class World:
             dt = self.scenes[i]["start"] + t - tk
             if 0 <= dt < 1.2:
                 k *= 1 - punch * math.sin(min(1.0, dt / 0.25) * math.pi / 2) * math.exp(-dt * 1.6)
+        if sp.get("then"):  # on the word that names the second part, glide over to it (arrives ~0.5 s later)
+            t2, lo2, hi2 = sp["then"]
+            w = smoother(min(1.0, max(0.0, (self.scenes[i]["start"] + t - t2 + 0.1) / 0.6)))
+            lo, hi = lo + (lo2 - lo) * w, hi + (hi2 - hi) * w
         if sp.get("room"):  # a room set is open at the front and the right: never film it from behind a wall
             a = (az + 180.0) % 360.0 - 180.0
             az = min(95.0, max(-5.0, a))
