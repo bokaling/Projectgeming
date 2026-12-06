@@ -68,6 +68,12 @@
   (`publish.shape_text`); the script doctor knows Farsi words. Releases are refused for cloud sessions (HTTP 403):
   `upload_video.py` falls back to the `videos` branch. RENDER_VERSION 3d-20-proof.
 
+* **Phase 10, audit.** A plan with `"hud": {"values": 5}` crashed `plan.validate` (it never may): bad values now
+  drop the counter with a fix note; a countdown given as `"30"` counts, a bad one is reported, not dropped
+  silently. Uploading the same file again no longer fails ("nothing to commit"). `make --voice` checks the voice
+  before the series remembers it (a typo used to stick for every later video; a name without `engine:` was
+  ignored silently). README: clone with `--single-branch` (the `videos` branch holds every MP4).
+
 ## Before the launch upgrade
 
 Round notes moved here from CLAUDE.md (launch upgrade, Dec 2026). They describe how things were built and

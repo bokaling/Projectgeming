@@ -443,7 +443,8 @@ def _viral(p: dict, out: dict, n: int, fixes: list) -> None:
         if kind not in HUD_KINDS:
             fixes.append(f"hud: unknown kind '{kind}' removed (use {', '.join(HUD_KINDS)})")
             continue
-        vals = [float(v) if isinstance(v, NUM) else None for v in (h.get("values") or [])][:n]
+        vals_in = h.get("values") if isinstance(h.get("values"), list) else []
+        vals = [float(v) if isinstance(v, NUM) else None for v in vals_in][:n]
         if not any(v is not None for v in vals):
             fixes.append(f"hud '{kind}' has no values (one number per scene): removed")
             continue
@@ -461,11 +462,14 @@ def _viral(p: dict, out: dict, n: int, fixes: list) -> None:
     cd = p.get("countdown")
     if isinstance(cd, NUM):
         cd = {"seconds": cd}
-    if isinstance(cd, dict) and isinstance(cd.get("seconds"), NUM) and cd["seconds"] > 0:
+    secs = _num(cd.get("seconds"), 0, 0, 3600) if isinstance(cd, dict) else 0  # "30" counts too
+    if secs > 0:
         out["countdown"] = {
-            "seconds": _num(cd["seconds"], 30, 1, 3600),
+            "seconds": max(1.0, secs),
             "scene": int(_num(cd.get("scene", 1), 1, 1, max(1, n))),  # 1-based, like the script
         }
+    elif cd:
+        fixes.append("countdown needs seconds (a number above 0): removed")
     ch = p.get("choice")
     if isinstance(ch, dict) and all(str(ch.get(k) or "").strip() for k in ("question", "a", "b")):
         out["choice"] = {

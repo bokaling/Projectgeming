@@ -269,6 +269,9 @@ def test_viral_overlays_counters_timer_and_an_a_or_b_ending():
     assert p["hud"][0]["unit"] == "°C" and any("rpm" in f for f in fixes)
     assert p["countdown"] == {"seconds": 30.0, "scene": 2} and p["choice"]["b"] == "Pizza"
     assert P.validate(p, texts)[0] == p  # idempotent
+    bad, fx = P.validate({**raw, "hud": {"kind": "speed", "values": 5}, "countdown": {"seconds": "45"}}, texts)
+    assert "hud" not in bad and bad["countdown"]["seconds"] == 45.0  # bad values never crash; "45" counts
+    assert any("countdown" in f for f in P.validate({**raw, "countdown": {"seconds": "soon"}}, texts)[1])
     w = World(p, fake_timeline(texts), (270, 480))
     lab = LabelMaker((270, 480))
 
@@ -332,6 +335,7 @@ def test_upload_falls_back_to_the_videos_branch(tmp_path, monkeypatch):
         ["git", "--git-dir", str(bare), "ls-tree", "-r", "--name-only", "videos"], capture_output=True
     )
     assert files.stdout.decode().split() == ["v1/v1.mp4", "v2/v2.mp4"]
+    assert up.main(["v1", str(tmp_path / "v1.mp4"), "--remote", str(bare)]) == 0  # the same file again: no error
     assert up.main(["x", str(tmp_path / "missing.mp4")]) == 2
 
 
@@ -385,3 +389,20 @@ def test_a_hero_leaves_out_the_kits_long_bracket():
     names = {w.groups["mw"][0].model.parts[k].name for k in keep}
     assert "magnetron_vanes" in names and "magnetron_bracket" not in names  # the bracket stays a ghost
     assert float(np.max(hi - lo)) < 0.15
+
+
+def test_a_wrong_voice_stops_before_the_series_remembers_it(sf_root, tmp_path, monkeypatch, capsys):
+    from storyforge import make, project
+    from storyforge.audio import tts
+    from storyforge.messages import FriendlyError
+
+    def no_such_voice(lang, choice):
+        raise FriendlyError(f"The voice ({choice['voice']}) didn't start.")
+
+    monkeypatch.setattr(tts, "resolve", no_such_voice)
+    script = tmp_path / "s.txt"
+    script.write_text("[TITLE] How a fan works\nNARRATOR: It spins.", encoding="utf-8")
+    for voice in ("bm_fable", "kokoro:bm_fabel"):  # no engine, a typo
+        assert make.main(["--script", str(script), "--voice", voice, "--series", "Fans", "--root", str(sf_root)]) == 1
+    assert "kokoro:bm_fable" in capsys.readouterr().err
+    assert not [s for s in project.list_series() if s.data.get("voices")]  # nothing was remembered

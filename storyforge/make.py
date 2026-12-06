@@ -44,6 +44,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     from . import config, pipeline
+    from .audio import tts
     from .messages import FriendlyError, Reporter
     from .project import EpisodeOptions, Series
 
@@ -63,8 +64,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     rep = Reporter(echo=True)
     try:
+        if args.voice:  # check it before the series remembers it: a typo would stick for every later video
+            if ":" not in args.voice:
+                raise FriendlyError(f"The voice '{args.voice}' needs its engine.", "Write it like kokoro:bm_fable.")
+            choice = tts.parse_voice(args.voice, args.lang)
+            if choice["engine"] != "own":
+                tts.resolve(args.lang, choice)
         series = Series.create(args.series) if args.series else pipeline.auto_series(opts, text)
-        if args.voice:  # the narrator's voice for this series (checked when the voice is made)
+        if args.voice:  # the narrator's voice for this series
             series.data.setdefault("voices", {})[args.lang] = args.voice
             series.save()
         plan = json.loads(Path(args.plan).read_text(encoding="utf-8")) if args.plan else None

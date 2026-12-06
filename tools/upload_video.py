@@ -64,9 +64,10 @@ def videos_branch(remote: str, repo: str, slug: str, files: list[Path]) -> list[
         for f in files:
             shutil.copy2(f, Path(tmp) / slug / f.name)
         _run("git", "add", slug, cwd=tmp)
-        _run("git", "-c", "user.name=StoryForge", "-c", "user.email=storyforge@users.noreply.github.com",
-             "commit", "-q", "-m", f"Video {slug}", cwd=tmp)  # fmt: skip
-        _run("git", "push", "-q", "origin", "videos", cwd=tmp)
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=tmp, check=False).returncode:  # 0 = same files
+            _run("git", "-c", "user.name=StoryForge", "-c", "user.email=storyforge@users.noreply.github.com",
+                 "commit", "-q", "-m", f"Video {slug}", cwd=tmp)  # fmt: skip
+            _run("git", "push", "-q", "origin", "videos", cwd=tmp)
     return [f"https://github.com/{repo}/raw/videos/{slug}/{f.name}" for f in files]
 
 

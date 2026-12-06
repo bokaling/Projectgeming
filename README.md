@@ -23,9 +23,11 @@ it, fixes bad shots, renders the final video and replies with the download link,
 Options: format (howitworks, documentary, story), language (en, fa), length (short, long), aspect (9:16, 16:9),
 time of day (day, sunset, night), series (Part 1 / Part 2). Many videos: `/make-batch 5 kitchen machines`.
 
-Without Claude, from a script and a plan you wrote yourself:
+Without Claude, from a script and a plan you wrote yourself (`--single-branch`: the finished videos live on the
+`videos` branch, and you don't want them in a code checkout):
 
 ```
+git clone --single-branch -b main https://github.com/bokaling/Projectgeming.git && cd Projectgeming
 bash tools/setup_env.sh
 python -m storyforge.make --script plans/kitchen-fridge-microwave/script.txt \
     --plan plans/kitchen-fridge-microwave/plan.json --res 1080p --out work/kitchen.mp4
