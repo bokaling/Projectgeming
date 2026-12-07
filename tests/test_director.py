@@ -60,7 +60,7 @@ def test_keywords_are_never_cut(tmp_path):
     long_kw = "2,500 KILOPASCALS INSIDE THE COPPER TUBES"
     ev = captions.keyword_events([{"text": long_kw, "kind": "number", "start": 0, "end": 3}], size, "en", 3.0)
     a = _burn(tmp_path, captions.to_text(captions.keyword_header(size, "9x16", "en"), ev), size, 1.0)
-    text = (np.abs(a - [0x6A, 0x7F, 0x8F]).sum(axis=2) > 60)
+    text = np.abs(a - [0x6A, 0x7F, 0x8F]).sum(axis=2) > 60
     cols, rows = np.where(text.any(0))[0], np.where(text.any(1))[0]
     assert cols.min() > 0.03 * size[0] and cols.max() < 0.97 * size[0]  # the whole keyword is inside the picture
     assert rows.max() < captions.zone(size, "keyword")[1] + 0.03 * size[1]  # one line: it never covers the subject
@@ -193,10 +193,10 @@ def test_the_script_and_the_world_agree_on_numbers_people_names_and_the_hook():
 
 
 def test_a_machine_is_seen_whole_before_it_is_cut_open():
+    from test_round2 import _world
+
     from storyforge import validate_plan as V
     from storyforge.world.scene import ESTABLISH
-
-    from test_round2 import _world
 
     w = _world(
         [{"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "cutaway", "target": "e"}]},
@@ -213,9 +213,7 @@ def test_a_machine_is_seen_whole_before_it_is_cut_open():
 def test_a_macro_shot_keeps_its_machine_as_a_faint_outline_behind_the_part():
     from test_round2 import _world
 
-    w = _world(
-        [{"camera": {"move": "macro", "target": "e.spark"}}], [{"id": "e", "asset": "car_engine", "area": "a"}]
-    )
+    w = _world([{"camera": {"move": "macro", "target": "e.spark"}}], [{"id": "e", "asset": "car_engine", "area": "a"}])
     ghosts = [d for d in w.frame(2.5).draws if d.opacity == 0.22 and not d.shadow]
     assert ghosts, "the rest of the engine must show as a faint outline (context), not a part floating alone"
     assert len(ghosts) == len([d for d in w.frame(4.0).draws if d.opacity == 0.22 and not d.shadow])  # one per shot
@@ -404,7 +402,10 @@ def test_micro_worlds_look_like_their_substance_and_hide_unrelated_groups():
     from storyforge.world import presets
 
     assert presets.micro_look("water molecules in the soup") == "underwater"
-    assert presets.micro_look("oxygen in the air") == "micro_air" and presets.micro_look("a red blood cell") == "micro_body"
+    assert (
+        presets.micro_look("oxygen in the air") == "micro_air"
+        and presets.micro_look("a red blood cell") == "micro_body"
+    )
     w = _micro_world(["The microwave hums.", "Water molecules flip back and forth.", "Salt just sits there."])
     assert w._looks[1][0] == "underwater"
     assert w.isolated(1) == "micro" and w._micro_hide(1) == {"salt"}
@@ -526,3 +527,133 @@ def test_tower_floors_match_and_the_car_never_hits_a_slab(floors):
     assert sky.floors == floors
     wins = [c for p in sky.parts if p.name == "window" for c in quality.components(p.geo)]
     assert len(wins) == floors * 3 * 4  # windows on all four sides, one row per floor
+
+
+# ------------------------------------------------------------------ Part 6: effects, HUD, labels, layout zones
+def _seg_dist(p, path):
+    a, b = path[:-1], path[1:]
+    ab = b - a
+    u = np.clip(np.einsum("ij,ij->i", p - a, ab) / np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-12), 0, 1)
+    return float(np.min(np.linalg.norm(a + ab * u[:, None] - p, axis=1)))
+
+
+def test_flow_dots_stay_inside_their_pipes():
+    from types import SimpleNamespace
+
+    from storyforge.world import assets
+    from storyforge.world.scene import Event, World
+
+    w = _world10([{"camera": {"move": "orbit", "target": "f"}, "actions": [{"do": "flow", "target": "f", "path": "loop"}]}],
+                 [{"id": "f", "asset": "fridge", "area": "a"}])  # fmt: skip
+    e = next(e for e in w.events if e.do == "flow")
+    r = w._pipe_radius(e)
+    assert 0.004 < r < 0.03  # the refrigerant tube, not the cabinet
+    path = np.asarray(w._flow_path(e, 5.0))
+    dots = [q for q in w.particles(0, 5.0) if _seg_dist(q[:3], path) < 1e-3]
+    assert len(dots) > 5 and max(q[3] for q in dots) <= 1.3 * r  # beads in the tube, never balls around it
+    for name, path_name, lo in (("valve", "flow", 0.05), ("kit_turbine", "turbine_flow", 0.02)):
+        probe = World.__new__(World)  # a cap's centre vertex on the path, a kit lifted onto the floor: never 0
+        probe.groups = {"o": [SimpleNamespace(model=assets.build(name), scale=1.0)]}
+        assert probe._pipe_radius(Event("flow", "o", "", 0, 1, 1, 0, {"path": path_name})) > lo, name
+
+
+@pytest.mark.parametrize("size", [(270, 480), (480, 270)])
+def test_overlays_keep_to_their_zones_and_the_captions_hide_under_cards(size):
+    from storyforge.world import plan as P
+    from storyforge.world.labels import LabelMaker
+    from storyforge.world.scene import World, freeze_layout
+
+    raw = {
+        "areas": [{"id": "a", "setting": "studio"}],
+        "objects": [{"id": "mw", "asset": "microwave", "area": "a"}],
+        "scenes": [
+            {"camera": {"move": "orbit", "target": "mw"}, "map": {"lat": 40.7, "lon": -74.0, "place": "New York"}},
+            {"camera": {"move": "push_in", "target": "mw"}, "stat": {"big": "74 °C", "small": "soup"}},
+            {"camera": {"move": "low_angle", "target": "mw"}, "stat": {"big": "2.45 GHz"}},
+        ],
+        "hud": [{"kind": "temperature", "values": [20, 74, 90]}, {"kind": "money", "values": [1, 2, 3]}],
+        "countdown": {"seconds": 30, "scene": 1},
+        "choice": {"question": "Would you heat soup or a plate first?", "a": "Soup", "b": "Plate"},
+    }
+    plan, _ = P.validate(raw, None)
+    freeze_layout(plan)
+    tl = {"scenes": [{"id": s["id"], "start": 8.0 * k, "dur": 8.0, "voice": 7.5} for k, s in enumerate(plan["scenes"])],
+          "words": [], "total": 27.6, "end": {"start": 24.0, "dur": 3.6, "kind": "overview"}}  # fmt: skip
+    w = World(plan, tl, size)
+    lab = LabelMaker(size)
+    W, H = size
+    key_lo = captions.zone(size, "keyword")[1]
+    sub_lo, sub_hi = captions.zone(size, "subtitle")
+    btn = captions.zone(size, "buttons")[0]
+    for T in np.arange(0.1, 24.0, 0.25):
+        i = min(int(T // 8), 2)
+        boxes = []
+        for c in w.overlays(i, float(T), lab):
+            if c.alpha < 0.55:
+                continue  # one fades out while the next fades in
+            hw, hh = c.image.shape[1] * c.scale / 2, c.image.shape[0] * c.scale / 2
+            box = (c.x - hw, c.y - hh, c.x + hw, c.y + hh)
+            assert box[0] >= -1 and box[2] <= W + 1 and box[1] >= key_lo - 1 and box[3] <= btn + 1, (T, c.texture_key)
+            if box[3] > sub_lo and box[1] < sub_hi:  # a card in the caption band: the captions hide under it
+                assert w.card_at((T - 0.05, T + 0.05)), (T, c.texture_key)
+            for o in boxes:
+                assert box[2] <= o[0] + 1 or box[0] >= o[2] - 1 or box[3] <= o[1] + 1 or box[1] >= o[3] - 1, (
+                    T,
+                    c.texture_key,
+                )
+            boxes.append(box)
+    last = w.scenes[2]
+    keys = " ".join(c.texture_key for c in w.overlays(2, last["end"] - 0.1, lab))
+    assert "SOUP" in keys and "TEMP" not in keys and "map" not in keys  # the question takes over the screen
+
+
+def test_hud_counts_while_the_machine_works():
+    from storyforge.world.labels import LabelMaker
+
+    w = _world10([{"camera": {"move": "orbit", "target": "mw"}},
+                  {"camera": {"move": "push_in", "target": "mw"}, "actions": [{"do": "spin", "target": "mw", "at": 0.5}]}],
+                 [{"id": "mw", "asset": "microwave", "area": "a"}], hud=[{"kind": "temperature", "values": [20, 74]}])  # fmt: skip
+    lab = LabelMaker((270, 480))
+    sc = w.scenes[1]
+
+    def shown(frac):
+        return " ".join(c.texture_key for c in w.hud_labels(1, sc["start"] + sc["dur"] * frac, lab))
+
+    assert "20 °C" in shown(0.45) and "74 °C" not in shown(0.6) and "74 °C" in shown(0.99)  # starts with the turntable
+
+
+def test_hud_numbers_are_said_in_the_script():
+    from storyforge import validate_plan
+    from storyforge.world import plan as P
+
+    raw = {"areas": [{"id": "a", "setting": "kitchen"}], "objects": [{"id": "mw", "asset": "microwave", "area": "a"}],
+           "scenes": [{"camera": {"move": "orbit", "target": "mw"}}, {"camera": {"move": "push_in", "target": "mw"}}],
+           "hud": [{"kind": "temperature", "values": [20, 74]}]}  # fmt: skip
+    plan, _ = P.validate(raw, None)
+    said = ["The microwave hums.", "The soup hits 74 degrees."]
+    assert not any("74" in p for p in validate_plan.world_problems(plan, said))
+    assert any("74" in p for p in validate_plan.world_problems(plan, ["The microwave hums.", "The soup gets hot."]))
+
+
+def test_labels_stay_in_the_safe_area_and_follow_the_narration():
+    from storyforge.world.labels import LabelMaker
+    from storyforge.world.scene import LABEL_MARGIN
+
+    w = _world10([{"camera": {"move": "orbit", "target": "mw"},
+                   "labels": [{"text": "magnetron", "target": "mw.magnetron", "at": 0.1},
+                              {"text": "turntable", "target": "mw.turntable", "at": 0.55}]}],
+                 [{"id": "mw", "asset": "microwave", "area": "a"}])  # fmt: skip
+    lab = LabelMaker((270, 480))
+    W, H = 270, 480
+    seen = {}
+    for frac in np.arange(0.12, 0.98, 0.04):
+        T = w.scenes[0]["start"] + w.scenes[0]["dur"] * float(frac)
+        eye, tgt, fov, _ = w.camera(0, T - w.scenes[0]["start"])
+        for lb in w.labels(0, T, eye, tgt, fov, lab):
+            if lb.anchor == "center" or lb.alpha < 0.05:
+                continue
+            half, h = lb.image.shape[1] * lb.scale / 2, lb.image.shape[0] * lb.scale
+            assert LABEL_MARGIN * W - 1 <= lb.x - half and lb.x + half <= W * (1 - LABEL_MARGIN) + 1
+            assert lb.y - h >= LABEL_MARGIN * H - 1 and lb.y <= captions.zone((W, H), "subtitle")[0] + 1
+            seen.setdefault(lb.texture_key.split("|")[-1], []).append(float(frac))
+    assert max(seen["magnetron"]) < 0.6 and min(seen["turntable"]) >= 0.55  # the label hands over as it is said

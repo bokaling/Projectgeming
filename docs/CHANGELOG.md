@@ -38,6 +38,15 @@
   its line does not name. A person the line mentions must be on screen (`checker.people_problems`). Models stand on
   their floor with zero gap. Doors open only as far as they are free (`World._door_room`). Lit windows do not glow
   within 3-9 m of the lens. `tools/asset_qa.py --only elevator.governor` renders one key part alone (local only).
+* **Part 6, effects and layout tell the truth.** Flow dots never bulge out of the tube they run in: their size is
+  capped by the tube's radius (`World._pipe_radius`: rays from the path out to the machine's surface). A recipe lifted
+  onto the floor lifts its kit paths and ports too (the turbine's flow ran along the bottom of its case). Counters
+  count while the shot's machine works (from its first working action, not from the cut), and their peak number must
+  be said in the script (`validate_plan`). Every overlay has its own band (`captions.ZONES`): counters top left of
+  the HUD band, the timer top right with the map under it, stat cards and the A/B answers in the caption band (the
+  captions hide under them, never over the app buttons), the A/B question at the top of the HUD band (counters, timer
+  and map fade out for it). A stat card in the last shot comes before the question. Tests check no overlay overlaps
+  another in tall and wide frames, labels stay 12 % from every edge and hand over as each part is said.
 
 ## Launch upgrade (Dec 2026)
 

@@ -271,6 +271,9 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
     cards += [s["stat"].get(x, "") for s in scenes if isinstance(s.get("stat"), dict) for x in ("big", "small")]
     ch = plan.get("choice") or {}
     cards += [str(ch.get(x, "")) for x in ("question", "a", "b") if ch.get(x)]
+    for h in plan.get("hud") or []:  # a counter ends on a number the narrator says (74 °C), never a made-up one
+        vals = [v for v in h.get("values") or [] if isinstance(v, (int, float))]
+        cards += [f"{h.get('label', '')} {max(vals, key=abs):g}"] if vals else []
     for card in cards:
         low = str(card).lower()
         for nm in names:

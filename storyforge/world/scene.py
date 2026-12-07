@@ -15,11 +15,11 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from ..captions import zone
 from . import assets, motion
 from . import mesh as M
 from . import plan as P
 from .gl import Draw, Frame, Label, hex_rgb, project_points
-from ..captions import zone
 from .mesh import rot_matrix, section
 
 NO_SHADOW = {"wall", "tool_wall", "city_block"}
@@ -405,7 +405,9 @@ class World:
                 for k, p in doors:
                     local, _, _ = self.part_local(p, k, st2, 0.0)
                     lo, hi = p.geo.bounds()
-                    cs = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+                    cs = np.array(
+                        [[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+                    )
                     w = (m0 @ local @ cs.T).T[:, :3]  # fmt: skip
                     blo, bhi = w.min(0), w.max(0)
                     hit = any(np.all(bhi > a) and np.all(blo < b) for a, b in others)
@@ -2734,6 +2736,7 @@ class World:
                 lengths = np.linalg.norm(np.diff(path, axis=0), axis=1)
                 total = float(lengths.sum()) or 1.0
                 k_size = self._flow_scale(e)  # small machines get small particles (an engine is 0.6 m)
+                pipe_r = self._pipe_radius(e)  # a dot never bulges out of the tube it runs in
                 n = int(e.params.get("count", max(18, min(60, int(total / (0.55 * k_size)))) if e.do == "flow" else 14))
                 speed = e.params.get("speed", (2.2 if e.do == "flow" else 7.0) * max(0.25, k_size))
                 c2 = hex_rgb(e.params["color2"]) if e.params.get("color2") else None
@@ -2746,7 +2749,7 @@ class World:
                     if e.do == "sparks":
                         p = p + rng.normal(0, 0.05 * k_size, 3)
                     ends = min(1.0, s / (0.06 * total), (total - s) / (0.06 * total))  # shrink in/out at the path ends
-                    size = (0.16 if e.do == "flow" else 0.1) * fade * k_size * max(0.0, ends)
+                    size = min((0.16 if e.do == "flow" else 0.1) * k_size, 1.25 * pipe_r) * fade * max(0.0, ends)
                     col = color if c2 is None else tuple(a + (b - a) * (s / total) for a, b in zip(color, c2))
                     out.append([*p, size, *col, 0.5 if e.do == "flow" else 1.2])
             elif e.do == "cutaway":  # the cut-open tank shows what lives inside: drifting bacteria
@@ -2804,6 +2807,38 @@ class World:
                         ]
                     )
         return np.asarray(out, np.float32) if out else None
+
+    def _pipe_radius(self, e: Event) -> float:
+        """Radius (m) of the tube a flow runs in: from the middle of each path segment, rays go out sideways to the
+        machine's surface; the median distance. inf when the flow is in the open (no machine path, nothing around)."""
+        oid, name, to = e.oid, e.params.get("path"), e.params.get("to")
+        if not (name and name in self.groups[oid][0].model.paths):
+            name = "flow"
+            if isinstance(to, str) and to.split(".")[0] in self.groups:
+                oid = to.split(".")[0]
+            elif to:
+                return math.inf
+        inst = self.groups[oid][0]
+        path = inst.model.paths.get(name)
+        if not path:
+            return math.inf
+        cache = self.__dict__.setdefault("_pipe_r", {})
+        if (oid, name) not in cache:
+            tris = np.concatenate([p.geo.pos.reshape(-1, 3, 3) for p in inst.model.parts if p.geo.tris])
+            reach = float(np.max(np.ptp(tris.reshape(-1, 3), 0)))
+            d = []
+            for a, b in zip(np.asarray(path[:-1], np.float64), np.asarray(path[1:], np.float64)):
+                if np.linalg.norm(b - a) < 1e-6:
+                    continue
+                ax = (b - a) / np.linalg.norm(b - a)
+                n1 = np.cross(ax, [0.0, 1.0, 0.0] if abs(ax[1]) < 0.9 else [1.0, 0.0, 0.0])
+                n1 /= np.linalg.norm(n1)
+                for n in (n1, -n1, np.cross(ax, n1), -np.cross(ax, n1)):
+                    t = _hit_t((a + b) / 2, (a + b) / 2 + n * reach, tris)
+                    t = t[t > 1e-6]
+                    d.append(float(t.min()) * reach if len(t) else math.inf)
+            cache[(oid, name)] = float(np.median(d)) * inst.scale if d else math.inf
+        return cache[(oid, name)]
 
     def _flow_scale(self, e: Event) -> float:
         """Particle size for a flow: 1 for big plants (tanks, pipes), smaller for small machines."""
@@ -3193,12 +3228,28 @@ class World:
         out = {}
         for i, sc in enumerate(self.scenes):
             if sc["plan"].get("stat"):
-                out[i] = (sc["start"] + 0.35, min(sc["end"], sc["start"] + 0.35 + CARD_SECONDS))
+                out[i] = self.stat_span(i)
         last = len(self.scenes) - 1
-        if self.plan.get("choice") and last >= 0:
-            sc = self.scenes[last]
-            out.setdefault(last, (sc["start"] + sc["dur"] * 0.35, sc["end"]))
+        if self.plan.get("choice") and last >= 0:  # the A or B question follows a stat card in the same shot
+            out[last] = (out.get(last, (self.choice_start(),))[0], self.scenes[last]["end"])
         return out
+
+    def stat_span(self, i: int) -> tuple[float, float]:
+        """(t0, t1) of a shot's stat or date card."""
+        sc = self.scenes[i]
+        return sc["start"] + 0.35, min(sc["end"], sc["start"] + 0.35 + CARD_SECONDS)
+
+    def choice_start(self) -> float:
+        """When the A or B question comes in: 35 % into the last shot, after its stat card."""
+        sc = self.scenes[-1]
+        t = sc["start"] + sc["dur"] * 0.35
+        return max(t, self.stat_span(len(self.scenes) - 1)[1]) if sc["plan"].get("stat") else t
+
+    def choice_k(self, i: int, T: float) -> float:
+        """0 → 1 as the A or B question comes in (the counters, timer and map make room)."""
+        if not self.plan.get("choice") or i != len(self.scenes) - 1:
+            return 0.0
+        return min(1.0, max(0.0, (T - self.choice_start()) / 0.4))
 
     def card_at(self, ev) -> bool:
         """Does a full card cover most of this caption event (start, end, …)? Then the caption hides."""
@@ -3218,15 +3269,15 @@ class World:
         out += self.hud_labels(i, T, label_tex)
         k_in = min(1.0, max(0.0, (t - 0.35) / 0.35))
         k_out = min(1.0, max(0.0, (sc["dur"] - t) / 0.3))
-        a = ease(k_in) * k_out
+        a = ease(k_in) * k_out * (1.0 - self.choice_k(i, T))
         if p.get("stat"):  # a stat or date card has the caption band for a few seconds (the captions hide)
-            t0, t1 = self.card_spans()[i]
+            t0, t1 = self.stat_span(i)
             a_st = ease(min(1.0, max(0.0, (T - t0) / 0.35))) * min(1.0, max(0.0, (t1 - T) / 0.3))
             if a_st > 0.01:
                 img, key = label_tex.stat_card(p["stat"].get("big", ""), p["stat"].get("small", ""))
-                lo, hi = zone(self.size, "subtitle")
-                fit = min(1.0, (hi - lo) * 1.15 / img.shape[0], W * 0.84 / img.shape[1])
-                y = (lo + hi) / 2 + (1 - ease(min(1.0, (T - t0) / 0.35))) * H * 0.03
+                lo, hi = zone(self.size, "subtitle")[0], zone(self.size, "buttons")[0] - 0.01 * H  # never on buttons
+                fit = min(1.0, (hi - lo) / img.shape[0], W * 0.84 / img.shape[1])
+                y = (lo + hi) / 2 - (1 - ease(min(1.0, (T - t0) / 0.35))) * H * 0.03
                 out.append(Label(key, img, W / 2, float(y), scale=fit, alpha=a_st, anchor="center"))
         if a > 0.01 and p.get("map"):
             pulse = 0.5 + 0.5 * math.sin(t * 5.0)
@@ -3237,7 +3288,9 @@ class World:
                 p["map"].get("region", ""),
                 round(pulse * 4) / 4,
             )
-            y = H * (0.2 if H > W else 0.22) + img.shape[0] / 2 + (1 - ease(k_in)) * -H * 0.02
+            hud = zone(self.size, "hud")
+            right = [c.y + c.image.shape[0] / 2 for c in out if c.x > W / 2 and c.y < hud[1]]  # under the timer
+            y = max(right, default=hud[0]) + 0.01 * H + img.shape[0] / 2 + (1 - ease(k_in)) * H * 0.02  # slides up
             out.append(Label(key, img, W - img.shape[1] / 2 - W * 0.05, float(y), scale=1.0, alpha=a, anchor="center"))
         return out
 
@@ -3249,18 +3302,20 @@ def hud_text(value: float, unit: str, decimals: int = 1) -> str:
 
 
 def _hud_labels(self, i: int, T: float, label_tex) -> list:
-    """The viral overlays a plan asks for: live counters (`hud`, one value per shot, counting smoothly to the
-    shot's value) top left, a countdown timer (`countdown`) top right, both above the map inset, and an A or B
-    question (`choice`) in the last shot, above the captions."""
+    """The viral overlays a plan asks for, each in its own band (captions.ZONES): live counters (`hud`, one value
+    per shot, counting while the shot's machine works) top left of the HUD band, a countdown timer (`countdown`)
+    top right with the map under it, and an A or B question (`choice`) in the last shot: the question in the HUD
+    band, A and B where the captions were (they hide), never over the app buttons."""
     W, H = self.size
-    tall = H > W
-    top = H * (0.1 if tall else 0.06)
+    top, hud_lo = zone(self.size, "hud")
     sc = self.scenes[i]
     t = T - sc["start"]
     out = []
     ch = self.plan.get("choice")
-    k_ch = min(1.0, max(0.0, (t - sc["dur"] * 0.35) / 0.4)) if ch and i == len(self.scenes) - 1 else 0.0
+    k_ch = self.choice_k(i, T)
     fade = 1.0 - k_ch  # counters make room for the question
+    work = [e.start - sc["start"] for e in self.events if e.scene == i and e.do not in STAGING]
+    t0 = min(work, default=0.2)  # the numbers move when the machine does (the heat, the speed, the drop)
     dts = [T - th for th in self.hits if 0.0 <= T - th < 1.5]
     react = math.exp(-2.5 * min(dts)) if dts else 0.0  # a big moment: the counters flash red and pop
     y = top
@@ -3270,11 +3325,12 @@ def _hud_labels(self, i: int, T: float, label_tex) -> list:
         if now is None or fade < 0.01:
             continue
         prev = next((v for v in reversed(vals[:i]) if v is not None), now)
-        u = smoother(min(1.0, max(0.0, (t - 0.2) / max(0.6 * sc["dur"], 0.3))))
+        u = smoother(min(1.0, max(0.0, (t - t0) / max(0.6 * (sc["dur"] - t0), 0.3))))
         dec = int(any(v % 1 for v in vals if v is not None))  # 20 → 74 °C counts in whole degrees
         kind = "alarm" if react > 0.3 else h["kind"]
         img, key = label_tex.hud_card(h["label"], hud_text(prev + (now - prev) * u, h["unit"], dec), kind)
-        x, sc_ = W * 0.05 + img.shape[1] / 2, 1.0 + 0.18 * react
+        sc_ = min(1.0, 0.42 * W / img.shape[1]) * (1.0 + 0.18 * react)  # the left half: the timer + map are right
+        x = W * 0.05 + img.shape[1] * sc_ / 2
         out.append(Label(key, img, x, y + img.shape[0] / 2, scale=sc_, alpha=fade, anchor="center"))
         y += img.shape[0] * 1.12
     cd = self.plan.get("countdown")
@@ -3289,20 +3345,29 @@ def _hud_labels(self, i: int, T: float, label_tex) -> list:
         cut = (len(words) + 1) // 2 if len(words) > 5 else len(words)  # a long question on two lines
         rows = [" ".join(words[:cut]), " ".join(words[cut:])]
         q, kq = label_tex.panel([(r, 0.05, (255, 255, 255)) for r in rows if r])
-        ys = (0.28, 0.43, 0.56) if tall else (0.2, 0.45, 0.66)  # captions sit below 0.6 (tall) / 0.82 (wide)
-        out.append(Label(kq, q, W / 2, H * ys[0], scale=min(1.0, W * 0.9 / q.shape[1]), alpha=k_ch, anchor="center"))
-        for k, (letter, text, col) in enumerate((("A", ch["a"], (90, 200, 255)), ("B", ch["b"], (255, 120, 90)))):
-            img, key = label_tex.panel([(letter, 0.08, col), (text.upper(), 0.038, (255, 255, 255))], accent=col)
-            sx = W * (0.28 + 0.44 * k)
-            out.append(
-                Label(key, img, sx, H * ys[1], scale=min(1.0, W * 0.4 / img.shape[1]), alpha=k_ch, anchor="center")
-            )
+        s = min(1.0, W * 0.9 / q.shape[1], (hud_lo - top) / q.shape[0])
+        out.append(Label(kq, q, W / 2, top + q.shape[0] * s / 2, scale=s, alpha=k_ch, anchor="center"))
+        ab = [
+            label_tex.panel([(letter, 0.08, col), (text.upper(), 0.038, (255, 255, 255))], accent=col)
+            for letter, text, col in (("A", ch["a"], (90, 200, 255)), ("B", ch["b"], (255, 120, 90)))
+        ]
         c, kc = label_tex.panel([("COMMENT A OR B", 0.032, (255, 214, 10))])
-        out.append(Label(kc, c, W / 2, H * ys[2], alpha=k_ch, anchor="center"))
+        lo, hi = zone(self.size, "subtitle")[0], zone(self.size, "buttons")[0] - 0.01 * H  # the caption band
+        h_ab, gap = max(img.shape[0] for img, _ in ab), 0.01 * H
+        if W > H:  # a wide frame: one row, A · COMMENT A OR B · B (the band is low, the frame is wide)
+            s = min(1.0, (hi - lo) / h_ab, *(W * 0.25 / img.shape[1] for img, _ in ab))
+            ys, xs = ((lo + hi) / 2,) * 3, (W * 0.2, W * 0.8, W / 2)
+        else:  # tall: A and B side by side, the comment line under them
+            s = min(1.0, (hi - lo - gap) / (h_ab + c.shape[0]), *(W * 0.4 / img.shape[1] for img, _ in ab))
+            ys, xs = (lo + h_ab * s / 2, lo + h_ab * s / 2, hi - c.shape[0] * s / 2), (W * 0.28, W * 0.72, W / 2)
+        for (img, key), x, y in zip([*ab, (c, kc)], xs, ys):
+            out.append(Label(key, img, x, y, scale=s, alpha=k_ch, anchor="center"))
     return out
 
 
 World.hud_labels = _hud_labels
+STAGING = {"cutaway", "xray", "show_part", "hide_part", "open", "close", "appear", "disappear", "light_off",
+           "count_up"}  # fmt: skip  # how a shot shows the machine, not the machine working
 
 WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", "stretch"}
 
@@ -3310,24 +3375,6 @@ WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", 
 def _opens(part) -> bool:
     mos = part.motion if isinstance(part.motion, list) else [part.motion] if part.motion else []
     return any(m.get("type") == "open" or m.get("drive") == "open" for m in mos)
-
-
-def _seg_box(p0: np.ndarray, p1: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> bool:
-    """Does the segment p0 → p1 pass through the box lo..hi (slab test)?"""
-    d = p1 - p0
-    t0, t1 = 0.0, 1.0
-    for ax in range(3):
-        if abs(d[ax]) < 1e-12:
-            if p0[ax] < lo[ax] or p0[ax] > hi[ax]:
-                return False
-            continue
-        a, b = (lo[ax] - p0[ax]) / d[ax], (hi[ax] - p0[ax]) / d[ax]
-        if a > b:
-            a, b = b, a
-        t0, t1 = max(t0, a), min(t1, b)
-        if t0 > t1:
-            return False
-    return True
 
 
 def _works(part) -> bool:
@@ -3363,6 +3410,12 @@ def freeze_layout(plan: dict) -> dict:
 
 def _seg_hits(a, b, tris: np.ndarray, t0: float = 0.02, t1: float = 0.94) -> bool:
     """Does the segment a→b (between 2 % and 94 % of the way) pass through any of the triangles (n, 3, 3)?"""
+    t = _hit_t(a, b, tris)
+    return bool(np.any((t > t0) & (t < t1)))
+
+
+def _hit_t(a, b, tris: np.ndarray) -> np.ndarray:
+    """Where the line a→b crosses each triangle (n, 3, 3), as a share of the way a→b (nan: it misses)."""
     d = np.asarray(b, np.float64) - np.asarray(a, np.float64)
     v0, e1, e2 = tris[:, 0], tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
     pv = np.cross(d, e2)
@@ -3374,7 +3427,7 @@ def _seg_hits(a, b, tris: np.ndarray, t0: float = 0.02, t1: float = 0.94) -> boo
     qv = np.cross(tv, e1)
     v = (qv @ d) * inv
     t = np.einsum("ij,ij->i", e2, qv) * inv
-    return bool(np.any(ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > t0) & (t < t1)))
+    return np.where(ok & (u >= 0) & (v >= 0) & (u + v <= 1), t, np.nan)
 
 
 def _seg_box(a, b, lo, hi, t0: float = 0.02, t1: float = 0.94) -> bool:

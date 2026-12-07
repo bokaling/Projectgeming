@@ -204,7 +204,13 @@ def model_from_recipe(recipe: dict) -> Model:
     ext = hi - lo
     if not np.all(np.isfinite(ext)) or float(ext.max()) < 0.05 or float(ext.max()) > 120:
         raise ValueError(f"odd size ({ext.round(2).tolist()} m)")
-    if lo[1] < -0.3:  # stand it on the ground
+    dy = -float(lo[1]) if lo[1] < -0.3 else 0.0  # stand it on the ground: its ports and paths go up with it
+
+    def up(q) -> tuple:
+        x, y, z = _vec(q)
+        return x, y + dy, z
+
+    if dy:
         m.parts = [
             M.Part(
                 q.name,
@@ -222,10 +228,10 @@ def model_from_recipe(recipe: dict) -> Model:
             for q in m.parts
         ]
     for name, pt in {**kit_ports, **(recipe.get("ports") or {})}.items():
-        m.anchors[str(name)] = tuple(_vec(pt))
+        m.anchors[str(name)] = up(pt)
     for name, pts in kit_paths.items():
         if len(pts) >= 2:
-            m.paths[str(name)] = [list(map(float, q)) for q in pts]
+            m.paths[str(name)] = [list(up(q)) for q in pts]
     key = re.sub(r"[^a-z0-9_]+", "_", str(recipe.get("key_part") or "").lower()).strip("_")
     if key and any(q.name == key or q.name.startswith(key + "_") for q in m.parts):
         m.key = key  # the most important part: a cutaway of the whole object cuts right through it
@@ -235,13 +241,13 @@ def model_from_recipe(recipe: dict) -> Model:
             mid = (np.min([b[0] for b in lo_k], 0) + np.max([b[1] for b in lo_k], 0)) / 2
             m.anchors["key"] = tuple(float(x) for x in mid)
     if recipe.get("label"):
-        m.anchors["label"] = tuple(_vec(recipe["label"]))
+        m.anchors["label"] = up(recipe["label"])
     for item in (recipe.get("tour") or [])[:10]:  # the key parts in working order, one plain sentence each
         if isinstance(item, (list, tuple)) and len(item) == 2:
             m.tour.append((re.sub(r"[^a-z0-9_]+", "_", str(item[0]).lower())[:24], str(item[1])[:120]))
     for name, pts in (recipe.get("paths") or {}).items():  # e.g. "flow": blood through a vessel
         if isinstance(pts, list) and len(pts) >= 2:
-            m.paths[str(name)] = [tuple(_vec(q)) for q in pts[:40]]
+            m.paths[str(name)] = [up(q) for q in pts[:40]]
     return m
 
 
