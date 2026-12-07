@@ -47,6 +47,11 @@
   captions hide under them, never over the app buttons), the A/B question at the top of the HUD band (counters, timer
   and map fade out for it). A stat card in the last shot comes before the question. Tests check no overlay overlaps
   another in tall and wide frames, labels stay 12 % from every edge and hand over as each part is said.
+* **Part 7, history beats.** A line with a year ("In 1854, …", "در سال ۱۸۵۴", `beats.history_year`; "1000 watts" is
+  no year) is a history beat: `plan.validate` gives it a date card (the captions hide under it), the warm faded
+  `archive` look (a hard cut into the past and back) and drops its map. `validate_plan` asks for a low poly person
+  doing the key action on a simple stage (`setting: "stage"`) and at most 11 words (about 4 s); the doctor flags a
+  longer history line while the script is written.
 
 ## Launch upgrade (Dec 2026)
 

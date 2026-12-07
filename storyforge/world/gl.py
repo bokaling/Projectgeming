@@ -217,6 +217,17 @@ GRADES = {
         ao=0.7,
         hfog=0.35,
     ),
+    "archive": dict(  # the past: faded colour, warm highlights, a soft vignette
+        exposure=1.0,
+        sat=0.5,
+        contrast=1.08,
+        lift=(0.03, 0.022, 0.008),
+        gain=(1.08, 1.0, 0.84),
+        vignette=0.5,
+        grain=0.0,
+        ao=0.6,
+        hfog=0.0,
+    ),
     "underwater": dict(
         exposure=1.05,
         sat=1.0,

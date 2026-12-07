@@ -23,6 +23,7 @@ import re
 
 import numpy as np
 
+from .. import beats
 from . import assets, quality
 from . import settings as settings_mod
 
@@ -962,6 +963,14 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             scene["text"] = str(s["text"])
         if scene.get("text") and built.get(tgt) is not None:
             fixes += sync_words(scene, built[tgt], i)
+        year = beats.history_year(scene.get("text"))
+        if year:  # a history beat: a short illustrated scene in the past (archive look = a hard cut) + a date card
+            if not scene.get("stat"):
+                scene["stat"] = {"big": year, "small": ""}
+                fixes.append(f"scene {i + 1}: a history beat ({year}) gets a date card")
+            if scene.pop("map", None):
+                fixes.append(f"scene {i + 1}: a history beat shows a date card, not a map")
+            scene.setdefault("look", "archive")
         scenes.append(scene)
     vary_framing(scenes, fixes)
     out["scenes"] = scenes

@@ -21,6 +21,9 @@ How to write a StoryForge script that people watch to the end. Claude follows it
 Also:
 * Say what a part DOES. Name a part only when the picture shows it (the plan puts it on screen on that word).
 * Numbers: one big number per video, said simply and compared ("two and a half billion times a second").
+  A counter (HUD) ends on a number the narrator says.
+* History: a year gets ONE short line (at most 11 words, about 4 s): when, who, the key action ("In 1854, Elisha
+  Otis cut the only rope."). The video shows it as a little stage scene with a date card, then goes back.
 * Length: Shorts 120-160 words (45-60 s). Long videos: chapters of 6-10 scenes, each with its own mini hook.
 
 ## Series (Part 1, Part 2)

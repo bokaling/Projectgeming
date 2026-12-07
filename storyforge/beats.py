@@ -475,6 +475,22 @@ def auto_mood_lock(text: str, mood: str = "mysterious") -> str:
     return ", ".join(dict.fromkeys(p for p in parts if p))
 
 
+YEAR = re.compile(
+    r"(?:\b(?:in|by|since|until|around|circa|year)\s+(?:the\s+)?|سال\s*)((?:1[0-9]{3}|20[0-2][0-9])s?)\b"
+    r"(?![\s-]*(?:°|%|(?:degrees?|watts?|rpm|volts?|amps?|km|kg|tons?|meters?|metres?|miles?|feet|people|times)\b))",
+    re.I,
+)
+HISTORY_WORDS = 11  # a history beat is one short line: about 4 s at 165 wpm
+FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
+
+def history_year(text: str) -> str:
+    """The year a line looks back to ("In 1854, Elisha Otis…" → "1854", "in the 1850s" → "1850s"): a history beat
+    (a date card and a short illustrated scene). "" when there is none ("in 1000 watts" is no year)."""
+    m = YEAR.search(str(text or "").translate(FA_DIGITS))
+    return m.group(1) if m else ""
+
+
 def first_sentence(text: str) -> str:
     parts = re.split(r"(?<=[.!?؟…])\s+", (text or "").strip())
     return parts[0] if parts else ""

@@ -657,3 +657,40 @@ def test_labels_stay_in_the_safe_area_and_follow_the_narration():
             assert lb.y - h >= LABEL_MARGIN * H - 1 and lb.y <= captions.zone((W, H), "subtitle")[0] + 1
             seen.setdefault(lb.texture_key.split("|")[-1], []).append(float(frac))
     assert max(seen["magnetron"]) < 0.6 and min(seen["turntable"]) >= 0.55  # the label hands over as it is said
+
+
+# ------------------------------------------------------------------ Part 7: history beats
+def test_a_history_beat_is_a_short_illustrated_scene_with_a_date_card():
+    from test_world import fake_timeline
+
+    from storyforge import beats, doctor, validate_plan
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World
+
+    assert beats.history_year("In 1854, Elisha Otis cut the rope.") == "1854"
+    assert beats.history_year("in the 1850s") == "1850s" and beats.history_year("در سال ۱۸۵۴ اوتیس") == "1854"
+    assert not beats.history_year("It heats at 1000 watts in 1000 watts.") and not beats.history_year("from 1200 rpm")
+    texts = ["Why does soup heat faster?", "In 1945, Percy Spencer's candy bar melted.", "Water molecules spin."]
+    raw = {
+        "areas": [{"id": "k", "setting": "kitchen"}, {"id": "st", "setting": "stage"}],
+        "objects": [{"id": "mw", "asset": "microwave", "area": "k"}, {"id": "percy", "asset": "person", "area": "st"},
+                    {"id": "bar", "asset": "gold_bar", "area": "st", "pos": [0.5, 0.3]}],
+        "scenes": [{"camera": {"move": "orbit", "target": "mw"}},
+                   {"camera": {"move": "push_in", "target": "percy"}, "map": {"lat": 42.4, "lon": -71.1},
+                    "actions": [{"do": "shake", "target": "bar"}]},
+                   {"camera": {"move": "low_angle", "target": "mw"}}],
+    }  # fmt: skip
+    plan, fixes = P.validate(raw, texts)
+    sc = plan["scenes"][1]
+    assert sc["stat"]["big"] == "1945" and "map" not in sc and sc["look"] == "archive"  # a date card, no blob map
+    assert any("date card" in f for f in fixes) and P.validate(plan, texts)[0] == plan  # idempotent
+    assert not [p for p in validate_plan.world_problems(plan, texts) if "history" in p]
+    w = World(plan, fake_timeline(texts), (270, 480))
+    assert w._looks[1][0] == "archive" and w._cam_spec(1)["cut"] and w._cam_spec(2)["cut"]  # into the past and back
+    assert 1 in w.card_spans() and w.card_at((w.scenes[1]["start"] + 1.0, w.scenes[1]["start"] + 1.5))
+    unrelated = {**raw, "scenes": [raw["scenes"][0], {"camera": {"move": "orbit", "target": "mw"}}, raw["scenes"][2]]}
+    long = [texts[0], "In 1945, an engineer called Percy Spencer noticed that his candy bar had melted.", texts[2]]
+    probs = validate_plan.world_problems(P.validate(unrelated, long)[0], long)
+    assert any("low poly person" in p for p in probs) and any("at most 4 s" in p for p in probs)
+    rep = doctor.score("NARRATOR: " + "\nNARRATOR: ".join(long))
+    assert any("history beat" in why for w_ in rep.weak for why in w_["why"])

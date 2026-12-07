@@ -82,7 +82,10 @@ RULES = """\
 * The words and the world agree (validate_plan checks): a description word fits the part (\"copper tubes\" are
   copper and long, \"four ropes\" are four), \"floor 30\" needs `params.floors` 30, a mentioned person is in the
   world, cards use the script's names and numbers. Shot 1 films what the hook asks about (\"the back\": angle 180).
-  The first shot of a machine shows it whole (not hero/macro); a cutaway on it waits 1.5 s.
+  The first shot of a machine shows it whole (not hero/macro); a cutaway on it waits 1.5 s. HUD peaks are said.
+* History beat (a line with a year, \"In 1854, …\"): a short illustrated scene, at most 4 s: an area with setting
+  `stage`, a low poly `person` and the key prop, the camera on the person, one action (the key action). It gets a
+  date card and the warm `archive` look by itself (a hard cut into the past and back); no map.
 * Check: `python -m storyforge.validate_plan plans/<slug>/plan.json --script plans/<slug>/script.txt`.
 """
 

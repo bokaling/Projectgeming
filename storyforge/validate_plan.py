@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-from . import paste
+from . import beats, paste
 from .world.scene import word_norm
 
 # a repair that means the plan named something that does not exist (or broke a rule): the writer must fix it
@@ -189,7 +189,8 @@ def _num(tok: str) -> int | None:
 def world_problems(plan: dict, texts: list[str]) -> list[str]:
     """The script and the world must agree: description words (copper, four, tubes) match the part they describe,
     numbers match the world (floors, ropes, people, objects), people who are mentioned are there, names on cards
-    are the script's names, shot 1 films what the hook asks about, a machine is seen whole before it is cut."""
+    are the script's names, shot 1 films what the hook asks about, a machine is seen whole before it is cut, a
+    history beat (a year) is a short illustrated scene: a person doing the key action."""
     from .world import plan as P  # noqa: PLC0415
     from .world.scene import word_norm  # noqa: PLC0415
 
@@ -249,6 +250,24 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
             ang = (scenes[0].get("camera") or {}).get("angle")
             if not isinstance(ang, (int, float)) or not 110 <= ang % 360 <= 250:
                 out.append("scene 1: the hook is about the back: film it from behind (camera angle 180)")
+    for i, (sc, text) in enumerate(zip(scenes, texts, strict=False)):  # 7. a history beat: a short illustrated scene
+        year = beats.history_year(text)
+        if not year:
+            continue
+        area = (objects.get(str((sc.get("camera") or {}).get("target", "")).split(".")[0]) or {}).get("area")
+        if not any(
+            o.get("asset") in ("person", "people", "worker") and o.get("area") == area for o in objects.values()
+        ):
+            out.append(
+                f"scene {i + 1}: a history beat ({year}): film a low poly person doing the key action on a simple "
+                "stage (an area with setting 'stage', a person, the key prop), not an unrelated shot"
+            )
+        elif not sc.get("actions"):
+            out.append(f"scene {i + 1}: a history beat ({year}): show the key action (an action on the person or prop)")
+        if paste.count_words(text) > beats.HISTORY_WORDS:
+            out.append(
+                f"scene {i + 1}: a history beat lasts at most 4 s: say it in {beats.HISTORY_WORDS} words or fewer"
+            )
     first = set()  # 5. establishing: a machine is first seen whole, as people know it
     for i, sc in enumerate(scenes):
         cam = sc.get("camera") or {}

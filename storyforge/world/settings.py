@@ -50,6 +50,7 @@ ALIASES = {
     "house": "living_room",
     "room": "living_room",
     "workshop": "garage",
+    "stage": "studio",
     "repair_shop": "garage",
     "road": "street",
     "downtown": "city",

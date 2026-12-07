@@ -118,6 +118,12 @@ def _explainer_checks(lines: list, parsed: dict, rep: Report, flag) -> None:
             '("The gas pedal doesn\'t give it more gas. It lets in more air.").'
         )
     for ln in lines:
+        year = beats.history_year(ln.text)
+        if year and paste.count_words(ln.text) > beats.HISTORY_WORDS:
+            flag(
+                ln,
+                f"A history beat ({year}) is one short line (≤ {beats.HISTORY_WORDS} words, about 4 s): when, who, the key action.",
+            )
         m = UNIT_SOUP.search(ln.text)
         if m and not COMPARE.search(ln.text):
             flag(

@@ -487,7 +487,23 @@ LOOKS = {
         night=1.0,
     ),
 }
+LOOKS["archive"] = dict(  # a history beat: a warm, faded stage (the past), not a blob map
+    background="#5a4a38",
+    horizon="#c8b18a",
+    floor="#b8a07a",
+    grid="#000000",
+    sky="#e0cda8",
+    ground_light="#7a6850",
+    sun="#ffe4b8",
+    fog=1.0,
+    sky_mode=0,
+    grade="archive",
+)
 LOOK_ALIASES = {
+    "history": "archive",
+    "past": "archive",
+    "flashback": "archive",
+    "sepia": "archive",
     "light": "studio_light",
     "studio": "studio_light",
     "clean": "studio_light",
