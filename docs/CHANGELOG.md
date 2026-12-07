@@ -58,6 +58,16 @@
   what each round changed) is saved next to the plan; Claude's own notes in it are kept. 1 fps sheets with the words
   said under each frame (`review_*.jpg`) stay local. The review judges the video's real shape (it judged 16:9
   videos in a 9:16 frame before).
+* **Part 9, what the proof videos showed.** A thing the line names (the candy bar, the manure) is framed with the
+  subject when it is near (`World.named_props` in `focus_ids`); if it is still not seen, `checker.prop_problems`
+  moves the camera back, and never closer in the same fix (the two cancelled out, so a shot was fixed and drawn again
+  on every run). A Farsi hook about the back (پشت) is filmed from behind or through an x-ray of the machine; the
+  doctor reads Farsi words with a suffix (جوابش). Copies of a molecule
+  never overlap (layout spacing at least one copy wide). The ending overview skips places seen only in the past
+  (archive-look shots). A macro shot in a micro world keeps the micro world's own backdrop (never black). The A or B
+  question stays to the last frame of the ending, and a caption hides when a card comes in while it is still up.
+  The plate-vs-soup video found "two and a half billion" said but "2.5" on the card: number words with "and a half"
+  now count as said.
 
 ## Launch upgrade (Dec 2026)
 

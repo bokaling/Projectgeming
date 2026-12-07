@@ -19,6 +19,7 @@ PASS = 7
 COST = {  # problem (before the first ':') → (criterion, points off); anything else counts against "clean"
     "unsynced": ("words", 4),
     "person_unseen": ("words", 4),
+    "prop_unseen": ("words", 4),
     "target_too_small": ("subject", 4),
     "cut_off": ("subject", 3),
     "target_off_screen": ("subject", 6),

@@ -1,17 +1,21 @@
-[TITLE] Why your microwave heats the soup but not the plate
-[SCENE] a bowl of soup steaming in a microwave, the plate under it cold
-NARRATOR: Why does your microwave heat soup but not the plate?
-[SCENE] the magnetron inside the microwave
-NARRATOR: The answer's hiding inside, in a little copper tube called the magnetron.
-[SCENE] waves leaving the magnetron
-NARRATOR: It fires invisible waves. They bounce around the metal box, so they hit the soup from every side.
-[SCENE] water molecules spinning
-NARRATOR: But here's the weird part. The waves don't heat the soup at all. They spin its water.
-[SCENE] water molecules flipping faster
-NARRATOR: Each tiny water molecule flips back and forth, like a crowd doing the wave in a stadium.
-[SCENE] the big number
-NARRATOR: That's two and a half billion flips every second. And all that rubbing is heat.
-[SCENE] the cold plate
-NARRATOR: The plate has almost no water, so the waves fly straight through it. That's why it stays cool.
+[TITLE] Why the soup boils but the plate stays cold
+[SCENE] the microwave humming, soup in a bowl on its plate
+NARRATOR: Why is your soup boiling, but the plate's still cold?
+[SCENE] the magnetron behind the metal wall
+NARRATOR: The answer's hiding behind this wall. It's called the magnetron.
+[SCENE] 1945: Percy Spencer, a candy bar, a radar tube
+NARRATOR: In 1945, Percy Spencer's candy bar melted next to one.
+[SCENE] the magnetron fires waves into the box
+NARRATOR: It fires invisible waves. They bounce off the metal walls and hit the soup from every side.
+[SCENE] inside the soup: water molecules
+NARRATOR: But here's the weird part. The waves don't heat the soup. They grab its water.
+[SCENE] the molecules flip faster and faster
+NARRATOR: Each water molecule flips back and forth, two and a half billion times a second.
+[SCENE] the molecules glow with heat
+NARRATOR: Think of rubbing your hands together on a cold day. All that rubbing turns into heat.
+[SCENE] the soup steams, the counter climbs
+NARRATOR: In two minutes, your soup hits 74 degrees.
+[SCENE] the plate on the turntable
+NARRATOR: The plate has almost no water. That's why the waves fly right through it, and it stays cool.
 [SCENE] the whole microwave working
-NARRATOR: What would you microwave first, if you could see the waves?
+NARRATOR: Which one would heat faster, an ice cube or water?

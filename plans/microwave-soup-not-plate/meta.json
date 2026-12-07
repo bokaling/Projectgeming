@@ -1,12 +1,45 @@
 {
-  "title": "Why your microwave heats the soup but not the plate",
-  "description": "The soup is boiling, the plate is barely warm. The answer is a little copper tube that fires invisible waves, and they don't heat the soup at all. They spin its water, 2.5 billion times a second.\nWhat would you microwave first, if you could see the waves?",
+  "title": "Why the soup boils but the plate stays cold",
+  "description": "Your soup is boiling, but the plate is still cold. The magnetron fires invisible waves, and they don't heat the soup. They grab its water and flip it two and a half billion times a second. The plate has almost no water, so the waves fly right through it.\nWhich would heat faster, an ice cube or water? Comment A or B.",
   "hashtags": {
-    "youtube": ["#microwave", "#howitworks", "#science", "#physics", "#shorts", "#engineering"],
-    "tiktok": ["#microwave", "#howitworks", "#sciencetok", "#learnontiktok", "#physics", "#kitchenhacks"],
-    "instagram": ["#microwave", "#howitworks", "#science", "#physics", "#reels", "#engineering", "#kitchen"],
-    "facebook": ["#microwave", "#howitworks", "#science", "#physics"],
-    "snapchat": ["#microwave", "#howitworks", "#science", "#physics", "#spotlight"]
+    "youtube": [
+      "#microwave",
+      "#howitworks",
+      "#science",
+      "#physics",
+      "#shorts",
+      "#engineering"
+    ],
+    "tiktok": [
+      "#microwave",
+      "#howitworks",
+      "#sciencetok",
+      "#learnontiktok",
+      "#physics",
+      "#kitchenhacks"
+    ],
+    "instagram": [
+      "#microwave",
+      "#howitworks",
+      "#science",
+      "#physics",
+      "#reels",
+      "#engineering",
+      "#kitchen"
+    ],
+    "facebook": [
+      "#microwave",
+      "#howitworks",
+      "#science",
+      "#physics"
+    ],
+    "snapchat": [
+      "#microwave",
+      "#howitworks",
+      "#science",
+      "#physics",
+      "#spotlight"
+    ]
   },
   "thumbnail": "thumbnail_en_9x16.jpg"
 }

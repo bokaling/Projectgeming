@@ -236,7 +236,7 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
         if set(toks) & PEOPLE and not people:  # 3. a person who is mentioned is in the world
             out.append(f"scene {i + 1}: mentions a person but nobody is in the world: add a 'person' object")
     if scenes and texts:  # 4. the hook shot films what the hook asks about
-        hook = texts[0].split("?")[0].split(".")[0]
+        hook = re.split(r"[?؟.]", texts[0])[0]
         cam = (scenes[0].get("camera") or {}).get("target", "")
         named = []
         for oid, m in models.items():
@@ -246,7 +246,11 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
             named += [f"{oid}.{s}" for s in _stems(m) if P.named_at(hook, s)]
         if named and not any(cam == n or cam == n.split(".")[0] or n == cam.split(".")[0] for n in named):
             out.append(f"scene 1: the hook asks about {', '.join(named[:3])} but shot 1 films '{cam}'")
-        if any(w in hook.lower().split() for w in ("back", "behind", "rear")):
+        if any(w in hook.lower().split() for w in ("back", "behind", "rear", "پشت")) and not (
+            "." in cam  # a part at the back, or the machine x-rayed: its back is seen through the shell
+            or (scenes[0].get("camera") or {}).get("part")
+            or any(a.get("do") in ("xray", "cutaway") for a in scenes[0].get("actions") or [])
+        ):
             ang = (scenes[0].get("camera") or {}).get("angle")
             if not isinstance(ang, (int, float)) or not 110 <= ang % 360 <= 250:
                 out.append("scene 1: the hook is about the back: film it from behind (camera angle 180)")
@@ -277,8 +281,9 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
         first.add(oid)
         if cam.get("move") in ("hero", "macro") and len(models[oid].parts) > 3:
             out.append(f"scene {i + 1}: the first shot of '{oid}' is a {cam['move']}: show it whole first")
-    script = " ".join(texts).lower()  # 6. one name per thing: the cards use the script's names and numbers
+    script = " ".join(texts).lower().translate(beats.FA_DIGITS)  # 6. one name per thing: cards use the script's words
     said_nums = {str(v) for w, v in {**NUMBER_WORDS, **ORDINALS}.items() if re.search(rf"\b{w}\b", script)}
+    said_nums |= {f"{v + 0.5:g}" for w, v in NUMBER_WORDS.items() if re.search(rf"\b{w} and a half\b", script)}
     names = set()
     for nm in re.findall(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+)*(?: \d+)?)", " ".join(texts)):
         words = nm.split()

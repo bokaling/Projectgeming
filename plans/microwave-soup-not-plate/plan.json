@@ -1,11 +1,15 @@
 {
- "title": "Why your microwave heats the soup but not the plate",
+ "title": "Why the soup boils but the plate stays cold",
  "preset": "studio",
  "time": "day",
  "areas": [
   {
    "id": "kitchen",
    "setting": "kitchen"
+  },
+  {
+   "id": "stage",
+   "setting": "stage"
   },
   {
    "id": "water",
@@ -23,6 +27,60 @@
    ]
   },
   {
+   "id": "percy",
+   "asset": "person",
+   "area": "stage",
+   "pos": [
+    0,
+    0
+   ],
+   "params": {
+    "shirt": "#e9e4d8",
+    "pants": "#4a4a52"
+   }
+  },
+  {
+   "id": "bench",
+   "asset": "crate",
+   "area": "stage",
+   "pos": [
+    0.75,
+    0.0
+   ],
+   "params": {
+    "w": 0.6,
+    "h": 0.85,
+    "d": 1.2,
+    "color": "#7a5a3a"
+   }
+  },
+  {
+   "id": "tube",
+   "asset": "kit_magnetron",
+   "area": "stage",
+   "pos": [
+    0.7,
+    -0.3
+   ],
+   "y": 0.86
+  },
+  {
+   "id": "bar",
+   "asset": "crate",
+   "area": "stage",
+   "pos": [
+    0.7,
+    0.25
+   ],
+   "y": 0.86,
+   "params": {
+    "w": 0.22,
+    "h": 0.035,
+    "d": 0.08,
+    "color": "#4a2c17"
+   }
+  },
+  {
    "id": "mol",
    "asset": "molecule",
    "area": "water",
@@ -30,9 +88,9 @@
     0,
     0
    ],
-   "count": 5,
+   "count": 3,
    "layout": "scatter",
-   "spacing": 0.6
+   "spacing": 0
   }
  ],
  "hud": [
@@ -40,31 +98,24 @@
    "kind": "temperature",
    "label": "SOUP",
    "values": [
+    null,
+    null,
+    null,
     20,
-    28,
-    36,
     null,
     null,
     null,
-    68,
-    74
-   ]
-  },
-  {
-   "kind": "temperature",
-   "label": "PLATE",
-   "values": [
-    20,
-    20,
-    21,
+    74,
     null,
-    null,
-    null,
-    22,
-    22
+    null
    ]
   }
  ],
+ "choice": {
+  "question": "Which heats faster?",
+  "a": "Ice cube",
+  "b": "Water"
+ },
  "scenes": [
   {
    "camera": {
@@ -87,20 +138,18 @@
      "target": "mw.food_soup",
      "at": "soup"
     }
-   ],
-   "labels": [],
-   "keywords": []
+   ]
   },
   {
    "camera": {
-    "move": "hero",
+    "move": "push_in",
     "target": "mw.magnetron"
    },
    "actions": [
     {
-     "do": "cutaway",
+     "do": "xray",
      "target": "mw",
-     "at": 0.05,
+     "at": "wall",
      "keep": true
     },
     {
@@ -116,13 +165,40 @@
      "kind": "part",
      "at": "magnetron"
     }
-   ],
-   "keywords": []
+   ]
   },
   {
    "camera": {
-    "move": "push_in",
-    "target": "mw.cavity"
+    "move": "orbit",
+    "target": "percy",
+    "zoom": 0.7,
+    "angle": 35
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "tube",
+     "to": "bar",
+     "style": "waves",
+     "at": 0.1
+    },
+    {
+     "do": "grow",
+     "target": "bar",
+     "from": 1.0,
+     "to_value": 0.55,
+     "at": "melted"
+    }
+   ],
+   "stat": {
+    "big": "1945",
+    "small": "PERCY SPENCER"
+   }
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "mw"
    },
    "actions": [
     {
@@ -138,13 +214,11 @@
      "at": "fires",
      "keep": true
     }
-   ],
-   "labels": [],
-   "keywords": []
+   ]
   },
   {
    "camera": {
-    "move": "macro",
+    "move": "push_in",
     "target": "mol"
    },
    "cut": true,
@@ -153,53 +227,40 @@
      "do": "float",
      "target": "mol",
      "at": 0.05
-    },
-    {
-     "do": "spin",
-     "target": "mol",
-     "at": "spin"
     }
    ],
-   "labels": [],
    "keywords": [
     {
-     "text": "THEY SPIN IT",
+     "text": "THEY GRAB ITS WATER",
      "kind": "wow",
-     "at": "spin"
+     "at": "grab"
     }
    ]
   },
   {
    "camera": {
-    "move": "close_up",
+    "move": "macro",
     "target": "mol"
    },
    "actions": [
     {
      "do": "spin",
      "target": "mol",
-     "at": 0.05,
+     "at": "flips",
      "speed": 1.6
-    },
-    {
-     "do": "shake",
-     "target": "mol",
-     "at": "flips"
     }
    ],
-   "labels": [
+   "keywords": [
     {
-     "target": "mol",
-     "text": "water molecule",
-     "kind": "part",
-     "at": "molecule"
+     "text": "2.5 BILLION / SECOND",
+     "kind": "number",
+     "at": "billion"
     }
-   ],
-   "keywords": []
+   ]
   },
   {
    "camera": {
-    "move": "push_in",
+    "move": "fly_over",
     "target": "mol"
    },
    "actions": [
@@ -213,14 +274,30 @@
      "do": "glow",
      "target": "mol",
      "at": "heat"
-    }
-   ],
-   "labels": [],
-   "keywords": [
+    },
     {
-     "text": "2.5 BILLION / SEC",
-     "kind": "number",
-     "at": "billion"
+     "do": "shake",
+     "target": "mol",
+     "at": "rubbing"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "mw.food_soup"
+   },
+   "cut": true,
+   "actions": [
+    {
+     "do": "spin",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
+     "do": "smoke",
+     "target": "mw.food_soup",
+     "at": "soup"
     }
    ]
   },
@@ -229,7 +306,6 @@
     "move": "close_up",
     "target": "mw.turntable"
    },
-   "cut": true,
    "actions": [
     {
      "do": "spin",
@@ -251,8 +327,7 @@
      "kind": "part",
      "at": "plate"
     }
-   ],
-   "keywords": []
+   ]
   },
   {
    "camera": {
@@ -266,20 +341,18 @@
      "at": 0.05
     },
     {
+     "do": "xray",
+     "target": "mw",
+     "at": 0.05
+    },
+    {
      "do": "flow",
      "target": "mw",
      "path": "magnetron_waves",
      "style": "waves",
      "at": 0.1
-    },
-    {
-     "do": "xray",
-     "target": "mw",
-     "at": 0.05
     }
-   ],
-   "labels": [],
-   "keywords": []
+   ]
   }
  ]
 }

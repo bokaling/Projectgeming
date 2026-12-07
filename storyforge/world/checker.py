@@ -182,8 +182,9 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
     sc = plan["scenes"][i]
     cam = sc["camera"]
     done = []
+    unseen = any(p.startswith(("person_unseen:", "prop_unseen:")) for p in problems)
     for p in problems:
-        if p in ("target_too_small", "empty_picture", "mostly_empty"):
+        if p in ("target_too_small", "empty_picture", "mostly_empty") and not unseen:  # (never closer AND back)
             cam["zoom"] = round(min(2.5, max(1.0, float(cam.get("zoom", 1.0))) * 1.4), 2)
             cam.pop("distance", None)
             if cam.get("move") in ("fly_over", "pull_out", "top_down", "reveal"):
@@ -233,11 +234,11 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
             else:
                 cam["then"] = {"part": q, "at": word}
             done.append(f"camera on {q} when “{word}” is said")
-        elif p.startswith("person_unseen:"):  # the person the line mentions: step back so they are in the picture
+        elif p.startswith(("person_unseen:", "prop_unseen:")):  # the person the line mentions: step back so they are in the picture
             cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.5), 2)
             cam.pop("distance", None)
             cam.pop("part", None)
-            done.append("camera back: the person is in the picture")
+            done.append("camera back: what the line names is in the picture")
         elif p in ("dark_frame", "black_background", "dark_after_big"):  # out of the dark thing, lit like the rest
             cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.4), 2)
             cam["height"] = min(60.0, float(cam.get("height", 24.0)) + 10)
@@ -306,7 +307,29 @@ def sync_problems(world, i: int) -> list[str]:
             shown = pt is not None and pt[0, 2] > 0.05 and 0 <= pt[0, 0] <= W and 0 <= pt[0, 1] <= H
         if not shown:
             out.append(f"unsynced:{q}:{hit[1]}")
-    return out + people_problems(world, i)
+    return out + people_problems(world, i) + prop_problems(world, i)
+
+
+def prop_problems(world, i: int) -> list[str]:
+    """'prop_unseen:<id>:<word>' for an object the line names that the shot frames with its subject
+    (`World.named_props` in `focus_ids`) but that is not in the picture, or too small to see (under 3 % of the frame),
+    SYNC_LAG s after its word. One too far to frame with the subject is left out (the camera keeps its subject)."""
+    sc = world.scenes[i]
+    W, H = world.size
+    out = []
+    for oid, hit in world.named_props(i):
+        if oid not in world._focus[i]:
+            continue
+        t = min(sc["words"][hit[0]]["s"] - sc["start"] + SYNC_LAG, sc["dur"] * 0.98)
+        lo, hi = world.group_box(oid, sc["start"] + t)
+        eye, look, fov, _ = world.camera(i, t)
+        corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        pts = project_points(eye, look, fov, (W, H), corners)
+        c = pts.mean(0)
+        size = max(np.ptp(pts[:, 0]) / W, np.ptp(pts[:, 1]) / H)
+        if not (pts[:, 2].min() > 0.05 and 0 <= c[0] <= W and 0 <= c[1] <= H and size >= 0.03):
+            out.append(f"prop_unseen:{oid}:{hit[1]}")
+    return out
 
 
 def people_problems(world, i: int) -> list[str]:

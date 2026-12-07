@@ -1,27 +1,27 @@
 [TITLE] The Tower 9 Elevator File
-[SCENE] a tall tower at night, one lit elevator car
-NARRATOR: What happens if an elevator cable snaps at midnight?
+[SCENE] the lit elevator car high in a tower at night
+NARRATOR: What happens when an elevator rope snaps at floor thirty?
 [SCENE] the tower cut open to show the shaft
-NARRATOR: The answer's hiding in this shaft. Tower 9 is made up, but every part you'll see is real.
+NARRATOR: The answer's hiding in this shaft. Tower 9 is made up, but every part is real.
 [SCENE] the car rising with one passenger
-NARRATOR: It's midnight. One passenger rides the car up toward the top floor.
-[SCENE] the motor room on the roof
-NARRATOR: On the roof, an electric motor turns a big grooved wheel called the sheave.
+NARRATOR: It's midnight. One passenger rides up at 2.5 meters a second.
+[SCENE] the motor and the sheave on the roof
+NARRATOR: On the roof, a motor turns a grooved wheel called the sheave.
 [SCENE] the steel ropes over the sheave
-NARRATOR: Steel ropes run over the sheave. On one side hangs the car.
-[SCENE] the counterweight
-NARRATOR: On the other side hangs a heavy counterweight, so the motor barely works.
+NARRATOR: Four steel ropes run over it, and the car hangs from them.
+[SCENE] the counterweight going down
+NARRATOR: A heavy counterweight hangs on the other side, so the motor barely works.
 [SCENE] a rope snaps
-NARRATOR: Then, at floor thirty, a rope snaps.
+NARRATOR: Then, at floor thirty, one rope snaps.
 [SCENE] the car shudders but holds
-NARRATOR: But here's the twist. The car never hangs from just one rope. Each rope could hold it alone.
+NARRATOR: But here's the weird part. Each rope could hold the whole car alone.
 [SCENE] the speed governor
-NARRATOR: And if every rope broke, the speed governor is watching how fast it falls.
+NARRATOR: And if all four broke, the speed governor is watching.
 [SCENE] the safety brakes clamp onto the rails
-NARRATOR: Too fast, and it trips the safety brakes. They grab the rails like a hand squeezing a pole.
-[SCENE] 1854, New York
-NARRATOR: That trick is old. Elisha Otis showed it in New York in 1854, with his own rope cut on stage.
+NARRATOR: Too fast, and it trips the safety brakes. They squeeze the rails, like the brakes on your bike.
+[SCENE] 1854, a man on a stage
+NARRATOR: In 1854, Elisha Otis cut his own rope, on stage.
 [SCENE] the car stopped, the passenger safe
-NARRATOR: So the car just stops with a hard jolt. That's why a snapped cable doesn't mean a fall.
+NARRATOR: So the car stops with a hard jolt. That's why a snapped rope doesn't mean a fall.
 [SCENE] the tower at night
-NARRATOR: Would you ride Tower 9's elevator tomorrow, A or B?
+NARRATOR: Would you ride Tower 9's elevator tonight?

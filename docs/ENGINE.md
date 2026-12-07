@@ -89,11 +89,12 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
   same look into one mesh (cow 40 → 6 draws); `frame()` skips objects outside the view.
 * **Ending:** explainers end on `END_OVERVIEW` (3.6 s): fly up to an overview of the whole system working (flows and
   sparks keep running), then back down to shot 1's camera so the video loops. "Part X" end cards are opt-in (story).
+  The overview skips places seen only in the past (archive look), and the A or B question stays to the last frame.
 * **🧐 Self-review** (`Pipeline.self_review` + `review.py`, after the render): every shot is scored 0-10 on words
-  (sync), subject (framing, empty, dark), text (labels), interest (moves, something works) and clean (logic,
-  clipping) from the 3D world and its real frame; a shot under 7 is fixed by `checker.fix_local` and only fixed clips
-  are rendered again (2 rounds). `export/review.md` (copied to `plans/<slug>/review.md` by `make.py`, Claude's notes
-  under "## Claude's look" kept) and `export/review_*.jpg` (1 fps, the words under each frame; local only).
+  (sync, a prop the line names is seen: `checker.prop_problems`), subject (framing, empty, dark), text (labels),
+  interest (moves, something works) and clean (logic, clipping) from the 3D world and its real frame; a shot under
+  7 is fixed by `checker.fix_local` and only fixed clips are rendered again (2 rounds). `export/review.md` (copied
+  to `plans/<slug>/review.md` by `make.py`, Claude's notes under "## Claude's look" kept) and `export/review_*.jpg` (1 fps, the words under each frame; local only).
 * **Things work (phase 5 A, `world/logic.py`):** ports are model anchors (inlet, outlet, gas_out, wire, power…).
   Objects with `"from": "tank1.outlet", "to": "dig1.inlet"` are routed (pipes: out of the port, down to stand height,
   right-angle bends, into the other port, on `pipe_stand`s; cables hang between ends); flows follow the route.

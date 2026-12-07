@@ -282,7 +282,7 @@ GUIDE = [
 PASS = 7  # a rule under this gets rewritten
 PROMISE = re.compile(
     r"\b(here's|here is|let's|watch|inside|the answer|the secret|the reason|it's not|it isn't|actually|turns out|"
-    r"you're about to|what happens|hiding|hidden|جواب|راز|پنهان|مخفی|داخل|درون|ببینیم|دلیلش)\b",
+    r"you're about to|what happens|hiding|hidden)\b|(جواب|راز|پنهان|مخفی|داخل|درون|ببینیم|دلیل)\w*",  # Farsi: +ش, +ش‌
     re.I,
 )
 LIST_START = re.compile(

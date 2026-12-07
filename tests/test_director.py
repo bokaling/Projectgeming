@@ -77,6 +77,9 @@ def test_farsi_numbers_and_latin_stay_left_to_right():
     assert "4 °C" in shaped  # the Latin run keeps its order
     ev = captions.subtitle_events(align.proportional(["سال", "1947"], 0, 2), (1080, 1920), "fa", 2.0)
     assert all("1947" in e[3] and e[3].count(captions.RLE) == e[3].count(captions.PDF) for e in ev)
+    from storyforge import doctor
+
+    assert doctor.PROMISE.search("جوابش در یک لوله‌ی باریک است.")  # Farsi glues "its" onto the word
 
 
 # ---------------------------------------------------------------- Part 2: pace and voice
@@ -185,6 +188,12 @@ def test_the_script_and_the_world_agree_on_numbers_people_names_and_the_hook():
     assert any("hook asks about" in p for p in probs) and any("from behind" in p for p in probs)
     fridge["scenes"][0]["camera"] = {"target": "f", "move": "orbit", "angle": 180}
     assert not V.world_problems(fridge, ["Why is the back of your fridge warm?"])
+    fridge["scenes"][0]["camera"]["angle"] = 20
+    assert any("from behind" in p for p in V.world_problems(fridge, ["چرا پشت یخچال داغ است؟ جوابش ساده است."]))
+    fridge["scenes"][0]["camera"]["target"] = "f.condenser"  # the hot part at the back: seen through the shell
+    assert not V.world_problems(fridge, ["Why is the back of your fridge warm?"])
+    fridge["scenes"][0] = {"camera": {"target": "f", "move": "orbit"}, "actions": [{"do": "xray", "target": "f"}]}
+    assert not V.world_problems(fridge, ["Why is the back of your fridge warm?"])  # x-rayed: its back shows
     assert any("nobody is in the world" in p for p in V.world_problems({"objects": [], "scenes": [{}]}, ["A worker."]))
 
     cards = {"objects": [], "scenes": [{"keywords": [{"text": "TOWER 7"}, {"text": "2.5 BILLION"}]}]}
@@ -380,7 +389,7 @@ def test_water_is_one_oxygen_and_two_hydrogens_at_104_5_degrees():
     assert abs(ang - 104.5) < 1.5 and abs(np.linalg.norm(v[0]) - np.linalg.norm(v[1])) < 1e-3
 
 
-def _micro_world(texts):
+def _micro_world(texts, move="orbit"):
     from storyforge.world import plan as P
     from storyforge.world.scene import World, freeze_layout
 
@@ -389,7 +398,7 @@ def _micro_world(texts):
                        {"id": "wat", "asset": "molecule", "area": "mic", "count": 6, "params": {"formula": "H2O"}},
                        {"id": "salt", "asset": "molecule", "area": "mic", "count": 4, "params": {"formula": "NaCl"}}],
            "scenes": [{"camera": {"move": "orbit", "target": "mw"}},
-                      {"camera": {"move": "orbit", "target": "wat"}, "actions": [{"do": "spin", "target": "wat"}]},
+                      {"camera": {"move": move, "target": "wat"}, "actions": [{"do": "spin", "target": "wat"}]},
                       {"camera": {"move": "orbit", "target": "salt"}}]}  # fmt: skip
     plan, _ = P.validate(raw, texts)
     freeze_layout(plan)
@@ -408,6 +417,7 @@ def test_micro_worlds_look_like_their_substance_and_hide_unrelated_groups():
     )
     w = _micro_world(["The microwave hums.", "Water molecules flip back and forth.", "Salt just sits there."])
     assert w._looks[1][0] == "underwater"
+    assert _micro_world(["", "Each water molecule flips.", ""], "macro")._looks[1][0] == "underwater"  # never black
     assert w.isolated(1) == "micro" and w._micro_hide(1) == {"salt"}
     assert not [i for i in w.insts if i.area == "mic" and i.asset in ("ball", "pad")]  # no mud, no stray bits in water
     salt_keys = {k for inst in w.groups["salt"] for k in inst.keys}
@@ -605,6 +615,10 @@ def test_overlays_keep_to_their_zones_and_the_captions_hide_under_cards(size):
     last = w.scenes[2]
     keys = " ".join(c.texture_key for c in w.overlays(2, last["end"] - 0.1, lab))
     assert "SOUP" in keys and "TEMP" not in keys and "map" not in keys  # the question takes over the screen
+    tail = " ".join(c.texture_key for c in w.frame(27.0, lab).labels)
+    assert "SOUP" in tail and "PLATE" in tail  # the question stays over the ending, to the last frame
+    a = w.stat_span(1)[0]
+    assert w.card_at((a - 0.6, a + 0.3)) and not w.card_at((a - 0.6, a + 0.05))  # never under a card coming in
 
 
 def test_hud_counts_while_the_machine_works():
@@ -701,9 +715,14 @@ def test_self_review_scores_fixes_and_writes_the_table(tmp_path):
     from storyforge import config, make, review
     from storyforge.world import checker
 
-    w = _world10([{"camera": {"move": "orbit", "target": "mw"}}, {"camera": {"move": "static", "target": "mw"}},
-                  {"camera": {"move": "push_in", "target": "mw"}}],
-                 [{"id": "mw", "asset": "microwave", "area": "a"}])  # fmt: skip (the last shot always moves)
+    w = _world10(
+        [
+            {"camera": {"move": "orbit", "target": "mw"}},
+            {"camera": {"move": "static", "target": "mw"}},
+            {"camera": {"move": "push_in", "target": "mw"}},
+        ],
+        [{"id": "mw", "asset": "microwave", "area": "a"}],
+    )  # fmt: skip (the last shot always moves)
     probs = [review.problems(w, i) for i in range(2)]
     scores = [review.scores(p) for p in probs]
     assert set(scores[0]) == {"words", "subject", "text", "interest", "clean"}
@@ -736,8 +755,51 @@ def test_self_review_scores_fixes_and_writes_the_table(tmp_path):
         "yuv420p",
     ]
     subprocess.run([*cmd, str(vid)], check=True)
-    tl = {"scenes": [{"start": 0.0, "dur": 4.0}], "words": [{"w": "soup", "s": 0.2}, {"w": "heats", "s": 1.4}]}  # 3 s: a pause
+    tl = {
+        "scenes": [{"start": 0.0, "dur": 4.0}],
+        "words": [{"w": "soup", "s": 0.2}, {"w": "heats", "s": 1.4}],
+    }  # 3 s: a pause
     (page,) = review.sheets(vid, tl, (270, 480), tmp_path)
     img = np.asarray(Image.open(page))
     assert img.shape[:2] == (426 + 50, 6 * 240)  # 240 px frames, 6 a row, a 50 px band for the words
     assert (img[img.shape[0] - 40 :, :240] > 200).any()  # the narration is printed under the first frame
+
+
+# ------------------------------------------------------------------ Part 9: what the proof videos' review found
+def test_named_props_show_copies_never_overlap_and_the_ending_skips_the_past():
+    from test_world import fake_timeline
+
+    from storyforge.world import checker
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    texts = ["Why does soup boil?", "In 1945, Percy Spencer's candy bar melted.", "Water molecules spin."]
+    raw = {
+        "areas": [{"id": "k", "setting": "kitchen"}, {"id": "st", "setting": "stage"}, {"id": "w", "micro": True}],
+        "objects": [{"id": "mw", "asset": "microwave", "area": "k"}, {"id": "percy", "asset": "person", "area": "st"},
+                    {"id": "bar", "asset": "gold_bar", "area": "st", "pos": [3.0, 3.0]},
+                    {"id": "mol", "asset": "molecule", "area": "w", "count": 5, "layout": "scatter", "spacing": 0.6}],
+        "scenes": [{"camera": {"move": "orbit", "target": "mw"}},
+                   {"camera": {"move": "close_up", "target": "percy"}},
+                   {"camera": {"move": "orbit", "target": "mol"}}],
+    }  # fmt: skip
+    plan, _ = P.validate(raw, texts)
+    freeze_layout(plan)
+    w = World(plan, fake_timeline(texts), (270, 480))
+    assert w.named_props(1) == [("bar", (5, "bar"))] and "bar" not in w._focus[1]  # 3 m off: Percy stays the subject
+    assert not [p for p in checker.sync_problems(w, 1) if p.startswith("prop_unseen")]  # (never closer AND back)
+    assert checker.fix_local({"scenes": [{"camera": {}}]}, 0, ["target_too_small", "prop_unseen:bar:bar"]) == [
+        "camera back: what the line names is in the picture"
+    ]
+    near = P.validate({**raw, "objects": [*raw["objects"][:2], {**raw["objects"][2], "pos": [0.5, 0.2]}, raw["objects"][3]]}, texts)[0]
+    freeze_layout(near)
+    wn = World(near, fake_timeline(texts), (270, 480))
+    assert "bar" in wn._focus[1] and not checker.prop_problems(wn, 1)  # said and near: framed with him, and seen
+    mols = [inst for inst in w.insts if inst.oid == "mol"]
+    lo, hi = w.solid_bounds(mols[0].model)
+    width = float(max(hi[0] - lo[0], hi[2] - lo[2]))
+    gaps = [np.hypot(*(a.pos - b.pos)[[0, 2]]) for k, a in enumerate(mols) for b in mols[:k]]
+    assert min(gaps) >= width  # a spacing smaller than the molecule never puts one inside another
+    olo, ohi = w._overview()
+    kitchen = w.group_box("mw")
+    assert np.linalg.norm(ohi - kitchen[1]) < 2  # the ending frames the microwave, not the 1945 stage (7 m off)

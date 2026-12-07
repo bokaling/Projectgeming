@@ -340,8 +340,6 @@ class World:
         name = presets.look(sc.get("look"))
         if not name and cam["move"] == "hero":
             name = "studio_light"
-        if not name and cam["move"] == "macro":  # a dark part on black is a shapeless silhouette: a light studio
-            name = "studio_light" if self._dark_subject(i) else "macro_dark"
         area = next(
             (
                 a
@@ -350,6 +348,8 @@ class World:
             ),
             {},
         )
+        if not name and cam["move"] == "macro" and not area.get("micro"):  # the micro world keeps its own water
+            name = "studio_light" if self._dark_subject(i) else "macro_dark"  # a dark part on black: a silhouette
         if not name:
             name = presets.look(area.get("look"))
         if not name and area.get("micro"):  # the micro world looks like its substance (water, air, blood, food…)
@@ -587,7 +587,7 @@ class World:
 
     def _layout(self, o: dict, width: float) -> list[tuple[float, float, float]]:
         n = o["count"]
-        sp = o["spacing"] or width * 1.35
+        sp = max(o["spacing"], width) if o["spacing"] else width * 1.35  # copies never inside each other
         if n == 1:
             return [(0.0, 0.0, 0.0)]
         rng = np.random.default_rng(len(o["id"]) * 7 + n)
@@ -608,7 +608,7 @@ class World:
             for _i in range(n):
                 for _ in range(30):
                     p = rng.uniform(-r, r, 2)
-                    if all(np.hypot(*(p - q[:2])) > sp * 0.8 for q in pts):
+                    if all(np.hypot(*(p - q[:2])) > max(sp * 0.8, width * 1.1) for q in pts):
                         break
                 pts.append((float(p[0]), float(p[1]), float(rng.uniform(-35, 35))))
             return pts
@@ -1219,7 +1219,8 @@ class World:
         T = sc["start"] + sc["dur"] * 0.6
         lo, hi = self._sub_box(tgt, T)
         c = (lo + hi) / 2
-        for a in sc["plan"]["actions"] + sc["plan"]["labels"]:
+        named = [{"target": oid} for oid, _ in self.named_props(i)]  # what the line names is framed too
+        for a in sc["plan"]["actions"] + sc["plan"]["labels"] + named:
             oid = a["target"].split(".")[0]
             if oid in ids or oid not in self.groups or oid in getattr(self, "env_ids", ()):
                 continue
@@ -1233,6 +1234,23 @@ class World:
                 ids.append(oid)
                 lo, hi = u_lo, u_hi
         return ids
+
+    def named_props(self, i: int) -> list[tuple[str, tuple]]:
+        """[(object id, (word index, word))]: the other objects in the filmed area that shot i's line names, by id or
+        kind (“the candy bar” = id 'bar'). People are left to `checker.people_problems`."""
+        from . import plan as P  # noqa: PLC0415
+
+        sc, tgt = self.scenes[i], self._target(i)
+        text = " ".join(w["w"] for w in sc["words"])
+        out = []
+        for o in self.plan["objects"]:
+            g = self.groups.get(o["id"])
+            if o["id"] == tgt or not g or g[0].area != self.groups[tgt][0].area or o["asset"] in PEOPLE_ASSETS:
+                continue
+            hit = next((h for h in (P.named_at(text, o["id"]), P.named_at(text, o["asset"])) if h), None)
+            if hit is not None and hit[0] < len(sc["words"]):
+                out.append((o["id"], hit))
+        return out
 
     def focus_box(self, i: int, T: float) -> tuple[np.ndarray, np.ndarray]:
         part = self._cam_part(i)
@@ -1669,6 +1687,10 @@ class World:
     def _overview(self) -> tuple[np.ndarray, np.ndarray]:
         """The whole system, all normal areas at once (for the ending)."""
         micro = {a["id"] for a in self.plan["areas"] if a.get("micro") or a.get("setting") == "table"}
+        when = {}  # an area filmed only in history beats (the 1945 stage) is the past, not the system
+        for k, sc in enumerate(self.scenes):
+            when.setdefault(self.groups[self._target(k)][0].area, set()).add(sc["plan"].get("look") == "archive")
+        micro |= {a for a, w in when.items() if w == {True}}
         ids = [o["id"] for o in self.plan["objects"] if o["area"] not in micro and o["id"] in self.groups]
         real = [o for o in ids if "symbol" not in getattr(assets.REGISTRY.get(self.groups[o][0].asset), "tags", [])]
         ids = real or ids  # counters, scales and arrows are not "the system"
@@ -2207,6 +2229,8 @@ class World:
         c = np.asarray(tgt, np.float64)
         dist = float(np.linalg.norm(np.asarray(eye) - c))
         labels = self.labels(i, T, eye, tgt, fov, label_tex) if label_tex and t <= sc["dur"] else []
+        if label_tex and t > sc["dur"] and self.plan.get("choice") and hasattr(label_tex, "panel"):
+            labels = self.hud_labels(i, T, label_tex)  # the tail: the A or B question stays to the last frame
         look_name, style = self._looks[i] if not ending else (self._looks[0][0], self._looks[-1][1])
         mv = self._cams[i]["move"]
         dof = (
@@ -3252,9 +3276,10 @@ class World:
         return min(1.0, max(0.0, (T - self.choice_start()) / 0.4))
 
     def card_at(self, ev) -> bool:
-        """Does a full card cover most of this caption event (start, end, …)? Then the caption hides."""
+        """Does a full card cover most of this caption event (start, end, …), or come in while it is still up? Then
+        the caption hides (never a caption under a card fading in)."""
         mid = (ev[0] + ev[1]) / 2
-        return any(a <= mid <= b for a, b in self.card_spans().values())
+        return any(a <= mid <= b or ev[0] < a < ev[1] - 0.1 for a, b in self.card_spans().values())
 
     def overlays(self, i: int, T: float, label_tex) -> list:
         """Documentary cards: a stat card at the bottom (700 M / UNDERGROUND, DAY 17) and a small map with a
@@ -3369,6 +3394,7 @@ World.hud_labels = _hud_labels
 STAGING = {"cutaway", "xray", "show_part", "hide_part", "open", "close", "appear", "disappear", "light_off",
            "count_up"}  # fmt: skip  # how a shot shows the machine, not the machine working
 
+PEOPLE_ASSETS = ("person", "people", "worker")
 WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", "stretch"}
 
 
