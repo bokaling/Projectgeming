@@ -216,6 +216,9 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
         elif p.startswith("subject_blocked"):
             cam["angle"] = float(cam.get("angle", 25.0)) + 55.0
             done.append("camera moved round so nothing hides the subject")
+        elif p == "still_shot":  # nothing moves: the camera does
+            cam["move"] = "push_in"
+            done.append("the camera moves in (the shot stood still)")
         elif p == "label_off_screen":
             sc["labels"] = sc["labels"][:1]
             done.append("label kept on screen")

@@ -52,6 +52,12 @@
   `archive` look (a hard cut into the past and back) and drops its map. `validate_plan` asks for a low poly person
   doing the key action on a simple stage (`setting: "stage"`) and at most 11 words (about 4 s); the doctor flags a
   longer history line while the script is written.
+* **Part 8, self review.** `review.py` scores every shot 0-10 on five things (matches the words, subject clear and
+  big, readable text, interesting, no artifacts) from the existing checks and the real frame; shots under 7 are fixed
+  and rendered again, 2 rounds at most (a shot that stands still gets a push in). `review.md` (scores first → final,
+  what each round changed) is saved next to the plan; Claude's own notes in it are kept. 1 fps sheets with the words
+  said under each frame (`review_*.jpg`) stay local. The review judges the video's real shape (it judged 16:9
+  videos in a 9:16 frame before).
 
 ## Launch upgrade (Dec 2026)
 

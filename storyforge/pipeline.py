@@ -936,53 +936,56 @@ class Pipeline:
         return out, frames
 
     def self_review(self, plan: dict, videos: list) -> tuple[dict, list]:
-        """🧐 After rendering: a contact sheet of every shot, checked on the real pixels and the 3D logic. Bad shots are
-        fixed in the plan and only those are rendered again (one round). Claude then looks at the sheet itself."""
+        """🧐 After rendering: every shot scored 0-10 on five things (review.py) from the 3D world and its real frame.
+        A shot under 7 is fixed in the plan and only fixed shots are rendered again (2 rounds at most). Writes
+        export/review.md and 1 fps sheets with the words under each frame (review_*.jpg) for Claude's own look."""
+        from . import review  # noqa: PLC0415
         from .world import checker  # noqa: PLC0415
+        from .world.labels import LabelMaker  # noqa: PLC0415
+        from .world.scene import World  # noqa: PLC0415
 
         if not videos:
             return plan, videos
-        lang = self.opts.languages[0]
+        lang, fmt = self.opts.languages[0], self.opts.formats[0]
         tl = read_json(self.ep.audio_dir(lang) / "timeline.json", None)
         if not tl:
             return plan, videos
-        self.rep.step("🧐 Self-review (a contact sheet of every shot)")
-        sheet, frames = self.contact_sheet(Path(videos[0]), tl)
+        self.rep.step("🧐 Self-review (5 scores per shot, 1 fps sheets)")
         texts = [s["narration"] for s in self.script["scenes"]]
         n = len(texts)
-        fp = fingerprint(file_sig(Path(videos[0])), "review-1")
-        if self.ep.state.fresh("review", fp):
-            self.rep.ok(f"Contact sheet: {sheet.name} (already reviewed)")
+        fp = fingerprint(file_sig(Path(videos[0])), "review-2")
+        out_md = self.ep.export_dir / "review.md"
+        if self.ep.state.fresh("review", fp) and out_md.exists():
+            self.rep.ok(f"Review: {out_md} (already reviewed)")
             return plan, videos
-        bad: dict[int, list] = {}
-        for i in range(n):
-            if checker.content_fraction(frames[i]) < 0.3:
-                bad.setdefault(i, []).append("mostly_empty")
-        from .world.scene import World  # noqa: PLC0415
-
-        world = World(plan, tl, (270, 480), lang)  # the logic check: connected, touching, nothing in the way
-        dark = [checker.dark_style(world.look_of(i)[1]) for i in range(n)]
-        for i, probs in checker.dark_problems(frames[:n], dark).items():
-            bad.setdefault(i, []).extend(probs)
-            self.rep.info(f"🌑 Shot {i + 1}: " + ", ".join(x.replace("_", " ") for x in probs))
-        for i in range(n):
-            logic = checker.logic_problems(world, i)
-            if logic:
-                bad.setdefault(i, []).extend(logic)
-                self.rep.info(f"🧩 Shot {i + 1}: " + ", ".join(x.replace("_", " ") for x in logic))
-        new = json.loads(json.dumps(plan))
-        report = []
-        for i, probs in bad.items():
-            done = checker.fix_local(new, i, probs)
-            report += [f"Shot {i + 1}: {', '.join(done)}"] if done else []
-        if report and new != plan:
-            for line in report[:10]:
-                self.rep.info("🔧 " + line)
+        W, H = self.out_size(fmt)
+        small = (W // 4 // 2 * 2, H // 4 // 2 * 2)  # judged in the video's own shape (tall or wide)
+        labels = LabelMaker(small, lang)
+        rounds = []
+        for rnd in range(3):  # score, fix, render again: 2 fix rounds, then the final scores
+            _, frames = self.contact_sheet(Path(videos[0]), tl)
+            world = World(plan, tl, small, lang)
+            dark = checker.dark_problems(frames[:n], [checker.dark_style(world.look_of(i)[1]) for i in range(n)])
+            probs = [review.problems(world, i, frames[i], labels) + dark.get(i, []) for i in range(n)]
+            scores = [review.scores(p) for p in probs]
+            low = [i for i in range(n) if min(scores[i].values()) < review.PASS]
+            new = json.loads(json.dumps(plan))
+            fixes = {i: checker.fix_local(new, i, probs[i]) for i in low} if rnd < 2 else {}
+            rounds.append({"round": rnd + 1, "scores": scores, "problems": probs, "fixes": {}})
+            for i in low:
+                self.rep.info(f"📉 Shot {i + 1}: " + ", ".join(f"{k} {v}" for k, v in scores[i].items() if v < 7))
+            if not any(fixes.values()) or new == plan:
+                break
+            rounds[-1]["fixes"] = {i: d for i, d in fixes.items() if d}
+            for i, d in rounds[-1]["fixes"].items():
+                self.rep.info(f"🔧 Shot {i + 1}: {', '.join(d)}")
             plan = self.save_plan(new)
             videos = self.final_videos(plan)  # only the fixed shots are rendered again
-            sheet, _ = self.contact_sheet(Path(videos[0]), tl)
-        self.rep.ok(f"{n} shots reviewed (pixel + logic checks), {len(report)} fixed. Contact sheet: {sheet}")
-        self.ep.state.done("review", fingerprint(file_sig(Path(videos[0])), "review-1"))
+        out_md.write_text(review.table(self.script.get("title", ""), texts, rounds), encoding="utf-8")
+        pages = review.sheets(Path(videos[0]), tl, (W, H), self.ep.export_dir, lang)
+        low = sum(min(s.values()) < review.PASS for s in rounds[-1]["scores"])
+        self.rep.ok(f"{n} shots scored, {low} still under {review.PASS}. {out_md.name} + {len(pages)} sheet(s) (1 fps)")
+        self.ep.state.done("review", fingerprint(file_sig(Path(videos[0])), "review-2"))
         return plan, videos
 
 

@@ -694,3 +694,50 @@ def test_a_history_beat_is_a_short_illustrated_scene_with_a_date_card():
     assert any("low poly person" in p for p in probs) and any("at most 4 s" in p for p in probs)
     rep = doctor.score("NARRATOR: " + "\nNARRATOR: ".join(long))
     assert any("history beat" in why for w_ in rep.weak for why in w_["why"])
+
+
+# ------------------------------------------------------------------ Part 8: self review
+def test_self_review_scores_fixes_and_writes_the_table(tmp_path):
+    from storyforge import config, make, review
+    from storyforge.world import checker
+
+    w = _world10([{"camera": {"move": "orbit", "target": "mw"}}, {"camera": {"move": "static", "target": "mw"}},
+                  {"camera": {"move": "push_in", "target": "mw"}}],
+                 [{"id": "mw", "asset": "microwave", "area": "a"}])  # fmt: skip (the last shot always moves)
+    probs = [review.problems(w, i) for i in range(2)]
+    scores = [review.scores(p) for p in probs]
+    assert set(scores[0]) == {"words", "subject", "text", "interest", "clean"}
+    assert "still_shot" in probs[1] and scores[1]["interest"] < review.PASS  # nothing moves: under 7
+    plan = {"scenes": [{"camera": dict(s["plan"]["camera"]), "labels": []} for s in w.scenes]}
+    assert checker.fix_local(plan, 1, probs[1]) and plan["scenes"][1]["camera"]["move"] == "push_in"
+    after = [dict(s) for s in scores]
+    after[1]["interest"] = 10
+    rounds = [{"round": 1, "scores": scores, "problems": probs, "fixes": {1: ["the camera moves in"]}},
+              {"round": 2, "scores": after, "problems": [[], []], "fixes": {}}]  # fmt: skip
+    md = review.table("Soup vs plate", ["The microwave hums.", "Nothing moves here."], rounds)
+    assert "| Shot | Line | Words | Subject | Text | Interest | Clean | Changed |" in md
+    assert f"{scores[1]['interest']} → 10" in md and "round 1: the camera moves in" in md and "Round 2: every" in md
+    dst = tmp_path / "plans" / "review.md"
+    dst.parent.mkdir()
+    dst.write_text("old table\n\n## Claude's look\n* shot 2: the turntable was hidden, camera lower\n")
+    (tmp_path / "review.md").write_text(md)
+    make.keep_review_notes(tmp_path / "review.md", dst)
+    assert dst.read_text().startswith("# Self review") and "the turntable was hidden" in dst.read_text()
+    vid = tmp_path / "v.mp4"  # 1 fps sheets: one frame a second, the words said under it
+    cmd = [
+        config.ffmpeg_path(),
+        "-v",
+        "error",
+        "-f",
+        "lavfi",
+        "-i",
+        "color=c=gray:s=270x480:d=4",
+        "-pix_fmt",
+        "yuv420p",
+    ]
+    subprocess.run([*cmd, str(vid)], check=True)
+    tl = {"scenes": [{"start": 0.0, "dur": 4.0}], "words": [{"w": "soup", "s": 0.2}, {"w": "heats", "s": 1.4}]}  # 3 s: a pause
+    (page,) = review.sheets(vid, tl, (270, 480), tmp_path)
+    img = np.asarray(Image.open(page))
+    assert img.shape[:2] == (426 + 50, 6 * 240)  # 240 px frames, 6 a row, a 50 px band for the words
+    assert (img[img.shape[0] - 40 :, :240] > 200).any()  # the narration is printed under the first frame

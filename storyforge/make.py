@@ -80,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
     video = Path(result["videos"][0])
+    if args.plan and (video.parent / "review.md").exists():  # plans/<slug>/review.md: why shots changed
+        keep_review_notes(video.parent / "review.md", Path(args.plan).parent / "review.md")
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(video, args.out)
@@ -87,6 +89,16 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"🎬 {video}")
     return 0
+
+
+EYE = "## Claude's look"
+
+
+def keep_review_notes(src: Path, dst: Path) -> None:
+    """Copy the engine's review table next to the plan, keeping the notes Claude wrote by eye under EYE."""
+    old = dst.read_text(encoding="utf-8") if dst.exists() else ""
+    notes = old[old.find(EYE) :] if EYE in old else ""
+    dst.write_text(src.read_text(encoding="utf-8") + ("\n" + notes if notes else ""), encoding="utf-8")
 
 
 if __name__ == "__main__":

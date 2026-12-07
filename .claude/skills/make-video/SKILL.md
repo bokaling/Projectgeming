@@ -27,9 +27,13 @@ kebab-case. Tell the user each step in one short line (`🎬 3/10 Plan ✅`).
 5. **Validate**: `python -m storyforge.validate_plan plans/<slug>/plan.json --script plans/<slug>/script.txt`. Fix
    every line it prints.
 6. **Preview**: `python -m storyforge.make --script plans/<slug>/script.txt --plan plans/<slug>/plan.json --res 480p
-   <options>`. It prints the video path; `contact_sheet.jpg` is next to it.
-7. **Look** at the contact sheet (Read it). Bad shot (subject cut off, empty, dark, wrong part, picture doesn't match
-   the line): fix that scene in plan.json, preview again (only changed shots re-render). 2 rounds at most.
+   <options>`. It prints the video path. The engine scores every shot 0-10 (words, subject, text, interest, clean),
+   fixes shots under 7 itself (2 rounds) and writes `plans/<slug>/review.md`; the 1 fps sheets `review_01.jpg…`
+   (the words said under each frame) are next to the video (local only, never committed).
+7. **Look** at every review sheet (Read them) with review.md. Score each shot by eye on the same 5 things. Under 7
+   (the picture doesn't show the words, subject small or cut off, text hard to read, nothing moves, floating,
+   clipping, ghosts, overlaps): fix that scene in plan.json, preview again (only changed shots re-render). 2 rounds
+   at most. Write each change and why under `## Claude's look` at the end of review.md (kept on the next run).
 8. **Final**: the same command with `--res 1080p --out work/out/<slug>.mp4`.
 9. **Meta** `plans/<slug>/meta.json`: `{"title", "description" (2-3 lines + the comment question), "hashtags":
    {"youtube", "tiktok", "instagram", "facebook", "snapchat"} (5-8 each, topic first), "thumbnail": the
