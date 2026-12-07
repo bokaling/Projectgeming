@@ -219,3 +219,105 @@ def test_a_macro_shot_keeps_its_machine_as_a_faint_outline_behind_the_part():
     ghosts = [d for d in w.frame(2.5).draws if d.opacity == 0.22 and not d.shadow]
     assert ghosts, "the rest of the engine must show as a faint outline (context), not a part floating alone"
     assert len(ghosts) == len([d for d in w.frame(4.0).draws if d.opacity == 0.22 and not d.shadow])  # one per shot
+
+
+# ---------------------------------------------------------------- Part 4: variety, endings, big moments
+
+
+def _world10(scenes, objects, areas=None, dur=10.0, **top):
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    raw = {"areas": areas or [{"id": "a", "setting": "studio"}], "objects": objects, "scenes": scenes, **top}
+    plan, _ = P.validate(raw, None)
+    freeze_layout(plan)
+    n = len(plan["scenes"])
+    tl = {
+        "scenes": [{"id": s["id"], "start": dur * k, "dur": dur, "voice": dur - 0.5} for k, s in enumerate(plan["scenes"])],
+        "words": [], "total": dur * n + 3.6, "end": {"start": dur * n, "dur": 3.6, "kind": "overview"},
+    }  # fmt: skip
+    return World(plan, tl, (270, 480))
+
+
+def test_no_framing_more_than_twice_in_a_row_or_three_times_a_video():
+    from storyforge.world import plan as P
+
+    raw = {"areas": [{"id": "a", "setting": "studio"}], "objects": [{"id": "e", "asset": "car_engine", "area": "a"}],
+           "scenes": [{"camera": {"move": "orbit", "target": "e"}} for _ in range(8)]}  # fmt: skip
+    plan, fixes = P.validate(raw, None)
+    fam = [P.FAMILY[s["camera"]["move"]] for s in plan["scenes"]]
+    assert all(not (fam[k] == fam[k - 1] == fam[k - 2]) for k in range(2, len(fam))), fam
+    assert max(fam.count(f) for f in fam) <= 3 and fam[0] == "orbit"  # the hook shot is never changed
+    assert plan["scenes"][-1]["camera"]["move"] != "static" and any("framing" in f for f in fixes)
+    again, _ = P.validate(plan, None)
+    assert [s["camera"]["move"] for s in again["scenes"]] == [s["camera"]["move"] for s in plan["scenes"]]
+
+
+@pytest.mark.parametrize("move", ["static", "low_angle", "push_in", "top_down", "macro", "close_up"])
+def test_no_still_picture_longer_than_3_seconds(move):
+    tgt = "e.piston" if move in ("macro", "close_up") else "e"
+    w = _world10([{"camera": {"move": "orbit", "target": "e"}}, {"camera": {"move": move, "target": tgt}},
+                  {"camera": {"move": "orbit", "target": "e"}}], [{"id": "e", "asset": "car_engine", "area": "a"}])  # fmt: skip
+    assert w._cams[1]["move"] == move
+    for t in np.arange(w.flight(1), w.scenes[1]["dur"] - 3.0, 0.25):
+        e0, t0, _, _ = w.camera(1, t)
+        e1, _, _, _ = w.camera(1, t + 3.0)
+        assert np.linalg.norm(e1 - e0) / np.linalg.norm(e0 - t0) > 0.04, f"{move}: still from {t:.2f} s"
+
+
+def test_the_ending_is_a_moving_payoff_with_its_machine_working():
+    from storyforge.world import plan as P
+
+    raw = {"areas": [{"id": "a", "setting": "studio"}], "objects": [{"id": "e", "asset": "car_engine", "area": "a"}],
+           "scenes": [{"camera": {"move": "orbit", "target": "e"}}, {"camera": {"move": "static", "target": "e"}}]}  # fmt: skip
+    plan, _ = P.validate(raw, None)
+    last = plan["scenes"][-1]
+    assert last["camera"]["move"] != "static" and any(a["do"] == "spin" for a in last["actions"])
+
+
+def test_a_big_moment_has_slow_motion_a_jolt_and_a_hud_reaction():
+    from storyforge.world.scene import slowmo
+
+    assert slowmo(0.5) == pytest.approx(0.2) and slowmo(3.0) == pytest.approx(2.16)  # slow first, then real speed
+    assert all(slowmo(t + 0.01) > slowmo(t) for t in np.arange(0, 3, 0.05))  # never stops or jumps back
+    scenes = [{"camera": {"move": "orbit", "target": "lift"}},
+              {"camera": {"move": "orbit", "target": "lift"}, "actions": [{"do": "snap", "target": "lift.ropes", "at": 0.3}]},
+              {"camera": {"move": "orbit", "target": "lift"}}]  # fmt: skip
+    hud = [{"kind": "speed", "values": [0, 2, 0]}]
+    w = _world10(scenes, [{"id": "lift", "asset": "elevator", "area": "a"}], hud=hud)
+    (hit,) = w.hits
+    i, t = 1, hit - w.scenes[1]["start"]
+    jolt = [w.camera(i, t + dt)[0] for dt in (0.05, 2.0)]
+    w.hits = []
+    calm = [w.camera(i, t + dt)[0] for dt in (0.05, 2.0)]
+    w.hits = [hit]
+    d = np.linalg.norm(calm[0] - w._cam_path(i, t)[1])
+    assert np.linalg.norm(jolt[0] - calm[0]) > 0.005 * d and np.allclose(jolt[1], calm[1])  # a jolt that dies out
+
+    class Tex:
+        kinds = []
+
+        def hud_card(self, label, value, kind):
+            self.kinds.append(kind)
+            return np.zeros((20, 40, 4), np.uint8), f"{label}{value}{kind}"
+
+    tex = Tex()
+    pop = w.hud_labels(1, hit + 0.1, tex)
+    calm_lb = w.hud_labels(1, hit + 3.0, tex)
+    assert pop[0].scale > 1.1 and calm_lb[0].scale == pytest.approx(1.0, abs=0.01)
+    assert tex.kinds[0] == "alarm" and tex.kinds[-1] == "speed"
+
+
+def test_a_cutaway_never_closes_and_reopens_in_the_middle_of_a_shot():
+    scenes = [{"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "cutaway", "target": "e"}]},
+              {"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "cutaway", "target": "e"}]},
+              {"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "cutaway", "target": "e", "keep": True}]},
+              {"camera": {"move": "orbit", "target": "e"}}]  # fmt: skip
+    w = _world10(scenes, [{"id": "e", "asset": "car_engine", "area": "a"}])
+    inst = w.groups["e"][0]
+    for i, sc in enumerate(w.scenes):
+        cut = [w.state(inst, sc["start"] + t)["cut"] for t in np.arange(0.0, sc["dur"], 0.1)]
+        ups = sum(1 for a, b in zip(cut, cut[1:], strict=False) if b > a + 1e-6)
+        downs = sum(1 for a, b in zip(cut, cut[1:], strict=False) if b < a - 1e-6)
+        assert not (ups and downs), f"shot {i + 1}: the cut opens and closes ({cut[:12]}…)"
+        assert max(abs(b - a) for a, b in zip(cut, cut[1:], strict=False)) < 0.35, f"shot {i + 1}: the cut pops"

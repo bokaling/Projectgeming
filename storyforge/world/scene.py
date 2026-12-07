@@ -44,6 +44,8 @@ SAFE_TOP, SAFE_BOTTOM = 0.15, 0.20  # keep the top 15 % for keywords and the bot
 LABEL_MARGIN = 0.12  # labels stay 12 % away from every edge of the frame
 CARD_SECONDS = 3.0  # a stat or date card stays this long (the captions hide under it)
 ESTABLISH = 1.5  # the first shot of a machine shows it whole and closed this long before it is cut or x-rayed
+BIG_HIT = {"snap": 0.25, "clamp": 0.0, "shake": 0.0}  # big moments: seconds from the event start to the hit
+MIN_TURN = 1.0  # every shot turns at least this many degrees a second: never a still picture for 3 s
 
 
 def safe_band(size, w: float, h: float) -> tuple[float, float]:
@@ -147,6 +149,15 @@ XFADE = 0.45  # seconds of the crossfade into / out of the micro world (no dip t
 def slow_pulse(t: float, hz: float) -> float:
     """0 → 1 → 0, smooth (a cosine), at most 2 times a second, starting from 0 (no jump when it begins)."""
     return 0.5 - 0.5 * math.cos(2 * math.pi * min(hz, 2.0) * max(t, 0.0))
+
+
+def slowmo(t: float) -> float:
+    """A big moment in slow motion: 40 % speed for its first second, easing back to real speed by 1.8 s."""
+    if t < 1.0:
+        return 0.4 * t
+    if t < 1.8:
+        return 0.4 + 0.4 * (t - 1.0) + 0.375 * (t - 1.0) ** 2
+    return 0.96 + (t - 1.8)
 
 
 def soft_ramp(t: float, T: float, end: float, rise: float = 0.4) -> float:
@@ -691,6 +702,17 @@ class World:
                 end = math.inf if keep else sc["end"] + (0.0 if do not in ("flow", "sparks") else 0.0)
                 self.events.append(Event(do, oid, part, t0, float(dur), end, i, dict(a)))
         self.events.sort(key=lambda e: e.start)
+        open_cut, keep = {}, []
+        for e in self.events:  # a cut still open when the next shot cuts the same thing stays open (no close + reopen)
+            prev = open_cut.get((e.oid, e.do))
+            if e.do in ("cutaway", "xray") and prev is not None and prev.end >= self.scenes[e.scene]["start"] - 1e-6:
+                prev.end = max(prev.end, e.end)
+                continue
+            if e.do in ("cutaway", "xray"):
+                open_cut[(e.oid, e.do)] = e
+            keep.append(e)
+        self.events = keep
+        self.hits = sorted(e.start + BIG_HIT[e.do] for e in self.events if e.do in BIG_HIT)
         self.events_of: dict[str, list] = {}  # per object (long videos have hundreds of events)
         for e in self.events:
             self.events_of.setdefault(e.oid, []).append(e)
@@ -831,14 +853,14 @@ class World:
                 else:  # explainers and documentaries: a slow rock (a fast shake of a big object reads as flicker)
                     k = env * 0.03 * max(1.0, inst.radius * 0.15)
                     st["shake"] = np.array([math.sin(t * 13.0), math.sin(t * 11.0) * 0.4, math.sin(t * 12.0)]) * k
-            elif e.do == "cutaway" and active:
-                st["cut"] = ease(p)
+            elif e.do == "cutaway" and (active or T < e.end + 0.6):  # closes softly while the camera flies on
+                st["cut"] = ease(p) * (1.0 if active else 1.0 - ease((T - e.end) / 0.6))
                 st["cut_dir"] = e.scene
             elif e.do == "xray" and active:
                 st["xray"] = max(float(st["xray"]), ease(p))  # the shell turns see-through gradually
             elif e.do == "snap":  # a rope breaks: it whips back, the car drops until the safety brakes clamp
-                st.setdefault("snaps", {})[e.part or "ropes"] = t
-                st["sag"] = 0.55 * ease(min(1.0, t / 0.5))
+                st.setdefault("snaps", {})[e.part or "ropes"] = slowmo(t)  # in slow motion: we SEE it break
+                st["sag"] = 0.55 * ease(min(1.0, slowmo(t) / 0.5))
             elif e.do == "float":
                 ph = inst.index * 1.7
                 st["bob"] = 0.18 * math.sin(t * 1.6 + ph)
@@ -1420,6 +1442,7 @@ class World:
         elif mv == "macro":  # extreme close-up: almost still, a slow creep in
             k = 0.95 - 0.12 * ease(u)
             az += 6 * u
+        az += MIN_TURN * t * (-1.0 if mv == "pull_out" else 1.0)  # a slow creep: no still picture longer than 3 s
         punch = 0.025 if self.calm else 0.05
         for tk in sp["keys"]:  # punch-in on key words (gentle in explainers)
             dt = self.scenes[i]["start"] + t - tk
@@ -1581,6 +1604,11 @@ class World:
         k = 0.011 * d
         drift = np.array([math.sin(T * 0.61), 0.6 * math.sin(T * 0.47 + 1.3), math.sin(T * 0.53 + 2.1)]) * k
         look = np.array([math.sin(T * 0.43 + 0.7), 0.5 * math.sin(T * 0.37 + 2.4), math.sin(T * 0.51 + 1.1)]) * k * 0.35
+        for th in self.hits:  # a big moment (a rope snaps, brakes clamp): a short jolt that dies out fast
+            dt = T - th
+            if 0.0 <= dt < 0.9:
+                a = 0.012 * d * math.exp(-5.0 * dt)
+                drift = drift + np.array([math.sin(dt * 55), 0.6 * math.sin(dt * 47 + 1), math.sin(dt * 51 + 2)]) * a
         return np.asarray(eye) + drift, np.asarray(tgt) + look, fov, fade
 
     def _camera(self, i: int, t: float) -> tuple[np.ndarray, np.ndarray, float, float]:
@@ -3130,6 +3158,8 @@ def _hud_labels(self, i: int, T: float, label_tex) -> list:
     ch = self.plan.get("choice")
     k_ch = min(1.0, max(0.0, (t - sc["dur"] * 0.35) / 0.4)) if ch and i == len(self.scenes) - 1 else 0.0
     fade = 1.0 - k_ch  # counters make room for the question
+    dts = [T - th for th in self.hits if 0.0 <= T - th < 1.5]
+    react = math.exp(-2.5 * min(dts)) if dts else 0.0  # a big moment: the counters flash red and pop
     y = top
     for h in self.plan.get("hud") or []:
         vals = h["values"]
@@ -3139,8 +3169,10 @@ def _hud_labels(self, i: int, T: float, label_tex) -> list:
         prev = next((v for v in reversed(vals[:i]) if v is not None), now)
         u = smoother(min(1.0, max(0.0, (t - 0.2) / max(0.6 * sc["dur"], 0.3))))
         dec = int(any(v % 1 for v in vals if v is not None))  # 20 → 74 °C counts in whole degrees
-        img, key = label_tex.hud_card(h["label"], hud_text(prev + (now - prev) * u, h["unit"], dec), h["kind"])
-        out.append(Label(key, img, W * 0.05 + img.shape[1] / 2, y + img.shape[0] / 2, alpha=fade, anchor="center"))
+        kind = "alarm" if react > 0.3 else h["kind"]
+        img, key = label_tex.hud_card(h["label"], hud_text(prev + (now - prev) * u, h["unit"], dec), kind)
+        x, sc_ = W * 0.05 + img.shape[1] / 2, 1.0 + 0.18 * react
+        out.append(Label(key, img, x, y + img.shape[0] / 2, scale=sc_, alpha=fade, anchor="center"))
         y += img.shape[0] * 1.12
     cd = self.plan.get("countdown")
     t0 = self.scenes[min(cd["scene"] - 1, len(self.scenes) - 1)]["start"] if cd else 0.0

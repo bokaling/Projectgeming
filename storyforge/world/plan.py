@@ -470,6 +470,33 @@ def _viral(p: dict, out: dict, n: int, fixes: list) -> None:
         fixes.append("choice needs a question, a and b: removed")
 
 
+FAMILY = {"orbit": "orbit", "cutaway": "orbit", "static": "still", "low_angle": "low", "push_in": "push",
+          "zoom_into": "push", "close_up": "close", "hero": "close", "macro": "close", "follow": "follow",
+          "fly_over": "high", "top_down": "high", "pull_out": "wide", "reveal": "wide"}  # fmt: skip
+FIXED_MOVES = {"hero", "macro", "follow", "zoom_into"}  # chosen for what they show: never swapped for variety
+VARY_PART = ("close_up", "push_in", "low_angle", "orbit", "top_down", "static")
+VARY_WHOLE = ("orbit", "push_in", "low_angle", "fly_over", "close_up", "pull_out", "top_down", "reveal", "static")
+
+
+def vary_framing(scenes: list, fixes: list) -> None:
+    """Shot variety: at most 2 similar framings in a row, no framing more than 3 times in a video. A repeat gets
+    the first move that breaks the run and is still under its limit (shot 1, the hook, is never changed)."""
+    fam = [FAMILY.get(s["camera"]["move"], s["camera"]["move"]) for s in scenes]
+    for i, s in enumerate(scenes):
+        cam = s["camera"]
+        run = i >= 2 and fam[i] == fam[i - 1] == fam[i - 2]
+        if cam["move"] in FIXED_MOVES or not (run or fam[:i].count(fam[i]) >= 3):
+            continue
+        nxt = fam[i + 1] if i + 1 < len(fam) else None
+        for mv in VARY_PART if cam.get("part") else VARY_WHOLE:
+            f = FAMILY[mv]
+            if f in (fam[i - 1], nxt) or fam.count(f) >= 3 or (mv == "static" and i == len(scenes) - 1):
+                continue
+            fixes.append(f"scene {i + 1}: {cam['move']} → {mv} (no framing more than twice in a row or 3 times)")
+            cam["move"], fam[i] = mv, f
+            break
+
+
 def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, list[str]]:
     """Clean and repair a plan. Returns (plan, fixes). Never raises for bad content."""
     fixes: list[str] = []
@@ -890,6 +917,15 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             if kw.get("at") is not None:
                 item["at"] = kw["at"] if isinstance(kw["at"], NUM) else str(kw["at"])
             keywords.append(item)
+        if i == n - 1:  # the ending is a moving payoff: the last shot never stands still, and its machine works
+            if camera["move"] == "static":
+                camera["move"] = "orbit"
+                fixes.append(f"scene {n}: the last shot moves (orbit), the video ends on a moving payoff")
+            m = built.get(camera["target"])
+            works = m is not None and any(q.motion or q.kind in ("blade", "wheel") for q in m.parts)
+            if works and not any(a["target"].split(".")[0] == camera["target"] for a in actions):
+                actions.append({"do": "spin", "target": camera["target"], "at": 0.0})
+                fixes.append(f"scene {n}: {camera['target']} runs in the last shot (the payoff)")
         cut = auto_cutaway(i, camera, actions, objects, cut_done)
         if cut:
             actions.insert(0, cut)
@@ -927,6 +963,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         if scene.get("text") and built.get(tgt) is not None:
             fixes += sync_words(scene, built[tgt], i)
         scenes.append(scene)
+    vary_framing(scenes, fixes)
     out["scenes"] = scenes
     _viral(p, out, len(scenes), fixes)
     if isinstance(p.get("ideas"), list):  # step 1 of the AI planner: what every shot must show (kept for the checks)

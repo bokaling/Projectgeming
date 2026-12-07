@@ -43,7 +43,9 @@ Layouts for count > 1: row, column, grid, circle, scatter.
   Visible changes (open, lift, fill) on an early word.
 * Calm pacing: shots 4-8 s, eased moves (orbit, push_in, close_up, follow, static, reveal). `"cut": true` only for a
   big change of place or time. Shot 1 is close and shows the hook happening; never start wide. The last shot shows
-  the whole machine working.
+  the whole machine working (it moves and the machine runs: `validate` adds a spin). No framing more than twice in
+  a row or 3 times a video (`validate` swaps the repeat). Big moments (`snap`, `clamp`, `shake`) play in slow
+  motion with a camera jolt, a sound and a red HUD flash.
 * 0-2 labels per shot (the part's real name, kind `part`). Keywords 0-1, only a wow fact (≤ 3 words, a number or a
   myth buster). Labels use only words from the narration.
 * City: `{"setting": "city", "time": "day|sunset|night", "blocks": 5-11}`; night or sunset only when the script says.

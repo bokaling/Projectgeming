@@ -20,6 +20,12 @@
   is not a hero or macro. In the render, a cutaway or x-ray on a machine's first shot waits 1.5 s (`ESTABLISH`), and
   a macro shot keeps the rest of the machine as a faint outline behind the filmed part (`World._macro_ghosts`, once
   per shot). Elevators go up to 40 floors.
+* **Part 4, variety, endings and big moments.** `plan.vary_framing`: at most 2 similar framings in a row and no
+  framing more than 3 times (orbit/cutaway, push/zoom, close/hero/macro… are families); the hook shot is never
+  changed. The last shot never stands still and its machine runs. Every shot turns at least 1° a second
+  (`MIN_TURN`): no still picture longer than 3 s. Big moments (`BIG_HIT`: snap, clamp, shake) play in slow motion
+  (`slowmo`), jolt the camera, and flash the HUD red. A cut still open when the next shot cuts the same machine stays
+  open, and a cut closes softly (0.6 s) instead of vanishing: it never closes and reopens inside a shot.
 
 ## Launch upgrade (Dec 2026)
 

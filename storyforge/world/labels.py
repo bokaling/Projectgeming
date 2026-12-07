@@ -394,6 +394,7 @@ HUD_COLORS = {
     "volts": (255, 214, 10),
     "money": (90, 220, 120),
     "time": (200, 170, 255),
+    "alarm": (255, 70, 60),  # a big moment (a rope snaps): the counter flashes red
 }
 
 
