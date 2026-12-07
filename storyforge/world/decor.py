@@ -13,7 +13,7 @@ import zlib
 
 import numpy as np
 
-from . import settings
+from . import presets, settings
 
 FARM = {"cow", "pig", "sheep", "chicken", "horse", "barn", "manure", "tractor", "scraper", "hay_bale", "crops", "silo"}
 TOWN = {"house", "skyscraper", "tree", "car", "bus"}
@@ -77,10 +77,10 @@ def dress(world) -> list[dict]:
     micro = {a["id"] for a in world.plan["areas"] if a.get("micro")}
     for area in world.plan["areas"]:
         aid = area["id"]
-        if aid in micro:  # inside the liquid: a muddy floor and floating bits of food all around
+        if aid in micro:  # inside food (soup, a stomach): a muddy floor and floating bits of food all around
             insts = [i for i in world.insts if i.area == aid]
-            if not insts:
-                continue
+            if not insts or presets.micro_look(world._area_words(aid)) != "micro_warm":
+                continue  # water, air, blood, crystals: only their own colour around them, no stray bits
             c = np.mean([i.pos for i in insts], 0)
             out.append(
                 {

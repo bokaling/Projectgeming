@@ -128,17 +128,15 @@ def dog(color="#c98d4b"):
 # ---------------------------------------------------------------------------
 
 
-def _windows(m: Model, w, d, floors, h, y0=0.4, per=4, color="#2b3a4a"):
-    for f in range(floors):
-        y = y0 + f * h
-        for k in range(per):
-            x = -w / 2 + w * (k + 0.5) / per
-            m.add(
-                "window",
-                M.xf(M.box(w / per * 0.55, h * 0.45, 0.06), (x, y + h * 0.3, d / 2 + 0.02)),
-                color,
-                kind="light",
-            )
+def _windows(m: Model, w, d, floors, h, y0=0.4, per=4, color="#2b3a4a", sides=1):
+    for s in range(sides):  # 1 = the front only; 4 = every face (a tower is seen from every side)
+        face, depth = (w, d) if s % 2 == 0 else (d, w)
+        for f in range(floors):
+            y = y0 + f * h
+            for k in range(per):
+                x = -face / 2 + face * (k + 0.5) / per
+                g = M.xf(M.box(face / per * 0.55, h * 0.45, 0.06), (x, y + h * 0.3, depth / 2 + 0.02))
+                m.add("window", M.xf(g, (0, 0, 0), (0, 90 * s, 0)), color, kind="light")
 
 
 @asset(
@@ -175,7 +173,7 @@ def skyscraper(floors=12, w=4.0, color="#6f8aa3"):
     h = floors * 1.1
     m = Model().add("tower", M.box(w, h, w, base=True), col(color, "#6f8aa3"), shell=True)
     m.floors = floors
-    _windows(m, w, w, floors, 1.1, y0=0.2, per=3, color="#24323f")
+    _windows(m, w, w, floors, 1.1, y0=0.2, per=3, color="#24323f", sides=4)
     m.add("top", M.xf(M.box(w * 0.6, 0.6, w * 0.6, base=True), (0, h, 0)), "#4b5a68")
     m.anchors["label"] = (0.0, h + 1.4, 0.0)
     return m
@@ -1142,13 +1140,13 @@ ATOM_COLORS = {
     "Fe": "#c8763c",
 }
 MOLECULES = {  # atom list: (element, x, y, z) in units of one bond
-    "H2O": [("O", 0, 0, 0), ("H", 0.8, 0.6, 0), ("H", -0.8, 0.6, 0)],
+    "H2O": [("O", 0, 0, 0), ("H", 0.7907, 0.6122, 0), ("H", -0.7907, 0.6122, 0)],  # 104.5° (real water)
     "CO2": [("C", 0, 0, 0), ("O", 1.1, 0, 0), ("O", -1.1, 0, 0)],
     "O2": [("O", 0.55, 0, 0), ("O", -0.55, 0, 0)],
     "N2": [("N", 0.55, 0, 0), ("N", -0.55, 0, 0)],
     "H2": [("H", 0.4, 0, 0), ("H", -0.4, 0, 0)],
     "NH3": [("N", 0, 0, 0), ("H", 0.9, -0.4, 0), ("H", -0.45, -0.4, 0.78), ("H", -0.45, -0.4, -0.78)],
-    "H2S": [("S", 0, 0, 0), ("H", 0.9, 0.6, 0), ("H", -0.9, 0.6, 0)],
+    "H2S": [("S", 0, 0, 0), ("H", 0.7193, 0.6947, 0), ("H", -0.7193, 0.6947, 0)],  # 92°
     "NaCl": [("Na", 0.6, 0, 0), ("Cl", -0.6, 0, 0)],
     "CO": [("C", 0.55, 0, 0), ("O", -0.55, 0, 0)],
 }

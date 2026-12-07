@@ -321,3 +321,208 @@ def test_a_cutaway_never_closes_and_reopens_in_the_middle_of_a_shot():
         downs = sum(1 for a, b in zip(cut, cut[1:], strict=False) if b < a - 1e-6)
         assert not (ups and downs), f"shot {i + 1}: the cut opens and closes ({cut[:12]}…)"
         assert max(abs(b - a) for a, b in zip(cut, cut[1:], strict=False)) < 0.35, f"shot {i + 1}: the cut pops"
+
+
+# ---------------------------------------------------------------- Part 5: objects look real
+
+
+def _rgb_lum(color):
+    from storyforge.world.gl import hex_rgb
+
+    c = hex_rgb(color)
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+def test_the_fridge_is_a_real_fridge():
+    from storyforge import validate_plan as V
+    from storyforge.world import assets, quality
+    from storyforge.world.scene import World
+
+    m = assets.build("fridge")
+    names = {p.name for p in m.parts}
+    assert {"door", "freezer_door", "door_handle", "freezer_handle", "compressor", "condenser"} <= names
+    (dome,) = [p for p in m.parts if p.name == "compressor"]
+    lo, hi = dome.geo.bounds()
+    back = min(float(p.geo.bounds()[0][2]) for p in m.parts if p.name == "back_wall")
+    assert _rgb_lum(dome.color) < 0.25 and hi[1] < 0.4  # a black dome, low down…
+    assert lo[2] >= back - 0.01 and hi[2] < 0.0  # …at the back, inside the footprint: it stands flat to the wall
+    behind = min(float(p.geo.bounds()[0][2]) for p in m.parts)
+    assert behind > back - 0.08  # nothing sticks out behind the condenser coils
+    assert not V.look_problems(m, "condenser", ["copper"]) and not V.look_problems(m, "suction_pipe", ["copper"])
+    assert not quality.plain_key_parts(m) and not [p for p in m.parts if p.name.startswith("door_collar")]
+    assert len(World.part_names(m, "door")) == 1  # "fridge.door" is the fridge door, the freezer has its own
+
+
+def test_key_parts_are_recognizable_and_items_rest_on_their_shelf():
+    from storyforge.world import assets, mesh, quality
+
+    lift, fridge = assets.build("elevator"), assets.build("fridge")
+    for model, part in ((lift, "governor"), (lift, "safety_brakes"), (fridge, "compressor")):
+        assert not quality.plain_part(model, part), part
+    (brakes,) = [p for p in lift.parts if p.name == "safety_brakes"]
+    assert len(quality.components(brakes.geo)) >= 6  # a clamp on each rail: back plate + two jaws
+    assert not quality.resting_problems(fridge)
+    milk = next(p for p in fridge.parts if p.name == "milk")
+    milk.geo = mesh.Geo(milk.geo.pos + np.array([0, 0.012, 0], np.float32))
+    assert any("milk floats" in x for x in quality.resting_problems(fridge))
+
+
+def test_water_is_one_oxygen_and_two_hydrogens_at_104_5_degrees():
+    import math
+
+    from storyforge.world import assets, quality
+
+    m = assets.build("molecule", formula="H2O")
+    (o,) = [p for p in m.parts if p.name == "O"]
+    hs = [c for p in m.parts if p.name == "H" for c in quality.components(p.geo)]
+    assert len(quality.components(o.geo)) == 1 and len(hs) == 2
+    oc = o.geo.pos.mean(0)
+    v = [h.mean(0) - oc for h in hs]
+    ang = math.degrees(math.acos(float(np.dot(v[0], v[1]) / np.linalg.norm(v[0]) / np.linalg.norm(v[1]))))
+    assert abs(ang - 104.5) < 1.5 and abs(np.linalg.norm(v[0]) - np.linalg.norm(v[1])) < 1e-3
+
+
+def _micro_world(texts):
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    raw = {"areas": [{"id": "k", "setting": "kitchen"}, {"id": "mic", "micro": True}],
+           "objects": [{"id": "mw", "asset": "microwave", "area": "k"},
+                       {"id": "wat", "asset": "molecule", "area": "mic", "count": 6, "params": {"formula": "H2O"}},
+                       {"id": "salt", "asset": "molecule", "area": "mic", "count": 4, "params": {"formula": "NaCl"}}],
+           "scenes": [{"camera": {"move": "orbit", "target": "mw"}},
+                      {"camera": {"move": "orbit", "target": "wat"}, "actions": [{"do": "spin", "target": "wat"}]},
+                      {"camera": {"move": "orbit", "target": "salt"}}]}  # fmt: skip
+    plan, _ = P.validate(raw, texts)
+    freeze_layout(plan)
+    tl = {"scenes": [{"id": s["id"], "start": 6.0 * k, "dur": 6.0, "voice": 5.5} for k, s in enumerate(plan["scenes"])],
+          "words": [], "total": 21.6, "end": {"start": 18.0, "dur": 3.6, "kind": "overview"}}  # fmt: skip
+    return World(plan, tl, (270, 480))
+
+
+def test_micro_worlds_look_like_their_substance_and_hide_unrelated_groups():
+    from storyforge.world import presets
+
+    assert presets.micro_look("water molecules in the soup") == "underwater"
+    assert presets.micro_look("oxygen in the air") == "micro_air" and presets.micro_look("a red blood cell") == "micro_body"
+    w = _micro_world(["The microwave hums.", "Water molecules flip back and forth.", "Salt just sits there."])
+    assert w._looks[1][0] == "underwater"
+    assert w.isolated(1) == "micro" and w._micro_hide(1) == {"salt"}
+    assert not [i for i in w.insts if i.area == "mic" and i.asset in ("ball", "pad")]  # no mud, no stray bits in water
+    salt_keys = {k for inst in w.groups["salt"] for k in inst.keys}
+    assert not salt_keys & {d.key for d in w.frame(w.scenes[1]["start"] + 3.0).draws}
+    yaws = [w.state(w.groups["wat"][0], w.scenes[1]["start"] + t)["yaw"] for t in np.arange(0.2, 5.5, 0.1)]
+    rot = w.groups["wat"][0].rot
+    assert max(yaws) - rot > 30 and rot - min(yaws) > 30  # the molecules flip back and forth: clear motion
+
+
+def test_a_dark_part_alone_is_lit_never_a_silhouette():
+    w = _world10([{"camera": {"move": "orbit", "target": "f"}}, {"camera": {"move": "macro", "target": "f.compressor"}},
+                  {"camera": {"move": "hero", "target": "f.compressor"}}], [{"id": "f", "asset": "fridge", "area": "a"}])  # fmt: skip
+    assert w._dark_subject(1) and not w._dark_subject(0)
+    assert w._looks[1][0] == "studio_light"  # not black on black
+    fr = w.frame(w.scenes[1]["start"] + 5.0)
+    assert fr.lights and max(fr.lights[0][1]) > 0.6  # a strong work light on the dark dome
+
+
+def test_a_mentioned_person_is_in_the_picture():
+    from test_world import fake_timeline
+
+    from storyforge.world import checker
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    texts = ["The lift hums.", "Up on the roof the sheave turns while two passengers wait inside."]
+    raw = {"areas": [{"id": "a", "setting": "studio"}], "objects": [{"id": "lift", "asset": "elevator", "area": "a"}],
+           "scenes": [{"camera": {"move": "orbit", "target": "lift"}},
+                      {"camera": {"move": "close_up", "target": "lift.sheave"}}]}  # fmt: skip
+    plan, _ = P.validate(raw, texts)
+    freeze_layout(plan)
+    w = World(plan, fake_timeline(texts), (270, 480))
+    probs = checker.people_problems(w, 1)
+    assert probs and probs[0].startswith("unsynced:passenger:")
+    checker.fix_local(plan, 1, probs)
+    assert plan["scenes"][1]["camera"]["then"]["part"] == "passenger"
+    assert checker.people_problems(World(plan, fake_timeline(texts), (270, 480)), 1) == []
+
+
+def test_everything_stands_on_the_ground_with_zero_gap():
+    from storyforge.world import assets, quality
+
+    for name in sorted(assets.REGISTRY):
+        if quality.rests_on(name) in ("floor", "counter", "table"):
+            assert abs(float(assets.build(name).bounds()[0][1])) < 1e-3, name
+
+
+def test_contact_shadows_under_what_stands_on_the_floor(needs_gl):
+    from storyforge.world import gl
+    from storyforge.world.gl import project_points
+
+    w = _world10([{"camera": {"move": "orbit", "target": "b", "angle": 30, "height": 8}}],
+                 [{"id": "b", "asset": "crate", "area": "a"}])  # fmt: skip
+    r = gl.Renderer((160, 160), msaa=0, shadow_size=512)
+    try:
+        w.upload(r)
+        fr = w.frame(3.0)
+        img = r.render(fr).astype(float).mean(axis=2)
+        eye, tgt = np.asarray(fr.eye), np.asarray(fr.target)
+        lo, hi = w.group_box("b", 3.0)
+        cx = (lo[0] + hi[0]) / 2
+        pts = project_points(eye, tgt, fr.fov, (160, 160), np.array([[cx, 0.0, hi[2] + 0.05], [cx, 0.0, hi[2] + 0.6]]))
+        near, far = (img[int(v) - 1 : int(v) + 2, int(u) - 1 : int(u) + 2].mean() for u, v, _ in pts)
+        assert near < far - 15, (near, far)  # the floor right at its foot is darker: it stands, it doesn't hover
+    finally:
+        r.release()
+
+
+def test_doors_open_only_as_far_as_they_are_free():
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    raw = {"areas": [{"id": "a", "setting": "studio"}],
+           "objects": [{"id": "f", "asset": "fridge", "area": "a", "pos": [0, 0]},
+                       {"id": "c", "asset": "crate", "area": "a", "pos": [0.9, 0.7]}],
+           "scenes": [{"camera": {"move": "orbit", "target": "f"}, "actions": [{"do": "open", "target": "f"}]}]}  # fmt: skip
+    plan, _ = P.validate(raw, None)
+    freeze_layout(plan)
+    tl = {"scenes": [{"id": "s01", "start": 0.0, "dur": 6.0, "voice": 5.5}], "words": [], "total": 6.8,
+          "end": {"start": 6.0, "dur": 0.8}}  # fmt: skip
+    w = World(plan, tl, (270, 480))
+    fridge = w.groups["f"][0]
+    om = w.open_max.get(id(fridge), 1.0)
+    assert om < 1.0, "the open door would swing through the crate"
+    assert w.state(fridge, 5.5)["open"] <= om + 1e-6
+
+
+def test_no_ghost_duplicates():
+    w = _world10([{"camera": {"move": "orbit", "target": "e"}, "actions": [{"do": "cutaway", "target": "e"}]},
+                  {"camera": {"move": "hero", "target": "e.piston"}}, {"camera": {"move": "macro", "target": "e.spark"}}],
+                 [{"id": "e", "asset": "car_engine", "area": "a"}])  # fmt: skip
+    for T in (2.0, 6.0, 12.0, 15.0, 25.0):
+        seen = []
+        for d in w.frame(T).draws:
+            if d.opacity < 0.5 or d.instances:
+                continue
+            dup = any(k == d.key and np.allclose(m, d.model, atol=1e-4) for k, m in seen)
+            assert not dup, f"{d.key} drawn twice at {T} s"
+            seen.append((d.key, d.model))
+
+
+@pytest.mark.parametrize("floors", [4, 12, 30])
+def test_tower_floors_match_and_the_car_never_hits_a_slab(floors):
+    from storyforge.world import assets, quality
+
+    m = assets.build("elevator", floors=floors)
+    assert m.floors == floors
+    (slabs,) = [p for p in m.parts if p.name == "floors"]
+    assert len(quality.components(slabs.geo)) == floors + 1  # one slab per floor + the machine room floor
+    car = [p for p in m.parts if p.name.startswith(("car", "safety_brakes"))]
+    clo = np.min([p.geo.bounds()[0] for p in car], 0)
+    chi = np.max([p.geo.bounds()[1] for p in car], 0)
+    for x in np.linspace(clo[0], chi[0], 7):  # the car rides the whole height: no slab inside its footprint
+        for z in np.linspace(clo[2], chi[2], 7):
+            assert quality._top_hit(slabs.geo, float(x), float(z)) is None, (x, z)
+    sky = assets.build("skyscraper", floors=floors)
+    assert sky.floors == floors
+    wins = [c for p in sky.parts if p.name == "window" for c in quality.components(p.geo)]
+    assert len(wins) == floors * 3 * 4  # windows on all four sides, one row per floor

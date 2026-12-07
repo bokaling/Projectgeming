@@ -408,8 +408,8 @@ def loose_parts(model, tags) -> list[str]:
 CONTAINER_WORDS = M_CONTAINER_WORDS  # (mesh.py: shared with the stand-in rule in imported.py)
 
 
-def _top_hit(geo, x: float, z: float) -> float | None:
-    """Height of the highest surface of a mesh straight above/below the point (x, z), or None."""
+def _top_hit(geo, x: float, z: float, below: float | None = None) -> float | None:
+    """Height of the highest surface of a mesh straight above/below the point (x, z) (only those under `below`)."""
     t = geo.pos.reshape(-1, 3, 3).astype(np.float64)
     a, b, c = t[:, 0], t[:, 1], t[:, 2]
     d = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
@@ -419,9 +419,33 @@ def _top_hit(geo, x: float, z: float) -> float | None:
     l2 = ((c[:, 2] - a[:, 2]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (z - c[:, 2])) / d
     l3 = 1 - l1 - l2
     inside = ok & (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
+    y = l1 * a[:, 1] + l2 * b[:, 1] + l3 * c[:, 1]
+    if below is not None:
+        inside &= y <= below
     if not inside.any():
         return None
-    return float((l1 * a[:, 1] + l2 * b[:, 1] + l3 * c[:, 1])[inside].max())
+    return float(y[inside].max())
+
+
+ITEM_WORDS = re.compile(r"^(apples?|oranges?|fruits?|milk|cheese|bottles?|vegetables|ice|eggs?|bread|jars?|cans?)$")
+
+
+def resting_problems(model) -> list[str]:
+    """Food and things on a shelf rest ON it: no gap under them (never a centimetre above the shelf)."""
+    out = []
+    for k, p in enumerate(model.parts):
+        if not ITEM_WORDS.match(p.name) or p.motion:
+            continue
+        for piece in components(p.geo):
+            lo, hi = piece.min(0), piece.max(0)
+            x, z = float(lo[0] + hi[0]) / 2, float(lo[2] + hi[2]) / 2
+            tops = [_top_hit(q.geo, x, z, below=float(lo[1]) + 0.005) for j, q in enumerate(model.parts) if j != k]
+            tops = [t for t in tops if t is not None]
+            if tops and float(lo[1]) - max(tops) > 0.004:  # (nothing under it: the object itself, grounded)
+                gap = float(lo[1]) - max(tops)
+                out.append(f"{p.name} floats {gap * 100:.1f} cm above what holds it")
+                break
+    return out
 
 
 def open_top(model, name: str) -> list[str]:
@@ -527,9 +551,8 @@ def ground(model, name: str) -> float:
     if rests_on(name) not in ("floor", "counter", "table"):
         return 0.0
     lo, hi = model.bounds()
-    tol = max(0.03, 0.02 * float(hi[1] - lo[1]))
     dy = -float(lo[1])
-    if abs(dy) <= tol:
+    if abs(dy) <= 1e-4:  # zero gap: it stands ON the floor, neither above it nor sunk in
         return 0.0
     v = np.array([0.0, dy, 0.0], np.float32)
     for p in model.parts:
@@ -679,9 +702,21 @@ def key_parts(model) -> list[str]:
     return [n for n in dict.fromkeys(names) if n and group(model, n)]
 
 
+def plate(model, name: str) -> bool:
+    """A door or a panel: thin and flat. Plain, but recognizable in its machine (it never gets collars)."""
+    ks = group(model, name)
+    if not ks:
+        return False
+    lo, hi = model.parts[ks[0]].geo.bounds()
+    e = np.sort(hi - lo)
+    return bool(e[0] < 0.12 * e[1])
+
+
 def plain_key_parts(model) -> list[str]:
     return [
-        f"key part '{n}' is one plain shape: build it from kit pieces" for n in key_parts(model) if plain_part(model, n)
+        f"key part '{n}' is one plain shape: build it from kit pieces"
+        for n in key_parts(model)
+        if plain_part(model, n) and not plate(model, n)
     ]
 
 
@@ -692,7 +727,7 @@ def detail_plain(model) -> list[str]:
 
     done = []
     for name in key_parts(model):
-        if not plain_part(model, name):
+        if not plain_part(model, name) or plate(model, name):
             continue
         part = model.parts[group(model, name)[0]]
         lo, hi = part.geo.bounds()
@@ -756,4 +791,5 @@ def check(name: str, model=None) -> list[str]:
     out += [f"placement: {x}" for x in placement_problems(model, name)]
     out += [f"size: {x}" for x in size_problems(model, name)]
     out += [f"plain: {x}" for x in plain_key_parts(model)]
+    out += [f"floats: {x}" for x in resting_problems(model)]
     return out

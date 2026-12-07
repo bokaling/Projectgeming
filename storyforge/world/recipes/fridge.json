@@ -1,6 +1,6 @@
 {
  "name": "fridge",
- "about": "a kitchen fridge (0.7 x 1.8 m) cut open: cabinet, door, shelves with food, light, thermostat, evaporator coils, compressor, condenser coils, capillary tube, refrigerant loop",
+ "about": "a kitchen fridge (0.7 x 1.8 m) cut open: cabinet, freezer and fridge doors with handles, shelves with food, light, thermostat, evaporator coils, compressor (black dome in the back notch), condenser coils, capillary tube, refrigerant loop",
  "tags": [
   "machine",
   "kitchen",
@@ -16,14 +16,48 @@
    "name": "back_wall",
    "shape": "box",
    "size": [
-    0.7,
-    1.7,
+    0.62,
+    1.48,
     0.04
    ],
    "pos": [
     0,
-    0.95,
+    1.06,
     -0.33
+   ],
+   "color": "#f2f2ef",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "back_wall",
+   "shape": "box",
+   "size": [
+    0.66,
+    0.03,
+    0.23
+   ],
+   "pos": [
+    0,
+    0.32,
+    -0.225
+   ],
+   "color": "#f2f2ef",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "back_wall",
+   "shape": "box",
+   "size": [
+    0.66,
+    0.2,
+    0.03
+   ],
+   "pos": [
+    0,
+    0.22,
+    -0.11
    ],
    "color": "#f2f2ef",
    "material": "paint",
@@ -103,12 +137,12 @@
    "size": [
     0.62,
     0.04,
-    0.6
+    0.39
    ],
    "pos": [
     0,
     0.14,
-    0
+    0.105
    ],
    "color": "#e9ecee",
    "material": "plastic"
@@ -118,12 +152,12 @@
    "shape": "box",
    "size": [
     0.62,
-    1.6,
+    1.41,
     0.03
    ],
    "pos": [
     0,
-    0.95,
+    1.045,
     -0.3
    ],
    "color": "#f1dc8a",
@@ -184,12 +218,12 @@
    "shape": "box",
    "size": [
     0.7,
-    1.66,
+    1.19,
     0.06
    ],
    "pos": [
     0,
-    0.96,
+    0.715,
     0.38
    ],
    "color": "#f7f7f5",
@@ -211,12 +245,66 @@
    "shape": "box",
    "size": [
     0.03,
-    0.5,
+    0.4,
     0.04
    ],
    "pos": [
     -0.29,
-    1.05,
+    1.0,
+    0.43
+   ],
+   "color": "#b9c0c6",
+   "material": "metal",
+   "shell": true,
+   "pivot": [
+    0.35,
+    0,
+    0.38
+   ],
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "deg": 105
+   }
+  },
+  {
+   "name": "freezer_door",
+   "shape": "box",
+   "size": [
+    0.7,
+    0.45,
+    0.06
+   ],
+   "pos": [
+    0,
+    1.555,
+    0.38
+   ],
+   "color": "#f7f7f5",
+   "material": "paint",
+   "shell": true,
+   "pivot": [
+    0.35,
+    0,
+    0.38
+   ],
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "deg": 105
+   }
+  },
+  {
+   "name": "freezer_handle",
+   "shape": "box",
+   "size": [
+    0.03,
+    0.2,
+    0.04
+   ],
+   "pos": [
+    -0.29,
+    1.45,
     0.43
    ],
    "color": "#b9c0c6",
@@ -238,69 +326,218 @@
    "shape": "box",
    "size": [
     0.08,
-    0.2,
+    0.18,
     0.08
    ],
    "pos": [
     -0.18,
-    0.67,
+    0.6475,
+    0.05
+   ],
+   "color": "#f4f7fb"
+  },
+  {
+   "name": "milk_top",
+   "shape": "wedge",
+   "size": [
+    0.08,
+    0.04,
+    0.08
+   ],
+   "pos": [
+    -0.18,
+    0.7575000000000001,
     0.05
    ],
    "color": "#f4f7fb"
   },
   {
    "name": "milk_cap",
-   "shape": "box",
+   "shape": "cylinder",
    "size": [
-    0.081,
-    0.04,
-    0.081
+    0.013,
+    0.016
    ],
    "pos": [
     -0.18,
-    0.75,
-    0.05
+    0.7625,
+    0.07
    ],
    "color": "#3d8fd6"
   },
   {
    "name": "apples",
-   "shape": "sphere",
-   "size": [
-    0.04
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -0.034
+    ],
+    [
+     0.022,
+     -0.037
+    ],
+    [
+     0.038,
+     -0.022
+    ],
+    [
+     0.042,
+     0.0
+    ],
+    [
+     0.039,
+     0.022
+    ],
+    [
+     0.02,
+     0.036
+    ],
+    [
+     0.008,
+     0.03
+    ],
+    [
+     0,
+     0.026
+    ]
    ],
    "pos": [
     0.05,
-    0.6,
+    0.5945,
     0.08
    ],
    "color": "#d9363e"
   },
   {
-   "name": "apples",
-   "shape": "sphere",
+   "name": "apples_stem",
+   "shape": "cylinder",
    "size": [
-    0.04
+    0.004,
+    0.022
+   ],
+   "pos": [
+    0.05,
+    0.6305000000000001,
+    0.08
+   ],
+   "color": "#6b4a2b"
+  },
+  {
+   "name": "apples",
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -0.034
+    ],
+    [
+     0.022,
+     -0.037
+    ],
+    [
+     0.038,
+     -0.022
+    ],
+    [
+     0.042,
+     0.0
+    ],
+    [
+     0.039,
+     0.022
+    ],
+    [
+     0.02,
+     0.036
+    ],
+    [
+     0.008,
+     0.03
+    ],
+    [
+     0,
+     0.026
+    ]
    ],
    "pos": [
     0.13,
-    0.6,
+    0.5945,
     0.04
    ],
    "color": "#d9363e"
   },
   {
-   "name": "apples",
-   "shape": "sphere",
+   "name": "apples_stem",
+   "shape": "cylinder",
    "size": [
+    0.004,
+    0.022
+   ],
+   "pos": [
+    0.13,
+    0.6305000000000001,
     0.04
+   ],
+   "color": "#6b4a2b"
+  },
+  {
+   "name": "apples",
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -0.034
+    ],
+    [
+     0.022,
+     -0.037
+    ],
+    [
+     0.038,
+     -0.022
+    ],
+    [
+     0.042,
+     0.0
+    ],
+    [
+     0.039,
+     0.022
+    ],
+    [
+     0.02,
+     0.036
+    ],
+    [
+     0.008,
+     0.03
+    ],
+    [
+     0,
+     0.026
+    ]
    ],
    "pos": [
     0.1,
-    0.6,
+    0.5945,
     0.14
    ],
    "color": "#7cc243"
+  },
+  {
+   "name": "apples_stem",
+   "shape": "cylinder",
+   "size": [
+    0.004,
+    0.022
+   ],
+   "pos": [
+    0.1,
+    0.6305000000000001,
+    0.14
+   ],
+   "color": "#6b4a2b"
   },
   {
    "name": "cheese",
@@ -312,26 +549,66 @@
    ],
    "pos": [
     -0.1,
-    1.0,
+    0.9925,
     0.05
    ],
    "color": "#f4c430"
   },
   {
    "name": "bottle",
-   "shape": "cylinder",
-   "size": [
-    0.035,
-    0.26
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -0.13
+    ],
+    [
+     0.035,
+     -0.13
+    ],
+    [
+     0.036,
+     0.03
+    ],
+    [
+     0.03,
+     0.065
+    ],
+    [
+     0.013,
+     0.1
+    ],
+    [
+     0.013,
+     0.13
+    ],
+    [
+     0,
+     0.13
+    ]
    ],
    "pos": [
     0.18,
-    1.1,
+    1.0875,
     0.0
    ],
    "color": "#3f9b4f",
    "opacity": 0.8,
    "material": "glass"
+  },
+  {
+   "name": "bottle_cap",
+   "shape": "cylinder",
+   "size": [
+    0.015,
+    0.02
+   ],
+   "pos": [
+    0.18,
+    1.2275,
+    0.0
+   ],
+   "color": "#d9363e"
   },
   {
    "name": "vegetables",
@@ -340,22 +617,28 @@
     0.06
    ],
    "pos": [
-    0.0,
-    0.24,
-    0.05
+    -0.02,
+    0.22,
+    0.08
    ],
    "color": "#4aa564"
   },
   {
    "name": "vegetables",
-   "shape": "sphere",
+   "shape": "cone",
    "size": [
-    0.05
+    0.025,
+    0.16
    ],
    "pos": [
     0.15,
-    0.23,
+    0.185,
     0.1
+   ],
+   "rot": [
+    0,
+    30,
+    90
    ],
    "color": "#f28c28"
   },
@@ -369,7 +652,7 @@
    ],
    "pos": [
     0.1,
-    1.38,
+    1.375,
     0.05
    ],
    "color": "#dff4ff",
@@ -504,14 +787,19 @@
      -0.33
     ],
     [
-     -0.2,
-     0.3,
-     -0.4
+     -0.27,
+     0.4,
+     -0.37
     ],
     [
-     -0.12,
-     0.2,
-     -0.45
+     -0.2,
+     0.29,
+     -0.37
+    ],
+    [
+     -0.16,
+     0.28,
+     -0.27
     ]
    ],
    "size": [
@@ -555,8 +843,8 @@
    ],
    "pos": [
     -0.12,
-    0.16,
-    -0.47
+    0.19,
+    -0.24
    ],
    "color": "#26292d",
    "material": "metal",
@@ -571,8 +859,8 @@
    ],
    "pos": [
     -0.12,
-    0.2,
-    -0.47
+    0.235,
+    -0.24
    ],
    "color": "#c7cdd3",
    "material": "metal",
@@ -591,15 +879,15 @@
    ],
    "pos": [
     -0.12,
-    0.08,
-    -0.47
+    0.17,
+    -0.24
    ],
    "color": "#c8763c",
    "material": "metal",
    "pivot": [
     -0.12,
-    0.08,
-    -0.47
+    0.17,
+    -0.24
    ],
    "motion": {
     "type": "spin",
@@ -608,18 +896,115 @@
    }
   },
   {
+   "name": "compressor_base",
+   "shape": "box",
+   "size": [
+    0.2,
+    0.012,
+    0.17
+   ],
+   "pos": [
+    -0.12,
+    0.126,
+    -0.24
+   ],
+   "color": "#3a3d42",
+   "material": "metal"
+  },
+  {
+   "name": "compressor_feet",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.02
+   ],
+   "pos": [
+    -0.2,
+    0.13,
+    -0.17
+   ],
+   "color": "#1b1c1e",
+   "material": "rubber"
+  },
+  {
+   "name": "compressor_feet",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.02
+   ],
+   "pos": [
+    -0.04,
+    0.13,
+    -0.17
+   ],
+   "color": "#1b1c1e",
+   "material": "rubber"
+  },
+  {
+   "name": "compressor_feet",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.02
+   ],
+   "pos": [
+    -0.2,
+    0.13,
+    -0.31
+   ],
+   "color": "#1b1c1e",
+   "material": "rubber"
+  },
+  {
+   "name": "compressor_feet",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.02
+   ],
+   "pos": [
+    -0.04,
+    0.13,
+    -0.31
+   ],
+   "color": "#1b1c1e",
+   "material": "rubber"
+  },
+  {
+   "name": "compressor_terminal",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.05,
+    0.035
+   ],
+   "pos": [
+    -0.02,
+    0.2,
+    -0.24
+   ],
+   "color": "#2b2e33",
+   "material": "plastic"
+  },
+  {
    "name": "discharge_pipe",
    "shape": "tube",
    "points": [
     [
-     -0.12,
-     0.26,
-     -0.45
+     -0.08,
+     0.28,
+     -0.24
+    ],
+    [
+     -0.08,
+     0.29,
+     -0.37
     ],
     [
      -0.29,
-     0.6,
-     -0.41
+     0.45,
+     -0.4
     ],
     [
      -0.29,
@@ -815,16 +1200,16 @@
     0.02
    ],
    "pos": [
-    0.12,
-    0.16,
-    -0.45
+    0.14,
+    0.21,
+    -0.24
    ],
    "color": "#3a3f47",
    "material": "plastic",
    "pivot": [
-    0.12,
-    0.16,
-    -0.45
+    0.14,
+    0.21,
+    -0.24
    ],
    "motion": {
     "type": "spin",
@@ -835,11 +1220,6 @@
  ],
  "paths": {
   "loop": [
-   [
-    0.26,
-    1.68,
-    -0.29
-   ],
    [
     0.26,
     1.68,
@@ -901,19 +1281,34 @@
     -0.33
    ],
    [
+    -0.27,
+    0.4,
+    -0.37
+   ],
+   [
     -0.2,
-    0.3,
-    -0.4
+    0.29,
+    -0.37
    ],
    [
-    -0.12,
-    0.2,
-    -0.45
+    -0.16,
+    0.28,
+    -0.27
+   ],
+   [
+    -0.08,
+    0.28,
+    -0.24
+   ],
+   [
+    -0.08,
+    0.29,
+    -0.37
    ],
    [
     -0.29,
-    0.6,
-    -0.41
+    0.45,
+    -0.4
    ],
    [
     -0.29,
@@ -1023,6 +1418,11 @@
    [
     -0.27,
     0.45,
+    -0.39
+   ],
+   [
+    0.27,
+    0.4500000000000002,
     -0.39
    ],
    [

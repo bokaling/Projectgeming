@@ -399,6 +399,17 @@ LOOKS = {
         dof=1.0,
         env=False,
     ),
+    # micro worlds (molecules, cells): the background says what they are in (world.World._looks: micro_look)
+    "micro_air": dict(background="#9fc3e4", horizon="#d6ebfb", floor="#bcd5ea", grid="#000000", sky="#eef7ff",
+                      ground_light="#a9c2d6", sun="#ffffff", fog=0.6, sky_mode=0, grade="bright"),
+    "micro_body": dict(background="#2a0710", horizon="#6e1a2c", floor="#4a1020", grid="#000000", sky="#ffc2cc",
+                       ground_light="#6b2233", sun="#ffe0e4", fog=0.55, sky_mode=0, grade="dark"),
+    "micro_warm": dict(background="#2a1406", horizon="#7a4216", floor="#3a1e0a", grid="#000000", sky="#ffd9a8",
+                       ground_light="#5a3414", sun="#ffe6c8", fog=0.55, sky_mode=0, grade="dark"),
+    "micro_crystal": dict(background="#0c0f1e", horizon="#2a3358", floor="#141a30", grid="#000000", sky="#c8d4ff",
+                          ground_light="#1e2440", sun="#eef2ff", fog=0.6, sky_mode=0, grade="dark"),
+    "micro_lab": dict(background="#0e1a26", horizon="#24425c", floor="#162a3a", grid="#000000", sky="#cfe6ff",
+                      ground_light="#1d3446", sun="#f2f8ff", fog=0.6, sky_mode=0, grade="dark"),  # fmt: skip
     "documentary": dict(
         background="#07090d",
         horizon="#1a2027",
@@ -498,6 +509,23 @@ GRADE_OF = {
     "body": "dark",
     "battlefield": "documentary",
 }
+
+
+MICRO_LOOKS = [  # the first match wins: what the micro world is made of → its background
+    (r"\b(blood|cells?|body|stomach|virus|bacteri\w*|germs?|insulin|dna)\b", "micro_body"),
+    (r"\b(water|h2o|ice|steam|rain|liquid|drops?|wet)\b", "underwater"),
+    (r"\b(air|gas|oxygen|o2|co2|nitrogen|n2|carbon_dioxide|breath)\b", "micro_air"),
+    (r"\b(salt|nacl|crystals?|metal|iron|silicon|chips?|atoms?|electrons?)\b", "micro_crystal"),
+    (r"\b(soup|food|fat|oil|sugar|butter|cheese|bread|milk|cooking)\b", "micro_warm"),
+]
+
+
+def micro_look(words: str) -> str:
+    """The look of a micro world from what it is about ("water molecules" → underwater blue)."""
+    for rx, name in MICRO_LOOKS:
+        if re.search(rx, words):
+            return name
+    return "micro_lab"
 
 
 def look(name) -> str:

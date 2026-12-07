@@ -19,7 +19,7 @@ import sys
 
 MEDIA = re.compile(
     r"\.(mp4|mov|webm|mkv|wav|mp3|m4a|ogg|onnx|pth|pt|bin|safetensors|tar|bz2|zip)$|^(cache|work)/"
-    r"|(thumbnail|contact_sheet|review_sheet)[^/]*\.(jpe?g|png|webp)$|^(plans|docs/proof)/.*\.(jpe?g|png|webp)$",
+    r"|(thumbnail|contact_sheet|review_sheet)[^/]*\.(jpe?g|png|webp)$|^(plans|docs/proof|docs/asset_qa)/.*\.(jpe?g|png|webp)$",
     re.I,
 )
 LOOK = re.compile(

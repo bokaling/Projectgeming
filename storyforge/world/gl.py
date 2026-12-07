@@ -443,7 +443,7 @@ void main(){
   vec3 col = light(base * (1.0 - 0.25 * u_shine), n, pw, sh) + rim * 0.2 * u_sky + base * u_emissive * 1.6;
   if (win.w > 0.0) {  // glass catches a little sky by day; lit rooms glow warm at night
     col += win.x * (1.0 - u_night) * u_sky * 0.08 * (0.5 + rim);
-    col += win.x * win.y * u_night * vec3(1.0, 0.72, 0.38) * 1.25;
+    col += win.x * win.y * u_night * vec3(1.0, 0.72, 0.38) * 1.25 * smoothstep(3.0, 9.0, length(u_eye - pw));  // no giant lit pane by the lens
   }
 #ifdef CAP
   if (!gl_FrontFacing && u_clip_on == 1 && base == u_inner) col += u_inner * 0.28;  // cut faces read bright

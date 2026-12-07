@@ -317,6 +317,7 @@ class World:
         self.events.sort(key=lambda e: e.start)
         for evs in self.events_of.values():
             evs.sort(key=lambda e: e.start)
+        self.open_max = self._door_room()
         self.ending = "overview" if (timeline.get("end") or {}).get("kind") == "overview" else "hold"
         self._focus = [self.focus_ids(i) for i in range(len(self.scenes))]
         self._looks = [self.look_of(i) for i in range(len(self.scenes))]
@@ -339,8 +340,8 @@ class World:
         name = presets.look(sc.get("look"))
         if not name and cam["move"] == "hero":
             name = "studio_light"
-        if not name and cam["move"] == "macro":
-            name = "macro_dark"
+        if not name and cam["move"] == "macro":  # a dark part on black is a shapeless silhouette: a light studio
+            name = "studio_light" if self._dark_subject(i) else "macro_dark"
         area = next(
             (
                 a
@@ -351,6 +352,8 @@ class World:
         )
         if not name:
             name = presets.look(area.get("look"))
+        if not name and area.get("micro"):  # the micro world looks like its substance (water, air, blood, food…)
+            name = presets.micro_look(self._area_words(area.get("id", "")))
         if not name and area.get("setting") == "table":
             name = "studio_light"
         from . import city as city_mod  # noqa: PLC0415
@@ -373,6 +376,89 @@ class World:
             return name, presets.at_time({**presets.LOOKS[name]}, time)
         return name, {**presets.LOOKS[name]}
 
+    def _door_room(self) -> dict:
+        """{id(inst): how far (0-1) its doors and lids may open}: never through a wall, the counter or a
+        neighbour. Things that hold it all around (a room, the car around its engine) don't count."""
+        from .decor import inst_box  # noqa: PLC0415
+
+        out = {}
+        for inst in self.insts:
+            doors = [(k, p) for k, p in enumerate(inst.model.parts) if _opens(p)]
+            if not doors or inst.oid.startswith("_env"):
+                continue
+            lo0, hi0 = inst_box(inst)
+            c0 = (lo0 + hi0) / 2
+            others = []
+            for o in self.insts:
+                if o.oid == inst.oid or o.area != inst.area:
+                    continue
+                lo, hi = inst_box(o)
+                if not np.all((lo <= c0) & (c0 <= hi)):  # an enclosure holds it: not in the way
+                    others.append((lo + 0.01, hi - 0.01))
+            if not others:
+                continue
+            st = self.state(inst, 0.0)
+            for f in np.arange(1.0, 0.0, -0.1):
+                st2 = {**st, "open": f, "opens": {p.name: f for _, p in doors}}
+                m0 = self.inst_matrix(inst, {**st2, "vis": 1.0})
+                hit = False
+                for k, p in doors:
+                    local, _, _ = self.part_local(p, k, st2, 0.0)
+                    lo, hi = p.geo.bounds()
+                    cs = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+                    w = (m0 @ local @ cs.T).T[:, :3]  # fmt: skip
+                    blo, bhi = w.min(0), w.max(0)
+                    hit = any(np.all(bhi > a) and np.all(blo < b) for a, b in others)
+                    if hit:
+                        break
+                if not hit:
+                    if f < 0.999:
+                        out[id(inst)] = round(float(f), 2)
+                    break
+            else:
+                out[id(inst)] = 0.1
+        return out
+
+    def _dark_subject(self, i: int) -> bool:
+        """Is what shot i films dark (a black compressor dome, a rubber belt)? Filmed alone it must be lit."""
+        model = self.groups[self._target(i)][0].model
+        part = self._cam_part(i)
+        ks = self.part_names(model, part) if part else [k for k, p in enumerate(model.parts) if not p.shell]
+        cols = [hex_rgb(model.parts[k].color) for k in ks if model.parts[k].emissive < 0.2]
+        return bool(cols) and float(np.mean([0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] for c in cols])) < 0.22
+
+    def _area_words(self, aid: str) -> str:
+        """What a micro area is about: its id, its objects (and their formulas) and the lines of the shots in it."""
+        objs = [o for o in self.plan["objects"] if o["area"] == aid]
+        ids = {o["id"] for o in objs}
+        words = [aid] + [f"{o['id']} {o['asset']} {json.dumps(o.get('params') or {})}" for o in objs]
+        words += [str(sc.get("text") or "") for sc in self.plan["scenes"] if sc["camera"]["target"] in ids]
+        return " ".join(words).lower()
+
+    def _micro_hide(self, i: int) -> set:
+        """A micro shot shows only the groups it is about (its subject, what it acts on or labels, what its line
+        names): the other molecules of that micro world are left out for the whole shot."""
+        cache = self.__dict__.setdefault("_micro_cache", {})
+        if i not in cache:
+            tgt = self._target(i)
+            aid = self.groups[tgt][0].area
+            out = set()
+            if any(a["id"] == aid and a.get("micro") for a in self.plan["areas"]):
+                sc = self.scenes[i]["plan"]
+                keep = {tgt} | {lb["target"] for lb in sc["labels"]}
+                keep |= {str(a.get(k) or "").split(".")[0] for a in sc["actions"] for k in ("target", "to")}
+                text = str(sc.get("text") or "")
+                objs = [o for o in self.plan["objects"] if o["area"] == aid and o["id"] in self.groups]
+                assets_ = [o["asset"] for o in objs]
+                for o in objs:  # named by its id, or by its kind when it is the only one of that kind there
+                    named = P.named_at(text, o["id"]) is not None or (
+                        assets_.count(o["asset"]) == 1 and P.named_at(text, o["asset"]) is not None
+                    )
+                    if o["id"] not in keep and not named:
+                        out.add(o["id"])
+            cache[i] = out
+        return cache[i]
+
     def isolated(self, i: int) -> str:
         """'' = the whole world; 'hero' = one part alone; 'macro' = one part and what touches it, on black;
         'subject' = only the filmed machine; 'area' = only its area."""
@@ -383,6 +469,8 @@ class World:
             return "macro"
         if mv == "macro" or self._looks[i][1].get("env") is False:
             return "subject"
+        if self._micro_hide(i):
+            return "micro"
         area = next((a for a in self.plan["areas"] if a["id"] == self.groups[self._target(i)][0].area), {})
         return "area" if area.get("setting") == "table" else ""
 
@@ -804,6 +892,12 @@ class World:
             elif e.do == "spin" and active:
                 st["spin_on"] = True
                 st["spin"] += 2 * math.pi * e.params.get("speed", 1.2) * t
+                if not any(_works(q) or q.kind == "wheel" for q in inst.model.parts):  # nothing inside moves:
+                    k = soft_ramp(t, T, e.end)  # the whole thing turns (a molecule flips back and forth in the field)
+                    if "micro" in getattr(assets.REGISTRY.get(inst.asset), "tags", ()):
+                        st["yaw"] = inst.rot + 70.0 * k * math.sin(2 * math.pi * 0.9 * e.params.get("speed", 1.2) * t)
+                    else:
+                        st["yaw"] = inst.rot + 90.0 * e.params.get("speed", 1.2) * t
             elif e.do in ("fill", "drain"):
                 now = st["fills"].get(e.part, st["fill"]) if e.part else st["fill"]
                 a = e.params.get("from", now if e.do == "fill" else 1.0)
@@ -880,6 +974,10 @@ class World:
             from .logic import pushed_state  # noqa: PLC0415
 
             pushed_state(self, inst, st, T)
+        om = self.__dict__.get("open_max", {}).get(id(inst), 1.0)
+        if om < 1.0:  # a door opens only as far as it is free (never through the wall or a neighbour)
+            st["open"] = min(st["open"], om)
+            st["opens"] = {k: min(v, om) for k, v in st["opens"].items()}
         return st
 
     def _faces_travel(self, inst: Inst) -> bool:
@@ -1849,6 +1947,8 @@ class World:
                 continue  # a hero shot: ONE part, its machine as a faint ghost around it, on its floor
             if iso in ("subject", "macro") and inst.oid not in self._focus[i] and inst.oid not in mount_parents:
                 continue  # a macro shot: only the subject on a dark background
+            if iso == "micro" and inst.oid in self._micro_hide(i):
+                continue
             if iso == "area" and inst.area != own_area:
                 continue  # a comparison on its own plain table
             rel = inst.pos - eye  # skip what is behind the camera or far outside the picture (much faster)
@@ -2154,6 +2254,9 @@ class World:
                 )[:4]
                 if not ending:  # + a soft warm work light on what we film: the subject never sinks into the blue
                     fr.lights = [self._night_key(eye, c, lo_hi=self._cams[i])] + fr.lights[:3]
+        elif iso in ("hero", "macro") and self._dark_subject(i):  # a dark part alone: a work light shows its shape
+            pos, col, reach = self._night_key(eye, c, lo_hi=self._cams[i])
+            fr.lights = [(pos, tuple(x * 2.2 for x in col), reach)] + fr.lights[:3]
         elif fr.night > 0.3 and not ending:  # a room at night: lamps on, + a warm work light on the subject
             pos, col, reach = self._night_key(eye, c, lo_hi=self._cams[i])
             fr.lights = [(pos, tuple(x * 1.5 for x in col), reach)] + fr.lights[:3]  # no street lamps: brighter

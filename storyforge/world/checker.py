@@ -230,6 +230,11 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
             else:
                 cam["then"] = {"part": q, "at": word}
             done.append(f"camera on {q} when “{word}” is said")
+        elif p.startswith("person_unseen:"):  # the person the line mentions: step back so they are in the picture
+            cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.5), 2)
+            cam.pop("distance", None)
+            cam.pop("part", None)
+            done.append("camera back: the person is in the picture")
         elif p in ("dark_frame", "black_background", "dark_after_big"):  # out of the dark thing, lit like the rest
             cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.4), 2)
             cam["height"] = min(60.0, float(cam.get("height", 24.0)) + 10)
@@ -298,7 +303,42 @@ def sync_problems(world, i: int) -> list[str]:
             shown = pt is not None and pt[0, 2] > 0.05 and 0 <= pt[0, 0] <= W and 0 <= pt[0, 1] <= H
         if not shown:
             out.append(f"unsynced:{q}:{hit[1]}")
-    return out
+    return out + people_problems(world, i)
+
+
+def people_problems(world, i: int) -> list[str]:
+    """A person the line mentions ("two passengers", "the worker") must be in the picture SYNC_LAG s later: the
+    machine's own riders ('unsynced:passenger:…', the camera glides to them) or a person standing in the area."""
+    from ..validate_plan import PEOPLE  # noqa: PLC0415
+    from .scene import word_norm  # noqa: PLC0415
+
+    sc = world.scenes[i]
+    k = next((n for n, w in enumerate(sc["words"]) if word_norm(w["w"]) in PEOPLE), None)
+    if k is None:
+        return []
+    t = min(sc["words"][k]["s"] - sc["start"] + SYNC_LAG, sc["dur"] * 0.98)
+    tgt = world._target(i)
+    boxes = []
+    T = sc["start"] + t
+    if world.part_names(world.groups[tgt][0].model, "passenger"):
+        word = sc["words"][k]["w"].strip(".,!?")
+        boxes.append((f"unsynced:passenger:{word}", world.part_box(tgt, "passenger", T)))
+    area = world.groups[tgt][0].area
+    for o in world.plan["objects"]:
+        g = world.groups.get(o["id"])
+        if o["asset"] in ("person", "people", "worker") and g and g[0].area == area:
+            boxes.append((f"person_unseen:{o['id']}", world.group_box(o["id"], T)))
+    if not boxes:
+        return []
+    eye, look, fov, _ = world.camera(i, t)
+    W, H = world.size
+    for _, box in boxes:
+        if box is None:
+            continue
+        pt = project_points(eye, look, fov, (W, H), ((box[0] + box[1]) / 2)[None])
+        if pt[0, 2] > 0.05 and 0 <= pt[0, 0] <= W and 0 <= pt[0, 1] <= H:
+            return []  # someone is in the picture
+    return [boxes[0][0]]
 
 
 def logic_problems(world, i: int) -> list[str]:

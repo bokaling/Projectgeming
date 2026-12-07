@@ -1,7 +1,8 @@
 """Asset QA: a 4-angle turntable picture of EVERY library object + the quality checks, as small contact sheets.
 
-    python tools/asset_qa.py                 # all objects → docs/asset_qa/sheet_01.jpg … + report.md
+    python tools/asset_qa.py                 # all objects → work/asset_qa/sheet_01.jpg … + report.md (local)
     python tools/asset_qa.py --only jet_engine,car --out /tmp/qa
+    python tools/asset_qa.py --only elevator.governor,fridge.compressor --out work/qa   # key parts alone
 
 Each row: the name (red when a check failed), then front 3/4, side, back 3/4 and from above, with the working parts
 moving a little (so wrong axes show). The checks are storyforge.world.quality.check (orientation, housing, mesh,
@@ -23,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 VIEWS = ((35.0, 18.0), (100.0, 8.0), (215.0, 24.0), (35.0, 62.0))  # azimuth, elevation (degrees)
 
 
-def turntable(renderer, model, size: int) -> list[np.ndarray]:
+def turntable(renderer, model, size: int, lift: float = 0.5) -> list[np.ndarray]:
     """Four pictures of one model on the light studio look (the parts moving at a fixed moment)."""
     from storyforge.world import gl, motion, presets
     from storyforge.world.scene import SHINE
@@ -34,7 +35,7 @@ def turntable(renderer, model, size: int) -> list[np.ndarray]:
     st = {
         "spin_on": True,
         "spin": 0.7 * 2 * math.pi,
-        "lift": 0.5,
+        "lift": lift,  # a key part alone: at rest (its box is where it is drawn)
         "open": 0.0,
         "opens": {},
         "fills": {},
@@ -95,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     from storyforge.world import assets, gl, quality
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default=str(ROOT / "docs" / "asset_qa"))
+    ap.add_argument("--out", default=str(ROOT / "work" / "asset_qa"))  # local only, never in git
     ap.add_argument("--only", default="", help="comma separated object names")
     ap.add_argument("--size", type=int, default=112, help="pixels per view")
     ap.add_argument("--rows", type=int, default=12, help="objects per sheet")
@@ -128,9 +129,16 @@ def main(argv: list[str] | None = None) -> int:
     bad = 0
     for n in names:
         try:
-            m = assets.build(n)
-            probs = quality.check(n, m)
-            ims = turntable(r, m, args.size)
+            base, _, part = n.partition(".")  # "elevator.governor": that key part alone, up close
+            m = assets.build(base)
+            probs = quality.check(base, m)
+            if part:
+                from storyforge.world.scene import World
+
+                keep = set(World.part_names(m, part))
+                m.parts = [q for k, q in enumerate(m.parts) if k in keep]
+                probs = [f"plain: '{part}' is one plain shape"] if quality.plain_part(assets.build(base), part) else []
+            ims = turntable(r, m, args.size, 0.0 if part else 0.5)
         except Exception as exc:  # noqa: BLE001
             probs, ims = [f"error: {type(exc).__name__}: {exc}"], [np.zeros((args.size, args.size, 3), np.uint8)] * 4
         if probs:

@@ -26,6 +26,18 @@
   (`MIN_TURN`): no still picture longer than 3 s. Big moments (`BIG_HIT`: snap, clamp, shake) play in slow motion
   (`slowmo`), jolt the camera, and flash the HUD red. A cut still open when the next shot cuts the same machine stays
   open, and a cut closes softly (0.6 s) instead of vanishing: it never closes and reopens inside a shot.
+* **Part 5, objects look real.** Fridge: a freezer door and a fridge door with handles, the black dome compressor
+  (base plate, rubber feet, terminal box) in a notch at the lower back so the fridge stands flat to the wall, copper
+  pipes, food with real shapes (apples with stems, a gable-top milk carton, a bottle with a neck, a carrot) resting on
+  its shelves (`quality.resting_problems`). Elevator: the governor is a grooved wheel with flyweights on a mount, the
+  safety brakes clamp each rail with two jaws. Skyscrapers have windows on all four sides. A plate (a door, a panel)
+  is never "plain" (no collars on doors). A dark part filmed alone gets a light studio and a strong work light (never
+  a black silhouette). Water is 104.5°, H2S 92°. A spin on a thing with no moving parts turns the whole thing (a
+  molecule flips back and forth). Micro worlds take their look from their substance (`presets.micro_look`: water,
+  air, blood, crystals, food); only food gets the muddy floor and floating bits; a micro shot leaves out the groups
+  its line does not name. A person the line mentions must be on screen (`checker.people_problems`). Models stand on
+  their floor with zero gap. Doors open only as far as they are free (`World._door_room`). Lit windows do not glow
+  within 3-9 m of the lens. `tools/asset_qa.py --only elevator.governor` renders one key part alone (local only).
 
 ## Launch upgrade (Dec 2026)
 

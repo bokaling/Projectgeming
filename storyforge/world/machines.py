@@ -536,7 +536,7 @@ def elevator(floors=4, color="#e9eef1"):
     lift = {"type": "lift", "axis": "y", "amp": travel}
     car_parts = [
         ("car_floor", M.xf(M.box(1.7, 0.12, 1.5), (0, ground + 0.06, 0)), "#5b636b", "metal"),
-        ("car_back", M.xf(M.box(1.7, 2.3, 0.06), (0, ground + 1.27, -0.72)), "#d8b27a", "paint"),
+        ("car_back", M.xf(M.box(1.62, 2.3, 0.06), (0, ground + 1.27, -0.72)), "#d8b27a", "paint"),
         (
             "car_walls",
             M.merge(
@@ -559,8 +559,11 @@ def elevator(floors=4, color="#e9eef1"):
             "metal",
         ),
         (
-            "safety_brakes",
-            M.merge(*[M.xf(M.box(0.14, 0.22, 0.2), (x, ground + 0.1, 0)) for x in (-1.0, 1.0)]),
+            "safety_brakes",  # a clamp on each guide rail: a back plate and two jaws, one each side of the rail
+            M.merge(
+                *[M.xf(M.box(0.05, 0.26, 0.26), (sx * 0.955, ground + 0.1, 0)) for sx in (-1, 1)],
+                *[M.xf(M.box(0.14, 0.22, 0.05), (sx * 1.05, ground + 0.1, sz * 0.09)) for sx in (-1, 1) for sz in (-1, 1)],
+            ),
             "#e0b12a",
             "metal",
         ),
@@ -661,9 +664,14 @@ def elevator(floors=4, color="#e9eef1"):
     )
     m.add("brake", _x_cyl(0.3, 0.16, -0.45, sheave_y, cz, 14), "#e0b12a", material="metal")
     m.add("bedplate", M.xf(M.box(2.4, 0.2, 1.2), (0.1, mr + 0.1, cz)), "#4a5058", material="metal")
+    gy, gz = mr + 0.5, 0.35  # the governor: a grooved wheel with two flyweights that swing out when it spins too fast
+    gov = [_x_cyl(0.18, 0.06, 1.0, gy, gz, 16), _x_cyl(0.2, 0.012, 0.995, gy, gz, 16), _x_cyl(0.2, 0.012, 1.053, gy, gz, 16)]
+    gov += [M.xf(M.box(0.025, 0.15, 0.035), (1.075, gy + sy * 0.075, gz)) for sy in (-1, 1)]  # arms
+    gov += [M.xf(M.box(0.04, 0.06, 0.09), (1.08, gy + sy * 0.15, gz)) for sy in (-1, 1)]  # flyweights
+    m.add("governor_mount", M.xf(M.box(0.16, 0.5, 0.12), (0.97, mr + 0.25, gz)), "#4a5058", material="metal")
     m.add(
         "governor",
-        _x_cyl(0.18, 0.06, 1.0, mr + 0.5, 0.35, 14),
+        M.merge(*gov),
         "#e0b12a",
         motion={"type": "spin", "axis": "x", "drive": "lift", "ratio": -travel / (2 * math.pi * 0.18)},
         pivot=(0.0, mr + 0.5, 0.35),

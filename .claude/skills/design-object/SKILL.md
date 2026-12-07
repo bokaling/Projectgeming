@@ -21,7 +21,8 @@ description: Design a NEW 3D object (machine, appliance, part) for StoryForge as
      kit pieces `magnetron`, `transformer`, `poppet_valve` where they fit.
    * `paths` for every flow (water in, air through, waves, heat, current), `ports` (inlet, outlet, power),
      `tour`: key parts in working order, one plain true sentence each.
-3. **Check**: `python tools/asset_qa.py --recipe storyforge/world/recipes/<name>.json --out work/qa` → look at
-   `work/qa/sheet_01.jpg` (4 views) and the report (quality + physical sense checks). Fix and repeat (max 2 rounds).
+3. **Check**: `python tools/asset_qa.py --only <name>,<name>.<key_part> --out work/qa` → look at
+   `work/qa/sheet_01.jpg` (4 views of the object, then each key part alone) and the report (quality + physical
+   sense checks). Fix and repeat (max 2 rounds). Sheets stay local (never committed).
    It must clearly look like the thing, with believable proportions and visible working parts.
 4. Run the tests, then regenerate the catalog: `python tools/dump_catalog.py`.
