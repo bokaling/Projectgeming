@@ -67,7 +67,8 @@
   (archive-look shots). A macro shot in a micro world keeps the micro world's own backdrop (never black). The A or B
   question stays to the last frame of the ending, and a caption hides when a card comes in while it is still up.
   The plate-vs-soup video found "two and a half billion" said but "2.5" on the card: number words with "and a half"
-  now count as said.
+  now count as said. A building wall near the lens keeps its windows dark (lit windows fade in from 10 to 20 m): the
+  Tower 9 close-ups showed giant glowing slabs.
 
 ## Launch upgrade (Dec 2026)
 

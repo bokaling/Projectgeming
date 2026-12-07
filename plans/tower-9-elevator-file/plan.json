@@ -84,18 +84,21 @@
     {
       "camera": {
         "move": "close_up",
-        "target": "lift1.car"
+        "target": "lift1.car",
+        "angle": 0,
+        "zoom": 0.7
       },
       "actions": [
-        {
-          "do": "light_on",
-          "target": "lift1",
-          "at": 0.05
-        },
         {
           "do": "lift",
           "target": "lift1",
           "to": 0.95,
+          "at": 0.0,
+          "dur": 0.1
+        },
+        {
+          "do": "light_on",
+          "target": "lift1",
           "at": 0.05
         }
       ]
@@ -308,7 +311,7 @@
     },
     {
       "camera": {
-        "move": "close_up",
+        "move": "pull_out",
         "target": "lift1.car"
       },
       "actions": [

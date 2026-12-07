@@ -540,6 +540,25 @@ def test_tower_floors_match_and_the_car_never_hits_a_slab(floors):
 
 
 # ------------------------------------------------------------------ Part 6: effects, HUD, labels, layout zones
+def test_lit_tower_windows_never_glow_right_by_the_lens():
+    w = _world10(
+        [{"camera": {"move": "close_up", "target": "lift.car", "zoom": 0.6}}, {"camera": {"move": "pull_out", "target": "lift"}}],
+        [{"id": "lift", "asset": "elevator", "area": "t", "params": {"floors": 12}}],
+        areas=[{"id": "t", "setting": "city", "time": "night"}],
+    )  # fmt: skip
+    for i, near in ((0, True), (1, False)):
+        fr = w.frame(w.scenes[i]["start"] + 5.0)
+        lit = []
+        for d in fr.draws:
+            if d.windows and not d.instances:  # the tower's own walls (the city has its own instanced draws)
+                lit.append(d.windows[2])
+        assert lit, "the tower has facade walls"
+        if near:  # a close-up inside the tower: no giant glowing slabs
+            assert min(lit) < 0.05
+        else:  # a wide shot: its windows glow
+            assert max(lit) > 0.2
+
+
 def _seg_dist(p, path):
     a, b = path[:-1], path[1:]
     ab = b - a
@@ -711,6 +730,18 @@ def test_a_history_beat_is_a_short_illustrated_scene_with_a_date_card():
 
 
 # ------------------------------------------------------------------ Part 8: self review
+def test_the_thumbnail_shows_what_the_title_asks():
+    from storyforge.pipeline import thumb_shot
+
+    plan = {"scenes": [{"actions": [], "labels": []}, {"actions": [{}, {}], "labels": [{}]}, {"actions": [{}], "labels": []}]}
+    script = {"title": "Why is the back of a fridge hot?",
+              "scenes": [{"narration": "Look."}, {"narration": "A compressor squeezes gas."},
+                         {"narration": "That's why the back is hot."}]}  # fmt: skip
+    assert thumb_shot(plan, script) == 2  # the line about the hot back, not the busiest shot
+    script["title"] = "Compressors"
+    assert thumb_shot(plan, script) == 1  # nothing said: the busiest shot
+
+
 def test_self_review_scores_fixes_and_writes_the_table(tmp_path):
     from storyforge import config, make, review
     from storyforge.world import checker

@@ -2175,8 +2175,14 @@ class World:
                     and not part.shell
                     and part.geo.closed()
                 )  # a hollow shell (a capsule's skin) shows a rim, not a slab
+                lit = 0.35 * nite
                 if part.material == "facade" and nite:  # a building at night: dim walls, the lit windows read
                     color = tuple(x * (1.0 - 0.55 * nite) for x in color)
+                    lo_p, hi_p = part.geo.bounds()  # a wall by the lens: its lit windows are giant glowing slabs
+                    c8 = np.array([[x, y, z, 1.0] for x in (lo_p[0], hi_p[0]) for y in (lo_p[1], hi_p[1])
+                                   for z in (lo_p[2], hi_p[2])]) @ np.asarray(m, np.float64).T  # fmt: skip
+                    gap = np.maximum(np.maximum(c8[:, :3].min(0) - eye, eye - c8[:, :3].max(0)), 0.0)
+                    lit *= min(1.0, max(0.0, (float(np.linalg.norm(gap)) - 10.0) / 10.0))  # dark within 10 m, fades
                 draws.append(
                     Draw(
                         inst.keys[k],
@@ -2198,7 +2204,7 @@ class World:
                         or (part_clip is not None and part.shell and op > 0.6)
                         else 0,
                         additive=part.kind == "beam",
-                        windows=(2.4, 3.2, 0.35 * nite, 1.0) if part.material == "facade" else None,
+                        windows=(2.4, 3.2, lit, 1.0) if part.material == "facade" else None,
                     )
                 )  # headlamp beams: light added on top; a building's outer wall gets windows (lit at night)
                 if shadow_only:

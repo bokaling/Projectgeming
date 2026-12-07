@@ -64,8 +64,7 @@
         {
           "do": "xray",
           "target": "fr1",
-          "at": 0.05,
-          "keep": true
+          "at": 0.05
         },
         {
           "do": "spin",
@@ -92,6 +91,11 @@
         "target": "fr1"
       },
       "actions": [
+        {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
         {
           "do": "spin",
           "target": "fr1",
@@ -122,6 +126,11 @@
       },
       "actions": [
         {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
+        {
           "do": "spin",
           "target": "fr1",
           "speed": 1.5,
@@ -143,6 +152,11 @@
         "target": "fr1.condenser"
       },
       "actions": [
+        {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
         {
           "do": "spin",
           "target": "fr1",
@@ -172,8 +186,9 @@
     },
     {
       "camera": {
-        "move": "orbit",
-        "target": "fr1"
+        "move": "push_in",
+        "target": "fr1",
+        "angle": 0
       },
       "actions": [
         {
@@ -207,6 +222,11 @@
       },
       "actions": [
         {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
+        {
           "do": "spin",
           "target": "fr1",
           "at": 0.05
@@ -227,6 +247,11 @@
         "zoom": 1.4
       },
       "actions": [
+        {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
         {
           "do": "spin",
           "target": "fr1",
@@ -254,6 +279,11 @@
         "target": "fr1.milk"
       },
       "actions": [
+        {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
         {
           "do": "spin",
           "target": "fr1",
@@ -289,6 +319,11 @@
       },
       "actions": [
         {
+          "do": "xray",
+          "target": "fr1",
+          "at": 0.05
+        },
+        {
           "do": "spin",
           "target": "fr1",
           "at": 0.05
@@ -310,7 +345,9 @@
     {
       "camera": {
         "move": "orbit",
-        "target": "fr1"
+        "target": "fr1",
+        "angle": 10,
+        "to_angle": -5
       },
       "actions": [
         {
@@ -322,13 +359,6 @@
           "do": "open",
           "target": "fr1.door",
           "at": "باز"
-        },
-        {
-          "do": "flow",
-          "target": "fr1",
-          "path": "heat",
-          "style": "heat",
-          "at": 0.1
         }
       ]
     }

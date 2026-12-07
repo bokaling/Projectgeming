@@ -18,3 +18,17 @@ Every shot scored 0-10 by `storyforge.review` (3D world + real frames); under 7 
 ## Rounds
 
 * Round 1: every shot 7+
+
+## Claude's look
+
+Read the 1 fps sheets (the 480p preview and the final). What the engine scores missed, and what was fixed
+(system first):
+
+* Hook: the validator did not see that "پشت" (back) promises the back of the fridge, and the doctor did not see a
+  Farsi promise. System: Farsi back and promise words in `validate_plan` and `doctor`.
+* Preview: one x-ray for the whole video hid the open door in shots 5 and 10 (the food and the light). Plan: each
+  shot x-rays on its own, shots 5 and 10 stay solid with the door open toward the camera.
+* Final: the thumbnail picked a shot that did not show what the title asks. System: the thumbnail is the shot
+  whose line matches the title words (`pipeline.thumb_shot`), so it shows the glowing hot coils.
+* Still weak: shot 7 (the spray analogy) has no spray can, only the cold gas; the loop flow in shot 2 is thin at
+  9:16.

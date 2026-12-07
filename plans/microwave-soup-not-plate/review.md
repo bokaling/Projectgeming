@@ -9,7 +9,7 @@ Every shot scored 0-10 by `storyforge.review` (3D world + real frames); under 7 
 | 3 | In 1945, Percy Spencer's candy bar melted next to one. | 10 | 10 | 10 | 10 | 10 |  |
 | 4 | It fires invisible waves. They bounce off the metal walls… | 10 | 10 | 10 | 10 | 10 |  |
 | 5 | But here's the weird part. The waves don't heat the soup.… | 10 | 7 | 10 | 10 | 10 |  |
-| 6 | Each water molecule flips back and forth, two and a half… | 10 | 10 | 10 | 10 | 10 |  |
+| 6 | Each water molecule flips back and forth, two and a half… | 10 | 7 | 10 | 10 | 10 |  |
 | 7 | Think of rubbing your hands together on a cold day. All t… | 10 | 7 | 10 | 10 | 10 |  |
 | 8 | In two minutes, your soup hits 74 degrees. | 10 | 10 | 10 | 10 | 10 |  |
 | 9 | The plate has almost no water. That's why the waves fly r… | 10 | 10 | 10 | 10 | 10 |  |

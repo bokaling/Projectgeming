@@ -109,6 +109,20 @@ def sound_events(level: str, tl: dict, plan: dict, lang: str, reveals: list) -> 
     return sorted(out)
 
 
+def thumb_shot(plan: dict, script: dict) -> int:
+    """The thumbnail's shot: the one whose line says what the title asks about (the hot back, the snapping rope),
+    then the busiest one (actions, labels); shot 1 only if it clearly wins."""
+    title = set(re.findall(r"\w{3,}", str(script.get("title", "")).lower())) - beats.STOP
+    lines = [str(s.get("narration", "")).lower() for s in script.get("scenes", [])]
+
+    def score(i: int) -> int:
+        said = title & set(re.findall(r"\w{3,}", lines[i])) if i < len(lines) else set()
+        sc = plan["scenes"][i]
+        return 3 * len(said) + len(sc["actions"]) + 2 * len(sc["labels"]) - (3 if i == 0 else 0)
+
+    return max(range(len(plan["scenes"])), key=score) if plan.get("scenes") else 0
+
+
 class Pipeline:
     def __init__(self, series: Series, episode: Episode, rep: Reporter, opts: EpisodeOptions | None = None):
         self.series, self.ep, self.rep = series, episode, rep
@@ -687,16 +701,7 @@ class Pipeline:
         sc = self.script
         self.rep.step("🖼️ Thumbnail, titles, description, hashtags")
         thumbs = []
-        best = (
-            max(
-                range(len(plan["scenes"])),
-                key=lambda i: (
-                    len(plan["scenes"][i]["actions"]) + 2 * len(plan["scenes"][i]["labels"]) - (3 if i == 0 else 0)
-                ),
-            )
-            if plan.get("scenes")
-            else 0
-        )
+        best = thumb_shot(plan, sc)
         for lang in self.opts.languages:
             tl = read_json(self.ep.audio_dir(lang) / "timeline.json", None)
             if not tl:
