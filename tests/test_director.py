@@ -834,3 +834,104 @@ def test_named_props_show_copies_never_overlap_and_the_ending_skips_the_past():
     olo, ohi = w._overview()
     kitchen = w.group_box("mw")
     assert np.linalg.norm(ohi - kitchen[1]) < 2  # the ending frames the microwave, not the 1945 stage (7 m off)
+
+
+def test_a_long_part_counts_as_seen_by_its_piece_a_speck_does_not():
+    from storyforge.world import checker
+
+    eye, look, fov = np.array([0.0, 1.0, 6.0]), np.array([0.0, 1.0, 0.0]), 40.0
+    rope = (np.array([-0.05, 0.0, -0.05]), np.array([0.05, 60.0, 0.05]))  # its middle (30 m up) is off screen
+    assert checker.piece_seen(eye, look, fov, (270, 480), rope)
+    speck = (np.array([0.0, 1.0, -400.0]), np.array([0.3, 1.3, -399.7]))  # in the middle, but a few pixels
+    assert not checker.piece_seen(eye, look, fov, (270, 480), speck)
+    gone = (np.array([40.0, 0.0, 0.0]), np.array([41.0, 1.0, 1.0]))
+    assert not checker.piece_seen(eye, look, fov, (270, 480), gone)
+
+
+def test_aiming_again_drops_the_glide_that_lost_the_subject():
+    from storyforge.world import checker
+
+    plan = {"scenes": [{"camera": {"move": "orbit", "target": "l", "part": "car", "then": {"part": "ropes"}}}]}
+    assert checker.fix_local(plan, 0, ["target_off_screen"])
+    assert "then" not in plan["scenes"][0]["camera"]  # a real change: the next round is not the same shot again
+
+
+def test_a_rider_inside_the_car_is_seen_only_when_the_camera_goes_to_them():
+    from test_world import fake_timeline
+
+    from storyforge.world import checker
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    texts = ["The lift hums.", "One passenger rides up in the car."]
+    raw = {"areas": [{"id": "a", "setting": "studio"}], "objects": [{"id": "lift", "asset": "elevator", "area": "a"}],
+           "scenes": [{"camera": {"move": "orbit", "target": "lift"}},
+                      {"camera": {"move": "close_up", "target": "lift.car"}}]}  # fmt: skip
+    plan, _ = P.validate(raw, texts)
+    freeze_layout(plan)
+    probs = checker.people_problems(World(plan, fake_timeline(texts), (270, 480)), 1)
+    assert probs == ["unsynced:passenger:passenger"]  # the car is on screen, its walls hide the rider
+    checker.fix_local(plan, 1, probs)
+    assert checker.people_problems(World(plan, fake_timeline(texts), (270, 480)), 1) == []
+
+
+def test_a_follow_shot_glides_along_to_the_rider_and_sees_through_the_car():
+    from test_world import fake_timeline
+
+    from storyforge.world import checker
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    texts = ["The lift hums.", "One passenger rides up in the car, all the way to the top."]
+    raw = {"areas": [{"id": "a", "setting": "studio"}],
+           "objects": [{"id": "lift", "asset": "elevator", "area": "a", "params": {"floors": 6}}],
+           "scenes": [{"camera": {"move": "orbit", "target": "lift"}},
+                      {"camera": {"move": "follow", "target": "lift.car"},
+                       "actions": [{"do": "lift", "target": "lift", "to": 0.9, "at": 0.05}]}]}  # fmt: skip
+    plan, _ = P.validate(raw, texts)
+    freeze_layout(plan)
+    checker.fix_local(plan, 1, checker.people_problems(World(plan, fake_timeline(texts), (480, 270)), 1))
+    cam = plan["scenes"][1]["camera"]
+    assert cam["move"] == "follow" and cam["then"]["part"] == "passenger"  # it keeps following the riding car
+    plan, _ = P.validate(plan, texts)
+    assert plan["scenes"][1]["camera"].get("then")  # validate keeps the glide on a follow shot
+    w = World(plan, fake_timeline(texts), (480, 270))
+    sc = w.scenes[1]
+    T = sc["start"] + sc["dur"] * 0.9
+    lo, hi = w.part_box("lift", "passenger", T)
+    look = np.asarray(w.camera(1, sc["dur"] * 0.9)[1])
+    assert np.linalg.norm(look - (lo + hi) / 2) < 1.5  # the camera is on the rider, high up the shaft
+    m = w.groups["lift"][0].model
+    see = {m.parts[k].name for k in w._shot_vis(1).get("lift", (False, set(), set()))[2]}
+    assert "car_walls" in see  # the car's walls in front of the rider are glass: never a hidden passenger
+
+
+def test_never_closer_and_back_for_a_cut_off_subject():
+    from storyforge.world import checker
+
+    plan = {"scenes": [{"camera": {"move": "orbit", "target": "l", "zoom": 1.0}}]}
+    assert checker.fix_local(plan, 0, ["cut_off", "mostly_empty"]) == ["whole object in the safe area"]
+    assert plan["scenes"][0]["camera"]["zoom"] == 0.8  # one real change, not two that cancel out
+
+
+def test_the_checks_judge_the_part_the_camera_glided_to():
+    from test_world import fake_timeline
+
+    from storyforge.world import checker
+    from storyforge.world import plan as P
+    from storyforge.world.scene import World, freeze_layout
+
+    texts = ["The lift hums.", "The car waits down here, and far above it all turns the sheave on the roof."]
+    raw = {"areas": [{"id": "a", "setting": "studio"}],
+           "objects": [{"id": "lift", "asset": "elevator", "area": "a", "params": {"floors": 8}}],
+           "scenes": [{"camera": {"move": "orbit", "target": "lift"}},
+                      {"camera": {"move": "close_up", "target": "lift.car"}}]}  # fmt: skip
+    plan, _ = P.validate(raw, texts)
+    freeze_layout(plan)
+    assert plan["scenes"][1]["camera"]["then"]["part"] == "sheave"
+    w = World(plan, fake_timeline(texts), (480, 270))
+    sc = w.scenes[1]
+    T = sc["start"] + sc["dur"] * 0.9
+    assert np.linalg.norm(np.asarray(w.camera(1, sc["dur"] * 0.9)[1]) - sum(w.then_box(1, T)) / 2) < 1.0
+    probs = checker.local_problems(w, 1, at=0.9)
+    assert not {"target_off_screen", "target_behind"} & set(probs)  # the car far below is not "lost"

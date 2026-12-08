@@ -68,7 +68,17 @@
   question stays to the last frame of the ending, and a caption hides when a card comes in while it is still up.
   The plate-vs-soup video found "two and a half billion" said but "2.5" on the card: number words with "and a half"
   now count as said. A building wall near the lens keeps its windows dark (lit windows fade in from 10 to 20 m): the
-  Tower 9 close-ups showed giant glowing slabs.
+  Tower 9 close-ups showed giant glowing slabs. The thumbnail is the shot whose line shares the most words with the
+  title. A named part counts as seen when a real piece of it fills 3 % of the frame (`checker.piece_seen`): a long
+  rope whose middle was off screen pulled the camera off the Otis car, and a car a few pixels big in a city shot
+  passed. "Aimed at the subject again" also drops the glide that lost it (3 review rounds changed nothing). A rider
+  inside a car is seen only when the camera goes to them (the car's walls hid "one passenger"). A follow shot keeps
+  following when it glides to a second part, framed where that part is now (`World.then_box`: the passenger rides
+  up, the motor stays; the shot was turned into a still close-up that lost the car, 2 s of black). After a glide,
+  the filmed machine's walls in front of the second part are glass, moving parts (a car riding up) are tested where
+  they are, not at rest, and the checks judge the part the camera went to (they judged the first part, so the review
+  "fixed" good shots 3 rounds in a row). A cut-off subject is never moved closer in the same fix. RENDER_VERSION
+  3d-29.
 
 ## Launch upgrade (Dec 2026)
 

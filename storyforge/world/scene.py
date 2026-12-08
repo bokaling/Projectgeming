@@ -1261,6 +1261,15 @@ class World:
         boxes = [self._sub_box(oid, T) for oid in self._focus[i]]
         return np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
 
+    def then_box(self, i: int, T: float):
+        """The second part shot i glides to: where it is at T in a follow shot (a passenger rides up with the car,
+        the motor stays on the roof), else where it was on its word. None without a glide."""
+        th = self._cams[i].get("then")
+        if not th:
+            return None
+        box = self.part_box(self._cams[i]["target"], th[3], T) if th[3] else None
+        return box if box is not None else (th[1], th[2])
+
     def _target(self, i: int) -> str:
         t = self.scenes[i]["plan"]["camera"]["target"]
         return t if t in self.groups else next(iter(self.groups))
@@ -1405,14 +1414,14 @@ class World:
         )
         then = None
         th = cam.get("then")
-        if th and part and cam["move"] not in ("hero", "macro", "follow", "zoom_into"):
+        if th and part and cam["move"] not in ("hero", "macro", "zoom_into"):
             t_then = sc["start"] + self.at_time(i, th.get("at"), 0.5)
             box = self.part_box(tgt, th["part"], t_then)
-            then = (t_then, box[0], box[1]) if box is not None else None
+            then = (t_then, box[0], box[1], th["part"] if cam["move"] == "follow" else "") if box is not None else None
         return {
             "move": cam["move"],
             "target": tgt,
-            "then": then,  # (time, lo, hi): the camera glides on to a second part when the narrator names it
+            "then": then,  # (time, lo, hi, part if it is followed): glide on to a second part when it is named
             "lo": lo,
             "hi": hi,
             "c": (lo + hi) / 2,
@@ -1567,7 +1576,8 @@ class World:
             if 0 <= dt < 1.2:
                 k *= 1 - punch * math.sin(min(1.0, dt / 0.25) * math.pi / 2) * math.exp(-dt * 1.6)
         if sp.get("then"):  # on the word that names the second part, glide over to it (arrives ~0.5 s later)
-            t2, lo2, hi2 = sp["then"]
+            t2 = sp["then"][0]
+            lo2, hi2 = self.then_box(i, self.scenes[i]["start"] + t)
             w = smoother(min(1.0, max(0.0, (self.scenes[i]["start"] + t - t2 + 0.1) / 0.6)))
             lo, hi = lo + (lo2 - lo) * w, hi + (hi2 - hi) * w
         if sp.get("room"):  # a room set is open at the front and the right: never film it from behind a wall
@@ -2353,7 +2363,9 @@ class World:
             self._holders_c = out
         return self._holders_c
 
-    def _vis_of(self, i: int, inst: Inst, st: dict, eye, tgt, fov: float, flying: bool = False) -> tuple:
+    def _vis_of(
+        self, i: int, inst: Inst, st: dict, eye, tgt, fov: float, flying: bool = False, T: float | None = None
+    ) -> tuple:
         """(leave the whole object out?, parts left out, parts made see-through) for camera (eye, tgt) in shot i.
         flying: the camera is on its way into shot i; then even the filmed machine's own casing that comes right up
         to the lens fades out (the flight may pass through a wall of the building around it)."""
@@ -2386,9 +2398,10 @@ class World:
                 if inst.model.parts[k].shell or not _works(inst.model.parts[k]) and inst.model.parts[k].opacity > 0.6
             }
         see_through = set()
-        if inst.oid == focus_id and self._cam_part(i):  # its own walls/panels in front of the part we film
-            keep = set(self.part_names(inst.model, self._cam_part(i)))
-            blocking = self._blocking_parts(inst, st, eye, tgt, any_part=True, liquids=True) - keep
+        part = getattr(self, "_aim_part", "") or self._cam_part(i)  # (after a glide: the second part)
+        if inst.oid == focus_id and part:  # its own walls/panels in front of the part we film
+            keep = set(self.part_names(inst.model, part))
+            blocking = self._blocking_parts(inst, st, eye, tgt, any_part=True, liquids=True, T=T) - keep
             see_through = {
                 k
                 for k in blocking
@@ -2451,22 +2464,25 @@ class World:
         old_aim = getattr(self, "_aim_i", None)
         self._aim_i = i
         n_s = max(4, min(14, int((du - tr) / 0.4) + 2))  # every ~0.4 s: a post the camera passes is caught too
+        th = self._cams[i].get("then")
         for f in [k / (n_s - 1) for k in range(n_s)]:
             t = tr + (du - tr) * f
             T = sc["start"] + min(t, du - 1e-3)
             eye, tgt, fov, _ = self._camera(i, min(t, du))
+            # the car walls in front of the passenger the camera glides to: see-through (a rider is never hidden)
+            self._aim_part = sc["plan"]["camera"]["then"]["part"] if th and T >= th[0] else ""
             for inst in self.insts:
                 st = self.state(inst, T)
                 if st["vis"] <= 0.01:
                     continue
-                skip, hid, see = self._vis_of(i, inst, st, eye, tgt, fov)
+                skip, hid, see = self._vis_of(i, inst, st, eye, tgt, fov, T=T)
                 if not (skip or hid or see):
                     continue
                 o = out.setdefault(inst.oid, [False, set(), set()])
                 o[0] = o[0] or skip
                 o[1] |= hid
                 o[2] |= see
-        self._aim_i = old_aim
+        self._aim_i, self._aim_part = old_aim, ""
         res = {oid: (sk, hid, see - hid) for oid, (sk, hid, see) in out.items()}
         cache[i] = res
         return res
@@ -3066,22 +3082,28 @@ class World:
                 )
         return out
 
-    def _blocking_parts(self, inst: Inst, st: dict, eye, tgt, any_part: bool = False, liquids: bool = False) -> set:
-        """Indexes of the shell parts (walls, posts, roofs) that are between the camera and the subject."""
+    def _blocking_parts(
+        self, inst: Inst, st: dict, eye, tgt, any_part: bool = False, liquids: bool = False, T: float | None = None
+    ) -> set:
+        """Indexes of the shell parts (walls, posts, roofs) that are between the camera and the subject.
+        With T, a moving part (a car riding up its shaft) is tested where it is at T, not at rest."""
         m = self.inst_matrix(inst, {**st, "vis": 1.0})
         try:
             inv = np.linalg.inv(m.astype(np.float64))
         except np.linalg.LinAlgError:
             return set()
-        e = (inv @ np.append(np.asarray(eye, np.float64), 1.0))[:3]
         out = set()
         for k, part in enumerate(inst.model.parts):
             if not part.shell and not any_part:
                 continue
             if any_part and not part.shell and _works(part) and not (liquids and part.kind == "liquid"):
                 continue  # never hide a working part (pistons, gears, valves: what the viewer should see)
+            pinv = inv
+            if T is not None and part.motion:
+                pinv = np.linalg.inv((m @ self.part_local(part, k, st, T)[0]).astype(np.float64))
+            e = (pinv @ np.append(np.asarray(eye, np.float64), 1.0))[:3]
             for tp in self._aim_points(tgt):
-                t = (inv @ np.append(tp, 1.0))[:3]
+                t = (pinv @ np.append(tp, 1.0))[:3]
                 if any(_seg_box(e, t, a, b) for a, b in (part.boxes or [part.geo.bounds()])):
                     out.add(k)
                     break

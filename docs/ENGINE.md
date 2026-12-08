@@ -125,5 +125,8 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
   place's own look.
 * **Picture follows the words (launch phase 4):** `plan.named_at` finds the word naming a part (plurals, the last
   word of a long name); `plan.sync_words` sets missing `at`s and `camera.then` (a second part of the same machine);
-  `_cam_spec` stores (time, box) and `_cam_path` blends the framing box over 0.6 s from 0.1 s before the word.
-  `checker.sync_problems` (SYNC_LAG 0.5 s) runs in `checker.check` (the pre-render quality check).
+  `_cam_spec` stores (time, box) and `_cam_path` blends the framing box over 0.6 s from 0.1 s before the word (in a
+  follow shot the second box is where that part is now, `World.then_box`). After the glide, the machine's walls in
+  front of the second part are glass (`_shot_vis`) and the checks judge the second part. `checker.sync_problems`
+  (SYNC_LAG 0.5 s) runs in `checker.check` (the pre-render quality check); a part counts as seen when a piece of it
+  fills 3 % of the frame (`checker.piece_seen`).

@@ -61,6 +61,8 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         lo, hi = spec["lo"], spec["hi"]
     else:
         lo, hi = world.focus_box(i, T)  # what the line talks about (the same box the camera frames)
+        if spec.get("then") and T >= spec["then"][0] + 0.5:  # after a glide: judge the part the camera went to
+            lo, hi = world.then_box(i, T)
     corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
     pts = project_points(eye, tgt, fov, (W, H), corners)
     front = pts[pts[:, 2] > 0.05]
@@ -182,9 +184,9 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
     sc = plan["scenes"][i]
     cam = sc["camera"]
     done = []
-    unseen = any(p.startswith(("person_unseen:", "prop_unseen:")) for p in problems)
+    back = "cut_off" in problems or any(p.startswith(("person_unseen:", "prop_unseen:")) for p in problems)
     for p in problems:
-        if p in ("target_too_small", "empty_picture", "mostly_empty") and not unseen:  # (never closer AND back)
+        if p in ("target_too_small", "empty_picture", "mostly_empty") and not back:  # (never closer AND back)
             cam["zoom"] = round(min(2.5, max(1.0, float(cam.get("zoom", 1.0))) * 1.4), 2)
             cam.pop("distance", None)
             if cam.get("move") in ("fly_over", "pull_out", "top_down", "reveal"):
@@ -206,7 +208,7 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
             done.append("camera moved out and up")
         elif p in ("target_off_screen", "target_behind"):
             cam["move"] = "orbit"
-            for k in ("distance", "fov"):
+            for k in ("distance", "fov", "then"):  # (a glide to a second part took it off its subject)
                 cam.pop(k, None)
             done.append("camera aimed at the subject again")
         elif p == "labels_overlap":
@@ -227,7 +229,7 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
             q, word = p.split(":")[1:3]
             if cam.get("then") or q == cam.get("part"):
                 continue
-            if cam.get("move") in ("hero", "macro", "follow", "zoom_into"):
+            if cam.get("move") in ("hero", "macro", "zoom_into"):  # (a follow shot keeps following: it glides along)
                 cam["move"] = "close_up"
             if not cam.get("part"):
                 cam["part"] = q
@@ -302,12 +304,25 @@ def sync_problems(world, i: int) -> list[str]:
         else:
             box = world.part_box(tgt, q, sc["start"] + t)
             eye, look, fov, _ = world.camera(i, t)
-            W, H = world.size
-            pt = project_points(eye, look, fov, (W, H), ((box[0] + box[1]) / 2)[None]) if box is not None else None
-            shown = pt is not None and pt[0, 2] > 0.05 and 0 <= pt[0, 0] <= W and 0 <= pt[0, 1] <= H
+            shown = box is not None and piece_seen(eye, look, fov, world.size, box)
         if not shown:
             out.append(f"unsynced:{q}:{hit[1]}")
     return out + people_problems(world, i) + prop_problems(world, i)
+
+
+def piece_seen(eye, look, fov, size, box, min_size: float = 0.03) -> bool:
+    """A real piece of the box is in the picture: its on-screen part fills min_size of the frame (a long rope whose
+    middle is off screen still counts; a part a few pixels big in a wide city shot does not)."""
+    W, H = size
+    corners = np.array([[x, y, z] for x in (box[0][0], box[1][0]) for y in (box[0][1], box[1][1])
+                        for z in (box[0][2], box[1][2])])  # fmt: skip
+    pts = project_points(eye, look, fov, (W, H), corners)
+    if pts[:, 2].min() <= 0.05:  # partly behind the lens: its middle must be in the picture
+        c = project_points(eye, look, fov, (W, H), ((np.asarray(box[0]) + np.asarray(box[1])) / 2)[None])[0]
+        return bool(c[2] > 0.05 and 0 <= c[0] <= W and 0 <= c[1] <= H)
+    w = min(pts[:, 0].max(), W) - max(pts[:, 0].min(), 0.0)
+    h = min(pts[:, 1].max(), H) - max(pts[:, 1].min(), 0.0)
+    return bool(w > 0 and h > 0 and max(w / W, h / H) >= min_size)
 
 
 def prop_problems(world, i: int) -> list[str]:
@@ -346,16 +361,15 @@ def people_problems(world, i: int) -> list[str]:
     tgt = world._target(i)
     boxes = []
     T = sc["start"] + t
-    if world.part_names(world.groups[tgt][0].model, "passenger"):
-        word = sc["words"][k]["w"].strip(".,!?")
-        boxes.append((f"unsynced:passenger:{word}", world.part_box(tgt, "passenger", T)))
+    rider = world.part_names(world.groups[tgt][0].model, "passenger")
+    cam = sc["plan"]["camera"]
+    if rider and "passenger" in (cam.get("part"), (cam.get("then") or {}).get("part")):
+        return []  # the camera goes to the rider: the car is cut open in front of them
     area = world.groups[tgt][0].area
     for o in world.plan["objects"]:
         g = world.groups.get(o["id"])
         if o["asset"] in ("person", "people", "worker") and g and g[0].area == area:
             boxes.append((f"person_unseen:{o['id']}", world.group_box(o["id"], T)))
-    if not boxes:
-        return []
     eye, look, fov, _ = world.camera(i, t)
     W, H = world.size
     for _, box in boxes:
@@ -364,7 +378,9 @@ def people_problems(world, i: int) -> list[str]:
         pt = project_points(eye, look, fov, (W, H), ((box[0] + box[1]) / 2)[None])
         if pt[0, 2] > 0.05 and 0 <= pt[0, 0] <= W and 0 <= pt[0, 1] <= H:
             return []  # someone is in the picture
-    return [boxes[0][0]]
+    if rider:  # riders sit inside the car's walls: the camera glides to them on the word
+        return [f"unsynced:passenger:{sc['words'][k]['w'].strip('.,!?')}"]
+    return [boxes[0][0]] if boxes else []
 
 
 def logic_problems(world, i: int) -> list[str]:

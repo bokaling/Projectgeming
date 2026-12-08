@@ -355,7 +355,7 @@ def flow_style(params: dict) -> str:
     return ""
 
 
-NO_THEN = ("hero", "macro", "follow", "zoom_into")  # moves that film ONE thing: no glide to a second part
+NO_THEN = ("hero", "macro", "zoom_into")  # moves that film ONE thing (a follow shot glides along with it)
 
 
 def named_at(text: str, name: str) -> tuple[int, str] | None:
