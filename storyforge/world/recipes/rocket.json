@@ -64,7 +64,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -106,7 +112,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -148,7 +160,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -190,7 +208,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -232,7 +256,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -252,7 +282,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -272,7 +308,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -292,7 +334,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -314,7 +362,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -336,7 +390,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -356,7 +416,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -378,7 +444,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -414,7 +486,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -445,7 +523,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -466,7 +550,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -487,7 +577,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -508,7 +604,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -529,7 +631,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -550,7 +658,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -571,7 +685,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -592,7 +712,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -613,7 +739,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -640,7 +772,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {
@@ -662,7 +800,13 @@
    "motion": {
     "type": "open",
     "axis": "y",
-    "amp": -22.0
+    "amp": -30.0,
+    "fall": true,
+    "pivot": [
+     0,
+     20.0,
+     0
+    ]
    }
   },
   {

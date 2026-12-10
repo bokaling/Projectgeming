@@ -429,3 +429,91 @@ def test_a_stomach_fills_under_a_flat_level_and_keeps_its_gut_whole_in_a_cutaway
     assert all(d.clip is None for d in _part_draws(w, "s", "duodenum", sc["start"] + 0.6 * sc["dur"]))
     sc = w.scenes[2]
     assert _part_draws(w, "s", "esophagus", sc["start"] + 0.6 * sc["dur"])
+
+
+def test_a_spent_stage_falls_away_and_the_ending_stays_with_the_rocket():
+    """Stage separation: the booster falls faster and faster, tips and is gone (it slid 22 m and hung there, frozen);
+    the ending does not fly back to shot 1's empty launch pad (a black frame with a green box); stars show in space
+    (they sat past the fog and never showed)."""
+    from storyforge.world import motion
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "studio"}],
+                   "objects": [{"id": "r", "asset": "rocket", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "low_angle", "target": "r"}, "actions": []},
+                              {"camera": {"move": "follow", "target": "r"}, "look": "space",
+                               "actions": [{"do": "move", "target": "r", "to": [0, 160, 0], "at": 0.0}]},
+                              {"camera": {"move": "orbit", "target": "r.booster_interstage"}, "look": "space",
+                               "actions": [{"do": "open", "target": "r.booster", "at": 0.0}]},
+                              {"camera": {"move": "pull_out", "target": "r"}, "look": "space", "actions": []}]})  # fmt: skip
+    inst = w.groups["r"][0]
+    tank = inst.model.parts[w.part_names(inst.model, "booster_tank")[0]]
+    t0 = next(e.start for e in w.events_of["r"] if e.do == "open")
+
+    def drop(s):
+        st = w.state(inst, t0 + s)
+        return -float(w.part_local(tank, 0, st, t0 + s)[0][1, 3]), motion.gone(tank, st)
+
+    (d1, g1), (d2, g2), (_, g3) = drop(1.0), drop(2.0), drop(motion.FALL_S + 1.1)
+    assert d2 > 2.5 * d1 > 0 and g1 == g2 == 1.0 and g3 == 0.0  # falls like a stone, then it is gone
+    assert not w._loops()
+    last = len(w.scenes) - 1
+    for f in (0.5, 0.99):
+        _, tgt, _, _ = w.camera(last, w.scenes[last]["dur"] + f * 3.6)
+        assert tgt[1] > 100  # still on the rocket up in space, not the pad
+    T = w.scenes[1]["start"] + 0.6 * w.scenes[1]["dur"]
+    eye, tgt, _, _ = w.camera(1, T - w.scenes[1]["start"])
+    pts = w.particles(1, T)
+    near = max(20.0, 1.6 * float(np.linalg.norm(np.asarray(eye) - tgt)))
+    assert pts is not None and len(pts) > 50
+    assert np.all(np.linalg.norm(pts[:, :3] - np.asarray(eye), axis=1) < near)  # inside the fog: they show
+
+
+def test_a_stomach_keeps_its_cut_open_its_bubbles_in_the_acid_and_no_dark_clouds():
+    """Flying out of a close-up whose casing has its own cut, the open cutaway stays open (the layer's own cut swept out and shut
+    the wall for a second); bubbles rise inside the acid and burst at its level (they flew out of the organ);
+    props floating in the body world cast no shadow (big dark clouds on the floor behind the organ)."""
+    w, _ = _world({"preset": "body", "areas": [{"id": "b", "setting": "studio", "look": "micro_body"}],
+                   "objects": [{"id": "s", "asset": "stomach", "area": "b", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "close_up", "target": "s.gastric_juice"},
+                               "actions": [{"do": "cutaway", "target": "s", "at": 0.0, "keep": True},
+                                           {"do": "fill", "target": "s.gastric_juice", "at": 0.0},
+                                           {"do": "bubbles", "target": "s.gastric_juice", "at": 0.0}]},
+                              {"camera": {"move": "orbit", "target": "s"}, "actions": []}]})  # fmt: skip
+    inst = w.groups["s"][0]
+    c = inst.pos + (inst.hi + inst.lo) / 2 * inst.scale
+    sc = w.scenes[1]
+    assert w.flight(1) > 0.3
+    for f in (0.2, 0.5, 0.8):
+        for d in _part_draws(w, "s", "wall", sc["start"] + f * w.flight(1)):
+            assert d.clip is not None and float(d.clip[3]) - float(np.dot(d.clip[:3], c)) < 0.35 * inst.radius
+    T = w.scenes[0]["start"] + 0.8 * w.scenes[0]["dur"]
+    st = w.state(inst, T)
+    pts = []
+    w._part_pts(inst, "gastric_juice", T, pts)
+    ys = np.concatenate(pts)[:, 1]
+    surf = ys.min() + st["fills"].get("gastric_juice", st["fill"]) * (ys.max() - ys.min())
+    bub = [d for d in w.fx(0, T, None) if d.key == "__bubble"]
+    assert bub and all(float(d.model[1, 3]) <= surf + 1e-3 for d in bub)
+    floaters = getattr(w, "env_floaters", set())
+    assert floaters and not any(d.shadow for d in w.frame(T).draws for o in floaters for k in w.groups[o][0].keys if d.key == k)
+
+
+def test_a_flight_between_two_close_ups_backs_off_and_laundry_tumbles():
+    """Swinging from a close-up at the back of a washer to one at the front, the camera backs off and shows the
+    machine (it skimmed the top panel: a white slab filled the frame); the clothes in the drum tumble when it runs."""
+    w, _ = _world({"areas": [{"id": "l", "setting": "laundry"}],
+                   "objects": [{"id": "m", "asset": "washing_machine", "area": "l", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "close_up", "target": "m.inlet_valve"}, "actions": []},
+                              {"camera": {"move": "push_in", "target": "m.detergent_drawer"},
+                               "actions": [{"do": "spin", "target": "m", "at": 0.0, "speed": 0.4}]}]})  # fmt: skip
+    from storyforge.world.scene import arc_eye
+
+    e0, t0, e1, t1 = (np.array(v) for v in ([0, 0.5, -0.6], [0, 0.4, -0.3], [0.1, 0.5, 0.6], [0, 0.4, 0.3]))
+    c = (t0 + t1) / 2
+    assert float(np.linalg.norm(arc_eye(e0, t0, e1, t1, 0.5) - c)) < 0.5  # skims the casing
+    assert float(np.linalg.norm(arc_eye(e0, t0, e1, t1, 0.5, clear=1.2) - c)) > 1.0  # backs off round it
+    assert np.allclose(arc_eye(e0, t0, e1, t1, 1.0, clear=1.2), e1)  # and lands on the shot's own view
+    inst, sc = w.groups["m"][0], w.scenes[1]
+    k = w.part_names(inst.model, "clothes")[0]
+    a = [w.part_local(inst.model.parts[k], k, w.state(inst, T), T)[0] for T in (sc["start"] + 1.0, sc["start"] + 2.0)]
+    assert not np.allclose(a[0], a[1], atol=1e-4)

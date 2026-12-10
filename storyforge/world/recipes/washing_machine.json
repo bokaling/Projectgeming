@@ -261,6 +261,12 @@
      0.03
     ],
     "faces": "front"
+   },
+   {
+    "name": "clothes",
+    "shape": "soft lumps of laundry inside the drum",
+    "inside": "drum",
+    "moves": "tumbles: carried up by the paddles, then dropped"
    }
   ],
   "shared_axes": [
@@ -714,6 +720,168 @@
     0.45,
     0
    ]
+  },
+  {
+   "name": "clothes",
+   "shape": "sphere",
+   "size": [
+    0.078
+   ],
+   "pos": [
+    -0.092,
+    0.332,
+    -0.09
+   ],
+   "color": "#3b5b8c",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "tumble",
+    "axis": "z",
+    "deg": 105,
+    "speed": 0.8,
+    "phase": 0,
+    "pivot": [
+     0,
+     0.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "clothes",
+   "shape": "sphere",
+   "size": [
+    0.072
+   ],
+   "pos": [
+    0.08,
+    0.311,
+    0.07
+   ],
+   "color": "#c0392b",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "tumble",
+    "axis": "z",
+    "deg": 105,
+    "speed": 0.8,
+    "phase": 60,
+    "pivot": [
+     0,
+     0.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "clothes",
+   "shape": "sphere",
+   "size": [
+    0.085
+   ],
+   "pos": [
+    -0.025,
+    0.333,
+    0.0
+   ],
+   "color": "#f2efe8",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "tumble",
+    "axis": "z",
+    "deg": 105,
+    "speed": 0.8,
+    "phase": 120,
+    "pivot": [
+     0,
+     0.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "clothes",
+   "shape": "sphere",
+   "size": [
+    0.065
+   ],
+   "pos": [
+    0.046,
+    0.307,
+    -0.05
+   ],
+   "color": "#e8c547",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "tumble",
+    "axis": "z",
+    "deg": 105,
+    "speed": 0.8,
+    "phase": 180,
+    "pivot": [
+     0,
+     0.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "clothes",
+   "shape": "sphere",
+   "size": [
+    0.075
+   ],
+   "pos": [
+    -0.065,
+    0.337,
+    0.1
+   ],
+   "color": "#4f9a6a",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "tumble",
+    "axis": "z",
+    "deg": 105,
+    "speed": 0.8,
+    "phase": 240,
+    "pivot": [
+     0,
+     0.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "clothes",
+   "shape": "sphere",
+   "size": [
+    0.068
+   ],
+   "pos": [
+    0.01,
+    0.34,
+    0.06
+   ],
+   "color": "#2c3e66",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "tumble",
+    "axis": "z",
+    "deg": 105,
+    "speed": 0.8,
+    "phase": 300,
+    "pivot": [
+     0,
+     0.45,
+     0
+    ]
+   }
   },
   {
    "name": "drum_shaft",

@@ -16,6 +16,7 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
     {"type": "swing", "drive": "walk", "deg": 26, "phase": 180, "pivot": hip}   legs and arms swing with the stride
     {"type": "swing", "drive": "life", "deg": 20, "speed": 1.5}  always moving: a fish tail, flapping wings (Hz)
     {"type": "swing", "drive": "beat", "deg": 40, "phase": 0}    a heart / check valve: opens one way, shuts, stays shut
+    {"type": "swing", "drive": "tumble", "deg": 110, "pivot": axle}  laundry in a drum: carried up, then drops back
     {"type": "pulse", "speed": 0.5, "phase": 0}                   a spark / flash once per cycle (glows)
     {"type": "beat", "amp": 0.12, "phase": 0}                    a heart chamber, a pump bulb: a quick squeeze about
                                                                   its pivot, a slower refill, a rest (phase: atria first)
@@ -23,6 +24,8 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
                                                                   the gas above a piston: squeezed by the piston, its
                                                                   colour shows the stroke (intake, squeeze, bang, out)
 * open (the `open` / `close` actions): {"type": "open", "axis": "x", "amp": 0.4} slides, or "deg": 100 swings
+    {"type": "open", "axis": "y", "amp": -22, "fall": true}   a spent stage: falls away faster and faster (amp in
+                                                                  FALL_S seconds), tips over slowly, then fades out
 * lift (the `lift` action, 0..1): {"type": "lift", "axis": "y", "amp": 9.0}   elevator car (negative = counterweight)
     {"type": "stretch", "axis": "y", "amp": 9.0}   a rope/cable: its pivot end stays, the other end follows the lift
     {"type": "spin", "drive": "lift", "ratio": 6}   a pulley that turns while the lift moves
@@ -111,8 +114,9 @@ def check(m) -> dict | None:
             v = float(m[k])
             if v == v:
                 out[k] = max(lo, min(hi, v))
-    if m.get("upright") is True:
-        out["upright"] = True
+    for k in ("upright", "fall"):
+        if m.get(k) is True:
+            out[k] = True
     for k in ("drive", "of"):
         if isinstance(m.get(k), str) and m[k].strip():
             out[k] = m[k].strip()[:24]
@@ -206,6 +210,9 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
             g = min(1.0, float(st.get("gait", 0.0)))
             hz = float(m.get("speed", 1.0)) * (1.0 + 0.6 * g)
             ang = deg * math.sin(2 * math.pi * hz * T + math.radians(float(m.get("phase", 0.0))))
+        elif run and m.get("drive") == "tumble":  # laundry: carried up the drum wall, then drops back (sawtooth)
+            u = ((theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0)))) / (2 * math.pi)) % 1.0
+            ang = deg * (u / 0.7 if u < 0.7 else 1.0 - ((u - 0.7) / 0.3) ** 2)
         elif run and m.get("drive") == "beat":  # a heart valve, a check valve: opens one way, shuts, stays shut
             s_ = math.sin(theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0))))
             ang = deg * max(0.0, s_) ** 0.6
@@ -245,6 +252,13 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
         )  # colour and glow blend into the next stroke
         col = tuple(a0 + (b0 - a0) * w for a0, b0 in zip(STROKE_COLORS[prev], STROKE_COLORS[stroke]))
         return sm, STROKE_GLOW[prev] + (STROKE_GLOW[stroke] - STROKE_GLOW[prev]) * w, col
+    if kind == "open" and m.get("fall"):
+        s = _opened(st, part)
+        if s is None:
+            return None, 0.0, None
+        q = s / FALL_S  # dropped: it falls like a stone (d ~ t^2) and tips over about the shared pivot (stays rigid)
+        tip = np.cross(ax, [0.0, 0.0, 1.0]) if abs(ax[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+        return _move(ax * float(m.get("amp", -5.0)) * q * q) @ _about(rot_matrix(*(tip * 9.0 * q)), pv), 0.0, None
     if kind == "open":
         u = _open(st, part)
         if u <= 1e-4:
@@ -280,6 +294,29 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
         sm[1, 3] = float(lo[1]) * (1 - f)
         return sm, 0.0, None
     return None, 0.0, None
+
+
+FALL_S = 2.5  # seconds a falling stage takes to fall its amp; it fades out over the next second
+
+
+def _opened(st: dict, part) -> float | None:
+    """Seconds since this part's open began (None: not opened)."""
+    for n, s in st.get("opened", {}).items():
+        if n and (part.name == n or part.name.startswith(n + "_")):
+            return float(s)
+    return st.get("opened", {}).get("")
+
+
+def falls(part) -> bool:
+    return any(m.get("type") == "open" and m.get("fall") for m in (part.motion if isinstance(part.motion, list) else [part.motion]) if m)
+
+
+def gone(part, st: dict) -> float:
+    """1 while a falling stage is in view, fading to 0 in the second after it has fallen (it is far away now)."""
+    if not part.motion or not falls(part):
+        return 1.0
+    s = _opened(st, part)
+    return 1.0 if s is None else max(0.0, min(1.0, 1.0 - (s - FALL_S)))
 
 
 def _open(st: dict, part) -> float:

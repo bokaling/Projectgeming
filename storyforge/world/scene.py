@@ -185,7 +185,7 @@ def soft_ramp(t: float, T: float, end: float, rise: float = 0.4) -> float:
     return k
 
 
-def arc_eye(e0, t0, e1, t1, w: float, lift: float = 0.08) -> np.ndarray:
+def arc_eye(e0, t0, e1, t1, w: float, lift: float = 0.08, clear: float = 0.0) -> np.ndarray:
     """The camera between two views, flown AROUND what it looks at: the direction from the look-at point turns
     (slerp) and the distance changes smoothly, so the lens never passes through the machine between them (a
     straight line from one side to the other went right through a generator). A small lift keeps it graceful."""
@@ -204,6 +204,10 @@ def arc_eye(e0, t0, e1, t1, w: float, lift: float = 0.08) -> np.ndarray:
     else:
         u = _slerp(u0, u1, w)
     d = d0 + (d1 - d0) * w
+    # clear: from one close-up to another around the same machine, back off while swinging round (no lens skimming
+    # the casing, a white panel filling the frame), more the further it turns
+    turn = min(1.0, math.degrees(math.acos(dot)) / 90.0)
+    d += max(0.0, clear - min(d0, d1)) * turn * math.sin(math.pi * w)
     return c + u * d + np.array([0.0, lift * d * math.sin(math.pi * w), 0.0])
 
 
@@ -875,6 +879,8 @@ class World:
             return decor.inst_box(probe)
 
         self._add_env(decor.clear_of(decor.dress(self), keep, box))
+        # props hanging in the water / air (blood cells around a stomach): their shadows on the far floor are dark clouds
+        self.env_floaters = {o for o in self.env_ids if self.groups[o][0].asset in decor.FLOATERS}
 
     def _add_env(self, items: list) -> None:
         for o in items:
@@ -994,7 +1000,8 @@ class World:
             for e in list(self.events):
                 if e.do in ("flow", "sparks", "bubbles") and (e.oid, e.do) not in seen:
                     seen.add((e.oid, e.do))
-                    self.events.append(Event(e.do, e.oid, e.part, t_end, e.dur, math.inf, last, dict(e.params)))
+                    # (everything working: no teaching arrows; they read as flames on small things)
+                    self.events.append(Event(e.do, e.oid, e.part, t_end, e.dur, math.inf, last, {**e.params, "arrows": False}))
             self.events.sort(key=lambda e: e.start)
             self.events_of = {}
             for e in self.events:
@@ -1024,6 +1031,7 @@ class World:
             "lift": 0.0,
             "open": 0.0,
             "opens": {},
+            "opened": {},  # part (or "") -> seconds since its open began (a spent stage keeps falling)
             "fills": {},
             "size": float(inst.scale),
         }
@@ -1111,6 +1119,10 @@ class World:
                     st["opens"][e.part] = u
                 else:
                     st["open"] = u
+                if e.do == "open":
+                    st["opened"][e.part or ""] = t
+                else:
+                    st["opened"].pop(e.part or "", None)
             elif e.do == "light_on":
                 st["light"] = ease(p)
             elif e.do == "light_off":
@@ -1467,21 +1479,28 @@ class World:
                 out.append(k)
         return out
 
-    def part_box(self, oid: str, name: str, T: float, margin: bool = True) -> tuple[np.ndarray, np.ndarray] | None:
-        """World box of a machine's part (where it is NOW, moving parts included) or of a named anchor point."""
-        insts = self.groups.get(oid)
-        if not insts:
-            return None
-        inst = insts[0]
+    def _part_pts(self, inst, name: str, T: float, pts: list) -> tuple[dict, np.ndarray]:
+        """Adds a sample of whole triangles of the named parts, in world space at T (homogeneous rows), to pts."""
         st = self.state(inst, T)
         m0 = self.inst_matrix(inst, {**st, "vis": 1.0})
-        pts, hang = [], None
         for k in self.part_names(inst.model, name):
             p = inst.model.parts[k]
             local, _, _ = self.part_local(p, k, st, T)
             tri = p.geo.pos.reshape(-1, 3, 3)
             tri = tri[:: max(1, len(tri) // 400)].reshape(-1, 3).astype(np.float64)  # whole triangles (a sample)
             pts.append(np.hstack([tri, np.ones((len(tri), 1))]) @ (m0 @ local).T.astype(np.float64))
+        return st, m0
+
+    def part_box(self, oid: str, name: str, T: float, margin: bool = True) -> tuple[np.ndarray, np.ndarray] | None:
+        """World box of a machine's part (where it is NOW, moving parts included) or of a named anchor point."""
+        insts = self.groups.get(oid)
+        if not insts:
+            return None
+        inst = insts[0]
+        pts, hang = [], None
+        st, m0 = self._part_pts(inst, name, T, pts)
+        for k in self.part_names(inst.model, name):
+            p = inst.model.parts[k]
             mos = p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []
             if any(mo.get("type") == "stretch" for mo in mos):  # a hanging rope: its pivot end is fixed
                 hang = (m0 @ np.append(np.asarray(p.pivot, np.float32), 1.0))[:3]
@@ -2304,7 +2323,9 @@ class World:
             pe, pt, pf = self._cam_path(i - 1, self.scenes[i - 1]["dur"])
             ne, nt, nf = self._cam_path(i, tr)
             w = smoother(t / tr) if self.calm else ease(t / tr)
-            eye = arc_eye(pe, pt, ne, nt, w)  # around the subject, never through it
+            same = self._cams[i]["target"] == self._cams[i - 1]["target"] and self._cams[i]["target"] in self.groups
+            clear = 2.0 * float(self.groups[self._cams[i]["target"]][0].radius) if same else 0.0
+            eye = arc_eye(pe, pt, ne, nt, w, clear=clear)  # around the subject, never through it
             tgt = pt + (nt - pt) * w
             fov = pf + (nf - pf) * w
         return eye, tgt, fov, fade
@@ -2316,13 +2337,30 @@ class World:
         du = self.scenes[i]["dur"]
         return min(CALM_FLIGHT, 0.35 * du) if self.calm else min(1.1, 0.4 * du)
 
+    def _end_ab(self) -> tuple[float, float, float]:
+        """(a, b, end) of the ending: out to the overview until a, a slow turn until b, then back down to shot 1 (the
+        video loops). When shot 1's subject has left the spot shot 1 filmed (a rocket in orbit, a car that drove off),
+        there is nothing to loop back to (an empty pad): the overview turns until the end."""
+        end = self.tl.get("end", {}).get("dur", END_OVERVIEW)
+        a = min(1.3, end * 0.36)
+        return a, (max(a + 0.1, end - 1.2) if self._loops() else end + 1.0), end
+
+    def _loops(self) -> bool:
+        cache = self.__dict__.setdefault("_vis_cache", {})
+        if "loops" not in cache:
+            o = self._target(0)
+            lo0, hi0 = self.group_box(o, self.scenes[0]["start"] + 0.5 * self.scenes[0]["dur"])
+            lo1, hi1 = self.group_box(o, self.total)
+            moved = float(np.linalg.norm((lo0 + hi0) / 2 - (lo1 + hi1) / 2))
+            cache["loops"] = moved < 0.5 * max(float(np.max(hi0 - lo0)), 0.05)
+        return cache["loops"]
+
     def _ending_camera(self, t: float):
         n = len(self.scenes) - 1
         e0, t0, f0 = self._cam_path(n, self.scenes[n]["dur"])
         oe, ot = self._overview()
         fe, ft, ff = self._cam_path(0, 0.0)
-        end = self.tl.get("end", {}).get("dur", END_OVERVIEW)
-        a, b = min(1.3, end * 0.36), max(min(1.3, end * 0.36) + 0.1, end - 1.2)
+        a, b, end = self._end_ab()
         if t < a:  # up and out to the overview (around the machine, never through it)
             w = ease(t / a)
             return arc_eye(e0, t0, oe, ot, w), t0 + (ot - t0) * w, f0 + (self.fov - f0) * w, 0.0
@@ -2420,8 +2458,7 @@ class World:
         du = self.scenes[i]["dur"]
         if i == len(self.scenes) - 1 and t > du and self.ending == "overview":
             tt = t - du
-            end = self.tl.get("end", {}).get("dur", END_OVERVIEW)
-            a, b = min(1.3, end * 0.36), max(min(1.3, end * 0.36) + 0.1, end - 1.2)
+            a, b, end = self._end_ab()
             ov = self._overview_light()
             if tt < a:
                 return self._blend_light(cur, ov, ease(tt / a))
@@ -2499,9 +2536,8 @@ class World:
         vis_fly, dip = {}, 0.0
         own_w = ((i, 1.0), (None, 0.0))  # casing cuts: (shot, weight) now and before (they sweep, never pop)
         if ending:  # the overview: everything comes back while the camera flies out, then shot 1's choices
-            end = self.tl.get("end", {}).get("dur", END_OVERVIEW)
             tt = t - sc["dur"]
-            a_, b_ = min(1.3, end * 0.36), max(min(1.3, end * 0.36) + 0.1, end - 1.2)
+            a_, b_, end = self._end_ab()
             ov = self._ending_vis()
             own_w = ((None, 0.0), (None, 0.0))
             if tt < a_:
@@ -2600,7 +2636,10 @@ class World:
                             clip[2],  # sweeps in with the cutaway (no one-frame hole)
                             float(np.dot(clip[:3], pc)) + inst.radius * (1 - st["cut"]) * 1.2,
                         )
-            own_cut.update(self._own_cut_planes(inst, own_w, T))
+            base = None  # an open cutaway: a casing cut that sweeps out eases into it (never shuts the casing)
+            if clip is not None:
+                base = (n, c + n * (inst.radius * (1 - st["cut"]) * 1.2 - 0.01 * inst.radius))
+            own_cut.update(self._own_cut_planes(inst, own_w, T, base))
             hero_clip = None
             if hero is not None:  # cut the hero part through its middle, turned 55° so we see the cut AND the outside
                 n = self._hero_normal(i)  # fixed for the shot (the cut doesn't turn with the camera)
@@ -2622,7 +2661,7 @@ class World:
             beam_ok = None
             filmed = self._attached(inst.model, self._cam_part(i)) if inst.oid == focus_id and self._cam_part(i) else set()
             for k, part in enumerate(inst.model.parts):
-                vis = st["parts"].get(part.name, 1.0)
+                vis = st["parts"].get(part.name, 1.0) * motion.gone(part, st)
                 ghost = hero is not None and inst.oid == hero[0] and k not in hero[1]
                 if vis <= 0.01 or k in hidden_parts or (ghost and (part.opacity < 0.5 or part.kind == "beam")):
                     continue
@@ -2779,6 +2818,7 @@ class World:
                         xr,
                         shadow=part.opacity > 0.5
                         and inst.asset not in NO_SHADOW
+                        and inst.oid not in getattr(self, "env_floaters", ())
                         and inst.oid not in no_cast[0]
                         and (inst.oid, k) not in no_cast[1],
                         visible=not shadow_only,
@@ -3086,7 +3126,7 @@ class World:
         cache[i] = res
         return res
 
-    def _own_cut_planes(self, inst, own_w: tuple, T: float) -> dict:
+    def _own_cut_planes(self, inst, own_w: tuple, T: float, base: tuple | None = None) -> dict:
         """{part index: clip plane} for the casing parts of the filmed machine that stand between the camera and the
         filmed part: cut through the part's middle, square to the view (fixed per shot). own_w = ((shot, weight)
         now, (shot, weight) before): while the camera flies between shots the cut sweeps in / out (no one-frame hole)."""
@@ -3109,6 +3149,8 @@ class World:
                 w += wt
             if w <= 1e-4:
                 continue
+            if base is not None and w < 1.0:  # (base: the open cutaway's plane takes the rest of the weight)
+                acc_n, acc_c, w = acc_n + base[0] * (1.0 - w), acc_c + base[1] * (1.0 - w), 1.0
             n = acc_n / max(np.linalg.norm(acc_n), 1e-9)
             c = acc_c / w
             out[k] = (*n, float(np.dot(n, c)) + inst.radius * 1.2 * (1.0 - min(1.0, w)))
@@ -3424,16 +3466,21 @@ class World:
                 )
                 r = min(hi[0] - lo[0], hi[2] - lo[2]) * 0.35
                 kb = float(min(1.0, max(0.08, inst.radius / 4.0)))  # bubbles in a toilet bowl are small
+                cols, surf_y, kb = self._bubble_cols(e, inst, T, kb)
                 for _ in range(int(e.params.get("count", 26))):
                     a, rr, ph = rng.random() * 6.283, math.sqrt(rng.random()) * r, rng.random()
                     h = (ph + t * 0.45) % 1.0
                     y = float(lo[1]) + 0.3 * kb + h * (float(surf[1]) - float(lo[1]) + 1.2 * kb)
                     wrap = min(1.0, h / 0.1, (1.0 - h) / 0.1)  # grow at the bottom, fade at the top (no pop)
+                    x, z = c[0] + rr * math.cos(a), c[2] + rr * math.sin(a)
+                    if cols is not None:
+                        b0 = cols[int(ph * len(cols)) % len(cols)]
+                        x, y, z = float(b0[0]), float(b0[1]) + h * max(surf_y - float(b0[1]) - kb * 0.15, 0.0), float(b0[2])
                     out.append(
                         [
-                            c[0] + rr * math.cos(a),
+                            x,
                             y,
-                            c[2] + rr * math.sin(a),
+                            z,
                             (0.1 + 0.08 * h) * kb * fade * wrap,
                             *color,
                             0.35,
@@ -3584,13 +3631,15 @@ class World:
         base = rng.random((n, 3))
         eye = c if eye is None else eye
         near = max(2.0, 0.45 * float(np.linalg.norm(eye - c)))  # nothing big and blurry right in front of the lens
+        fog = float(self._looks[min(i, len(self._looks) - 1)][1].get("fog", self.look.get("fog", 1.0)) or 1.0)
         out = []
         for k in range(n):
             x, y, z = (base[k] - 0.5) * 2 * r
-            if kind == "stars":
-                d = np.array([x, abs(y) + r * 0.3, z])
-                p = c + d / max(np.linalg.norm(d), 1e-6) * r * 6
-                out.append([*p, 0.35 * (0.5 + base[k][0]) * k_all, 1.0, 1.0, 1.0, 1.5])
+            if kind == "stars":  # far away: around the lens (they never slide), inside the fog (they show)
+                rs = 0.8 * max(20.0, 1.6 * float(np.linalg.norm(eye - c))) * fog
+                d = np.array([x, y, z])
+                p = eye + d / max(np.linalg.norm(d), 1e-6) * rs
+                out.append([*p, rs * 0.0045 * (0.5 + base[k][0]) * k_all, 1.0, 1.0, 1.0, 1.5])
                 continue
             h = 2 * r
             edge = 1.0  # particles fade where they wrap around (no pop at the top / bottom / side)
@@ -3687,7 +3736,7 @@ class World:
                 n = int(e.params.get("count", max(18, min(60, int(total / (0.55 * k_size))))) if e.do == "flow" else 14)
                 rate = e.params.get("speed", (2.2 if e.do == "flow" else 7.0) * max(0.25, k_size)) / total
                 r = min((0.16 if e.do == "flow" else 0.1) * k_size, 1.25 * self._pipe_radius(e)) * 0.6
-                ln, spread = r * (3.2 if e.do == "flow" else 5.0), (0.05 * k_size if e.do == "sparks" else 0.0)
+                ln, spread = r * (2.2 if e.do == "flow" else 5.0), (0.05 * k_size if e.do == "sparks" else 0.0)
                 op, emi = (0.55, 0.5) if e.do == "flow" else (0.9, 1.6)
             c2 = hex_rgb(e.params["color2"]) if e.params.get("color2") else None
             ph = rng.random(n)
@@ -3703,6 +3752,15 @@ class World:
                 a_ = _along(path, lengths, max(0.0, s - ln)) + off
                 b_ = _along(path, lengths, s) + off
                 c = col if c2 is None else tuple(x + (y - x) * (s / total) for x, y in zip(col, c2))
+                if not streaks and e.do == "flow":  # lumps and liquid: soft round blobs (a glowing cone reads as fire)
+                    d = b_ - a_
+                    ln_d = float(np.linalg.norm(d))
+                    if ln_d > 1e-6 and op * fade * ends > 0.01:
+                        m = np.eye(4, dtype=np.float32)
+                        m[:3, :3] = _y_to(d / ln_d) @ np.diag([r * max(0.3, ends), 0.5 * ln_d, r * max(0.3, ends)])
+                        m[:3, 3] = (a_ + b_) / 2
+                        out.append(Draw("__bubble", m, tuple(c), 0.2, min(0.59, op * fade * ends) + 0.3, shadow=False))
+                    continue
                 out.append(self._streak(a_, b_, r * max(0.3, ends), c, op * fade * ends, emi=emi,
                                         additive=e.do == "sparks"))  # fmt: skip
         return [d for d in out if d is not None]
@@ -3720,6 +3778,22 @@ class World:
         return Draw("__streak", m, tuple(color), emi, min(0.59, opacity) if not additive else opacity,
                     shadow=False, additive=additive)  # fmt: skip
 
+    def _bubble_cols(self, e: Event, inst, T: float, kb: float) -> tuple:
+        """(start points, surface height, size) of bubbles in ONE liquid part (acid in a stomach): they rise inside it
+        and burst at its level, never out of the organ. (None, 0, kb) for bubbles in a whole object (a toilet bowl)."""
+        if not (e.part and self.part_names(inst.model, e.part)):
+            return None, 0.0, kb
+        pts = []
+        st = self._part_pts(inst, e.part, T, pts)[0]
+        Q = np.concatenate(pts)[:, :3]
+        lev = float(st["fills"].get(e.part, st["fill"]))
+        ylo, yhi = float(Q[:, 1].min()), float(Q[:, 1].max())
+        surf_y = ylo + max(0.05, min(lev, 1.0)) * (yhi - ylo)
+        mid = Q.mean(0)
+        low = Q[Q[:, 1] < ylo + 0.5 * (surf_y - ylo)]
+        cols = (low if len(low) else Q)[:: max(1, len(Q) // 64)]
+        return mid + (cols - mid) * [0.55, 1.0, 0.55], surf_y, min(kb, 0.12 * (yhi - ylo) + 1e-3)  # off the wall
+
     def _bubbles(self, e: Event, T: float, t: float, fade: float, rng) -> list:
         inst = self.groups[e.oid][0]
         lo, hi = self.group_box(e.oid, T)
@@ -3730,8 +3804,22 @@ class World:
         top = float(surf[1]) - float(lo[1]) + 1.2 * kb
         color = hex_rgb(e.params["color"]) if e.params.get("color") else (0.82, 0.94, 1.0)
         out = []
+        cols, surf_y, kb = self._bubble_cols(e, inst, T, kb)
         for k in range(int(e.params.get("count", 26))):
             a, rr, ph, v = rng.random() * 6.283, math.sqrt(rng.random()) * r, rng.random(), 0.35 + 0.25 * rng.random()
+            if cols is not None:
+                b0 = cols[int(rng.integers(len(cols)))]
+                u = (ph + t * v) % 1.0
+                h = u * u * (1.6 - 0.6 * u)
+                size = (0.08 + 0.07 * h) * kb * fade * min(1.0, u / 0.08, (1.0 - u) / 0.08)
+                if size <= 1e-4:
+                    continue
+                y = float(b0[1]) + min(h, 1.0) * max(surf_y - float(b0[1]) - size, 0.0)
+                m = np.eye(4, dtype=np.float32)
+                m[:3, :3] = np.diag([size, size * (0.9 + 0.1 * math.sin(9 * t + k)), size])
+                m[:3, 3] = [float(b0[0]) + 0.15 * kb * math.sin(6.0 * t + 6.3 * ph), y, float(b0[2])]
+                out.append(Draw("__bubble", m, color, 0.15, 0.32, shadow=False, shine=1.0))
+                continue
             u = (ph + t * v) % 1.0
             h = u * u * (1.6 - 0.6 * u)  # it speeds up as it rises (buoyancy), then keeps going
             wob = 0.25 * kb * (0.4 + h) * math.sin(2 * math.pi * (2.2 + rng.random()) * t + 6.3 * ph)  # a zig-zag
