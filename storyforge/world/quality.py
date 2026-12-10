@@ -762,6 +762,32 @@ def plate(model, name: str) -> bool:
     return bool(e[0] < 0.12 * e[1])
 
 
+def lost_inside(model) -> list[str]:
+    """A key part inside a casing that vanishes when the casing goes x-ray: the same colour as the casing, or pale
+    and see-through (a toilet's white siphon in a white bowl, a steel drum in a steel washer)."""
+    shells = [p for p in model.parts if p.shell and p.geo.tris]
+    out = []
+    for n in key_parts(model):
+        ks = group(model, n)
+        p = model.parts[ks[0]]
+        if p.shell or p.emissive > 0.3 or p.kind == "liquid":
+            continue
+        lo, hi = p.geo.bounds()
+        c = (lo + hi) / 2
+        rgb = np.asarray(_rgb(p.color))
+        if any(q.kind == "liquid" and np.all(q.geo.bounds()[0] >= lo) and np.all(q.geo.bounds()[1] <= hi) for q in model.parts):
+            continue  # a glass tank: the water in it is what reads
+        for s in shells:
+            slo, shi = s.geo.bounds()
+            if s in [model.parts[k] for k in ks] or not (np.all(c >= slo) and np.all(c <= shi)):
+                continue
+            pale = p.opacity < 0.6 and float(rgb @ [0.3, 0.59, 0.11]) > 0.7
+            if float(np.linalg.norm(rgb - np.asarray(_rgb(s.color)))) < 0.15 or pale:
+                out.append(f"'{n}' ({p.color}) is lost inside '{s.name}' ({s.color}) in a cutaway: give it a contrasting colour")
+                break
+    return out
+
+
 def plain_key_parts(model) -> list[str]:
     return [
         f"key part '{n}' is one plain shape: build it from kit pieces"
@@ -845,4 +871,5 @@ def check(name: str, model=None) -> list[str]:
     out += [f"size: {x}" for x in size_problems(model, name)]
     out += [f"plain: {x}" for x in plain_key_parts(model)] if not assets.ORGANIC & set(info.tags) else []
     out += [f"floats: {x}" for x in resting_problems(model)]
+    out += [f"contrast: {x}" for x in lost_inside(model)]
     return out

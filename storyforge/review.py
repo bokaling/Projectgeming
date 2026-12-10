@@ -31,6 +31,7 @@ COST = {  # problem (before the first ':') → (criterion, points off); anything
     "dark_frame": ("subject", 4),
     "black_background": ("subject", 3),
     "dark_after_big": ("subject", 3),
+    "glare": ("clean", 4),
     "labels_overlap": ("text", 4),
     "label_off_screen": ("text", 4),
     "still_shot": ("interest", 4),
@@ -50,6 +51,8 @@ def problems(world, i: int, frame=None, label_tex=None) -> list[str]:
         out.append("empty_picture")
     elif frame is not None and checker.content_fraction(frame) < 0.3:
         out.append("mostly_empty")
+    if frame is not None and checker.glare(frame) > checker.GLARE:
+        out.append("glare")  # a glowing part fills the lens
     sc = world.scenes[i]
     works = any(e.scene == i and e.do not in STAGING for e in world.events)
     if sc["plan"]["camera"]["move"] == "static" and not works:

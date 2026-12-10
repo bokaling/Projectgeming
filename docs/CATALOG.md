@@ -6,7 +6,7 @@ Settings: studio, kitchen, bathroom, laundry, hangar, garage, street, city, livi
 Presets: studio, farm, city, house_interior, factory, lab, hospital, space, planet_surface, ocean, body, desert, forest, snow, ancient, battlefield, highway, school, office
 Looks: studio_light, outdoor_day, macro_dark, micro_air, micro_body, micro_warm, micro_crystal, micro_lab, documentary, underwater, space, city_day, city_sunset, city_night, archive
 Camera moves: orbit, push_in, pull_out, fly_over, top_down, close_up, low_angle, follow, zoom_into, cutaway, static, reveal, hero, macro
-Actions: appear, disappear, grow, move, spin, fill, drain, flow, bubbles, smoke, sparks, light_on, light_off, glow, alarm, shake, cutaway, xray, float, show_part, hide_part, count_up, drop, open, close, snap, clamp, lift
+Actions: appear, disappear, grow, move, spin, fill, drain, flow, bubbles, smoke, sparks, light_on, light_off, glow, tint, alarm, shake, cutaway, xray, float, show_part, hide_part, count_up, drop, open, close, snap, clamp, lift
 Label/keyword kinds: problem, part, number, info, wow
 Kit pieces (recipes, or objects kit_<piece>): gear_train, piston_crank, valve, pump, fan, turbine, belt_drive, chain_drive, pulley_cable, hydraulic_cylinder, spring, lever, wheel_axle, motor, battery_wire, heating_coil, tank_pipe, drum, light, emitter, magnetron, transformer, poppet_valve
 
@@ -44,7 +44,7 @@ Kit pieces (recipes, or objects kit_<piece>): gear_train, piston_crank, valve, p
 - seesaw: stand, plank, left_seat, right_seat | left_seat, right_seat, top | 
 - stomach: food_pipe, exit, wall, acid | inlet, outlet, top | 
 - submarine: tower, periscope, dive_planes, stern_planes, rudder, vent, flood_hole, pressure_hull, front_ballast, rear_ballast, hull, propeller, window, water | vent, inlet, outlet, key, top | flood, blow
-- toaster: browning, heating, base, crumb_tray, lever_slot, browning_knob, cancel_button, cord, feet, heating_mount, body, bread, heating_elements, carriage, lever, browning_knob_collar, browning_knob_bolts | power, key, top | heat
+- toaster: browning, heating, base, crumb_tray, heating_card, lever_slot, browning_knob, cancel_button, cord, feet, heating_mount, body, bread, heating_elements, carriage, lever, browning_knob_collar, browning_knob_bolts | power, key, top | heat
 - toilet: seat, siphon, flush_valve, overflow_tube, chain, fill_valve, supply_pipe, shutoff_valve, pedestal, bowl, rim, lid, bowl_water, tank, tank_lid, tank_water, flapper, handle, lever_arm, float, float_collar, float_bolts | inlet, outlet, top | rinse, siphon, refill
 - turbine: stand, casing, rotor | inlet, outlet, top | 
 - vending_machine: coin, sign, keypad, coin_slot, bill_reader, coin_return, coin_mech, bin, shelf, spirals, snacks, motor, cabinet, door, glass, panel, screen, flap, drop_sensor, spiral, snack, motor_collar, motor_bolts | coin, out, key, top | coin, drop

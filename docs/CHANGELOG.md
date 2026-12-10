@@ -11,6 +11,15 @@
 * **Gates (no false alarms).** The plan check hears numbers said in words ("ninety", "a thousand", "half a second"
   match the cards 90, 1000, 0.5), a word that names several parts ("blood": blue and red) is right if one of them
   fits, and a rotor's hub is not counted as a blade.
+* **Fixes after judging loop 1 (heart, volcano, toaster).** Glow keeps its hue (the tonemap no longer turns hot
+  lava and red coils into white bars). Flows on small things are thin (a heart's blood was white sticks) and air or
+  water streaks are only drawn inside wide pipes; arrows are less white. See-through ghosts cull their back faces
+  (no pink mush of stacked walls). A cutaway also cuts what sits on the outside of the casing (trees on a volcano
+  floated in front of the cut), except the part the shot films. Smoke and lava showers scale with big objects.
+  New action `tint`: a part slowly changes colour and keeps it (toast browns). A heater told to `glow` turns
+  red-orange. The toaster has zigzag wires on mica cards; the heart beats harder (it was too subtle to see).
+* **Gate.** `quality.lost_inside`: a key part the same colour as its casing (or pale and see-through) vanishes in a
+  cutaway; fixed in the toilet, dishwasher, microwave, elevator and car engine.
 
 ## Visuals round: alive motion (Dec 2026)
 

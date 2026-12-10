@@ -240,7 +240,7 @@
    ],
    "hollow": 0.004,
    "open": "front",
-   "color": "#d4d9dd",
+   "color": "#aeb6bd",
    "material": "metal"
   },
   {
@@ -679,7 +679,7 @@
     0.053,
     -0.01
    ],
-   "color": "#f4f1ea",
+   "color": "#e0703a",
    "material": "ceramic",
    "motion": {
     "type": "spin",

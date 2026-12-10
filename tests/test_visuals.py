@@ -249,3 +249,73 @@ def test_the_plan_check_hears_number_words_and_shared_names():
                          "keywords": [{"text": "RESTS 0.5 s", "kind": "number", "at": "half"}]}]}  # fmt: skip
     assert not V.world_problems(heart, ["Tired blue blood comes home. It rests for half a second."])
     assert any("does not look" in p for p in V.world_problems(heart, ["Bright green blood comes home."]))
+
+
+def _part_draws(w, oid, name, T):
+    inst = w.groups[oid][0]
+    keys = {inst.keys[k] for k in w.part_names(inst.model, name)}
+    return [d for d in w.frame(T).draws if d.key in keys]
+
+
+def test_toast_browns_and_heating_wires_glow_red_hot():
+    """'tint' slowly changes a part's colour and keeps it (toast browns); a heater told to glow turns red-orange
+    (it used to glow a warm wash of its own brown); a tint with no colour is dropped with a note."""
+    from storyforge.world.gl import hex_rgb
+
+    w, p = _world({"areas": [{"id": "k", "setting": "kitchen"}],
+                   "objects": [{"id": "t", "asset": "toaster", "area": "k", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "t"},
+                               "actions": [{"do": "tint", "target": "t.bread", "at": 0.0, "color": "#7a4518"},
+                                           {"do": "glow", "target": "t.heating_elements", "at": 0.0}]},
+                              {"camera": {"move": "orbit", "target": "t"},
+                               "actions": [{"do": "tint", "target": "t.bread", "color": "brown"}]}]})  # fmt: skip
+    assert "tint" not in [a["do"] for a in p["scenes"][1]["actions"]]  # "brown" is not a colour code: removed
+    raw, brown = hex_rgb("#d8a05a"), hex_rgb("#7a4518")
+    early = _part_draws(w, "t", "bread", 0.2)[0].color
+    late = [d.color for d in _part_draws(w, "t", "bread", 7.0)]
+    assert sum(abs(a - b) for a, b in zip(early, raw)) < 0.1  # still pale at the start
+    assert late and all(sum(abs(a - b) for a, b in zip(c, brown)) < 0.02 for c in late)  # brown, and it stays
+    wire = _part_draws(w, "t", "heating_elements", 2.0)
+    assert wire and all(d.color[0] > 0.8 and d.color[1] < 0.5 and d.emissive > 0.5 for d in wire)  # red-orange
+
+
+def test_a_cutaway_cuts_what_sits_on_the_outside_and_a_key_part_never_hides_in_its_casing():
+    """Trees on a cut-open volcano are cut with the ground (they floated in front of the cut); the lost-inside gate
+    flags a key part the same colour as its casing (it vanishes when the casing turns see-through)."""
+    from storyforge.world import mesh as M
+    from storyforge.world import quality
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "studio"}],
+                   "objects": [{"id": "vol", "asset": "volcano", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "cutaway", "target": "vol"},
+                               "actions": [{"do": "cutaway", "target": "vol", "at": 0.0, "keep": True}]}]})  # fmt: skip
+    trees = _part_draws(w, "vol", "tree_trunk", 3.5)
+    assert trees and all(d.clip is not None for d in trees)
+    assert all(d.clip is None for d in _part_draws(w, "vol", "magma_chamber", 3.5))  # the works stay whole
+
+    m = M.Model()
+    m.add("casing", M.box(1, 1, 1), "#e9ecef", shell=True)
+    m.add("drum", M.cylinder(0.3, 0.5, 12), "#eef0f2")
+    m.key, m.tour = "drum", [("drum", "The drum turns.")]
+    assert quality.lost_inside(m) and "drum" in quality.lost_inside(m)[0]
+    m.parts[1].color = "#5d6670"
+    assert quality.lost_inside(m) == []
+
+
+def test_glare_is_caught_and_fixed_without_false_alarms():
+    """Lava or a flame filling the lens (a blurry bright bar) is 'glare': the shot steps back and turns sharp.
+    A calm frame with yellow caption words and white labels is not glare."""
+    import numpy as np
+
+    from storyforge.world import checker
+
+    calm = np.full((480, 270, 3), 200, np.uint8)
+    calm[300:330, 40:230] = (255, 214, 0)  # a line of yellow caption words
+    calm[100:115, 60:140] = 255  # a white label
+    assert checker.glare(calm) < checker.GLARE
+    lava = calm.copy()
+    lava[60:260, 60:200] = (255, 196, 80)
+    assert checker.glare(lava) > checker.GLARE
+    plan = {"scenes": [{"camera": {"move": "macro", "target": "v.conduit"}}]}
+    assert checker.fix_local(plan, 0, ["glare"]) == ["camera back from the glow"]
+    assert plan["scenes"][0]["camera"]["move"] == "close_up" and plan["scenes"][0]["camera"]["zoom"] < 1

@@ -141,7 +141,7 @@ def car_engine(cylinders=4, color="#c0392b"):
         m.add(
             f"rod{k + 1}",
             M.xf(M.box(0.018, L, 0.012), (x, yc + r + L / 2, 0)),
-            "#8a9199",
+            "#646b73",  # darker than the liners: it reads inside them in a cutaway
             motion={"type": "rod", "axis": "x", "r": r, "len": L, "phase": piston_phase},
             pivot=(x, yc, 0.0),
             material="metal",
@@ -588,7 +588,7 @@ def elevator(floors=4, color="#e9eef1"):
         m.add(
             "car_door",
             M.xf(M.box(0.6, 2.25, 0.04), (side * 0.3, ground + 1.13, 0.74)),
-            "#d3d8dc",
+            "#8f9aa4",  # brushed steel, darker than the concrete floors
             material="metal",
             motion=[dict(lift), {"type": "open", "axis": "x", "amp": side * 0.56}],
         )

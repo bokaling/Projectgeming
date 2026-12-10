@@ -666,7 +666,9 @@ void main(){
     c *= 1.0 - u_falloff * k;
   }
   c += texture(u_bloom, v_uv).rgb * u_bloom_k;
-  c = aces(c * u_exposure);                                   // filmic: highlights roll off, never blown out
+  c *= u_exposure;  // filmic: highlights roll off, never blown out; very bright colours keep their hue (lava
+  float mx = max(max(c.r, c.g), c.b);  // stays orange, a heating wire red: the curve per channel washed them white)
+  c = mix(aces(c), c * (aces(vec3(mx)).r / max(mx, 1e-4)), 0.6 * smoothstep(0.6, 1.6, mx));
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, u_sat);
   c = clamp((c - 0.5) * u_contrast + 0.5, 0.0, 1.0);
@@ -1155,12 +1157,17 @@ class Renderer:
                 if d.cap:
                     set_uniform(p, "u_cap", int(d.cap))
                     set_uniform(p, "u_rim", float(max(0.002, dist * 0.004)))  # a thin rim, not a pink inside
+                cull = d.xray > 0 and d.clip is None  # a ghost: only its near faces (4 layers made a mush)
+                if cull:
+                    ctx.enable(mgl.CULL_FACE)
                 if d.instances:
                     vao, n = self._inst_vao(p, d.key, d.instances)
                     if vao is not None and n:
                         vao.render(instances=n)
                 else:
                     self.meshes[d.key][3 if d.cap else 0].render()
+                if cull:
+                    ctx.disable(mgl.CULL_FACE)
             if blend:
                 ctx.disable(mgl.BLEND)
                 self.ms_fbo.depth_mask = True

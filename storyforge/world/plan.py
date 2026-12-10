@@ -59,6 +59,8 @@ ACTIONS = {
     "light_on": "lights/windows/screens turn on",
     "light_off": "lights turn off",
     "glow": "pulse with light",
+    "tint": "a part slowly changes colour to 'color' (#rrggbb) over the shot and keeps it: toast browns, steel heats "
+    "red, a leaf turns red, litmus turns pink",
     "alarm": "pulse red (danger)",
     "shake": "shake",
     "cutaway": "cut it open to show the inside",
@@ -856,7 +858,10 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 act["to_value"] = float(a["level"])
             if do == "lift" and "to_value" in act:
                 act["to_value"] = _num(act["to_value"], 1.0, 0.0, 1.0)
-            if do in ("fill", "drain", "open", "close", "lift", "spin", "glow") and "." in tg:
+            if do == "tint" and not re.fullmatch(r"#?[0-9a-fA-F]{6}", str(a.get("color") or "")):
+                fixes.append(f"scene {i + 1}: 'tint' needs a 'color' like '#8a4b1f': removed")
+                continue
+            if do in ("fill", "drain", "open", "close", "lift", "spin", "glow", "tint") and "." in tg:
                 obj_id, part = tg.split(".", 1)
                 if not focus_ok(obj_id, part):  # 'spark' = spark1..spark4 (the same names the camera uses)
                     fixes.append(f"scene {i + 1}: '{do}' on part '{part}' of {obj_id}: no such part, the whole object")

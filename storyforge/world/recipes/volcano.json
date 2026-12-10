@@ -344,6 +344,7 @@
    "color": "#ff5a1f",
    "emissive": 0.8,
    "kind": "liquid",
+   "shell": true,
    "motion": {
     "type": "pulse",
     "speed": 0.35,
@@ -386,6 +387,7 @@
    "color": "#ff5a1f",
    "emissive": 0.8,
    "kind": "liquid",
+   "shell": true,
    "motion": {
     "type": "pulse",
     "speed": 0.35,

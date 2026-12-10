@@ -33,8 +33,41 @@ on the road; labels 15 % bigger.
 Choices made without asking: tracking only follows whole objects (a camera chasing a fast part shakes); the
 ending still flies back to shot 1 (the video loops); effects cost is measured below and stays on.
 
+## Phase 1: visuals round 2 (RENDER_VERSION 3d-34-pop)
+
+A beating 4-chamber heart (`beat` motion, one-way valves), subjects that pop from a set of their own colour, a real
+hill, 1 mm vessels, and a shot check that looks at the start, middle and end of every shot. Before/after of bicycle
+gears and the toilet siphon sent in chat.
+
+## Loop 1 (RENDER_VERSION 3d-35-loop1): heart, volcano, toaster, wind turbine (16:9)
+
+New objects first: a cut-open volcano, a real 61 m wind turbine (old ones were blobs), sparks without a target
+became a falling shower (lava bombs). Render times on 2 cores: heart 7.2 min (71 s video), volcano 8.2 min, toaster
+10.2 min, wind turbine TURBINE_TIME.
+
+| Video | Anim | Phys | FX | Obj | Mat | Scene | Cam | Sync | Text |
+|---|---|---|---|---|---|---|---|---|---|
+| heart | 6 | 7 | 4 | 7 | 6 | 6 | 6 | 7 | 8 |
+| volcano | 5 | 5 | 3 | 6 | 4 | 5 | 4 | 6 | 8 |
+| toaster | 5 | 6 | 3 | 6 | 6 | 6 | 5 | 5 | 8 |
+TURBINE_ROW
+
+What hurt most (each traced to the system):
+1. Glow blew out: lava, conduit and coils turned into white-yellow bars (tonemap lost the hue) → hue-keeping
+   tonemap. Flows on a 17 cm heart were white sticks with big white arrows (flow size had a 10 cm floor) → size
+   follows the object, thin arrows, streaks only inside wide pipes.
+2. Cutaways: trees and lava flows floated in front of the cut (only shells were cut) → outside parts are cut too;
+   x-ray ghosts piled up into pink mush (back faces drawn) → ghosts cull back faces. Key parts the colour of their
+   casing vanished → new gate `quality.lost_inside` (5 library objects fixed).
+3. Things that change did not change: toast never browned, "glow red hot" wires stayed brown plates, the heart beat
+   too little to see → new `tint` action, heaters glow red-orange, zigzag wires on mica cards, a stronger beat.
+
+Checked and dropped: a "camera flies through the subject" fix. The heart's 34 s swing goes around it, never
+through; the check would never fire, so it was not added.
+Self-review gap: the batch self-review said every video was fine. The judge's issues above came from 1 fps sheets
+and motion strips; the review's glow and fly-through checks are the next gate to add (LOOP 2).
+
 ## Where the next session continues
 
-Phase 1 is in progress. Next: the before/after of bicycle gears and toilet siphon with the new engine, then the
-remaining areas (materials and subject pop, self-review gates), then
-Phase 2 loop 1.
+Loop 1 fixes are committed (3d-36-loop1fix). Next: loop 2 with NEW topics (ideas: a rocket reaching orbit, lightning,
+car disc brakes, stomach digestion, washing machine spin), mostly 9:16 plus one 16:9; judge, fix the system, log.

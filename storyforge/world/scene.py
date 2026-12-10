@@ -955,7 +955,7 @@ class World:
                 )
                 if do in ("cutaway", "xray") and first_look and oid == tgt:  # establishing: seen whole and closed,
                     t0 = max(t0, sc["start"] + min(ESTABLISH, 0.4 * sc["dur"]))  # as people know it, THEN opened
-                if do == "move":
+                if do in ("move", "tint"):  # (toast browns over the whole shot)
                     dur = a.get("dur") or max(1.0, sc["end"] - t0 - 0.25)
                 else:
                     dur = a.get("dur") or DEFAULT_DUR.get(do, 0.6)
@@ -1122,6 +1122,8 @@ class World:
                     st.setdefault("glows", {})[e.part] = g
                 else:
                     st["glow"] = g
+            elif e.do == "tint":  # a part slowly changes colour and keeps it (toast browns, steel heats)
+                st.setdefault("tints", {})[e.part] = (hex_rgb(e.params.get("color")), smoother(min(1.0, p)))
             elif e.do == "alarm" and (active or T < e.end + FADE_OUT):
                 part = e.part or self._scene_part(e.scene, inst.oid)
                 a_k = soft_ramp(t, T, e.end) * (0.25 + 0.75 * slow_pulse(t, 0.8))  # a slow red pulse, soft fades
@@ -2592,6 +2594,7 @@ class World:
                     ):
                         near_keep.add(k)
             beam_ok = None
+            filmed = set(self.part_names(inst.model, self._cam_part(i))) if inst.oid == focus_id and self._cam_part(i) else set()
             for k, part in enumerate(inst.model.parts):
                 vis = st["parts"].get(part.name, 1.0)
                 ghost = hero is not None and inst.oid == hero[0] and k not in hero[1]
@@ -2623,6 +2626,9 @@ class World:
                 if not np.allclose(local, np.eye(4)):
                     m = m0 @ local
                 color = recolor or hex_rgb(part.color)
+                for name, (rgb, u) in st.get("tints", {}).items():
+                    if not name or k in self.part_names(inst.model, name):
+                        color = tuple(a + (b - a) * u for a, b in zip(color, rgb))
                 if inst.oid.startswith("_env") and not part.emissive and clash(color, subj_rgb):
                     color = apart(color)  # the floor of the red body world under a red heart: greyer
                 if env_dim < 1.0 and inst.oid.startswith("_env") and not part.emissive:
@@ -2634,13 +2640,16 @@ class World:
                     if st["light"] > 0:
                         lamp = (1.0, 0.85, 0.42)
                         color = tuple(a + (b - a) * st["light"] for a, b in zip(color, lamp))
-                elif part.kind == "heater":  # a heating coil glows orange when it is turned on (light_on)
-                    hot = st["light"]
+                elif part.kind == "heater":  # a heating coil glows orange when it is turned on (light_on or glow)
+                    hot = max([st["light"]] + [min(1.0, 2.5 * g) for name, g in st.get("glows", {}).items()
+                                               if k in self.part_names(inst.model, name)])  # fmt: skip
                     if hot > 0:
                         emi = max(emi, 0.9 * hot)
                         color = tuple(a + (b - a) * hot for a, b in zip(color, (1.0, 0.36, 0.1)))
                 emi += st["glow"] + part.emissive * 0.6 * nite  # at night small lights and screens glow brighter
                 for name, g in st.get("glows", {}).items():
+                    if part.kind == "heater":
+                        break  # (hot red-orange above, not a warm wash of its own colour)
                     if part.name == name or (part.name.startswith(name) and part.name[len(name) :].isdigit()):
                         mx = max(color)  # a white or grey part glows warm and softer, never a blown-out white blob
                         w = min(0.6, g) * (1.0 - (mx - min(color)) / max(mx, 1e-6))
@@ -2657,7 +2666,8 @@ class World:
                     emi += 0.25 + 0.35 * al
                 inner = cap_color(color)
                 xr = float(st["xray"]) if part.shell else 0.0  # (a car around a filmed engine: near side left out)
-                part_clip = clip if (part.shell or not has_shell) else None  # cut the outside, keep the works whole
+                outer = k in self._outer(inst.model) and k not in filmed  # (the lever the shot films stays whole)
+                part_clip = clip if (part.shell or not has_shell or outer) else None  # cut the outside, keep the works whole
                 if part_clip is not None and inst.oid in door_shot and _opens(part):
                     part_clip = None  # "the door closes": the door stays in the picture, it isn't cut away
                 part_clip = own_cut.get(k, part_clip)
@@ -3428,7 +3438,7 @@ class World:
         if inst.asset in ("pipe", "wire", "cable", "chain") and e.params.get("to"):
             to = str(e.params["to"]).split(".")[0]
             r = self.groups[to][0].radius if to in self.groups else r
-        return float(min(1.0, max(0.1, r / 4.0)))
+        return float(min(1.0, max(min(0.1, 0.6 * r), r / 4.0)))  # (small things: small particles, never toy-sized)
 
     def arrows(self, i: int, T: float) -> list:
         """Glowing arrows that travel along every flow: the viewer sees where things go."""
@@ -3467,7 +3477,7 @@ class World:
                 col = color if c2 is None else tuple(x + (y - x) * (s / total) for x, y in zip(color, c2))
                 fade = min(1.0, t / 0.4) * min(1.0, s / (0.3 * k + 1e-6), (total - s) / (0.3 * k + 1e-6))
                 out.append(
-                    Draw("__arrow", m, tuple(min(1.0, c * 1.1 + 0.08) for c in col), 0.9, 0.95 * fade, shadow=False)
+                    Draw("__arrow", m, tuple(min(1.0, c * 1.05 + 0.03) for c in col), 0.55, 0.95 * fade, shadow=False)
                 )
         return out
 
@@ -3623,7 +3633,7 @@ class World:
             if style == "waves":
                 continue
             k_size = self._flow_scale(e)
-            streaks = style in ("air", "water")
+            streaks = style == "air" or (style == "water" and not self._pipe_radius(e) < 0.3 * kr)  # (blood in a vessel)
             if streaks:  # streaks racing along: a few px thick, tapered, see-through
                 n = 14 if style == "air" else 10
                 rate = (1.6 if style == "air" else 0.9) * max(0.25, k_size) / total  # of the path per second
@@ -3737,9 +3747,9 @@ class World:
             hex_rgb(hot[0].color) if hot else (1.0, 0.78, 0.25))  # fmt: skip
         p0 = np.array([(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2])
         sd = (0.3 * vy, 0.2 * vy, 0.3 * vy)
-        return self._throw(p0, (0, vy, 0), sd, 2.2 * vy / 9.8, 40, t, fade, rng, 0.012 * max(1.0, kr / 1.5), col)
+        return self._throw(p0, (0, vy, 0), sd, 2.2 * vy / 9.8, 40, t, fade, rng, max(0.012, 0.01 * kr), col, 1.5)
 
-    def _throw(self, p0, v0, sd, life, n, t, fade, rng, r, col) -> list:
+    def _throw(self, p0, v0, sd, life, n, t, fade, rng, r, col, emi: float = 2.0) -> list:
         """Bits thrown out of p0 (sparks, lava bombs): each flies on its own arc, falls (gravity) and cools."""
         out = []
         for _ in range(n):
@@ -3749,7 +3759,7 @@ class World:
             p = p0 + v * age - np.array([0, 4.9 * age * age, 0])
             vel = v - np.array([0, 9.8 * age, 0])
             c = (col[0], max(0.0, col[1] - 0.24 * age / life), col[2])  # it cools: yellow, then orange, then red
-            out.append(self._streak(p - vel * 0.035, p, r, c, 1.5 * fade * (1 - age / life), 2.0, True))
+            out.append(self._streak(p - vel * 0.035, p, r, c, 1.5 * fade * (1 - age / life), emi, True))
         return [d for d in out if d is not None]
 
     def puffs(self, i: int, T: float) -> list:
@@ -3761,7 +3771,7 @@ class World:
             t = T - e.start
             src = self.anchor(e.oid, "exhaust" if "exhaust" in self.groups[e.oid][0].model.anchors else "top", T)
             part = self._scene_part(e.scene, e.oid)
-            kk = float(min(1.0, max(0.15, self.groups[e.oid][0].radius / 3.0)))  # a fridge's mist is small
+            kk = float(min(5.0, max(0.15, self.groups[e.oid][0].radius / 3.0)))  # a fridge's mist is small, a volcano's plume huge
             if part and "exhaust" not in self.groups[e.oid][0].model.anchors:  # mist from the opened door, steam
                 box = self.part_box(e.oid, part, T, margin=False)  # from the valve: where the shot is
                 if box is not None:
@@ -3786,6 +3796,24 @@ class World:
                 op = 0.55 * min(1.0, h / 0.08) * (1 - h) ** 1.2 * end_k
                 out.append(Draw("__puff", m, c, 0.0, op, shadow=False, soft=True))
         return out
+
+    def _outer(self, model) -> set:
+        """Parts on the OUTSIDE of an object's shells (a tree on the ground, a handle on the casing): a cutaway cuts
+        them with the shells, or they float in front of the cut."""
+        cache = self.__dict__.setdefault("_outer_cache", {})
+        if id(model) not in cache:
+            boxes = [p.geo.bounds() for p in model.parts if p.shell]
+
+            def inside(lo, hi) -> bool:
+                return any(np.all((lo + hi) / 2 >= a - 1e-6) and np.all((lo + hi) / 2 <= b + 1e-6) for a, b in boxes)
+
+            cache[id(model)] = {  # most pieces outside (six trees merged into one part, one by the cone's box corner)
+                k
+                for k, p in enumerate(model.parts)
+                if boxes and not p.shell
+                and 2 * sum(inside(lo, hi) for lo, hi in (p.boxes or [p.geo.bounds()])) < len(p.boxes or [0])
+            }  # fmt: skip
+        return cache[id(model)]
 
     def _blocking_parts(
         self, inst: Inst, st: dict, eye, tgt, any_part: bool = False, liquids: bool = False, T: float | None = None

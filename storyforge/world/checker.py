@@ -183,6 +183,17 @@ def dark_problems(frames: list, dark_looks: list[bool]) -> dict[int, list[str]]:
     return out
 
 
+GLARE = 0.2  # share of the picture: calm shots stay under 0.16, lava filling the lens was 0.25-0.42
+
+
+def glare(img: np.ndarray) -> float:
+    """Share of the picture that is bright coloured glow: lava, a flame or a hot coil right at the lens is a blurry
+    bright bar nobody can read (yellow caption words are ~2 %)."""
+    a = img[::2, ::2].astype(np.float32)
+    mx, mn = a.max(2), a.min(2)
+    return float(((mx > 225) & (mx - mn > 0.22 * mx)).mean())
+
+
 def empty_picture(img: np.ndarray) -> bool:
     """A still with (almost) nothing in it: only the background and grid."""
     small = img[::8, ::8].astype(np.float32)
@@ -208,6 +219,12 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
             cam["zoom"] = round(max(0.5, min(1.0, float(cam.get("zoom", 1.0))) * 0.8), 2)
             cam.pop("distance", None)
             done.append("whole object in the safe area")
+        elif p == "glare":  # glowing parts fill the lens: step back, sharp (a macro blurs them into bright bars)
+            cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.6), 2)
+            cam.pop("distance", None)
+            if cam.get("move") in ("macro", "hero", "zoom_into"):
+                cam["move"] = "close_up"
+            done.append("camera back from the glow")
         elif p == "target_too_big":
             cam["zoom"] = round(max(0.2, float(cam.get("zoom", 1.0)) / 1.5), 2)
             done.append("camera further away")
@@ -279,6 +296,8 @@ def check(
             probs += sync_problems(world, i)
             if empty_picture(stills[i]):
                 probs.append("empty_picture")
+            elif glare(stills[i]) > GLARE:
+                probs.append("glare")
             fixes = fix_local(plan, i, probs)
             if fixes:
                 changed.add(i)
