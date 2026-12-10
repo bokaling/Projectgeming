@@ -713,7 +713,11 @@ SUGAR_PLAN = {
         },
         {
             "camera": {"move": "orbit", "target": "stom", "angle": -25, "height": 18},
-            "actions": [{"do": "drop", "target": "cube2", "at": 0.12, "from": 3.0}],
+            "actions": [
+                {"do": "cutaway", "target": "stom", "at": 0.0, "keep": True},
+                {"do": "drop", "target": "cube2", "at": 0.12, "from": 3.0},
+                {"do": "spin", "target": "stom", "at": 0.0},
+            ],
             "labels": [{"target": "cube2", "text": "Again", "kind": "problem", "at": "another"}],
             "keywords": [{"text": "another one", "kind": "problem", "at": "another"}],
         },
