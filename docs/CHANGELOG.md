@@ -18,7 +18,7 @@
 * **Scenes.** Objects that cut into each other are pushed apart (`logic.separate`); floaters ride on the water and
   fish swim in it (`logic.on_water`, a lake with a sloped bank and a pool); small things stand ON a floor slab, not in
   it (`logic.on_floor`); a person or prop that would hog the foreground of a shot it isn't needed in is left out; the
-  camera stays under a ceiling; a moving `to` with 3 numbers is x, y, z (a sub dives) and starts high enough.
+  camera stays under a ceiling, and a thing hung from it (a ceiling fan) is filmed from below, looking up; a moving `to` with 3 numbers is x, y, z (a sub dives) and starts high enough.
   Small things (a key, a lock) are filmed close: the camera floor, the part box and the eye height scale with the
   subject (`scene.min_eye`), and the ending frames them even on a table.
 * **Motion.** A machine spins up over 0.6 s (`scene.spun`), a door swings a touch past open and settles

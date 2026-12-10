@@ -1723,6 +1723,8 @@ class World:
         if sp.get("room"):  # a room set is open at the front and the right: never film it from behind a wall
             a = (az + 180.0) % 360.0 - 180.0
             az = min(95.0, max(-5.0, a))
+        if getattr(self.groups[sp["target"]][0], "support", "") == "ceiling":
+            el = -max(10.0, min(abs(el), 35.0))  # a ceiling fan or lamp: from below, looking up (moves assume a floor)
         eye, tgt = self.fit(lo, hi, az, el, sp["fov"], sp["fill"])
         eye = tgt + (eye - tgt) * k * sp.get("kfix", 1.0)  # (kfix: the framing check's own correction)
         if mv == "zoom_into":  # dive toward the cut-open tank at the end of the shot (stops before the wall; the
@@ -1881,7 +1883,8 @@ class World:
             return self.fit(lo, hi, 12.0, 14.0, self.fov, 0.95)  # a cut-open mountain: from the front, like a cake
         if len({self.groups[o][0].area for o in ids}) <= 1:  # one machine: the whole of it, working, 3/4 view
             az = float(self._cams[-1]["az"]) + 25.0 if self._cams else 30.0
-            return self.fit(lo, hi, az, 24.0, self.fov, 0.9)
+            hung = all(getattr(self.groups[o][0], "support", "") == "ceiling" for o in ids)
+            return self.fit(lo, hi, az, -20.0 if hung else 24.0, self.fov, 0.9)  # (a ceiling fan: from below)
         long_x = (hi[0] - lo[0]) > (hi[2] - lo[2])
         tall = self.size[1] > self.size[0]
         az = (-90.0 if long_x else 0.0) if tall else (20.0 if long_x else -70.0)  # along the chain in a tall frame

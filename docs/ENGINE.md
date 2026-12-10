@@ -7,6 +7,11 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
   moderngl 7.3 fps (MSAA4 + PCF shadows), Three.js in headless Chrome 2.0 fps (frame capture ~0.5 s),
   Blender rejected (~350 MB per session). CPU is the normal case (`STORYFORGE_FORCE_CPU=1`): Mesa llvmpipe; draws
   at 2/3 size with MSAA4 and FFmpeg lanczos upscales to 1080p.
+* **Cost of each look feature** (one CPU core, Mesa llvmpipe, 720×1280 = a 1080p video on a CPU, electric motor
+  plan, Dec 2026; scene logic is ~8 ms of each frame). On by default: MSAA 4 (+58 % vs none; MSAA 2 costs the same
+  on llvmpipe), 2048 shadow map, 3 PCF taps, SSAO + depth of field (+8 %), bloom (+4 %): 637 ms a frame. Off on a
+  CPU because too dear: 4096 shadow map (+44 %), 4 PCF taps (+25 %), drawing at full 1080×1920 (+85 %). A 56 s
+  1080p Short takes ~6-7 min on 2 cores with no review round; each review round adds ~12 % (batch.py `REVIEW`).
 * **Look** (`gl.py`): flat-shaded low poly, sun + hemisphere light, two stable shadow maps with PCF (Part 14), fog into a dark teal
   gradient, procedural glowing grid floor, HDR + bloom, vignette, fade (no flash). Cutaway = clip plane (back faces
   get the darker inner color). X-ray = translucent shell parts with a rim. Particles = small octahedra;

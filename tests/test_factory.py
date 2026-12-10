@@ -347,3 +347,15 @@ def test_small_things_are_filmed_close_and_a_key_needs_no_strut():
             "scenes": [{"camera": {"move": "low_angle", "target": "jack1"}}]}  # fmt: skip
     probs = validate_plan.world_problems(plan, ["How can this little jack lift a two ton car?"])
     assert not [p for p in probs if "hook asks" in p]
+
+
+def test_a_ceiling_fan_is_filmed_from_below():
+    """A fan hung from the ceiling is filmed from under it, even by a move that looks down (a high eye would sit
+    above the ceiling and the clamp would push the fan to the top edge); the ending looks up at it too."""
+    w, _ = _world({"areas": [{"id": "r", "setting": "living_room"}],
+                   "objects": [{"id": "fan", "asset": "ceiling_fan", "area": "r", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "fly_over", "target": "fan"}}]})  # fmt: skip
+    eye, tgt, _, _ = w.camera(0, 2.0)
+    assert eye[1] < tgt[1]  # below the fan, looking up
+    oe, ot = w._overview()
+    assert oe[1] < ot[1]
