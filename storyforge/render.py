@@ -8,6 +8,7 @@ Scene lengths are whole frames, so the 3D video and the voice never drift apart.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 from . import media
@@ -40,7 +41,10 @@ def mux(clips: list[Path], audio: Path, out: Path, total: float, title: str = ""
     """Join finished clips (no re-encoding) and add the audio track."""
     out.parent.mkdir(parents=True, exist_ok=True)
     lst = _list_file(clips, out)
-    tmp = out.with_name(out.stem + ".part.mp4")
+    bad = [Path(c).name for c in clips if not media.good_video(c)]
+    if bad:  # never join a broken or missing clip (that made a black, unplayable video)
+        raise RuntimeError(f"broken clip(s) {', '.join(bad)}: they are drawn again")
+    tmp = out.with_name(f"{out.stem}.{os.getpid()}.part.mp4")
     media.run_ffmpeg(
         [
             "-f",
@@ -75,6 +79,10 @@ def mux(clips: list[Path], audio: Path, out: Path, total: float, title: str = ""
         ],
         "join the video parts",
     )
+    if not media.good_video(tmp, frames(total)) or not media.has_audio(tmp):
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError("the joined video did not come out whole (video or sound missing)")
+    media.flush(tmp)
     tmp.replace(out)
     lst.unlink(missing_ok=True)
     return out

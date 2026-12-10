@@ -187,13 +187,14 @@ GRADES = {
     "bright": dict(  # light looks: less exposure and more contrast than before, so whites don't wash into haze
         exposure=1.0,
         sat=1.14,
-        contrast=1.12,
+        contrast=1.16,
         lift=(0.0, 0.0, 0.004),
         gain=(1.0, 0.995, 0.985),
         vignette=0.16,
         grain=0.0,
         ao=0.55,
         hfog=0.0,
+        falloff=0.32,
     ),
     "dark": dict(
         exposure=1.08,
@@ -205,6 +206,7 @@ GRADES = {
         grain=0.0,
         ao=0.6,
         hfog=0.0,
+        falloff=0.0,
     ),
     "documentary": dict(
         exposure=1.0,
@@ -216,6 +218,7 @@ GRADES = {
         grain=0.0,
         ao=0.7,
         hfog=0.35,
+        falloff=0.15,
     ),
     "archive": dict(  # the past: faded colour, warm highlights, a soft vignette
         exposure=1.0,
@@ -227,6 +230,7 @@ GRADES = {
         grain=0.0,
         ao=0.6,
         hfog=0.0,
+        falloff=0.15,
     ),
     "underwater": dict(
         exposure=1.05,
@@ -238,6 +242,7 @@ GRADES = {
         grain=0.0,
         ao=0.5,
         hfog=0.2,
+        falloff=0.12,
     ),
     "space": dict(
         exposure=1.05,
@@ -249,6 +254,7 @@ GRADES = {
         grain=0.0,
         ao=0.5,
         hfog=0.0,
+        falloff=0.0,
     ),
     "sunset": dict(
         exposure=1.08,
@@ -260,6 +266,7 @@ GRADES = {
         grain=0.0,
         ao=0.55,
         hfog=0.12,
+        falloff=0.18,
     ),
     "night": dict(
         exposure=1.25,
@@ -271,6 +278,7 @@ GRADES = {
         grain=0.0,
         ao=0.5,
         hfog=0.1,
+        falloff=0.0,
     ),
 }
 
@@ -627,6 +635,7 @@ uniform sampler2D u_depth; uniform float u_bloom_k; uniform vec3 u_fade_col;
 uniform float u_fade; uniform float u_exposure; uniform float u_sat; uniform float u_contrast;
 uniform vec3 u_lift; uniform vec3 u_gain; uniform float u_vignette; uniform float u_grain; uniform float u_time;
 uniform float u_ao_k; uniform float u_dof; uniform float u_focus; uniform float u_near; uniform float u_far;
+uniform float u_falloff;
 in vec2 v_uv; out vec4 f_color;
 float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * u_near * u_far / (u_far + u_near - z * (u_far - u_near)); }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
@@ -639,6 +648,11 @@ void main(){
   }
   float ao = texture(u_ao, v_uv).r;
   c *= mix(1.0, ao, u_ao_k);
+  if (u_falloff > 0.0) {  // the subject is lit, the room behind it falls off: it stands out (sky: half as much)
+    float dz = texture(u_depth, v_uv).r;
+    float k = dz > 0.99999 ? 0.5 : smoothstep(u_focus * 1.3, u_focus * 3.2, lin(dz));
+    c *= 1.0 - u_falloff * k;
+  }
   c += texture(u_bloom, v_uv).rgb * u_bloom_k;
   c = aces(c * u_exposure);                                   // filmic: highlights roll off, never blown out
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -1237,6 +1251,7 @@ class Renderer:
             "u_ao_k": float(grade["ao"]) if self.effects else 0.0,
             "u_dof": dof,
             "u_focus": float(fr.focus_dist or dist),
+            "u_falloff": float(grade.get("falloff", 0.0)),
             "u_near": float(near),
             "u_far": float(far),
         }.items():

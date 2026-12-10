@@ -293,8 +293,10 @@ LIST_START = re.compile(
 CAUSE = re.compile(
     r"\b(so|then|but|because|which means|that's why|until|when|and that|پس|بعد|اما|ولی|چون|برای همین|وقتی|تا)\b", re.I
 )
-ANALOGY = re.compile(
-    r"\b(like an?|like the|as \w+ as|imagine|think of|picture this|it's basically|the size of|مثل|مانند|تصور کن)\b",
+ANALOGY = re.compile(  # "like a crowd", "the same trick as sucking gas out with a hose", "works the way a … does"
+    r"\b(like (?:an?|the|your|you|when|how|two|three|\w+ing)|(?:the )?same \w+ as|same as|similar to|"
+    r"as \w+ as|the way (?:an?|you|your)|imagine|think of|picture this|it's basically|the size of|"
+    r"مثل|مانند|تصور کن)\b",
     re.I,
 )
 WOW = re.compile(

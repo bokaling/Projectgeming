@@ -70,6 +70,52 @@ def inst_box(inst, pos=None, yaw=None, scale=1.0) -> tuple[np.ndarray, np.ndarra
     )
 
 
+GROUNDS = {  # set pieces that are MEANT to touch the objects (what they stand on or hang from, walls, floors)
+    "pad", "slab", "ground_plate", "floor_tiles", "planks", "wall", "turntable", "worktop", "kitchen_counter",
+    "desk_table", "pipe_stand", "ground", "terrain", "street_road", "city_block", "sea_surface", "grass_patch",
+    "bath_mat", "rug",
+}  # fmt: skip
+
+
+def keepout_box(inst, margin: float = 0.3) -> tuple[np.ndarray, np.ndarray]:
+    """The space an object needs: its box plus everything its moving parts sweep (a seesaw plank tilting, a fan's
+    blades, a robot arm reaching), plus a margin. No set dressing may go there."""
+    lo, hi = inst.lo.astype(float).copy(), inst.hi.astype(float).copy()
+    for p in inst.model.parts:  # only turning parts reach out of the box (pistons and valves stay inside)
+        ms = p.motion if isinstance(p.motion, list) else [p.motion or {}]
+        turns = any(m.get("type") in ("spin", "swing", "open") for m in ms) or p.kind in ("blade", "wheel", "rocker")
+        if not turns or not len(p.geo.pos):
+            continue
+        piv = np.asarray(p.pivot, float)
+        r = float(np.linalg.norm(p.geo.pos - piv, axis=1).max())
+        lo, hi = np.minimum(lo, piv - r), np.maximum(hi, piv + r)
+    lo[1] = max(lo[1], inst.lo[1])  # nothing sweeps below the floor it stands on
+    s = inst.scale
+    box_lo, box_hi = inst_box(inst)
+    a = math.radians(inst.rot)
+    ca, sa = math.cos(a), math.sin(a)
+    xs = [x * ca + z * sa for x in (lo[0] * s, hi[0] * s) for z in (lo[2] * s, hi[2] * s)]
+    zs = [-x * sa + z * ca for x in (lo[0] * s, hi[0] * s) for z in (lo[2] * s, hi[2] * s)]
+    out_lo = np.array([inst.pos[0] + min(xs), inst.pos[1] + lo[1] * s, inst.pos[2] + min(zs)])
+    out_hi = np.array([inst.pos[0] + max(xs), inst.pos[1] + hi[1] * s, inst.pos[2] + max(zs)])
+    return np.minimum(out_lo, box_lo) - margin, np.maximum(out_hi, box_hi) + margin
+
+
+def clear_of(items: list[dict], boxes: list[tuple], make_box) -> list[dict]:
+    """Drop set pieces that would sit in or on an object of the plan (a rock on a seesaw plank, a crate in a
+    machine): `make_box(item)` gives an item's world box, `boxes` the keep-out boxes of the plan's objects."""
+    out = []
+    for it in items:
+        if it["asset"] in GROUNDS or not boxes:
+            out.append(it)
+            continue
+        lo, hi = make_box(it)
+        if any(np.all(lo < b[1]) and np.all(hi > b[0]) for b in boxes):
+            continue
+        out.append(it)
+    return out
+
+
 def dress(world) -> list[dict]:
     """Extra objects (plan format, world coordinates in 'at') for every normal area of the world."""
     out = []

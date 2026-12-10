@@ -1,0 +1,36 @@
+{
+  "title": "How an Electric Motor Spins",
+  "preset": "factory",
+  "areas": [{"id": "shop", "setting": "factory"}],
+  "objects": [
+    {"id": "motor1", "asset": "electric_motor", "area": "shop", "pos": [0, 0]},
+    {"id": "bat1", "asset": "battery", "area": "shop", "pos": [-3.2, 1.2]},
+    {"id": "wire1", "asset": "wire", "area": "shop", "from": "bat1", "to": "motor1"}
+  ],
+  "scenes": [
+    {"camera": {"move": "close_up", "target": "motor1.shaft"},
+     "actions": [{"do": "spin", "target": "motor1", "at": 0.0, "speed": 0.8}],
+     "labels": [], "keywords": []},
+    {"camera": {"move": "cutaway", "target": "motor1"},
+     "actions": [{"do": "cutaway", "target": "motor1", "at": 0.1, "keep": true}],
+     "labels": [{"target": "motor1.coil", "text": "copper coil", "kind": "part", "at": "copper"}], "keywords": []},
+    {"camera": {"move": "push_in", "target": "bat1"},
+     "actions": [{"do": "sparks", "target": "bat1", "to": "motor1", "at": "current"}],
+     "labels": [], "keywords": [{"text": "MAGNET", "kind": "wow", "at": "magnet"}]},
+    {"camera": {"move": "orbit", "target": "motor1.coil"},
+     "actions": [{"do": "glow", "target": "motor1.coil", "at": "switch"}],
+     "labels": [{"target": "motor1.coil", "text": "coils", "kind": "part", "at": "coils"}], "keywords": []},
+    {"camera": {"move": "macro", "target": "motor1.coil"},
+     "actions": [{"do": "glow", "target": "motor1.coil", "at": "pull"}, {"do": "spin", "target": "motor1", "at": "runs", "speed": 1.0}],
+     "labels": [], "keywords": []},
+    {"camera": {"move": "hero", "target": "motor1.shaft"},
+     "actions": [{"do": "spin", "target": "motor1", "at": "chases", "speed": 1.2}],
+     "labels": [{"target": "motor1.shaft", "text": "shaft", "kind": "part", "at": "shaft"}], "keywords": []},
+    {"camera": {"move": "low_angle", "target": "motor1.fin"},
+     "actions": [{"do": "spin", "target": "motor1", "at": 0.0, "speed": 1.2}],
+     "labels": [{"target": "motor1.fin", "text": "fins", "kind": "part", "at": "fins"}], "keywords": []},
+    {"camera": {"move": "orbit", "target": "motor1"},
+     "actions": [{"do": "spin", "target": "motor1", "at": 0.0, "speed": 1.2}, {"do": "sparks", "target": "bat1", "to": "motor1", "at": 0.1}],
+     "labels": [], "keywords": []}
+  ]
+}

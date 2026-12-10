@@ -386,7 +386,7 @@ def people_problems(world, i: int) -> list[str]:
 def logic_problems(world, i: int) -> list[str]:
     """Does shot i make sense? Pipes connected at both ends, moving tools touch what they move, nothing solid
     blocks the subject. (Floating things are grounded and loose pipes connected when the world is built.)"""
-    from .logic import CONNECTORS, PUSHABLE  # noqa: PLC0415
+    from .logic import CONNECTORS, PUSHABLE, ROUTED  # noqa: PLC0415
 
     out = []
     sc = world.scenes[i]
@@ -394,7 +394,7 @@ def logic_problems(world, i: int) -> list[str]:
     objs = {o["id"]: o for o in world.plan["objects"]}
     for oid in names:
         o = objs.get(oid)
-        if o and o["asset"] in CONNECTORS and not (o.get("from") and o.get("to")):
+        if o and o["asset"] in ROUTED and not (o.get("from") and o.get("to")):  # a conveyor or belt is no pipe
             out.append(f"open_pipe:{oid}")
     for a in sc["plan"]["actions"]:
         oid = a["target"].split(".")[0]

@@ -1,5 +1,5 @@
 # Optional CAD tools for designing NEW objects (built-in objects use the cached meshes in storyforge/world/cad_meshes).
 # build123d (Apache 2.0) + OpenCascade kernel OCP (LGPL 2.1 with exception, used unchanged as a library),
-# bd_warehouse (Apache 2.0): gears, bearings, bolts, flanges, pipes, sprockets.
-build123d==0.14.0
-bd_warehouse==0.4.0
+# bd_warehouse (Apache 2.0): gears, bearings, bolts, flanges, pipes, sprockets. Ranges: pip picks a pair that fits.
+build123d>=0.9,<1
+bd_warehouse>=0.2,<1

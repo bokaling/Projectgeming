@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -31,10 +32,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", help="work folder (default: work/ in the repo)")
     ap.add_argument("--series", default="", help="series name (default: from the format)")
     ap.add_argument("--no-check", action="store_true", help="skip the quality check before the render")
+    ap.add_argument("--review-rounds", type=int, default=2, help="self-review fix rounds after the render (0-2)")
     ap.add_argument("--lang", default="en", choices=["en", "fa"], help="narration language (default en)")
     ap.add_argument("--end-card", action="store_true", help="a series part: end on a 'PART N+1' card")
     ap.add_argument("--final", action="store_true", help="the last part of a series: end on a 'THE END' card")
     ap.add_argument("--voice", default="", help="e.g. kokoro:bm_fable (docs/VOICES.md); default: the language's own")
+    ap.add_argument("--own-voice", default="", help="your recording of the exact script (WAV, MP3, M4A): no TTS")
     ap.add_argument(
         "--sfx",
         default="subtle",
@@ -42,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         help="sound effects: off, subtle (default: soft music, whooshes, a few soft hits) or full",
     )
     args = ap.parse_args(argv)
+    stop_cleanly_on_term()
 
     from . import config, pipeline
     from .audio import tts
@@ -57,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         video_format=args.format,
         seconds=args.seconds,
         quality_check=not args.no_check,
+        review_rounds=max(0, min(2, args.review_rounds)),
         sfx=args.sfx,
         languages=[args.lang],
         end_card=args.end_card or args.final,
@@ -74,21 +79,55 @@ def main(argv: list[str] | None = None) -> int:
         if args.voice:  # the narrator's voice for this series
             series.data.setdefault("voices", {})[args.lang] = args.voice
             series.save()
+        if args.own_voice:
+            check_recording(args.own_voice)
+            opts.own_voice = True
         plan = json.loads(Path(args.plan).read_text(encoding="utf-8")) if args.plan else None
-        result = pipeline.make(series, opts, text, rep, plan)
+        result = pipeline.make(series, opts, text, rep, plan, own_voice=args.own_voice)
     except FriendlyError as exc:
         print(f"❌ {exc}", file=sys.stderr)
         return 1
     video = Path(result["videos"][0])
     if args.plan and (video.parent / "review.md").exists():  # plans/<slug>/review.md: why shots changed
         keep_review_notes(video.parent / "review.md", Path(args.plan).parent / "review.md")
-    if args.out:
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(video, args.out)
+    if args.out:  # the video, its thumbnail (.jpg) and its title + hashtags (.md), each copied whole or not at all
+        out = Path(args.out)
+        pairs = [(video, out)]
+        thumbs = [Path(t) for t in result.get("thumbnails", []) if Path(t).is_file()]
+        pairs += [(thumbs[0], out.with_suffix(".jpg"))] if thumbs else []
+        meta = Path(result.get("metadata") or "-")
+        pairs += [(meta, out.with_suffix(".md"))] if meta.is_file() else []
+        for src, dst in pairs:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dst.with_name(f".{dst.name}.{os.getpid()}.part")
+            shutil.copy2(src, tmp)
+            os.replace(tmp, dst)
         print(f"🎬 {args.out}")
     else:
         print(f"🎬 {video}")
     return 0
+
+
+def check_recording(recording: str) -> None:
+    """Your own recording must be there (a missing or empty file stops with what to do)."""
+    from .messages import FriendlyError  # noqa: PLC0415
+
+    rec = Path(recording)
+    if not rec.is_file() or rec.stat().st_size < 1000:
+        raise FriendlyError(f"Your recording {rec} is missing or empty.", "Give the path of a WAV, MP3 or M4A file.")
+
+
+def stop_cleanly_on_term() -> None:
+    """kill / a timeout sends SIGTERM: stop like Ctrl+C, so helpers are stopped and half-written clips deleted."""
+    import signal  # noqa: PLC0415
+
+    def _stop(*_):
+        raise SystemExit(143)
+
+    try:
+        signal.signal(signal.SIGTERM, _stop)
+    except ValueError:  # not the main thread (tests): nothing to do
+        pass
 
 
 EYE = "## Claude's look"

@@ -45,6 +45,9 @@ LABEL_MARGIN = 0.12  # labels stay 12 % away from every edge of the frame
 CARD_SECONDS = 3.0  # a stat or date card stays this long (the captions hide under it)
 ESTABLISH = 1.5  # the first shot of a machine shows it whole and closed this long before it is cut or x-rayed
 BIG_HIT = {"snap": 0.25, "clamp": 0.0, "shake": 0.0}  # big moments: seconds from the event start to the hit
+FLOORS_FLAT = {"pad", "slab", "ground", "terrain", "ground_plate", "floor_tiles", "planks", "street_road", "rug",
+               "bath_mat", "grass_patch"}  # flat floor pieces: never in front of anything, never left out
+ENV_DIM = 0.8  # light looks: set dressing 20 % darker (and a little greyer) than its own colour: the subject pops
 MIN_TURN = 1.0  # every shot turns at least this many degrees a second: never a still picture for 3 s
 
 
@@ -166,6 +169,36 @@ def soft_ramp(t: float, T: float, end: float, rise: float = 0.4) -> float:
     if end != math.inf:
         k *= 1.0 - ease((T - end) / FADE_OUT)
     return k
+
+
+def arc_eye(e0, t0, e1, t1, w: float, lift: float = 0.08) -> np.ndarray:
+    """The camera between two views, flown AROUND what it looks at: the direction from the look-at point turns
+    (slerp) and the distance changes smoothly, so the lens never passes through the machine between them (a
+    straight line from one side to the other went right through a generator). A small lift keeps it graceful."""
+    e0, t0, e1, t1 = (np.asarray(v, np.float64) for v in (e0, t0, e1, t1))
+    c = t0 + (t1 - t0) * w
+    r0, r1 = e0 - t0, e1 - t1
+    d0, d1 = float(np.linalg.norm(r0)), float(np.linalg.norm(r1))
+    if d0 < 1e-6 or d1 < 1e-6:
+        return e0 + (e1 - e0) * w
+    u0, u1 = r0 / d0, r1 / d1
+    dot = float(np.clip(np.dot(u0, u1), -1.0, 1.0))
+    if dot < -0.97:  # straight opposite: go over the top, not through
+        mid = np.array([0.0, 1.0, 0.0]) - u0 * u0[1]
+        mid /= max(float(np.linalg.norm(mid)), 1e-6)
+        u = (_slerp(u0, mid, w * 2) if w < 0.5 else _slerp(mid, u1, w * 2 - 1))
+    else:
+        u = _slerp(u0, u1, w)
+    d = d0 + (d1 - d0) * w
+    return c + u * d + np.array([0.0, lift * d * math.sin(math.pi * w), 0.0])
+
+
+def _slerp(a: np.ndarray, b: np.ndarray, w: float) -> np.ndarray:
+    dot = float(np.clip(np.dot(a, b), -1.0, 1.0))
+    om = math.acos(dot)
+    if om < 1e-4:
+        return a + (b - a) * w
+    return (math.sin((1 - w) * om) * a + math.sin(w * om) * b) / math.sin(om)
 
 
 def ease(x: float) -> float:
@@ -373,8 +406,16 @@ class World:
         if not name:
             return self.preset, presets.at_time(dict(self.style), time)
         if name in ("outdoor_day", "documentary"):  # a place follows the time of day (a studio never does)
-            return name, presets.at_time({**presets.LOOKS[name]}, time)
+            return name, presets.at_time(self._own_ground({**presets.LOOKS[name]}), time)
         return name, {**presets.LOOKS[name]}
+
+    def _own_ground(self, style: dict) -> dict:
+        """A sunny or cinematic look keeps the WORLD's ground: the sea, snow, sand or flesh, never the look's lawn."""
+        if self.look.get("natural") and self.look.get("base"):
+            ground = self.look.get("surface") or self.look["base"]
+            style["floor"] = ground
+            style["ground_light"] = self.look.get("ground_light", style.get("ground_light"))
+        return style
 
     def _door_room(self) -> dict:
         """{id(inst): how far (0-1) its doors and lids may open}: never through a wall, the counter or a
@@ -701,7 +742,16 @@ class World:
         from . import decor  # noqa: PLC0415
 
         self.env_ids = set()
-        self._add_env(decor.dress(self))
+        keep = [decor.keepout_box(i) for i in self.insts if not i.oid.startswith("_env") and i.asset not in decor.GROUNDS]
+
+        def box(it):
+            _, m = self._model(it["asset"], it.get("params", {}))
+            lo, hi = self.solid_bounds(m)
+            probe = Inst("_probe", 0, it["asset"], m, [], np.asarray(it["at"], np.float32), float(it.get("rot", 0.0)),
+                         1.0, it["area"], 0.0, lo, hi)  # fmt: skip
+            return decor.inst_box(probe)
+
+        self._add_env(decor.clear_of(decor.dress(self), keep, box))
 
     def _add_env(self, items: list) -> None:
         for o in items:
@@ -1713,6 +1763,7 @@ class World:
             # else the one filmed most
             best = shots[0] if shots and shots[0] in main else max(main, key=shots.count)
             ids = [o for o in ids if self.groups[o][0].area == self.groups[best][0].area]
+        ids = self._overview_core(ids, shots)
         boxes = [self.group_box(o, self.total) for o in ids] or [(np.zeros(3), np.ones(3))]
         lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
         if any("cross_section" in getattr(assets.REGISTRY.get(self.groups[o][0].asset), "tags", []) for o in ids):
@@ -1724,6 +1775,25 @@ class World:
         tall = self.size[1] > self.size[0]
         az = (-90.0 if long_x else 0.0) if tall else (20.0 if long_x else -70.0)  # along the chain in a tall frame
         return self.fit(lo, hi, az, 20.0 if tall else 32.0, self.fov, 1.9 if tall else 1.0)
+
+    def _overview_core(self, ids: list, shots: list) -> list:
+        """The ending is about the machine the video films most: when the rest of the world is much bigger than it
+        (a battery 3 m from a small motor), keep the machine and what stands right at it, so it stays big."""
+        from .logic import CONNECTORS  # noqa: PLC0415
+
+        solid = [o for o in ids if self.groups[o][0].asset not in CONNECTORS]
+        filmed = [o for o in shots if o in solid]
+        if len(solid) < 2 or not filmed:
+            return ids
+        main = max(dict.fromkeys(filmed), key=filmed.count)
+        mlo, mhi = self.group_box(main, self.total)
+        size = float(np.max(mhi - mlo))
+        boxes = {o: self.group_box(o, self.total) for o in solid}
+        ulo, uhi = np.min([b[0] for b in boxes.values()], 0), np.max([b[1] for b in boxes.values()], 0)
+        if float(np.max(uhi - ulo)) <= 2.5 * size:
+            return ids
+        near = [o for o, (lo, hi) in boxes.items() if float(np.max(np.maximum(lo - mhi, mlo - hi))) < 0.6 * size]
+        return near or [main]
 
     def camera(self, i: int, t: float) -> tuple[np.ndarray, np.ndarray, float, float]:
         """(eye, target, fov, fade) for scene i at local time t, flying in from the previous scene.
@@ -1760,8 +1830,7 @@ class World:
             pe, pt, pf = self._cam_path(i - 1, self.scenes[i - 1]["dur"])
             ne, nt, nf = self._cam_path(i, tr)
             w = smoother(t / tr) if self.calm else ease(t / tr)
-            lift = 0.22 * float(np.linalg.norm(ne - pe)) * math.sin(math.pi * w)
-            eye = pe + (ne - pe) * w + np.array([0, lift, 0])
+            eye = arc_eye(pe, pt, ne, nt, w)  # around the subject, never through it
             tgt = pt + (nt - pt) * w
             fov = pf + (nf - pf) * w
         return eye, tgt, fov, fade
@@ -1780,10 +1849,9 @@ class World:
         fe, ft, ff = self._cam_path(0, 0.0)
         end = self.tl.get("end", {}).get("dur", END_OVERVIEW)
         a, b = min(1.3, end * 0.36), max(min(1.3, end * 0.36) + 0.1, end - 1.2)
-        if t < a:  # up and out to the overview
+        if t < a:  # up and out to the overview (around the machine, never through it)
             w = ease(t / a)
-            lift = 0.18 * float(np.linalg.norm(oe - e0)) * math.sin(math.pi * w)
-            return e0 + (oe - e0) * w + np.array([0, lift, 0]), t0 + (ot - t0) * w, f0 + (self.fov - f0) * w, 0.0
+            return arc_eye(e0, t0, oe, ot, w), t0 + (ot - t0) * w, f0 + (self.fov - f0) * w, 0.0
         if t < b:  # the whole system working, slowly turning
             ang = math.radians(8 * (t - a) / max(b - a, 1e-3))
             rel = oe - ot
@@ -1801,7 +1869,7 @@ class World:
         oe2 = ot + np.array(
             [rel[0] * math.cos(ang) - rel[2] * math.sin(ang), rel[1], rel[0] * math.sin(ang) + rel[2] * math.cos(ang)]
         )
-        return oe2 + (fe - oe2) * w, ot + (ft - ot) * w, self.fov + (ff - self.fov) * w, 0.0
+        return arc_eye(oe2, ot, fe, ft, w), ot + (ft - ot) * w, self.fov + (ff - self.fov) * w, 0.0
 
     def _shot_light(self, i: int) -> tuple:
         """The sun and the shadow box of shot i: FIXED for the whole shot (sun from the upper left of the shot's main
@@ -1935,6 +2003,9 @@ class World:
         focus_id = self._cams[i]["target"]
         ending = self.ending == "overview" and i == len(self.scenes) - 1 and t > sc["dur"]
         iso = "" if ending else self.isolated(i)
+        # light looks: the set (walls, floors, props) is a little darker and greyer than the subject, so the subject
+        # stands out (a white toilet in a white bathroom, a silver engine in a white hangar)
+        env_dim = ENV_DIM if (self._looks[-1 if ending else i][1].get("grade", "bright") == "bright") else 1.0
         hero = self.hero_parts(i, T) if iso == "hero" else None
         if iso == "hero" and hero is None:
             iso = "subject"
@@ -2104,6 +2175,9 @@ class World:
                 if not np.allclose(local, np.eye(4)):
                     m = m0 @ local
                 color = recolor or hex_rgb(part.color)
+                if env_dim < 1.0 and inst.oid.startswith("_env") and not part.emissive:
+                    g = sum(color) / 3
+                    color = tuple((g + (x - g) * 0.8) * env_dim for x in color)
                 emi = part.emissive + extra_glow
                 if part.kind == "light":
                     emi = max(emi, st["light"])
@@ -2370,8 +2444,9 @@ class World:
         flying: the camera is on its way into shot i; then even the filmed machine's own casing that comes right up
         to the lens fades out (the flight may pass through a wall of the building around it)."""
         focus_id = self._cams[i]["target"]
-        if inst.oid in self._holders():
-            return False, set(), set()  # the counter under a microwave stays: nothing ever floats in the air
+        if inst.oid in self._holders() or inst.asset in FLOORS_FLAT:
+            return False, set(), set()  # the counter under a microwave stays, floors stay: nothing floats or shows
+            # what is under it (a floor slab left out showed the yellow pad below it)
         if inst.oid in self.env_ids and self._in_front_of_subject(inst, st, eye, tgt, fov, i):
             return True, set(), set()  # a prop drawn over the subject: leave it out (clean composition)
         hidden_parts = set()

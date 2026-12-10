@@ -71,6 +71,16 @@ def slugify(name: str, fallback: str = "series") -> str:
 # ---------------------------------------------------------------------------
 
 
+def _usable(f: Path) -> bool:
+    """A finished file is there and whole: a video must really play (a clip cut short by a crash, a power cut or
+    two writers at once is made again instead of being joined into a black video)."""
+    if f.suffix.lower() == ".mp4":
+        from .media import good_video  # noqa: PLC0415
+
+        return good_video(f)
+    return f.exists() and (f.stat().st_size > 0 or f.suffix.lower() not in (".wav", ".jpg", ".json"))
+
+
 class State:
     def __init__(self, path: Path):
         self.path = Path(path)
@@ -85,7 +95,7 @@ class State:
             return False
         if fp is not None and step.get("fp") != fp:
             return False
-        return all(Path(f).exists() for f in files)
+        return all(_usable(Path(f)) for f in files)
 
     def done(self, key: str, fp: str | None = None, **info) -> None:
         with self._lock:
@@ -142,6 +152,8 @@ class EpisodeOptions:
     )
     final_episode: bool = False  # end card says "The End" instead
     quality_check: bool = True  # check one still per scene (framing, logic) and fix
+    review_rounds: int = 2  # self-review: fix rounds after the render (each re-renders only the fixed shots)
+    own_voice: bool = False  # the narration is your recording (audio/<lang>/own_voice.*), no TTS
 
     def __post_init__(self):
         self.sfx = sfx_level(self.sfx)

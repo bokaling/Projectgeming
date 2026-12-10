@@ -6,18 +6,19 @@ All clips use the same encoder settings, so they are joined later without re-enc
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
 import numpy as np
 
-from .. import config
+from .. import config, media
 from . import gl
 from .labels import LabelMaker, card_image
 from .scene import World
 
 FPS = 30
-RENDER_VERSION = "3d-29-director-rider"  # change when the look changes, so finished clips are made again
+RENDER_VERSION = "3d-30-factory"  # change when the look changes, so finished clips are made again
 
 
 def make_renderer(size: tuple[int, int]) -> tuple[gl.Renderer, tuple[int, int], str]:
@@ -47,7 +48,9 @@ class Writer:
     def __init__(self, out: Path, in_size: tuple[int, int], out_size: tuple[int, int], fps: int = FPS, vf: str = ""):
         self.out = Path(out)
         self.out.parent.mkdir(parents=True, exist_ok=True)
-        self.tmp = self.out.with_name(self.out.stem + ".part.mp4")
+        # own temp name per process: two writers (an old helper still running) can never mix into one file
+        self.tmp = self.out.with_name(f"{self.out.stem}.{os.getpid()}.part.mp4")
+        self.frames = 0
         W, H = in_size
         filters = []
         if in_size != out_size:
@@ -79,10 +82,11 @@ class Writer:
             "+faststart",
             str(self.tmp),
         ]
-        self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.proc = media.popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def write(self, frame: np.ndarray) -> None:
         self.proc.stdin.write(np.ascontiguousarray(frame).tobytes())
+        self.frames += 1
 
     def close(self) -> None:
         self.proc.stdin.close()
@@ -90,6 +94,10 @@ class Writer:
         if self.proc.wait() != 0:
             self.tmp.unlink(missing_ok=True)
             raise RuntimeError(f"FFmpeg could not write the clip: {err[-300:]}")
+        if not media.good_video(self.tmp, self.frames):  # only a complete, playable clip ever gets its real name
+            self.tmp.unlink(missing_ok=True)
+            raise RuntimeError(f"FFmpeg wrote a broken clip ({self.out.name}): it will be drawn again")
+        media.flush(self.tmp)
         self.tmp.replace(self.out)
 
     def abort(self) -> None:

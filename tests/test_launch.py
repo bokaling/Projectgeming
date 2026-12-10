@@ -305,7 +305,7 @@ def test_a_series_part_ends_on_a_cliffhanger_and_a_part_card(tmp_path, monkeypat
     closed = part1.replace("and found something nobody expected…", "and that's how they fixed it.")
     assert doctor.guide_score(closed, series=True)["payoff"][0] < doctor.PASS
     seen = {}
-    monkeypatch.setattr(pipeline, "make", lambda s, opts, *a: seen.update(opts=opts) or {"videos": ["v.mp4"]})
+    monkeypatch.setattr(pipeline, "make", lambda s, opts, *a, **k: seen.update(opts=opts) or {"videos": ["v.mp4"]})
     (tmp_path / "s.txt").write_text(part1)
     assert make.main(["--script", str(tmp_path / "s.txt"), "--root", str(tmp_path), "--series", "t", "--end-card"]) == 0
     assert seen["opts"].end_card and not seen["opts"].final_episode

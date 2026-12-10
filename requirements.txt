@@ -1,12 +1,13 @@
-# Runtime packages (pinned). Installed by tools/setup_env.sh.
-numpy==2.5.3
-scipy==1.18.1
-pillow==13.0.0.post1
-requests==2.34.2
-moderngl==5.13.0          # the 3D renderer (OpenGL; GPU through EGL, or the CPU through Mesa)
-kokoro-onnx==0.6.1        # English voice (Apache 2.0, ONNX on the CPU)
-onnx==1.23.2              # adds Kokoro's word-timing output once (Apache 2.0)
-arabic-reshaper==3.1.0    # Farsi text in Pillow pictures
-python-bidi==0.6.12
-manifold3d==3.5.5         # exact cuts for hero cutaways (Apache 2.0)
-trimesh==5.2.2            # reads PLY/STL/DAE/3MF models of CC0 packs (MIT)
+# Runtime packages. Ranges, not exact pins: pip picks the newest that fits YOUR Python (3.10-3.13 tested 3.11/3.12),
+# so a fresh install never fails on a version that only exists for a newer Python. Installed by tools/setup_env.sh.
+numpy>=1.26,<3
+scipy>=1.11,<2
+pillow>=10.4,<14
+requests>=2.31,<3
+moderngl>=5.10,<6        # the 3D renderer (OpenGL; GPU through EGL, or the CPU through Mesa)
+kokoro-onnx>=0.4,<1      # English voice (Apache 2.0, ONNX on the CPU)
+onnx>=1.16,<2            # adds Kokoro's word-timing output once (Apache 2.0)
+arabic-reshaper>=3.0,<4  # Farsi text in Pillow pictures
+python-bidi>=0.4,<1
+manifold3d>=2.5,<4       # exact cuts for hero cutaways (Apache 2.0)
+trimesh>=4.0,<6          # reads PLY/STL/DAE/3MF models of CC0 packs (MIT)

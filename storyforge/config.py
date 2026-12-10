@@ -30,9 +30,25 @@ class GPUInfo:
         return f"{self.name} ({self.vram_gb:.0f} GB)" if self.available else "CPU (Mesa)"
 
 
+def cpu_count() -> int:
+    """Cores this process may really use: the CPU affinity and a container's CPU quota (cgroup), not the host's
+    core count (4 helpers on a 2-core quota ran 2x slower)."""
+    try:
+        n = len(os.sched_getaffinity(0))
+    except (AttributeError, OSError):
+        n = os.cpu_count() or 1
+    try:
+        quota, period = Path("/sys/fs/cgroup/cpu.max").read_text().split()[:2]
+        if quota != "max":
+            n = min(n, max(1, round(int(quota) / int(period))))
+    except (OSError, ValueError):
+        pass
+    return max(1, n)
+
+
 def workers() -> int:
     """Render processes: one per core (each draws its own shots), at least 1. STORYFORGE_WORKERS overrides."""
-    return max(1, int(os.environ.get("STORYFORGE_WORKERS") or os.cpu_count() or 1))
+    return max(1, int(os.environ.get("STORYFORGE_WORKERS") or cpu_count()))
 
 
 @dataclass
@@ -203,8 +219,23 @@ def init(root: str | os.PathLike | None = None) -> Settings:
         gpu=detect_gpu(),
     )
     s.ensure_dirs()
+    use_exec_temp(s.temp_dir)
     _SETTINGS = s
     return s
+
+
+def use_exec_temp(folder: Path) -> None:
+    """A /tmp mounted noexec breaks the voice (phonemizer copies the espeak library there and loads it): use our own
+    temp folder instead, for this process and every helper it starts."""
+    import tempfile  # noqa: PLC0415
+
+    try:
+        noexec = bool(os.statvfs(tempfile.gettempdir()).f_flag & getattr(os, "ST_NOEXEC", 0))
+    except OSError:
+        noexec = False
+    if noexec and not os.statvfs(folder).f_flag & getattr(os, "ST_NOEXEC", 0):
+        os.environ["TMPDIR"] = str(folder)
+        tempfile.tempdir = str(folder)
 
 
 def get() -> Settings:

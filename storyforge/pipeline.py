@@ -7,6 +7,7 @@ script → (scene plan ∥ voiceover) → timing → 3D render of every scene (k
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import time
@@ -148,7 +149,7 @@ class Pipeline:
     def voice_choice(self, lang: str) -> dict:
         """The narrator at a calm pace (about 160 words a minute: tts.base_speed; stories a little faster). Word
         times come from the engine, so captions stay in sync."""
-        c = tts.parse_voice(self.series.data.get("voices", {}).get(lang), lang)
+        c = tts.parse_voice("own:you" if self.opts.own_voice else self.series.data.get("voices", {}).get(lang), lang)
         own = c.get("engine") == "own"
         c["speed"] = 1.0 if own else round(paste.narrator_speed(self.video_format()) * tts.base_speed(c), 2)
         return c
@@ -366,7 +367,8 @@ class Pipeline:
             "beats": beats.find_beats(words, total, self.opts.length),
         }
         tl["pace"] = round(tts.pace([w for w in words if w["e"] > w["s"]]), 1)
-        if tl["pace"] > tts.PACE_FAIL:  # a rushed voice: nobody follows 190 words a minute
+        own = self.voice_choice(lang).get("engine") == "own"  # a real person's recording is never blocked
+        if tl["pace"] > tts.PACE_FAIL and not own:  # a rushed synthetic voice: nobody follows 190 words a minute
             raise FriendlyError(
                 f"The narration is too fast: {tl['pace']:.0f} words a minute while speaking (the limit is "
                 f"{tts.PACE_FAIL}, the target {tts.PACE[0]}-{tts.PACE[1]}).",
@@ -535,9 +537,9 @@ class Pipeline:
         """Draw the clips in n `python -m storyforge.world.render_worker` processes, one llvmpipe thread each
         (measured on 4 cores: 1.75x the frames per second of one process). Returns the clips still missing if a
         helper failed: those are drawn in this process instead, so a video is never lost."""
-        import os  # noqa: PLC0415
-        import subprocess  # noqa: PLC0415
         import sys  # noqa: PLC0415
+
+        from . import media  # noqa: PLC0415
 
         jobs: list[list] = [[] for _ in range(n)]
         for item in sorted(todo, key=lambda it: it[3] - it[2], reverse=True):  # longest first, to the least busy
@@ -545,7 +547,7 @@ class Pipeline:
         s = config.get()
         env = {
             **os.environ,
-            "LP_NUM_THREADS": str(max(1, (os.cpu_count() or 1) // n)),
+            "LP_NUM_THREADS": str(max(1, config.cpu_count() // n)),
             "STORYFORGE_HOME": str(s.root),
             "STORYFORGE_CACHE": str(s.cache),
         }
@@ -560,7 +562,7 @@ class Pipeline:
             write_json(job, {"plan": plan, "tl": tl, "size": list(size), "lang": lang, "spans": spans})
             log = (folder / f"job{j}_{lang}.log").open("w", encoding="utf-8")
             cmd = [sys.executable, "-m", "storyforge.world.render_worker", str(job)]
-            procs.append((subprocess.Popen(cmd, env=env, cwd=config.REPO_DIR, stdout=log, stderr=log), log))
+            procs.append((media.popen(cmd, env=env, cwd=config.REPO_DIR, stdout=log, stderr=log), log))
         start, pending = time.time(), list(todo)
         try:
             while pending:
@@ -967,7 +969,8 @@ class Pipeline:
         small = (W // 4 // 2 * 2, H // 4 // 2 * 2)  # judged in the video's own shape (tall or wide)
         labels = LabelMaker(small, lang)
         rounds = []
-        for rnd in range(3):  # score, fix, render again: 2 fix rounds, then the final scores
+        fix_rounds = max(0, int(self.opts.review_rounds))
+        for rnd in range(fix_rounds + 1):  # score, fix, render again (2 fix rounds by default), then final scores
             _, frames = self.contact_sheet(Path(videos[0]), tl)
             world = World(plan, tl, small, lang)
             dark = checker.dark_problems(frames[:n], [checker.dark_style(world.look_of(i)[1]) for i in range(n)])
@@ -975,8 +978,10 @@ class Pipeline:
             scores = [review.scores(p) for p in probs]
             low = [i for i in range(n) if min(scores[i].values()) < review.PASS]
             new = json.loads(json.dumps(plan))
-            fixes = {i: checker.fix_local(new, i, probs[i]) for i in low} if rnd < 2 else {}
+            fixes = {i: checker.fix_local(new, i, probs[i]) for i in low} if rnd < fix_rounds else {}
             rounds.append({"round": rnd + 1, "scores": scores, "problems": probs, "fixes": {}})
+            # written every round: a stop during a re-render keeps the scores of the video already in export/
+            out_md.write_text(review.table(self.script.get("title", ""), texts, rounds), encoding="utf-8")
             for i in low:
                 self.rep.info(f"📉 Shot {i + 1}: " + ", ".join(f"{k} {v}" for k, v in scores[i].items() if v < 7))
             if not any(fixes.values()) or new == plan:
@@ -992,6 +997,41 @@ class Pipeline:
         self.rep.ok(f"{n} shots scored, {low} still under {review.PASS}. {out_md.name} + {len(pages)} sheet(s) (1 fps)")
         self.ep.state.done("review", fingerprint(file_sig(Path(videos[0])), "review-2"))
         return plan, videos
+
+
+_LOCKS: dict = {}  # episode folder → open lock file, held until this process ends
+
+
+def lock_episode(ep: Episode) -> None:
+    """One process per episode: a second run (or an old one still going) would write the same files."""
+    lock_folder(ep.dir, "This video is already being made")
+
+
+def lock_folder(folder: Path, busy: str) -> None:
+    """Hold <folder>/.lock until this process ends; another process holding it stops us with `busy`."""
+    try:
+        import fcntl  # noqa: PLC0415
+    except ImportError:  # Windows: no lock
+        return
+    key = str(folder)
+    if key in _LOCKS:
+        return
+    folder.mkdir(parents=True, exist_ok=True)
+    f = (folder / ".lock").open("a+")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.seek(0)
+        pid = f.read().strip() or "?"
+        f.close()
+        raise FriendlyError(
+            f"{busy} by another process (pid {pid}).",
+            f"Wait for it to finish, or stop it (kill {pid}), then run the same command again: it resumes.",
+        ) from None
+    f.truncate(0)
+    f.write(str(os.getpid()))
+    f.flush()
+    _LOCKS[key] = f
 
 
 def _mmss(sec: float) -> str:
@@ -1023,11 +1063,22 @@ def same_topic_episode(series: Series, opts: EpisodeOptions, text: str) -> int |
     return None
 
 
-def make(series: Series, opts: EpisodeOptions, text: str, rep: Reporter, plan: dict | None = None) -> dict:
-    """Script text (+ Claude's plan) → finished video. The same title again replaces (resumes) that episode."""
+def make(
+    series: Series, opts: EpisodeOptions, text: str, rep: Reporter, plan: dict | None = None, own_voice: str = ""
+) -> dict:
+    """Script text (+ Claude's plan) → finished video. The same title again replaces (resumes) that episode.
+    own_voice: a recording of the exact script (it is cut into scenes at its pauses; no TTS, no pace limit)."""
     if not (text or "").strip():
         raise FriendlyError("The script is empty.", "Write the script first: plans/<slug>/script.txt.")
     ep = series.episode(same_topic_episode(series, opts, text) or series.next_episode_number())
+    lock_episode(ep)
+    if own_voice:  # copied in once (same file again = nothing to do), so resume works without the original
+        for lang in opts.languages[:1]:
+            dst = ep.audio_dir(lang) / ("own_voice" + Path(own_voice).suffix.lower())
+            if file_sig(dst) != file_sig(Path(own_voice)) or not dst.exists():
+                for old in ep.audio_dir(lang).glob("own_voice.*"):
+                    old.unlink()
+                shutil.copy2(own_voice, dst)
     opts.script_text = text
     ep.save_options(opts)
     script.script_from_text(series, ep, opts, text, rep)

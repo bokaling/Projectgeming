@@ -21,6 +21,7 @@ from . import mesh as M
 from .mesh import Model
 
 CONNECTORS = {"pipe", "wire", "cable", "chain", "belt", "conveyor", "power_line"}
+ROUTED = {"pipe", "wire", "cable", "power_line"}  # carry a flow between two ports: open at an end = a mistake
 PUSHABLE = {"manure", "crate", "rock", "hay_bale", "barrel", "ball", "coin", "cash"}
 PITS = {"pit", "tank", "digester", "conveyor", "silo", "beaker", "glass_box"}
 FLOAT_TAGS = {"micro", "space", "sky", "water", "body"}
@@ -362,7 +363,12 @@ def ground_everything(world) -> list[str]:
             if other is inst:
                 continue
             l2, h2 = boxes[id(other)]
-            if -0.35 < bottom - h2[1] < 0.15 and lo[0] < h2[0] and hi[0] > l2[0] and lo[2] < h2[2] and hi[2] > l2[2]:
+            over = lo[0] < h2[0] and hi[0] > l2[0] and lo[2] < h2[2] and hi[2] > l2[2]
+            if over and -0.35 < bottom - h2[1] < 0.15:  # on top of it
+                supported = True
+                break
+            inside = l2[0] - 0.05 <= lo[0] and hi[0] <= h2[0] + 0.05 and l2[2] - 0.05 <= lo[2] and hi[2] <= h2[2] + 0.05
+            if inside and l2[1] - 0.05 <= bottom <= h2[1] + 0.15:  # in it: ice on a lake tank, a fish in a bowl
                 supported = True
                 break
         if not supported:

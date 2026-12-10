@@ -186,6 +186,21 @@ def _num(tok: str) -> int | None:
     return int(m.group(1)) if m else NUMBER_WORDS.get(t, ORDINALS.get(t))
 
 
+UNITS = set(
+    "liter litre gallon ml milliliter kg kilo kilogram gram ton tonne pound ounce meter metre km kilometer cm mm "
+    "centimeter millimeter inch foot feet mile yard degree percent % second minute hour day week month year time "
+    "volt watt kilowatt amp bar psi rpm calorie cup mph kmh".split()
+)
+
+
+def _measure(toks: list[str], x: int) -> bool:
+    """A number that measures ("six liters of water", "two seconds") is not a count of the thing that follows."""
+    if _num(toks[x]) is None or x + 1 >= len(toks):
+        return False
+    nxt = toks[x + 1].strip(".,!?;:").lower()
+    return nxt in UNITS or nxt.rstrip("s") in UNITS or nxt.removesuffix("es") in UNITS
+
+
 def world_problems(plan: dict, texts: list[str]) -> list[str]:
     """The script and the world must agree: description words (copper, four, tubes) match the part they describe,
     numbers match the world (floors, ropes, people, objects), people who are mentioned are there, names on cards
@@ -214,7 +229,11 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
                 j = k  # the words right before the name, in the same clause ("four steel ropes", not "thirty, the")
                 while j > max(0, k - 3) and not re.search(r"[,.;:!?…]$", raw[j - 1]):
                     j -= 1
-                before = [t for t in toks[j:k] if t not in ("the", "its", "of", "and", "this", "that")]
+                before = [
+                    t
+                    for x, t in enumerate(toks[j:k], j)
+                    if t not in ("the", "its", "of", "and", "this", "that") and not _measure(toks, x)
+                ]
                 for msg in look_problems(models[oid], stem, before + [toks[k]]):
                     out.append(f"scene {i + 1}: {msg}")
         for k, t in enumerate(toks):  # 2. numbers → the world
@@ -311,6 +330,27 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def object_problems(plan: dict) -> tuple[list[str], list[str]]:
+    """(missing, weak): objects the library can't build (they would be drawn as the closest thing or a plain box)
+    and objects that fail the object quality rules (world/quality.py). Mechanism kit machines count as built."""
+    from .world import assets, builder, kit, quality  # noqa: PLC0415
+
+    builder.load_all()
+    missing, weak, seen = [], [], set()
+    for o in plan.get("objects") or []:
+        raw = str(o.get("asset") or o.get("type") or "").strip() if isinstance(o, dict) else ""
+        name = builder.known(raw) if raw else None
+        if raw and not name and not kit.compose(f"{raw.replace('_', ' ')} {o.get('about') or ''}"):
+            missing.append(
+                f"object {o.get('id', raw)}: the library has no '{raw}' (it would be drawn as '{assets.resolve(raw)}')."
+                " Design it (skill design-object) or use a name from docs/CATALOG.md"
+            )
+        elif name and name not in seen:
+            seen.add(name)
+            weak += [f"object {name}: {p}" for p in quality.check(name)]
+    return missing, weak
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan", type=Path)
@@ -326,6 +366,8 @@ def main(argv=None) -> int:
         print(f"❌ Couldn't read the plan or the script ({e}). Check the paths and that plan.json is valid JSON.")
         return 2
     fixed, problems, notes = check(plan, texts)
+    missing, weak = object_problems(plan)
+    problems += missing + weak
     for n in notes:
         print(f"ℹ️ {n}")
     for p in problems:

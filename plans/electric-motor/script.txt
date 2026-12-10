@@ -1,0 +1,17 @@
+[TITLE] How an Electric Motor Spins
+[SCENE] close on the motor, its shaft spinning
+NARRATOR: How does electricity turn into spinning metal?
+[SCENE] the motor cut open
+NARRATOR: The answer's wrapped inside this metal case: coils of copper wire.
+[SCENE] the battery sends current down the wire
+NARRATOR: Send current through a coil, and the coil turns into a magnet.
+[SCENE] the copper coils glow one after another
+NARRATOR: Here's the trick. The coils switch on one after another, around a circle.
+[SCENE] the magnetic pull runs around the motor
+NARRATOR: So the magnetic pull runs around the motor, like a crowd doing the wave.
+[SCENE] the shaft chases the pull
+NARRATOR: The shaft in the middle chases that pull. But it never quite catches it.
+[SCENE] the fins on the case
+NARRATOR: All that work makes heat, so the fins outside carry it away into the air.
+[SCENE] the whole motor working
+NARRATOR: Electricity becomes spinning metal by chasing a magnet. That's how fans, fridges and electric cars all spin. What's the biggest motor in your home?

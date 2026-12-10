@@ -1022,7 +1022,7 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         w, d = max(14.0, size * 3.2), max(10.0, size * 2.6)
         put("slab", cx, cz, w=round(w, 2), d=round(d, 2), color="#c9cdd1")
         put("pad", cx, cz, w=round(size + 2.0, 2), d=round(float(hi[2] - lo[2]) + 2.0, 2), color="#f4c430")
-        put("slab", cx, cz, w=round(size + 1.7, 2), d=round(float(hi[2] - lo[2]) + 1.7, 2), h=0.035, color="#c9cdd1")
+        put("slab", cx, cz, w=round(size + 1.7, 2), d=round(float(hi[2] - lo[2]) + 1.7, 2), h=0.092, color="#c9cdd1")  # 3 cm over the 6 cm pad (no depth fight far away)
         put(
             "wall",
             cx,
@@ -1050,7 +1050,7 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         w, d = max(11.0, size + 11), max(7.0, size + 6)  # room for racks beside the machine
         put("slab", cx, cz, w=round(w, 2), d=round(d, 2), color="#7c8187")
         put("pad", cx, cz, w=round(size + 1.6, 2), d=round(float(hi[2] - lo[2]) + 1.6, 2), color="#f4c430")
-        put("slab", cx, cz, w=round(size + 1.3, 2), d=round(float(hi[2] - lo[2]) + 1.3, 2), h=0.035, color="#7c8187")
+        put("slab", cx, cz, w=round(size + 1.3, 2), d=round(float(hi[2] - lo[2]) + 1.3, 2), h=0.092, color="#7c8187")  # 3 cm over the 6 cm pad (no depth fight far away)
         for dx in (-1, 1):
             put("barrel", cx + dx * (w / 2 - 0.8), cz - d / 2 + 0.8)
             put("crate", cx + dx * (w / 2 - 1.8), cz - d / 2 + 0.7)
@@ -1065,7 +1065,10 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         put("pallet_stack", cx - w / 2 + 1.0, cz + 0.2, rot=90.0, seed=4)
         return out
     if setting == "outdoors":
-        put("slab", cx, cz, w=round(max(12.0, size * 3), 1), d=round(max(10.0, size * 2.5), 1), color="#6cae4f")
+        themed = getattr(world, "preset", "studio") not in ("studio", "farm", "city")
+        ground = (getattr(world, "look", {}) or {}).get("base") if themed else None  # snow, sand: the world's ground
+        put("slab", cx, cz, w=round(max(12.0, size * 3), 1), d=round(max(10.0, size * 2.5), 1),
+            color=ground or "#6cae4f")  # fmt: skip
         rng = _rng(aid, "outdoors")
         for k in range(6):
             a = rng.uniform(math.pi * 0.9, math.pi * 2.1)

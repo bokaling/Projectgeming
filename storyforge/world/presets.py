@@ -146,6 +146,7 @@ PRESETS = {
         ground_light="#1d5566",
         sun="#d8f6ff",
         base="#b9a06a",
+        surface="#1c6d8f",  # seen from above the water (a sunny shot at sea): the sea, never a lawn
         pad="#c8b27c",
         props=["rock", "grass_patch", "rock", "fish"],
         air="bubbles",
