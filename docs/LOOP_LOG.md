@@ -43,14 +43,14 @@ gears and the toilet siphon sent in chat.
 
 New objects first: a cut-open volcano, a real 61 m wind turbine (old ones were blobs), sparks without a target
 became a falling shower (lava bombs). Render times on 2 cores: heart 7.2 min (71 s video), volcano 8.2 min, toaster
-10.2 min, wind turbine TURBINE_TIME.
+10.2 min, wind turbine 17.4 min (90 s, 16:9).
 
 | Video | Anim | Phys | FX | Obj | Mat | Scene | Cam | Sync | Text |
 |---|---|---|---|---|---|---|---|---|---|
 | heart | 6 | 7 | 4 | 7 | 6 | 6 | 6 | 7 | 8 |
 | volcano | 5 | 5 | 3 | 6 | 4 | 5 | 4 | 6 | 8 |
 | toaster | 5 | 6 | 3 | 6 | 6 | 6 | 5 | 5 | 8 |
-TURBINE_ROW
+| turbine (16:9) | 7 | 7 | 5 | 8 | 7 | 6 | 5 | 6 | 8 |
 
 What hurt most (each traced to the system):
 1. Glow blew out: lava, conduit and coils turned into white-yellow bars (tonemap lost the hue) → hue-keeping
@@ -64,10 +64,23 @@ What hurt most (each traced to the system):
 
 Checked and dropped: a "camera flies through the subject" fix. The heart's 34 s swing goes around it, never
 through; the check would never fire, so it was not added.
+Turbine: the gearbox shot closed the nacelle, a blade swept across the lens → an inner case keeps the casing
+open, rotor blades in the way turn see-through (fixed in loop 2 prep). Best of loop 1: the wind turbine (sent).
 Self-review gap: the batch self-review said every video was fine. The judge's issues above came from 1 fps sheets
 and motion strips; the review's glow and fly-through checks are the next gate to add (LOOP 2).
 
+## Loop 2 (RENDER_VERSION 3d-37-loop2): rocket, car brakes, stomach, washing machine (16:9)
+
+New objects first: a multi-stage rocket, a car disc brake from pedal to spoked wheel, a real J-shaped stomach (the
+old ones were a python rocket, nothing, and two pink balls). Problems the previews found, each fixed in the system:
+the cutaway sliced a wheel and a booster into black chunks (only small pieces ON a casing are cut now, attached
+pipes stay whole); a kept cut closed in a shot that asked for it; a flat brake disc was framed as a "rope" (1.3 m
+strip); macros were filmed through turning spokes; a labelled booster turned to glass; a black tyre vanished on the
+dark macro backdrop (stronger edge light); acid filling a curved bag poked out of it (flat clipped level); a fixed
+2 cm cut offset took off a 1 cm food pipe; a flame with no pivot drifted off its nozzle.
+
 ## Where the next session continues
 
-Loop 1 fixes are committed (3d-36-loop1fix). Next: loop 2 with NEW topics (ideas: a rocket reaching orbit, lightning,
-car disc brakes, stomach digestion, washing machine spin), mostly 9:16 plus one 16:9; judge, fix the system, log.
+Loop 2 is rendering (batch in /home/user/pg-visual, work/out-loop2). Next: judge the 4 videos (1 fps sheets +
+motion strips), score them, fix the system, log the table here, send the best. Then loop 3 with NEW topics (ideas:
+lightning, a bee's flight, a hydroelectric dam, a camera lens, a 3D printer).
