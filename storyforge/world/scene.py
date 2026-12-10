@@ -1938,12 +1938,20 @@ class World:
             e = (inv @ np.append(eye, 1.0))[:3]
             return sum(_seg_hits(e, q, tris) or any(_seg_box(e, q, *b) for b in sweeps) for q in pts) / len(pts)
 
-        near = float(np.linalg.norm(self.fit(lo, hi, az0, el, fov, fill)[0] - (np.asarray(lo) + hi) / 2)) < 1.0
-        room = room and not near  # a close camera never reaches the room's walls: any side of the part is free
+        from .decor import inst_box  # noqa: PLC0415
+
+        blo = inst_box(inst)[0]
+
+        def ok(a: float) -> bool:  # a room's open side, or a close camera still in front of the back wall (a few cm
+            # behind the machine) and inside the left wall (a hot brake disc filmed from its open inner side)
+            if not room or -5.0 <= a <= 95.0:
+                return True
+            eye = self.fit(lo, hi, a, el, fov, fill)[0]
+            return bool(eye[2] >= blo[2] - 0.05 and eye[0] >= blo[0] - 1.0)
 
         def norm(a: float) -> float:
             a = (a + 180.0) % 360.0 - 180.0
-            return min(95.0, max(-5.0, a)) if room else a
+            return a if ok(a) else min(95.0, max(-5.0, a))
 
         start = norm(az0)
         here = blocked(start)
@@ -1952,7 +1960,7 @@ class World:
         best, best_s = start, here
         for d in (25, -25, 50, -50, 75, -75, 100, -100, 130, -130, 180):
             a = (az0 + d + 180.0) % 360.0 - 180.0
-            if room and not -5.0 <= a <= 95.0:
+            if not ok(a):
                 continue
             s = blocked(a)
             if s < best_s - 0.05:
