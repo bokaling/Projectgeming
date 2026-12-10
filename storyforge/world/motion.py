@@ -15,7 +15,10 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
     {"type": "swing", "axis": "z", "deg": 18, "phase": 0}        rocker arms, pumpjack heads, wipers
     {"type": "swing", "drive": "walk", "deg": 26, "phase": 180, "pivot": hip}   legs and arms swing with the stride
     {"type": "swing", "drive": "life", "deg": 20, "speed": 1.5}  always moving: a fish tail, flapping wings (Hz)
+    {"type": "swing", "drive": "beat", "deg": 40, "phase": 0}    a heart / check valve: opens one way, shuts, stays shut
     {"type": "pulse", "speed": 0.5, "phase": 0}                   a spark / flash once per cycle (glows)
+    {"type": "beat", "amp": 0.12, "phase": 0}                    a heart chamber, a pump bulb: a quick squeeze about
+                                                                  its pivot, a slower refill, a rest (phase: atria first)
     {"type": "chamber", "r": 0.045, "len": 0.145, "phase": 0, "cycle": 0, "top": 0.42}
                                                                   the gas above a piston: squeezed by the piston, its
                                                                   colour shows the stroke (intake, squeeze, bang, out)
@@ -43,6 +46,7 @@ AXES = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0), "z": (0.0, 0.0, 1.0)}
 STROKE_COLORS = [(1.0, 0.55, 0.16), (0.55, 0.55, 0.58), (0.31, 0.7, 1.0), (0.5, 0.86, 1.0)]  # bang, out, in, squeeze
 STROKE_GLOW = [0.9, 0.05, 0.2, 0.28]  # the bang glows, gently
 TYPES = {
+    "beat",
     "spin",
     "slide",
     "rod",
@@ -139,6 +143,15 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
             c = (np.asarray(lo, np.float32) + np.asarray(hi, np.float32)) / 2
             return _move(rot @ (c - pv) + pv - c), 0.0, None
         return _about(rot, pv), 0.0, None
+    if kind == "beat":  # squeezes every way at once and swells back, like a heart: never a stiff box
+        if not run:
+            return None, 0.0, None
+        x = ((theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0)))) / (2 * math.pi)) % 1.0
+        b = math.sin(math.pi * x / 0.45) ** 2 if x < 0.45 else 0.0  # squeeze fast, refill slower, then rest
+        k = 1.0 - float(m.get("amp", 0.12)) * b
+        sm = np.diag([k, k, k, 1.0]).astype(np.float32)
+        sm[:3, 3] = pv * (1.0 - k)
+        return sm, 0.0, None
     if kind == "squash":  # a spring: squeezes and springs back while the machine runs (its pivot end stays)
         if not run:
             return None, 0.0, None
@@ -193,6 +206,9 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
             g = min(1.0, float(st.get("gait", 0.0)))
             hz = float(m.get("speed", 1.0)) * (1.0 + 0.6 * g)
             ang = deg * math.sin(2 * math.pi * hz * T + math.radians(float(m.get("phase", 0.0))))
+        elif run and m.get("drive") == "beat":  # a heart valve, a check valve: opens one way, shuts, stays shut
+            s_ = math.sin(theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0))))
+            ang = deg * max(0.0, s_) ** 0.6
         elif run:
             ang = deg * math.sin(theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0))))
         else:

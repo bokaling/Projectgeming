@@ -79,7 +79,7 @@ def build(name: str, **params) -> Model:
         M.bevel_boxes(model)  # made things: bevelled edges and smooth round parts (Part 14); nature stays faceted
         M.smooth_round(model)
     M.resolve_coplanar(model)  # faces of two parts in the same plane would flicker (z-fighting): nudge them apart
-    if {"machine", "cutaway"} & set(info.tags) and "built" not in info.tags:
+    if {"machine", "cutaway"} & set(info.tags) and "built" not in info.tags and not ORGANIC & set(info.tags):
         from . import sense  # noqa: PLC0415
 
         sense.add_supports(model)  # a machine's part with nothing under it gets a bracket (nothing floats)

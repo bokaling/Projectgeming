@@ -19,6 +19,8 @@ description: Design a NEW 3D object (machine, appliance, part) for StoryForge as
    * Speeds are turns per machine turn and keep real ratios (a gear half the size turns twice as fast). Pedals and
      seats that circle an axle but stay level: `{"type":"spin", ..., "upright": true}`.
    * `sits_on: "water"` = it floats (ice, boats): placed on the water it is in. Fish (tags animal + water) swim mid-water.
+   * Organs and pumps that beat: `{"type": "beat", "amp": 0.07, "phase": 0, "pivot": [chamber centre]}`;
+     one-way valve leaflets: `{"type": "swing", "drive": "beat", "deg": 55, "phase": 180}`.
    * Casings: `"shell": true` (a cutaway cuts only shells), rounded edges (`"fillet"`), hollow things `"hollow"`.
    * Round things are revolve/cylinder/lathe, never boxes. Every part touches what holds it.
    * Key parts are never one primitive: build the features people know (a magnetron = round anode body + cooling

@@ -877,8 +877,23 @@ def drill(h=10.0, color="#d9534f"):
 
 @asset("hill", "a grassy low poly hill", ["nature", "terrain"], aliases=["hills", "mound", "slope"])
 def hill(r=6.0, h=3.0, color="grass", seed=3):
-    g = _floor(M.jitter(M.xf(M.sphere(1.0, 1), (0, 0, 0), s=(r, h, r)), 0.12 * h, int(seed)))
-    return Model().add("hill", g, col(color, C["grass"]))
+    s = int(seed)  # a smooth rolling hill (a coarse jittered ball looked like a green rock) with trees and rocks on it
+    m = Model().add("hill", _floor(M.jitter(M.xf(M.sphere(1.0, 3), (0, 0, 0), s=(r, h, r)), 0.025 * h, s)),
+                    col(color, C["grass"]))  # fmt: skip
+    rng = np.random.default_rng(s)
+    for k in range(6):
+        a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0.25, 0.75)
+        x, z = math.cos(a) * d * r, math.sin(a) * d * r
+        y = h * math.sqrt(max(0.0, 1.0 - d * d)) - 0.06 * h  # on the slope, sunk in a little
+        th = h * rng.uniform(0.35, 0.55)
+        if k < 4:
+            m.add("trunk", M.xf(M.cylinder(0.05 * th, 0.45 * th, 6), (x, y, z)), C["trunk"])
+            m.add("trees", M.xf(M.jitter(M.sphere(0.3 * th, 1), 0.03 * th, s + k), (x, y + 0.68 * th, z)),
+                  "#3f8f45" if k % 2 else "#4f9e3f")  # fmt: skip
+        else:
+            m.add("rock", M.xf(M.jitter(M.sphere(0.12 * h, 1), 0.04 * h, s + k), (x, y + 0.04 * h, z), s=(1.3, 0.7, 1)),
+                  "#8d8a84")  # fmt: skip
+    return m
 
 
 @asset("mountain", "a rocky mountain with a snow cap", ["nature", "terrain"], aliases=["mountains", "peak"])
@@ -1603,7 +1618,7 @@ def warning_sign(size=1.0):
     return m
 
 
-@asset("heart", "a red heart (health, love, the heart muscle as a symbol)", ["symbol", "biology"], aliases=["hearts"])
+@asset("heart_symbol", "a red love heart (health, love: a symbol)", ["symbol", "biology"], aliases=["love_heart", "hearts"])
 def heart(size=1.0, color="#d9534f"):
     c = 1.4 * size
     g = M.merge(

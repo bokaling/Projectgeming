@@ -55,7 +55,8 @@ Reference for working on the engine. Read the part you need; CLAUDE.md has the c
   `motion` (dict or list): spin, slide (pistons, exact crank+rod motion with `len`), rod (connecting rods), valve
   (cam timing), swing, pulse (sparks), chamber (the gas above a piston: squeezed, coloured by stroke), open (doors,
   lids, flappers; `drive: open` for levers; `drive: walk` for legs and arms, `drive: life` for a tail or wings
-  that always move; spin `"upright": true` for a pedal that orbits and stays level), lift (elevator car, negative = counterweight), stretch (ropes: the
+  that always move; `drive: beat` for a one-way valve; spin `"upright": true` for a pedal that orbits and stays
+  level), beat (a heart chamber squeezes and refills), lift (elevator car, negative = counterweight), stretch (ropes: the
   pivot end stays), level (a float on a named liquid). States: `spin` runs, `lift` (to 0-1), `open`/`close`,
   fill/drain/glow/alarm on one part (`toilet1.tank_water`). `car_engine` (inline 4, 0.6 m), `car` (4.5 m, engine
   bay anchor), `elevator` (4-floor building, shaft, car, counterweight, ropes, sheave, motor, governor), `counter`,

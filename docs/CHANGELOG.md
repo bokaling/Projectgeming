@@ -23,6 +23,14 @@
   (a battery 3 m from a small motor) cut instead of flying over empty floor.
 * **Scenes and text.** In a street, the road runs under the vehicles (a car stood on the grass beside it). Part
   labels are 15 % bigger (readable on a phone).
+* **Objects and pop.** A beating 4-chamber heart (recipe: chambers squeeze with the `beat` motion, one-way valves
+  with swing `drive: beat`, vessels, coronary arteries); the old love-heart symbol is `heart_symbol`. A hill is a
+  smooth slope with trees and rocks (it was a jagged green lump). A set in the subject's own hue (a red heart in the
+  red body world) goes greyer, so the subject pops (`scene.clash`/`apart`). Organic recipes get no metal struts; a
+  recipe tube may say `path`; a part the builder must skip is reported, never silently missing; parts may be 1 mm
+  thin (a coronary artery was a 1 cm band).
+* **Gates.** The shot check looks early and late in each shot too, not only at 60 % (a subject that swings or walks
+  out of the picture is caught); a part framed with its whole sweep is judged by that sweep.
 
 ## Factory round (Dec 2026)
 

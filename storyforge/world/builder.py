@@ -92,7 +92,7 @@ def model_from_recipe(recipe: dict) -> Model:
             dropped.append(f"{name}: unknown shape '{shape}' (drawn as a box)")
             shape = "box"
         size = p.get("size") if isinstance(p.get("size"), (list, tuple)) else [p.get("size", 1.0)]
-        s = [_num(x, 0.1 if p.get("cad") else 1.0, 0.001 if p.get("cad") else 0.01, 60.0) for x in size] or [1.0]
+        s = [_num(x, 0.1 if p.get("cad") else 1.0, 0.001, 60.0) for x in size] or [1.0]  # (1 mm: a heart's vessels)
         while len(s) < 3:
             s.append(s[-1])
         if p.get("cad"):  # a real CAD shape (build123d / bd_warehouse; mesh version without the CAD kernel)
@@ -129,6 +129,7 @@ def model_from_recipe(recipe: dict) -> Model:
                 if isinstance(q, (list, tuple)) and len(q) >= 2
             ][:24]
             if len(prof) < 2:
+                dropped.append(f"{name}: a lathe needs 2+ profile points (left out)")
                 continue
             closed = p.get("caps", True) is not False  # "caps": false = an open ring (an engine intake, a pipe)
             g = M.lathe(prof, 16, close_bottom=closed and prof[0][0] > 0, close_top=closed and prof[-1][0] > 0)
@@ -163,8 +164,9 @@ def model_from_recipe(recipe: dict) -> Model:
                 s[0], s[1], 14, r_top=_num(size[2] if len(size) > 2 else s[0] * 0.5, s[0] * 0.5, 0.0, 60.0), base=False
             )
         elif shape == "tube":
-            pts = [_vec(q) for q in (p.get("points") or [])][:40]
+            pts = [_vec(q) for q in (p.get("points") or p.get("path") or [])][:40]  # (a sweep's "path" works too)
             if len(pts) < 2:
+                dropped.append(f"{name}: a tube needs 2+ points (left out)")
                 continue
             if len(pts) >= 3 and max(M.bends(pts), default=0.0) < 85.0 and p.get("smooth", True):
                 g = M.sweep(M.smooth_path(pts), s[0], 12)  # a curvy tube (hose, gut, vessel): smooth bends
@@ -173,6 +175,7 @@ def model_from_recipe(recipe: dict) -> Model:
         elif shape != "cad":  # extrude
             poly = [_vec(q, 2) for q in (p.get("poly") or [])][:24]
             if len(poly) < 3:
+                dropped.append(f"{name}: an extrude needs 3+ poly points (left out)")
                 continue
             g = M.extrude(poly, s[0])
         if shape != "tube":
@@ -275,7 +278,8 @@ def register(recipe: dict) -> str:
         m = model_from_recipe(recipe)
         from . import sense  # noqa: PLC0415
 
-        sense.add_supports(m)  # nothing floats: a part with nothing under it gets a bracket
+        if not assets.ORGANIC & set(recipe.get("tags") or []):  # (a vein on a heart is held by tissue, not a strut)
+            sense.add_supports(m)  # nothing floats: a part with nothing under it gets a bracket
         return m
 
     make.__name__ = name

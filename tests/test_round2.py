@@ -195,8 +195,9 @@ def test_rope_snap_whips_and_brakes_spark():
     inst = w.groups["lift1"][0]
     st = w.state(inst, 3.0)
     assert st["snaps"] and st["sag"] > 0.4
-    parts = w.particles(0, 1.5)
-    assert parts is not None and len(parts) > 40  # sparks at the safety brakes
+    fr = w.frame(1.5)
+    sparks = [d for d in fr.draws if d.key == "__streak"]
+    assert len(sparks) > 20  # sparks at the safety brakes (drawn by fx as bright streaks)
 
 
 def test_outdoor_settings_are_sunny_and_comparisons_frame_the_whole_table():

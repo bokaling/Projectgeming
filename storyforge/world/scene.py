@@ -275,6 +275,23 @@ def slam(x: float) -> float:
     return 0.06 * math.sin(math.pi * q) * (1.0 - q)
 
 
+def clash(a, b) -> bool:
+    """Two colours of the same strong hue (a red heart on a red floor): the subject would melt into the set."""
+    import colorsys  # noqa: PLC0415
+
+    ha, la, sa = colorsys.rgb_to_hls(*a)
+    hb, lb, sb = colorsys.rgb_to_hls(*b)
+    d = min(abs(ha - hb), 1.0 - abs(ha - hb)) * 360.0
+    return d < 35.0 and sa > 0.3 and sb > 0.3
+
+
+def apart(c) -> tuple:
+    """The same brightness with less colour, a touch darker: the set steps back (still the body's pink, the farm's
+    green), the subject pops."""
+    g = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    return tuple(max(0.0, min(1.0, (g + (x - g) * 0.45) * 0.9)) for x in c)
+
+
 def spring_kernel(tau: np.ndarray, hz: float, zeta: float) -> np.ndarray:
     """Impulse response of a damped spring (static gain 1): a body pushed by a force leans, overshoots and settles."""
     w = 2 * math.pi * hz
@@ -446,6 +463,28 @@ class World:
 
     # ------------------------------------------------------------------ looks (per shot)
     def look_of(self, i: int) -> tuple[str, dict]:
+        """(name, renderer style) of shot i; a set in the subject's own hue (a red heart in the red body world) goes
+        greyer, so the subject pops."""
+        name, style = self._look_base(i)
+        subj = self._subject_rgb(i)
+        out = dict(style)
+        for k in ("floor", "background", "horizon", "ground_light", "base"):
+            v = out.get(k)
+            if isinstance(v, str) and v.startswith("#") and clash(hex_rgb(v), subj):
+                out[k] = "#%02x%02x%02x" % tuple(int(round(255 * x)) for x in apart(hex_rgb(v)))
+        return name, out
+
+    def _subject_rgb(self, i: int) -> tuple:
+        """The main colour of what shot i films (its big visible parts)."""
+        cache = self.__dict__.setdefault("_subj_rgb", {})
+        tgt = self._target(i)
+        if tgt not in cache:
+            parts = [p for p in self.groups[tgt][0].model.parts if p.opacity > 0.6 and not p.emissive and p.geo.tris]
+            w = [float(np.prod(np.maximum(p.geo.bounds()[1] - p.geo.bounds()[0], 1e-4))) ** (2 / 3) for p in parts]
+            cache[tgt] = tuple(np.average([hex_rgb(p.color) for p in parts], 0, w)) if parts else (0.5, 0.5, 0.5)
+        return cache[tgt]
+
+    def _look_base(self, i: int) -> tuple[str, dict]:
         """(name, renderer style) of shot i: the shot's own look, else hero → clean light studio, macro → dark with
         glow, a comparison table → light studio, an outdoor place → sunny sky; else the world preset's colours."""
         from . import presets  # noqa: PLC0415
@@ -2414,6 +2453,7 @@ class World:
         # light looks: the set (walls, floors, props) is a little darker and greyer than the subject, so the subject
         # stands out (a white toilet in a white bathroom, a silver engine in a white hangar)
         env_dim = ENV_DIM if (self._looks[-1 if ending else i][1].get("grade", "bright") == "bright") else 1.0
+        subj_rgb = self._subject_rgb(i)
         hero = self.hero_parts(i, T) if iso == "hero" else None
         if iso == "hero" and hero is None:
             iso = "subject"
@@ -2583,6 +2623,8 @@ class World:
                 if not np.allclose(local, np.eye(4)):
                     m = m0 @ local
                 color = recolor or hex_rgb(part.color)
+                if inst.oid.startswith("_env") and not part.emissive and clash(color, subj_rgb):
+                    color = apart(color)  # the floor of the red body world under a red heart: greyer
                 if env_dim < 1.0 and inst.oid.startswith("_env") and not part.emissive:
                     g = sum(color) / 3
                     color = tuple((g + (x - g) * 0.8) * env_dim for x in color)

@@ -75,6 +75,13 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         if not (0.0 < cx < W and 0.0 < cy < H):
             out.append("target_off_screen")
         size = max((x1 - x0) / W, (y1 - y0) / H)  # how much of the frame the subject fills
+        if size < MIN_FILL and world._cam_part(i) and not iso:  # a part that sweeps (a gripper): its whole sweep is
+            sp = project_points(eye, tgt, fov, (W, H), np.array(  # framed on purpose, the motion is the subject
+                [[x, y, z] for x in (spec["lo"][0], spec["hi"][0]) for y in (spec["lo"][1], spec["hi"][1])
+                 for z in (spec["lo"][2], spec["hi"][2])]))  # fmt: skip
+            sp = sp[sp[:, 2] > 0.05]
+            if len(sp):
+                size = max(size, float(np.ptp(sp[:, 0])) / W, float(np.ptp(sp[:, 1])) / H)
         if size < MIN_FILL:
             out.append("target_too_small")
         elif spec["move"] not in ("zoom_into", "close_up", "macro") and (
@@ -130,7 +137,10 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
                     break
             if "labels_overlap" in out:
                 break
-    return out
+    if at == 0.6 and fade <= 0.5:  # the subject stays in the picture for the WHOLE shot (a gripper swinging out,
+        for a2 in (max(0.3, world.flight(i) / max(sc["dur"], 1e-6) + 0.05), 0.95):  # a walker leaving the frame)
+            out += [p for p in local_problems(world, i, a2) if p in ("target_off_screen", "target_behind")]
+    return list(dict.fromkeys(out))
 
 
 def content_fraction(img: np.ndarray) -> float:

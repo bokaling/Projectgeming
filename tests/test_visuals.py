@@ -161,3 +161,54 @@ def test_far_apart_subjects_are_cut_and_cars_drive_on_the_road():
     (rlo, rhi), (clo, chi) = inst_box(road), inst_box(w.groups["car"][0])
     asphalt = (road.pos[2] - 3.5, road.pos[2] + 3.5)
     assert asphalt[0] <= clo[2] and chi[2] <= asphalt[1]
+
+
+def test_the_shot_check_sees_a_subject_leave_the_picture():
+    """The check judged a shot at one moment (60 %): a gripper that swung out of the picture before and after
+    scored 10. It now looks early and late in the shot too, and a part framed with its sweep is not 'too small'."""
+    from storyforge.world import checker
+
+    w, _ = _world({"areas": [{"id": "f", "setting": "factory"}],
+                   "objects": [{"id": "arm", "asset": "robot_arm", "area": "f", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "arm"},
+                               "actions": [{"do": "spin", "target": "arm", "at": 0.0}]},
+                              {"camera": {"move": "close_up", "target": "arm.gripper"},
+                               "actions": [{"do": "spin", "target": "arm", "at": 0.0}]}]})  # fmt: skip
+    assert checker.local_problems(w, 1) == []
+    sc = w.scenes[1]
+    lo, hi = w.focus_box(1, sc["start"] + sc["dur"] * 0.6)  # the old framing: the gripper where it is at 60 %
+    w._cams[1].update(lo=lo, hi=hi, c=(lo + hi) / 2)
+    w.__dict__.pop("_tracks", None)
+    assert "target_off_screen" in checker.local_problems(w, 1)
+
+
+def test_a_heart_beats_its_valves_open_one_way_and_it_pops_from_the_body():
+    """The heart recipe: chambers squeeze (beat motion), valves open one way only, vessels (tubes given a 'path')
+    are built, no metal strut props up a vein, and the red body world steps back (greyer) behind the red heart."""
+    import numpy as np
+
+    from storyforge.world import assets, builder
+    from storyforge.world.gl import hex_rgb
+    from storyforge.world.scene import clash
+
+    m = assets.build("heart")
+    names = {p.name for p in m.parts}
+    assert {"aorta", "pulmonary_artery", "left_ventricle", "mitral_valve"} <= names and builder.DROPPED["heart"] == []
+    assert not any(n.endswith("_mount") for n in names)
+    w, _ = _world({"preset": "body", "areas": [{"id": "b", "setting": "studio"}],
+                   "objects": [{"id": "h", "asset": "heart", "area": "b", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "h"},
+                               "actions": [{"do": "spin", "target": "h", "at": 0.0}]}]})  # fmt: skip
+    inst = w.groups["h"][0]
+    lv = next(k for k, p in enumerate(inst.model.parts) if p.name == "left_ventricle")
+    mv = [k for k, p in enumerate(inst.model.parts) if p.name == "mitral_valve"]
+    sizes, angles = [], []
+    for T in np.linspace(1.0, 3.5, 40):
+        st = w.state(inst, T)
+        sizes.append(float(w.part_local(inst.model.parts[lv], lv, st, T)[0][0, 0]))
+        rot = w.part_local(inst.model.parts[mv[0]], mv[0], st, T)[0][:3, :3]
+        angles.append(float(np.degrees(np.arctan2(rot[1, 0], rot[0, 0]))))
+    assert min(sizes) < 0.97 and max(sizes) > 0.999  # it squeezes and fills again
+    assert min(angles) * max(angles) >= -1e-6  # one way only: never swings through to the other side
+    assert clash(hex_rgb("#4a1020"), w._subject_rgb(0))  # the body world's own floor: the same red as the heart
+    assert not clash(hex_rgb(w._looks[0][1]["floor"]), w._subject_rgb(0))  # stepped back

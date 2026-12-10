@@ -119,7 +119,8 @@ def test_flow_without_to_uses_the_nearest_inlet_or_is_removed():
         "scenes": [{"camera": {"move": "orbit", "target": "c1"}, "actions": [{"do": "sparks", "target": "c1"}]}],
     }
     p, fixes = plan.validate(lonely, ["x"])
-    assert not p["scenes"][0]["actions"] and any("removed" in f for f in fixes)
+    left = [a["do"] for a in p["scenes"][0]["actions"]]
+    assert "sparks" not in left and any("removed" in f for f in fixes)  # a cow may still breathe (life spin)
 
 
 # ---------------------------------------------------------------- 1c: a new topic never lands in an old series
@@ -405,7 +406,8 @@ def test_flows_follow_a_machine_path_with_arrows():
     assert p["scenes"][0]["actions"][0]["path"] == "intake"
     fr = w.frame(2.0)
     assert any(d.key == "__arrow" for d in fr.draws)  # arrows show the direction
-    assert fr.particles is not None and float(fr.particles[:, 3].max()) < 0.05  # small particles for a small engine
+    streaks = [float(np.linalg.norm(d.model[:3, 0])) for d in fr.draws if d.key == "__streak"]
+    assert streaks and max(streaks) < 0.05  # small comets for a small engine
 
 
 def test_labels_point_at_their_part():
