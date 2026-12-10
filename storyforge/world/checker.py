@@ -13,7 +13,7 @@ import copy
 import numpy as np
 
 from .gl import project_points
-from .scene import safe_band
+from .scene import min_eye, safe_band
 
 MIN_FILL = 0.30  # the main object must fill at least 30 % of the frame (width or height)
 MIN_COVERAGE = 0.30  # at least 30 % of the picture shows things (not just floor and sky)
@@ -53,9 +53,9 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
         return []
     W, H = world.size
     out = []
-    if eye[1] < 0.3:
-        out.append("under_floor")
     spec = world._cams[i]
+    if eye[1] < 0.85 * min_eye(spec["lo"], spec["hi"]):
+        out.append("under_floor")
     iso = world.isolated(i) if hasattr(world, "isolated") else ""
     if iso in ("hero", "macro"):  # ONE part alone (one piston of four): judge the box this shot really frames
         lo, hi = spec["lo"], spec["hi"]
@@ -236,7 +236,9 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
             else:
                 cam["then"] = {"part": q, "at": word}
             done.append(f"camera on {q} when “{word}” is said")
-        elif p.startswith(("person_unseen:", "prop_unseen:")):  # the person the line mentions: step back so they are in the picture
+        elif p.startswith(
+            ("person_unseen:", "prop_unseen:")
+        ):  # the person the line mentions: step back so they are in the picture
             cam["zoom"] = round(max(0.3, float(cam.get("zoom", 1.0)) / 1.5), 2)
             cam.pop("distance", None)
             cam.pop("part", None)
@@ -368,7 +370,7 @@ def people_problems(world, i: int) -> list[str]:
     area = world.groups[tgt][0].area
     for o in world.plan["objects"]:
         g = world.groups.get(o["id"])
-        if o["asset"] in ("person", "people", "worker") and g and g[0].area == area:
+        if o["asset"] in ("person", "people", "worker", "child") and g and g[0].area == area:
             boxes.append((f"person_unseen:{o['id']}", world.group_box(o["id"], T)))
     eye, look, fov, _ = world.camera(i, t)
     W, H = world.size
@@ -386,7 +388,7 @@ def people_problems(world, i: int) -> list[str]:
 def logic_problems(world, i: int) -> list[str]:
     """Does shot i make sense? Pipes connected at both ends, moving tools touch what they move, nothing solid
     blocks the subject. (Floating things are grounded and loose pipes connected when the world is built.)"""
-    from .logic import CONNECTORS, PUSHABLE, ROUTED  # noqa: PLC0415
+    from .logic import PUSHABLE, ROUTED  # noqa: PLC0415
 
     out = []
     sc = world.scenes[i]
@@ -427,7 +429,7 @@ def logic_problems(world, i: int) -> list[str]:
     if fade < 0.5 and iso not in ("hero", "macro", "subject"):  # isolated shots draw only the subject
         world._aim_i = i
         for inst in world.insts:
-            if inst.oid.startswith("_env") or inst.oid in world._focus[i] or inst.asset in CONNECTORS:
+            if inst.oid.startswith("_env") or inst.oid in world._focus[i] or inst.asset in ROUTED:
                 continue
             if inst.oid in parents:
                 continue  # the thing it sits in (a car around its engine, a mine around its shelter): its parts in

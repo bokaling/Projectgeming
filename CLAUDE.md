@@ -15,7 +15,8 @@ bash tools/setup_env.sh          # packages, OpenGL, voices and models into cach
 python -m pytest -q -n auto      # all tests (CPU only, no network)
 ```
 
-Make a video: `/make-video <topic>` (skill). Many: `/make-batch <n> <theme>`.
+Make a video: `/make-video <topic>` (skill). Many: `/make-batch <n> <theme>`, which runs ONE command:
+`python -m storyforge.batch topics.txt --budget <min>` (resumes after a stop). Other agents: `AGENTS.md`.
 
 ## Ponytail rules (always on; skill: `.claude/skills/ponytail`, audit: `/ponytail-audit`)
 
@@ -38,6 +39,7 @@ code. End your reply with one or two lines: what you skipped or did not check, a
 
 | Task | Files |
 |---|---|
+| Batch (many videos, budget, resume) | `storyforge/batch.py`, `media.py` (whole clips only, helpers die with their parent) |
 | Whole pipeline, resume | `storyforge/pipeline.py` (`Pipeline`: plan → voice → timeline → render → sound → export), `make.py` (CLI), `project.py` (episodes, `state.json`, `EpisodeOptions`) |
 | Script text | `docs/SCRIPT_GUIDE.md` (the 7 rules), `paste.py` (read `[TITLE]/[SCENE]/NARRATOR:`), `script.py`, `doctor.py` (offline score, `python -m storyforge.doctor`), `beats.py`, `formats.py` (6 formats) |
 | Plan | `world/plan.py` (`validate` auto-fixes + lists fixes), `world/planner.py` (offline planner), `world/examples.py`, `docs/PLAN_CHEATSHEET.md` |

@@ -25,7 +25,8 @@ kebab-case. Tell the user each step in one short line (`🎬 3/10 Plan ✅`).
 4. **Plan** `plans/<slug>/plan.json`: one scene per `[SCENE]`, only names from CATALOG.md (missing object: skill
    `design-object`). Viral extras only when the script says the numbers: `hud`, `countdown`, `choice` (A/B ending).
 5. **Validate**: `python -m storyforge.validate_plan plans/<slug>/plan.json --script plans/<slug>/script.txt`. Fix
-   every line it prints.
+   every line it prints. Quick stills (a few minutes, the same shot checks as the render):
+   `python tools/preview.py plans/<slug>/plan.json plans/<slug>/script.txt --out work/preview/<slug>.jpg`; look.
 6. **Preview**: `python -m storyforge.make --script plans/<slug>/script.txt --plan plans/<slug>/plan.json --res 480p
    <options>`. It prints the video path. The engine scores every shot 0-10 (words, subject, text, interest, clean),
    fixes shots under 7 itself (2 rounds) and writes `plans/<slug>/review.md`; the 1 fps sheets `review_01.jpg…`

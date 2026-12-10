@@ -733,7 +733,13 @@ def test_a_history_beat_is_a_short_illustrated_scene_with_a_date_card():
 def test_the_thumbnail_shows_what_the_title_asks():
     from storyforge.pipeline import thumb_shot
 
-    plan = {"scenes": [{"actions": [], "labels": []}, {"actions": [{}, {}], "labels": [{}]}, {"actions": [{}], "labels": []}]}
+    plan = {
+        "scenes": [
+            {"actions": [], "labels": []},
+            {"actions": [{}, {}], "labels": [{}]},
+            {"actions": [{}], "labels": []},
+        ]
+    }
     script = {"title": "Why is the back of a fridge hot?",
               "scenes": [{"narration": "Look."}, {"narration": "A compressor squeezes gas."},
                          {"narration": "That's why the back is hot."}]}  # fmt: skip
@@ -822,7 +828,9 @@ def test_named_props_show_copies_never_overlap_and_the_ending_skips_the_past():
     assert checker.fix_local({"scenes": [{"camera": {}}]}, 0, ["target_too_small", "prop_unseen:bar:bar"]) == [
         "camera back: what the line names is in the picture"
     ]
-    near = P.validate({**raw, "objects": [*raw["objects"][:2], {**raw["objects"][2], "pos": [0.5, 0.2]}, raw["objects"][3]]}, texts)[0]
+    near = P.validate(
+        {**raw, "objects": [*raw["objects"][:2], {**raw["objects"][2], "pos": [0.5, 0.2]}, raw["objects"][3]]}, texts
+    )[0]
     freeze_layout(near)
     wn = World(near, fake_timeline(texts), (270, 480))
     assert "bar" in wn._focus[1] and not checker.prop_problems(wn, 1)  # said and near: framed with him, and seen

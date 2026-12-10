@@ -61,6 +61,10 @@ def placement(name: str) -> str:
     return PLACE.get(resolve(name) if name not in REGISTRY else name, "floor")
 
 
+MADE = {"machine", "appliance", "tool", "industry", "energy", "electricity", "vehicle", "kit", "home"}
+ORGANIC = {"body", "nature", "animal", "plant", "food"}  # living or natural: never bolts and collars
+
+
 def build(name: str, **params) -> Model:
     info = REGISTRY[resolve(name)]
     ok = {k: v for k, v in params.items() if k in info.params}
@@ -82,7 +86,8 @@ def build(name: str, **params) -> Model:
     from . import quality  # noqa: PLC0415
 
     quality.open_buried(model)  # a solid block around moving works becomes a casing (cutaways open it)
-    quality.detail_plain(model)  # a plain key part (a grey box) gets collars and bolts: it reads as made
+    if MADE & set(info.tags) and not ORGANIC & set(info.tags):  # a plain key part (a grey box) gets collars and bolts
+        quality.detail_plain(model)  # (never an ice cube, a rock or a cell: nature stays plain)
     quality.ground(model, info.name)  # stands ON its floor / counter / table: never floating, never sunk in
     model = _merge_static(model, by_name=bool({"machine", "cutaway", "kit"} & set(info.tags)))
     lo, hi = model.bounds()
@@ -1094,6 +1099,24 @@ def person(
             col(hair, "#5a3a22"),
         )
     m.anchors["label"] = (0.0, 2.35 * s, 0.0)
+    return m
+
+
+@asset(
+    "child",
+    "a child: about 1.2 m tall, slimmer, with a bigger head for its size (next to an adult it reads as a kid)",
+    ["people"],
+    aliases=["kid", "kids", "children", "boy", "girl", "little_kid", "student_child"],
+)
+def child(shirt="#f2b134", pants="#4a7bd0", skin="skin", hair="#3b2a1c", seed=2, mood="happy"):
+    m = person(shirt=shirt, pants=pants, skin=skin, hair=hair, seed=seed, mood=mood)
+    neck = np.array([0.0, 1.43, 0.0], np.float32)
+    for part in m.parts:  # a child's head is big for its body: grow the head about the neck, then shrink it all
+        g = part.geo
+        if float(g.bounds()[0][1]) >= 1.42:
+            g = M.xf(M.xf(g, tuple(-neck)), tuple(neck), s=1.3)
+        part.geo = M.xf(g, s=(0.6, 0.6, 0.62))
+    m.anchors["label"] = (0.0, 1.55, 0.0)
     return m
 
 

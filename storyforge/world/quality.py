@@ -48,8 +48,10 @@ AIR_PATHS = re.compile(r"air|flow|intake|bypass|exhaust|wind|gas|thrust|draft")
 LINER_WORDS = re.compile(r"(^|_)(cylinders?|liners?|bores?|barrel|sleeve)(_|\d|$)")
 
 # machines that are open in real life (no casing around their works)
+CONTROLS = ("handle", "lever", "pedal", "crank_handle", "socket", "trigger", "knob")
 OPEN = {
     "bicycle",
+    "robot_arm",
     "elevator",
     "crane",
     "windmill",
@@ -347,7 +349,8 @@ def housing(model, name: str, tags) -> list[str]:
         for p in model.parts
         if _motions(p)
         and p.kind != "detail"  # collars and bolts ride on their part: the part itself is judged
-        and not any(m.get("type") in ("open", "pulse", "flicker") for m in _motions(p))
+        and not any(m.get("type") in ("open", "pulse", "flicker", "lift") for m in _motions(p))  # (a ram rises out)
+        and not p.name.startswith(CONTROLS)  # the handle you work it with is outside by design
     ]
     shells = [p for p in model.parts if p.shell]
     if len(movers) < 2:
@@ -673,7 +676,9 @@ def plain_part(model, name: str) -> bool:
     from scipy.spatial import ConvexHull  # noqa: PLC0415
 
     ks = group(model, name)
-    if not ks or any(model.parts[k].kind == "liquid" or model.parts[k].opacity < 0.6 for k in ks):
+    if not ks or any(
+        p.kind == "liquid" or p.opacity < 0.6 or p.material == "glass" for p in (model.parts[k] for k in ks)
+    ):
         return False
     solid = [k for k in ks if not model.parts[k].shell] or ks  # a cutaway opens the shell: judge what is inside
     pieces = sorted((c for k in solid for c in components(model.parts[k].geo)), key=len, reverse=True)
@@ -694,6 +699,51 @@ def plain_part(model, name: str) -> bool:
     except Exception:  # noqa: BLE001  (flat: a plate)
         return False
     return hull > 0 and vol / hull > 0.8
+
+
+def _shell_box(model, name: str):
+    """(part indices, part box, shell box) or None when the part or the machine's shell is missing."""
+    from .scene import World  # noqa: PLC0415
+
+    ks = World.part_names(model, name)
+    shells = [p.geo.bounds() for p in model.parts if p.shell and p.geo.tris]
+    if not ks or not shells:
+        return None
+    lo = np.min([model.parts[k].geo.bounds()[0] for k in ks], 0)
+    hi = np.max([model.parts[k].geo.bounds()[1] for k in ks], 0)
+    return ks, (lo, hi), (np.min([b[0] for b in shells], 0), np.max([b[1] for b in shells], 0))
+
+
+def outside_part(model, name: str) -> bool:
+    """A part seen from outside: a piece of the shell itself (fins on the case) or one sticking out of it (a
+    shaft): the casing stays closed when the camera films it."""
+    got = _shell_box(model, name)
+    if got is None:
+        return False
+    ks, (lo, hi), (slo, shi) = got
+    out = np.maximum(slo - lo, 0) + np.maximum(hi - shi, 0)
+    return any(model.parts[k].shell for k in ks) or bool(np.any(out > 0.15 * np.maximum(hi - lo, 1e-6)))
+
+
+def inner_part(model, name: str) -> bool:
+    """Is this part inside its machine's shell (seen only when it is cut open)? Not a wall of the shell itself,
+    not a handle on its face, not a shaft sticking out of the case."""
+    got = _shell_box(model, name)
+    if got is None or outside_part(model, name):
+        return False
+    _, (lo, hi), (slo, shi) = got
+    c, pad = (lo + hi) / 2, (shi - slo) * 0.15  # well inside the casing, not a handle on its face
+    return bool(np.all(c > slo + pad) and np.all(c < shi - pad))
+
+
+def rod_part(model, name: str) -> bool:
+    """A shaft, a rope, a rod: its biggest piece is long and thin, so cut in half it shows one round face."""
+    ks = [k for k in group(model, name) if len(model.parts[k].geo.pos)]
+    own = [k for k in ks if model.parts[k].name[len(name) :].isdigit() or model.parts[k].name == name]
+    if not ks:
+        return False  # (the part itself, not its bracket or antenna)
+    big = max(own or ks, key=lambda k: float(np.ptp(model.parts[k].geo.pos, axis=0).max()))
+    return _shape(model.parts[big])[0] == "rod"
 
 
 def key_parts(model) -> list[str]:
@@ -783,13 +833,16 @@ def check(name: str, model=None) -> list[str]:
     name = assets.resolve(name) if name not in assets.REGISTRY else name
     info = assets.REGISTRY[name]
     model = model if model is not None else assets.build(name)
-    out = [f"orientation: {x}" for x in orientation(model, name)]
+    from . import builder  # noqa: PLC0415
+
+    out = [f"recipe: {x}" for x in builder.DROPPED.get(name, [])]
+    out += [f"orientation: {x}" for x in orientation(model, name)]
     out += [f"housing: {x}" for x in housing(model, name, info.tags)]
     out += [f"shape: {x}" for x in open_top(model, name)]
     out += [f"floats: {x}" for x in loose_parts(model, info.tags)]
     out += [f"mesh: {x}" for x in mesh_problems(model, name)]
     out += [f"placement: {x}" for x in placement_problems(model, name)]
     out += [f"size: {x}" for x in size_problems(model, name)]
-    out += [f"plain: {x}" for x in plain_key_parts(model)]
+    out += [f"plain: {x}" for x in plain_key_parts(model)] if not assets.ORGANIC & set(info.tags) else []
     out += [f"floats: {x}" for x in resting_problems(model)]
     return out

@@ -1,0 +1,210 @@
+{
+ "title": "Why a Toilet Flushes All at Once",
+ "preset": "house_interior",
+ "areas": [
+  {
+   "id": "bath",
+   "setting": "bathroom"
+  }
+ ],
+ "objects": [
+  {
+   "id": "wc1",
+   "asset": "toilet",
+   "area": "bath",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wc1"
+   },
+   "actions": [
+    {
+     "do": "drain",
+     "target": "wc1.bowl_water",
+     "at": 0.3
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "wc1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "wc1",
+     "at": 0.1,
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "wc1.tank",
+     "text": "tank",
+     "kind": "part",
+     "at": "tank"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wc1.flapper"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "wc1.flapper",
+     "at": "lifts"
+    }
+   ],
+   "labels": [
+    {
+     "target": "wc1.chain",
+     "text": "chain",
+     "kind": "part",
+     "at": "chain"
+    },
+    {
+     "target": "wc1.flapper",
+     "text": "flapper",
+     "kind": "part",
+     "at": "flapper"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "wc1.bowl"
+   },
+   "actions": [
+    {
+     "do": "drain",
+     "target": "wc1.tank_water",
+     "at": "rush"
+    },
+    {
+     "do": "flow",
+     "target": "wc1",
+     "at": "rush",
+     "path": "rinse"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "6 LITERS",
+     "kind": "number",
+     "at": "liters"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "wc1.siphon"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "wc1",
+     "at": "fills",
+     "path": "siphon"
+    }
+   ],
+   "labels": [
+    {
+     "target": "wc1.siphon",
+     "text": "hidden bend",
+     "kind": "part",
+     "at": "bend"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wc1.siphon"
+   },
+   "actions": [
+    {
+     "do": "drain",
+     "target": "wc1.bowl_water",
+     "at": "pulls"
+    },
+    {
+     "do": "flow",
+     "target": "wc1",
+     "at": "pulls",
+     "path": "siphon"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wc1.float"
+   },
+   "actions": [
+    {
+     "do": "fill",
+     "target": "wc1.tank_water",
+     "at": "refills"
+    },
+    {
+     "do": "flow",
+     "target": "wc1",
+     "at": "refills",
+     "path": "refill"
+    }
+   ],
+   "labels": [
+    {
+     "target": "wc1.float",
+     "text": "float",
+     "kind": "part",
+     "at": "float"
+    },
+    {
+     "target": "wc1.fill_valve",
+     "text": "fill valve",
+     "kind": "part",
+     "at": "valve"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "wc1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "wc1",
+     "at": 0.0,
+     "path": "rinse"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

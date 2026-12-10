@@ -1,0 +1,17 @@
+[TITLE] How Does a Vending Machine Know You Paid?
+[SCENE] the vending machine in the office
+NARRATOR: How does a vending machine know you really paid?
+[SCENE] the coin slot
+NARRATOR: The answer starts the moment your coin drops into this slot.
+[SCENE] the coin mech checks the coin
+NARRATOR: Inside, the coin mech measures its size and tests its metal with a magnet.
+[SCENE] the keypad
+NARRATOR: Only a real coin wakes up the keypad, so now you pick your snack.
+[SCENE] the motor turns the spiral
+NARRATOR: Then a motor turns one metal spiral, like twisting a giant corkscrew.
+[SCENE] the snack falls
+NARRATOR: Each turn pushes the snack forward, until it tips off the edge and falls.
+[SCENE] the drop sensor
+NARRATOR: But wait. If your snack gets stuck, a hidden light beam sees nothing fell. So it turns again.
+[SCENE] the whole machine
+NARRATOR: That's how it knows: the magnet checks your coin, and the light beam checks your snack. What's your go-to snack?

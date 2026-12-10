@@ -64,9 +64,7 @@ def test_pop_captions_hook_text_and_scene_slices():
     assert "Style: Hook," in full and ",Hook,," in full and "NOBODY TOUCHED THE RADIO" in full
     sl = captions.slice_events([captions.hook_event("X", "en")] + ev, 2.0, 4.0)
     assert all(0 <= s < e <= 2.0 + 1e-6 for s, e, _, _ in sl) and sl[0][2] == "Hook"
-    fa = captions.build_ass(
-        _words("هیچ‌کس به رادیو دست نزد", 0, 3), (1080, 1920), "9x16", "fa", hook="هیچ‌کس دست نزد"
-    )
+    fa = captions.build_ass(_words("هیچ‌کس به رادیو دست نزد", 0, 3), (1080, 1920), "9x16", "fa", hook="هیچ‌کس دست نزد")
     events = [ln for ln in fa.splitlines() if ln.startswith("Dialogue:")]
     assert all(captions.RLE in e and captions.PDF in e for e in events)  # Farsi rules kept
     style = [ln for ln in fa.splitlines() if ln.startswith("Style: Sub")][0].split(",")

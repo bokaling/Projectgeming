@@ -1,0 +1,247 @@
+{
+ "title": "Why Ice Floats Instead of Sinking",
+ "preset": "snow",
+ "areas": [
+  {
+   "id": "lake",
+   "setting": "outdoors"
+  },
+  {
+   "id": "glass",
+   "setting": "table"
+  },
+  {
+   "id": "liquid",
+   "micro": true
+  },
+  {
+   "id": "frozen",
+   "micro": true
+  }
+ ],
+ "objects": [
+  {
+   "id": "lake1",
+   "asset": "water",
+   "area": "lake",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "sheet1",
+   "asset": "ice_sheet",
+   "area": "lake",
+   "pos": [
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "id": "fish1",
+   "asset": "fish",
+   "area": "lake",
+   "pos": [
+    -1.0,
+    0.8
+   ],
+   "y": 0.0
+  },
+  {
+   "id": "cup1",
+   "asset": "beaker",
+   "area": "glass",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "cube1",
+   "asset": "ice_cube",
+   "area": "glass",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "h2o",
+   "asset": "molecule",
+   "area": "liquid",
+   "pos": [
+    0,
+    0
+   ],
+   "count": 9,
+   "layout": "scatter",
+   "spacing": 1.6
+  },
+  {
+   "id": "ice_h2o",
+   "asset": "molecule",
+   "area": "frozen",
+   "pos": [
+    0,
+    0
+   ],
+   "count": 9,
+   "layout": "grid",
+   "spacing": 2.0
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "sheet1"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "sheet1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "cube1"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "cube1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "h2o"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "h2o",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "h2o",
+     "text": "water molecules",
+     "kind": "part",
+     "at": "molecules"
+    }
+   ],
+   "keywords": [],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "ice_h2o"
+   },
+   "actions": [
+    {
+     "do": "appear",
+     "target": "ice_h2o",
+     "at": "freezes"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "GAPS",
+     "kind": "wow",
+     "at": "gaps"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "cube1"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "cube1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "LIGHTER",
+     "kind": "wow",
+     "at": "lighter"
+    }
+   ],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "top_down",
+    "target": "lake1"
+   },
+   "actions": [
+    {
+     "do": "appear",
+     "target": "sheet1",
+     "at": "freeze"
+    }
+   ],
+   "labels": [],
+   "keywords": [],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fish1"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "fish1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "fish1",
+     "text": "fish",
+     "kind": "part",
+     "at": "fish"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "sheet1"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "sheet1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

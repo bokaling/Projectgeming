@@ -1,0 +1,17 @@
+[TITLE] How Fire Turns Into Electricity
+[SCENE] the power plant boiler with smoke rising
+NARRATOR: How does a fire turn into the power in your phone?
+[SCENE] the fire under the boiler
+NARRATOR: It all starts with fire, boiling water inside a giant boiler.
+[SCENE] steam rushing to the turbine
+NARRATOR: The water turns to steam, and the steam rushes down a pipe.
+[SCENE] the turbine spinning
+NARRATOR: It slams into a turbine, so its blades spin incredibly fast.
+[SCENE] the generator turning
+NARRATOR: The turbine turns a generator. Here's the wild part: nothing touches the wires.
+[SCENE] sparks inside the generator
+NARRATOR: A spinning magnet just pushes the electricity along, like the wind pushing a sail.
+[SCENE] power flows out to a house
+NARRATOR: Then the power races down the lines, across the country, and into your house.
+[SCENE] the whole plant working
+NARRATOR: So fire makes steam, steam spins magnets, and magnets make your power. Which machine should we explain next?

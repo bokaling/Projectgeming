@@ -162,6 +162,8 @@ def floating_parts(model, tol: float | None = None, precise: bool = False) -> li
     groups = sorted(roots.values(), key=lambda g: -sum(float(np.prod(boxes[k][1] - boxes[k][0] + 1e-6)) for k in g))
     out = []
     for g in groups[1:]:
+        if all(_travels(parts[k]) for k in g):
+            continue  # a key on its way into the lock is held by a hand, not by the lock
         names = sorted({parts[k].name for k in g})
         out.append(", ".join(names[:4]) + (" …" if len(names) > 4 else ""))
     return out
@@ -311,6 +313,11 @@ def floating_groups(model, tol: float | None = None) -> list[list[int]]:
     return gs[1:]
 
 
+def _travels(part) -> bool:
+    mos = part.motion if isinstance(part.motion, list) else [part.motion] if part.motion else []
+    return any(m.get("type") in ("lift", "slide", "open", "swing", "pump", "stretch") for m in mos)
+
+
 def add_supports(model) -> list[str]:
     """Give every floating group a support: a strut straight down to the part below it (a casing floor, a frame) or
     to the floor, like the brackets real machines have. Returns notes. Changes the model in place."""
@@ -324,6 +331,8 @@ def add_supports(model) -> list[str]:
             break
         g = groups[0]
         done.add(tuple(g))
+        if all(_travels(model.parts[k]) for k in g):
+            continue  # a key on its way into the lock: a fixed strut would stay behind when it moves
         main = [k for k in range(len(model.parts)) if k not in g and model.parts[k].geo.tris]
         glo = np.min([_box(model.parts[k])[0] for k in g], 0)
         ghi = np.max([_box(model.parts[k])[1] for k in g], 0)

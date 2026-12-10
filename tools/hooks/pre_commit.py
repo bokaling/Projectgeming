@@ -52,8 +52,9 @@ def main() -> int:
     staged = git("diff", "--cached", "--name-only", "--diff-filter=d").split()  # deleting is always fine
     if re.search(r"\scommit\b[^|;&]*\s-\w*a", cmd):  # git commit -a / -am also takes every changed tracked file
         staged += git("diff", "--name-only", "--diff-filter=d").split()
-    problems = [f"Not allowed in git (videos, audio, models, work files, thumbnails): {f}" for f in staged
-                if MEDIA.search(f)]
+    problems = [
+        f"Not allowed in git (videos, audio, models, work files, thumbnails): {f}" for f in staged if MEDIA.search(f)
+    ]
     if any(LOOK.search(f) for f in staged) and "[same-look]" not in cmd:
         diff = git("diff", "--cached", "storyforge/world/video.py") + git("diff", "storyforge/world/video.py")
         if not re.search(r"^\+RENDER_VERSION", diff, re.M):

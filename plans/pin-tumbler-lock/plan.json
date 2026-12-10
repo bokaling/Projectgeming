@@ -1,0 +1,206 @@
+{
+ "title": "How Does a Key Open a Lock?",
+ "preset": "studio",
+ "areas": [
+  {
+   "id": "desk",
+   "setting": "table"
+  }
+ ],
+ "objects": [
+  {
+   "id": "lock1",
+   "asset": "pin_tumbler_lock",
+   "area": "desk",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "lock1.key"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "lock1",
+     "at": "key",
+     "to": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "lock1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "lock1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "lift",
+     "target": "lock1",
+     "at": 0.0,
+     "to": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "lock1.key_pins",
+     "text": "pins",
+     "kind": "part",
+     "at": "pins"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lock1.springs"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "lock1.springs",
+     "text": "springs",
+     "kind": "part",
+     "at": "springs"
+    },
+    {
+     "target": "lock1.plug",
+     "text": "plug",
+     "kind": "part",
+     "at": "plug"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lock1.key_pins"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "lock1",
+     "at": "slide",
+     "to": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "lock1.key_pins",
+     "text": "key pin",
+     "kind": "part",
+     "at": "pin"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "lock1.shear_line"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "lock1.shear_line",
+     "at": "line"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lock1.shear_line",
+     "text": "shear line",
+     "kind": "part",
+     "at": "shear"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "EXACT LINE",
+     "kind": "wow",
+     "at": "exact"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "lock1.plug"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "lock1",
+     "at": "turn"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lock1.plug",
+     "text": "plug",
+     "kind": "part",
+     "at": "plug"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lock1.cam"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "lock1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "lock1.cam",
+     "text": "cam",
+     "kind": "part",
+     "at": "cam"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "lock1"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "lock1",
+     "at": 0.0,
+     "to": 1.0
+    },
+    {
+     "do": "open",
+     "target": "lock1",
+     "at": 0.3
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

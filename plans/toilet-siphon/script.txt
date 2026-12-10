@@ -1,0 +1,17 @@
+[TITLE] Why a Toilet Flushes All at Once
+[SCENE] a toilet flushing
+NARRATOR: Why does a toilet flush everything away in one big whoosh?
+[SCENE] the tank
+NARRATOR: The answer is a hidden bend inside the toilet, and a tank full of water.
+[SCENE] the handle lifts the flapper
+NARRATOR: Press the handle, and a chain lifts the flapper at the bottom of the tank.
+[SCENE] water rushes into the bowl
+NARRATOR: Six liters rush into the bowl in about three seconds.
+[SCENE] the hidden siphon bend
+NARRATOR: Here's the secret. The water fills the hidden bend behind the bowl.
+[SCENE] the siphon pulls the water
+NARRATOR: Once it's full, it pulls the whole bowl empty, like sucking a drink through a straw.
+[SCENE] the tank refills
+NARRATOR: Then the float drops, and the fill valve refills the tank for next time.
+[SCENE] the whole toilet
+NARRATOR: So a toilet flushes with no pump and no motor, just a clever bend. What would you call this invention?

@@ -939,13 +939,55 @@ def sun(r=2.0, color="#ffd76b"):
 
 @asset(
     "water",
-    "a flat area of water: lake, pond, sea or pool (see-through)",
+    "a lake, pond, river or sea: see-through water with a wavy shore and sloping banks",
     ["nature", "water", "liquid"],
-    aliases=["lake", "pond", "sea", "ocean", "river", "pool_water", "swimming_pool"],
+    aliases=["lake", "pond", "sea", "ocean", "river"],
 )
-def water(w=12.0, d=8.0, depth=1.0, color="#3aa6d9"):
-    m = Model().add("water", M.box(w, depth, d, base=True), col(color, C["water"]), opacity=0.72, kind="liquid")
-    m.add("bed", M.xf(M.box(w + 0.4, 0.1, d + 0.4, base=True), (0, -0.1, 0)), "#5b6f63")
+def water(w=12.0, d=8.0, depth=1.0, color="#3aa6d9", bank="#8d8a78"):
+    # a real shore, never a glass box on the ground: a wobbly outline and banks that slope down to the ground
+    n = 36
+    a = np.linspace(0, 2 * math.pi, n, endpoint=False)
+    r = 1 + 0.05 * np.sin(3 * a + 0.7) + 0.03 * np.sin(5 * a + 2.1)
+
+    def ring(k, y):
+        return [(w / 2 * k * r[i] * math.cos(a[i]), y, d / 2 * k * r[i] * math.sin(a[i])) for i in range(n)]
+
+    out = min(1.4, 0.16 * min(w, d))  # bank width
+    kb = 1 + 2 * out / min(w, d)
+
+    def band(lo, hi):  # the strip between two rings (outside faces up / out)
+        t = []
+        for i in range(n):
+            j = (i + 1) % n
+            t += [lo[i], hi[i], hi[j], lo[i], hi[j], lo[j]]
+        return t
+
+    def disk(rg):
+        c = (0.0, rg[0][1], 0.0)
+        return [q for i in range(n) for q in (c, rg[(i + 1) % n], rg[i])]
+
+    top, edge, floor = ring(1.0, depth), ring(1.0, 0.04), ring(1.0, 0.03)
+    m = Model().add("water", M.geo(disk(top) + band(top, edge)), col(color, C["water"]), opacity=0.72, kind="liquid")
+    m.add("bed", M.geo(disk(floor)), "#2f5566")  # dark bed: the water reads deep
+    m.add("bank", M.geo(band(ring(kb, 0.0), ring(1.0, depth + 0.06))), bank)
+    return m
+
+
+@asset(
+    "pool",
+    "a swimming pool: clear water in a tiled basin with a stone edge",
+    ["home", "water", "liquid"],
+    aliases=["swimming_pool", "pool_water", "pool_basin"],
+)
+def pool(w=8.0, d=4.0, depth=0.8, color="#4cc3e6"):
+    m = Model().add("water", M.box(w, depth - 0.05, d, base=True), col(color, C["water"]), opacity=0.7, kind="liquid")
+    m.add("bed", M.xf(M.box(w, 0.04, d, base=True), (0, 0.0, 0)), "#9fd8e8")
+    rim = [M.xf(M.box(w + 0.6, 0.12, 0.3, base=True), (0, depth, z)) for z in (-(d + 0.3) / 2, (d + 0.3) / 2)]
+    rim += [M.xf(M.box(0.3, 0.12, d, base=True), (x, depth, 0)) for x in (-(w + 0.3) / 2, (w + 0.3) / 2)]
+    walls = [M.xf(M.box(w + 0.6, depth, 0.3, base=True), (0, 0, z)) for z in (-(d + 0.3) / 2, (d + 0.3) / 2)]
+    walls += [M.xf(M.box(0.3, depth, d, base=True), (x, 0, 0)) for x in (-(w + 0.3) / 2, (w + 0.3) / 2)]
+    m.add("walls", M.merge(*walls), "#d9e4e8")
+    m.add("rim", M.merge(*rim), "#ece4d4")
     return m
 
 

@@ -1,0 +1,198 @@
+{
+ "title": "Does a Ceiling Fan Really Cool the Room?",
+ "preset": "house_interior",
+ "areas": [
+  {
+   "id": "room",
+   "setting": "living_room"
+  }
+ ],
+ "objects": [
+  {
+   "id": "fan1",
+   "asset": "ceiling_fan",
+   "area": "room",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "p1",
+   "asset": "person",
+   "area": "room",
+   "pos": [
+    0.7,
+    0.5
+   ],
+   "rot": 180
+  },
+  {
+   "id": "t1",
+   "asset": "thermometer",
+   "area": "room",
+   "pos": [
+    -1.4,
+    0.6
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "fan1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fan1",
+     "at": 0.0,
+     "speed": 0.8
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "fan1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "fan1",
+     "at": 0.1,
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "fan1.motor",
+     "text": "motor",
+     "kind": "part",
+     "at": "motor"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "fan1.rotor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fan1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "fan1.rotor",
+     "text": "rotor",
+     "kind": "part",
+     "at": "rotor"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "fan1.blades"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fan1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "flow",
+     "target": "fan1",
+     "at": "pushes",
+     "to": "p1",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "fan1.blades",
+     "text": "tilted blades",
+     "kind": "part",
+     "at": "tilted"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "t1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "NOT COLDER",
+     "kind": "wow",
+     "at": "colder"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "p1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "fan1",
+     "at": 0.0,
+     "to": "p1",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "fan1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fan1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "fan1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "fan1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

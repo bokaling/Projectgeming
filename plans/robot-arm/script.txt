@@ -1,0 +1,17 @@
+[TITLE] How a Factory Robot Never Misses
+[SCENE] a robot arm grabbing boxes from a conveyor
+NARRATOR: How does a factory robot grab the same spot a million times?
+[SCENE] the motors in the joints
+NARRATOR: The answer's in its joints. Each one hides an electric motor.
+[SCENE] the waist turns
+NARRATOR: First the waist turns the whole arm toward the moving conveyor belt.
+[SCENE] the shoulder and elbow bend
+NARRATOR: Then the shoulder and the elbow bend, so the gripper reaches down.
+[SCENE] the gripper closes
+NARRATOR: But here's the trick. Every motor counts its own turns, thousands per spin.
+[SCENE] the gripper on a box
+NARRATOR: So the robot always knows where its hand is, like counting steps in the dark.
+[SCENE] boxes moving on the conveyor
+NARRATOR: That's why it can work all night, box after box, without ever getting tired.
+[SCENE] the whole robot working
+NARRATOR: Robots don't see better, they just count perfectly. What job would you give one?

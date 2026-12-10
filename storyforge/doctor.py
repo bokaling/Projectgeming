@@ -300,7 +300,7 @@ ANALOGY = re.compile(  # "like a crowd", "the same trick as sucking gas out with
     re.I,
 )
 WOW = re.compile(
-    r"\b(wait|weird|crazy|strange|insane|here's the thing|here's the weird|turns out|actually|"
+    r"\b(wait|weird|crazy|strange|insane|wild|surprising|here's the \w+|the secret|the trick|turns out|actually|"
     r"don't|doesn't|isn't|aren't|never|not at all|myth|عجیب|اصلاً|هرگز|در واقع|باورت|جالب)\b",
     re.I,
 )
@@ -380,7 +380,14 @@ def guide_score(text: str, video_format: str = "how_it_works", series: bool = Fa
         pay += 5
     else:
         tip.append("end with ONE question to the viewer")
-    if ANSWER.search(before) or ANSWER.search(last.split("?")[0] if "?" in last else ""):
+
+    def stems(x: str) -> set:
+        return (
+            {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", x.lower())} - beats.STOP - {"does", "how", "why", "what"}
+        )
+
+    answers_hook = stems(sents[0]) & stems(before)  # "A fan cools people, not rooms" answers "does a fan cool…?"
+    if ANSWER.search(before) or ANSWER.search(last.split("?")[0] if "?" in last else "") or answers_hook:
         pay += 5
     else:
         tip.append("answer the hook just before the last line")

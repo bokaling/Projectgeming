@@ -1,0 +1,1517 @@
+{
+ "name": "electric_motor",
+ "about": "an industrial electric motor: copper coils in a finned case spin a rotor and its shaft",
+ "tags": [
+  "machine",
+  "energy",
+  "electricity"
+ ],
+ "aliases": [
+  "motor",
+  "e_motor",
+  "induction_motor",
+  "ac_motor"
+ ],
+ "key_part": "coil",
+ "blueprint": {
+  "what": "A foot-mounted electric motor (TEFC): a blue cast case with cooling fins, a terminal box on top, the shaft out of the front end bell, a fan under a vented cover at the back. Inside: a laminated stator with six copper coils around a circle; the rotor with its bars spins on the shaft.",
+  "size_m": [
+   0.68,
+   0.48,
+   0.38
+  ],
+  "sits_on": "floor",
+  "front": "+z side; the shaft points +x",
+  "parts": [
+   {
+    "name": "body",
+    "shape": "a round cast case",
+    "size_m": [
+     0.34,
+     0.33,
+     0.33
+    ]
+   },
+   {
+    "name": "fin",
+    "shape": "thin ribs along the case",
+    "importance": "key"
+   },
+   {
+    "name": "coil",
+    "shape": "six copper coils around the stator",
+    "moves": "light up one after another",
+    "importance": "key"
+   },
+   {
+    "name": "rotor",
+    "shape": "a laminated drum with bars",
+    "moves": "spins",
+    "axis": "x",
+    "importance": "key"
+   },
+   {
+    "name": "shaft",
+    "shape": "a steel rod with a key",
+    "moves": "spins",
+    "axis": "x",
+    "importance": "key"
+   },
+   {
+    "name": "cooling_fan",
+    "shape": "six blades under a vented cover",
+    "moves": "spins",
+    "axis": "x"
+   }
+  ],
+  "shared_axes": [
+   [
+    "rotor",
+    "shaft",
+    "cooling_fan",
+    "rotor_bars",
+    "shaft_key"
+   ]
+  ],
+  "visible_details": [
+   "cooling fins",
+   "terminal box",
+   "vented fan cover",
+   "feet",
+   "shaft key",
+   "nameplate"
+  ]
+ },
+ "parts": [
+  {
+   "name": "body",
+   "cad": "cylinder",
+   "size": [
+    0.165,
+    0.34
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.21,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true,
+   "fillet": 0.01
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.21,
+    0.17
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.2737,
+    0.1576
+   ],
+   "rot": [
+    -68,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.3281,
+    0.1223
+   ],
+   "rot": [
+    -46,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.3653,
+    0.0691
+   ],
+   "rot": [
+    -24,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.38,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.3653,
+    -0.0691
+   ],
+   "rot": [
+    24,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.3281,
+    -0.1223
+   ],
+   "rot": [
+    46,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.2737,
+    -0.1576
+   ],
+   "rot": [
+    68,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.21,
+    -0.17
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.1463,
+    -0.1576
+   ],
+   "rot": [
+    112,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.0919,
+    -0.1223
+   ],
+   "rot": [
+    134,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.0919,
+    0.1223
+   ],
+   "rot": [
+    226,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "fin",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.034,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.1463,
+    0.1576
+   ],
+   "rot": [
+    248,
+    0,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "feet",
+   "cad": "box",
+   "size": [
+    0.07,
+    0.06,
+    0.36
+   ],
+   "pos": [
+    -0.12,
+    0.03,
+    0
+   ],
+   "fillet": 0.006,
+   "color": "#3d434a",
+   "material": "metal"
+  },
+  {
+   "name": "feet",
+   "cad": "box",
+   "size": [
+    0.05,
+    0.08,
+    0.05
+   ],
+   "pos": [
+    -0.12,
+    0.09,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint"
+  },
+  {
+   "name": "feet",
+   "cad": "box",
+   "size": [
+    0.07,
+    0.06,
+    0.36
+   ],
+   "pos": [
+    0.12,
+    0.03,
+    0
+   ],
+   "fillet": 0.006,
+   "color": "#3d434a",
+   "material": "metal"
+  },
+  {
+   "name": "feet",
+   "cad": "box",
+   "size": [
+    0.05,
+    0.08,
+    0.05
+   ],
+   "pos": [
+    0.12,
+    0.09,
+    0
+   ],
+   "color": "#2f6fb5",
+   "material": "paint"
+  },
+  {
+   "name": "terminal_box",
+   "cad": "box",
+   "size": [
+    0.11,
+    0.075,
+    0.12
+   ],
+   "pos": [
+    0.03,
+    0.41000000000000003,
+    0
+   ],
+   "fillet": 0.008,
+   "color": "#2f6fb5",
+   "material": "paint"
+  },
+  {
+   "name": "terminal_box_lid",
+   "cad": "box",
+   "size": [
+    0.12,
+    0.012,
+    0.13
+   ],
+   "pos": [
+    0.03,
+    0.45299999999999996,
+    0
+   ],
+   "fillet": 0.004,
+   "color": "#255a94",
+   "material": "paint"
+  },
+  {
+   "name": "cable_gland",
+   "cad": "cylinder",
+   "size": [
+    0.018,
+    0.04
+   ],
+   "axis": "z",
+   "pos": [
+    0.03,
+    0.41000000000000003,
+    0.075
+   ],
+   "color": "#3d434a",
+   "material": "plastic"
+  },
+  {
+   "name": "end_bell",
+   "cad": "cylinder",
+   "size": [
+    0.16,
+    0.045
+   ],
+   "axis": "x",
+   "pos": [
+    0.192,
+    0.21,
+    0
+   ],
+   "fillet": 0.008,
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "end_bell",
+   "cad": "cylinder",
+   "size": [
+    0.055,
+    0.03
+   ],
+   "axis": "x",
+   "pos": [
+    0.228,
+    0.21,
+    0
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "end_bell",
+   "cad": "cylinder",
+   "size": [
+    0.16,
+    0.03
+   ],
+   "axis": "x",
+   "pos": [
+    -0.185,
+    0.21,
+    0
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "fan_cover",
+   "cad": "cylinder",
+   "size": [
+    0.155,
+    0.11
+   ],
+   "axis": "x",
+   "pos": [
+    -0.255,
+    0.21,
+    0
+   ],
+   "fillet": 0.012,
+   "color": "#2f6fb5",
+   "material": "paint",
+   "holes": [
+    {
+     "at": [
+      -0.055,
+      0,
+      0
+     ],
+     "r": 0.008,
+     "axis": "x",
+     "grid": [
+      5,
+      5,
+      0.04
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "cylinder",
+   "size": [
+    0.04,
+    0.03
+   ],
+   "axis": "x",
+   "pos": [
+    -0.25,
+    0.21,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "box",
+   "size": [
+    0.025,
+    0.11,
+    0.012
+   ],
+   "pos": [
+    -0.25,
+    0.21,
+    0.075
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "box",
+   "size": [
+    0.025,
+    0.11,
+    0.012
+   ],
+   "pos": [
+    -0.25,
+    0.275,
+    0.0375
+   ],
+   "rot": [
+    -30,
+    0,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "box",
+   "size": [
+    0.025,
+    0.11,
+    0.012
+   ],
+   "pos": [
+    -0.25,
+    0.275,
+    -0.0375
+   ],
+   "rot": [
+    30,
+    0,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "box",
+   "size": [
+    0.025,
+    0.11,
+    0.012
+   ],
+   "pos": [
+    -0.25,
+    0.21,
+    -0.075
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "box",
+   "size": [
+    0.025,
+    0.11,
+    0.012
+   ],
+   "pos": [
+    -0.25,
+    0.145,
+    -0.0375
+   ],
+   "rot": [
+    150,
+    0,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "cooling_fan",
+   "cad": "box",
+   "size": [
+    0.025,
+    0.11,
+    0.012
+   ],
+   "pos": [
+    -0.25,
+    0.145,
+    0.0375
+   ],
+   "rot": [
+    210,
+    0,
+    0
+   ],
+   "color": "#3d434a",
+   "material": "plastic",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "stator",
+   "cad": "cylinder",
+   "size": [
+    0.152,
+    0.26
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.21,
+    0
+   ],
+   "bore": 0.098,
+   "color": "#5b636b",
+   "material": "metal"
+  },
+  {
+   "name": "coil",
+   "cad": "cylinder",
+   "size": [
+    0.026,
+    0.33
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.271,
+    0.1057
+   ],
+   "fillet": 0.01,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.0,
+    "phase": 0
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "cylinder",
+   "size": [
+    0.026,
+    0.33
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.332,
+    0.0
+   ],
+   "fillet": 0.01,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.0,
+    "phase": 60
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "cylinder",
+   "size": [
+    0.026,
+    0.33
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.271,
+    -0.1057
+   ],
+   "fillet": 0.01,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.0,
+    "phase": 120
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "cylinder",
+   "size": [
+    0.026,
+    0.33
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.149,
+    -0.1057
+   ],
+   "fillet": 0.01,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.0,
+    "phase": 180
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "cylinder",
+   "size": [
+    0.026,
+    0.33
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.088,
+    -0.0
+   ],
+   "fillet": 0.01,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.0,
+    "phase": 240
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "cylinder",
+   "size": [
+    0.026,
+    0.33
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.149,
+    0.1057
+   ],
+   "fillet": 0.01,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.0,
+    "phase": 300
+   }
+  },
+  {
+   "name": "coil_ends",
+   "cad": "revolve",
+   "profile": [
+    [
+     0.1,
+     -0.022
+    ],
+    [
+     0.146,
+     -0.022
+    ],
+    [
+     0.146,
+     0.022
+    ],
+    [
+     0.1,
+     0.022
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    -0.15,
+    0.21,
+    0
+   ],
+   "color": "#c8743a",
+   "material": "metal"
+  },
+  {
+   "name": "coil_ends",
+   "cad": "revolve",
+   "profile": [
+    [
+     0.1,
+     -0.022
+    ],
+    [
+     0.146,
+     -0.022
+    ],
+    [
+     0.146,
+     0.022
+    ],
+    [
+     0.1,
+     0.022
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    0.15,
+    0.21,
+    0
+   ],
+   "color": "#c8743a",
+   "material": "metal"
+  },
+  {
+   "name": "rotor",
+   "cad": "cylinder",
+   "size": [
+    0.09,
+    0.26
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    0.21,
+    0
+   ],
+   "color": "#8e979f",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.21,
+    0.085
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.26,
+    0.0688
+   ],
+   "rot": [
+    -54,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.2908,
+    0.0263
+   ],
+   "rot": [
+    -18,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.2908,
+    -0.0263
+   ],
+   "rot": [
+    18,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.26,
+    -0.0688
+   ],
+   "rot": [
+    54,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.21,
+    -0.085
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.16,
+    -0.0688
+   ],
+   "rot": [
+    126,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.1292,
+    -0.0263
+   ],
+   "rot": [
+    162,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.1292,
+    0.0263
+   ],
+   "rot": [
+    198,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "rotor_bars",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    0,
+    0.16,
+    0.0688
+   ],
+   "rot": [
+    234,
+    0,
+    0
+   ],
+   "color": "#d0d5da",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "shaft",
+   "cad": "cylinder",
+   "size": [
+    0.022,
+    0.62
+   ],
+   "axis": "x",
+   "pos": [
+    0.06,
+    0.21,
+    0
+   ],
+   "color": "#aeb6bd",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "shaft_key",
+   "cad": "box",
+   "size": [
+    0.06,
+    0.01,
+    0.012
+   ],
+   "pos": [
+    0.33,
+    0.23399999999999999,
+    0
+   ],
+   "color": "#c8cdd2",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.92
+   },
+   "pivot": [
+    0,
+    0.21,
+    0
+   ]
+  },
+  {
+   "name": "nameplate",
+   "cad": "box",
+   "size": [
+    0.07,
+    0.045,
+    0.004
+   ],
+   "pos": [
+    -0.06,
+    0.22999999999999998,
+    0.183
+   ],
+   "color": "#d9dde1",
+   "material": "metal"
+  },
+  {
+   "name": "lifting_eye",
+   "cad": "revolve",
+   "profile": [
+    [
+     0.012,
+     -0.005
+    ],
+    [
+     0.024,
+     -0.005
+    ],
+    [
+     0.024,
+     0.005
+    ],
+    [
+     0.012,
+     0.005
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "pos": [
+    -0.07,
+    0.415,
+    0
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  }
+ ],
+ "ports": {
+  "power": [
+   0.03,
+   0.41000000000000003,
+   0.1
+  ],
+  "shaft": [
+   0.37,
+   0.21,
+   0
+  ]
+ },
+ "paths": {
+  "power": [
+   [
+    0.03,
+    0.41000000000000003,
+    0.1
+   ],
+   [
+    0.03,
+    0.32999999999999996,
+    0
+   ],
+   [
+    0,
+    0.21,
+    0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "terminal_box",
+   "Power comes in through the box on top."
+  ],
+  [
+   "coil",
+   "Current through the copper coils turns them into magnets, one after another."
+  ],
+  [
+   "rotor",
+   "The rotor chases that turning pull and spins."
+  ],
+  [
+   "shaft",
+   "The shaft carries the spin out to the machine."
+  ],
+  [
+   "fin",
+   "Fins and a fan carry the heat away."
+  ]
+ ],
+ "label": [
+  0,
+  0.52,
+  0
+ ]
+}

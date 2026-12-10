@@ -378,6 +378,136 @@ def ground_everything(world) -> list[str]:
     return [f"{oid} was floating: put on the ground" for oid in notes]
 
 
+FLOORS = {"pad", "slab", "ground_plate", "floor_tiles", "planks", "rug", "bath_mat"}
+
+
+def on_floor(world) -> None:
+    """Floor slabs and pads are a few cm thick: what stands on one stands on its TOP, never buried in it (a jack's
+    2 cm base vanished in a 3 cm garage slab). Runs after the set is built; riders go up with their seat."""
+    from .decor import inst_box  # noqa: PLC0415
+
+    floors = [inst_box(e) for e in world.insts if e.oid.startswith("_env") and e.asset in FLOORS]
+    floors = [(lo, hi) for lo, hi in floors if 0.004 < hi[1] < 0.2]
+    mounts = getattr(world, "mounts", {})
+    linked = {str(o.get(k) or "").split(".")[0] for o in world.plan["objects"] for k in ("from", "to")}
+    lifted = {}
+    for inst in world.insts:
+        o = world.obj.get(inst.oid)
+        if (
+            not o
+            or inst.oid in mounts
+            or inst.oid in linked  # its pipes are already routed to its ports (big machines: a few cm don't show)
+            or inst.asset in ROUTED
+            or getattr(inst, "support", "")
+            or o.get("y") not in (None, 0, 0.0)
+            or inst.pos[1] > 0.3
+        ):
+            continue
+        c = inst.pos
+        top = max((hi[1] for lo, hi in floors if lo[0] <= c[0] <= hi[0] and lo[2] <= c[2] <= hi[2]), default=0.0)
+        if top > 0.004:
+            inst.pos[1] += np.float32(top)
+            lifted[inst.oid] = top
+    for child, (parent, _) in mounts.items():  # a rider keeps its seat
+        for inst in world.groups.get(child, []):
+            inst.pos[1] += np.float32(lifted.get(parent.oid, 0.0))
+
+
+def on_water(world) -> list[str]:
+    """In a lake, a tank or a glass of water: what floats (ice, boats) rides on the surface, mostly under it; what
+    swims (fish) is in the middle of the water. Never on the bottom, hidden under the water (the plan's "y" wins)."""
+    from . import assets  # noqa: PLC0415
+    from .decor import inst_box  # noqa: PLC0415
+
+    bodies = []
+    for w in world.insts:
+        liq = [p.geo.bounds() for p in w.model.parts if p.kind == "liquid"]
+        if liq:
+            lo, hi = inst_box(w)
+            ys = float(w.scale)
+            bodies.append(
+                (w, lo, hi, w.pos[1] + ys * min(b[0][1] for b in liq), w.pos[1] + ys * max(b[1][1] for b in liq))
+            )
+    notes = []
+    for inst in world.insts:
+        o = world.obj.get(inst.oid)
+        if not o or o.get("y") not in (None, 0, 0.0) or inst.oid in getattr(world, "mounts", {}):
+            continue
+        tags = set(getattr(assets.REGISTRY.get(inst.asset), "tags", []))
+        floats = assets.placement(inst.asset) == "water" or {"vehicle", "water"} <= tags
+        swims = {"animal", "water"} <= tags
+        if not (floats or swims) or any(p.kind == "liquid" for p in inst.model.parts):
+            continue
+        lo, hi = inst_box(inst)
+        c = (lo + hi) / 2
+        for w, wl, wh, bottom, top in bodies:
+            if w is inst or not (wl[0] <= c[0] <= wh[0] and wl[2] <= c[2] <= wh[2]):
+                continue
+            h = float(hi[1] - lo[1])
+            base = top - 0.7 * h if floats else bottom + max(0.0, (top - bottom - h) / 2)  # 70 % under, or mid-water
+            inst.pos[1] += base - float(lo[1])
+            notes.append(f"{inst.oid} {'floats on' if floats else 'swims in'} {w.oid}")
+            break
+    return notes
+
+
+def separate(world) -> list[str]:
+    """Two objects that cut into each other (a robot's base in a conveyor, an intestine through a stomach) are
+    pushed apart sideways, the smaller one moving. Kept as they are: one fully inside the other (food in a
+    microwave, ice in a tank), one on top of the other, water and containers with liquid (a fish in a lake),
+    people (riders, passengers), held, routed and ground pieces, and the micro world."""
+    from . import assets  # noqa: PLC0415
+    from .decor import GROUNDS, inst_box  # noqa: PLC0415
+
+    micro = {a["id"] for a in world.plan["areas"] if a.get("micro")}
+    mounts = getattr(world, "mounts", {})
+    linked = {o["id"] for o in world.plan["objects"] if o.get("from") or o.get("to")}
+
+    def free(i) -> bool:
+        tags = set(getattr(assets.REGISTRY.get(i.asset), "tags", []))
+        return not (
+            i.oid.startswith("_env")
+            or i.asset in GROUNDS | ROUTED  # (a conveyor standing alone is a machine like any other)
+            or i.oid in linked
+            or i.area in micro
+            or i.oid in mounts
+            or "people" in tags
+            or any(p.kind == "liquid" for p in i.model.parts)
+        )
+
+    insts = [i for i in world.insts if free(i)]
+    notes = []
+    for _ in range(3):  # a push can make a new overlap: a few passes
+        moved = False
+        for k, a in enumerate(insts):
+            for b in insts[k + 1 :]:
+                if a.oid == b.oid or a.area != b.area:
+                    continue
+                (la, ha), (lb, hb) = inst_box(a), inst_box(b)
+                pen = np.minimum(ha, hb) - np.maximum(la, lb)  # how deep they cut into each other per axis
+                if np.any(pen <= 0.03):
+                    continue
+
+                def within(l1, h1, l2, h2, two) -> bool:  # 1 sits in 2: above its floor, or inside its casing
+                    flat = all(l2[j] - 0.05 <= l1[j] and h1[j] <= h2[j] + 0.05 for j in (0, 2))
+                    case = h1[1] <= h2[1] + 0.05 and any(p.shell for p in two.model.parts)  # a car in its garage
+                    return flat and (l1[1] > l2[1] + 0.05 or case)  # (a robot by a conveyor: side by side)
+
+                if within(la, ha, lb, hb, b) or within(lb, hb, la, ha, a):
+                    continue
+                small, big = (a, b) if np.prod((ha - la)[[0, 2]]) < np.prod((hb - lb)[[0, 2]]) else (b, a)
+                ls, hs = inst_box(small)
+                lg, hg = inst_box(big)
+                j = 0 if pen[0] < pen[2] else 2  # out along the shallow side
+                way = 1.0 if (ls[j] + hs[j]) >= (lg[j] + hg[j]) else -1.0
+                small.pos[j] += way * (pen[j] + 0.08)
+                notes.append(f"{small.oid} cut into {big.oid}: moved {pen[j] + 0.08:.2f} m apart")
+                moved = True
+        if not moved:
+            break
+    return notes
+
+
 def arrival_clamps(world) -> list[str]:
     """Lights and machines at the end of a flow start only when the flow reaches them."""
     notes = []

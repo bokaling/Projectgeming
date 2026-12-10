@@ -1,0 +1,192 @@
+{
+ "title": "How a Submarine Sinks on Purpose",
+ "preset": "ocean",
+ "areas": [
+  {
+   "id": "sea",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "sub1",
+   "asset": "submarine",
+   "area": "sea",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "sub1"
+   },
+   "actions": [
+    {
+     "do": "float",
+     "target": "sub1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "sub1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "sub1",
+     "at": 0.1,
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "sub1.front_ballast",
+     "text": "ballast tank",
+     "kind": "part",
+     "at": "ballast"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "sub1.front_ballast"
+   },
+   "actions": [
+    {
+     "do": "bubbles",
+     "target": "sub1",
+     "at": "bubbles"
+    },
+    {
+     "do": "fill",
+     "target": "sub1.water",
+     "at": "seawater"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "VENTS OPEN",
+     "kind": "info",
+     "at": "vents"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "sub1"
+   },
+   "actions": [
+    {
+     "do": "move",
+     "target": "sub1",
+     "at": "sinks",
+     "to": [
+      0,
+      -3,
+      0
+     ]
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "sub1.dive_planes"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "sub1",
+     "at": 0.0,
+     "speed": 0.8
+    }
+   ],
+   "labels": [
+    {
+     "target": "sub1.dive_planes",
+     "text": "wings",
+     "kind": "part",
+     "at": "wings"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "NOT A ROCK",
+     "kind": "wow",
+     "at": "rock"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "sub1.rear_ballast"
+   },
+   "actions": [
+    {
+     "do": "bubbles",
+     "target": "sub1",
+     "at": "blasts"
+    },
+    {
+     "do": "drain",
+     "target": "sub1.water",
+     "at": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "sub1"
+   },
+   "actions": [
+    {
+     "do": "move",
+     "target": "sub1",
+     "at": "rises",
+     "to": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "sub1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "sub1",
+     "at": 0.0,
+     "speed": 0.8
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

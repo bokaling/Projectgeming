@@ -1,0 +1,17 @@
+[TITLE] How Does a Key Open a Lock?
+[SCENE] the key slides into the lock
+NARRATOR: How does one little key open your front door?
+[SCENE] the lock cut open
+NARRATOR: The secret is hiding inside: five tiny pairs of pins.
+[SCENE] the springs push the pins down
+NARRATOR: Springs push every pin down, so the pins jam the plug in place.
+[SCENE] the key pins rise
+NARRATOR: Now slide the key in. Its bumps lift each key pin to a different height.
+[SCENE] the shear line
+NARRATOR: But wait. Only the right key lifts every gap to this exact line, the shear line.
+[SCENE] the plug turns
+NARRATOR: When all five gaps line up, nothing blocks the plug, so it can turn.
+[SCENE] the cam
+NARRATOR: The turning plug swings the cam, and the cam unlocks the door.
+[SCENE] the whole lock
+NARRATOR: That's how your key opens the door: it's like a password cut into metal. What's the oldest key you still have?

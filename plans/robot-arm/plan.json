@@ -1,0 +1,206 @@
+{
+ "title": "How a Factory Robot Never Misses",
+ "preset": "factory",
+ "areas": [
+  {
+   "id": "line",
+   "setting": "factory"
+  }
+ ],
+ "objects": [
+  {
+   "id": "arm1",
+   "asset": "robot_arm",
+   "area": "line",
+   "pos": [
+    0,
+    0
+   ],
+   "rot": -90
+  },
+  {
+   "id": "belt1",
+   "asset": "conveyor",
+   "area": "line",
+   "pos": [
+    0,
+    1.2
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "arm1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    },
+    {
+     "do": "spin",
+     "target": "belt1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "arm1.shoulder"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [
+    {
+     "target": "arm1.shoulder_motor",
+     "text": "motor",
+     "kind": "part",
+     "at": "motor"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "arm1.turret"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    }
+   ],
+   "labels": [
+    {
+     "target": "arm1.turret",
+     "text": "waist",
+     "kind": "part",
+     "at": "waist"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "arm1.elbow"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    }
+   ],
+   "labels": [
+    {
+     "target": "arm1.elbow",
+     "text": "elbow",
+     "kind": "part",
+     "at": "elbow"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "arm1.gripper"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "THOUSANDS PER SPIN",
+     "kind": "wow",
+     "at": "thousands"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "arm1.fingers"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "belt1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "belt1",
+     "at": 0.0,
+     "speed": 0.8
+    },
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "arm1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "arm1",
+     "at": 0.0,
+     "speed": 0.7
+    },
+    {
+     "do": "spin",
+     "target": "belt1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

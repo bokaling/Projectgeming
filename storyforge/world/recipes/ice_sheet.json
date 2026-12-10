@@ -1,0 +1,257 @@
+{
+  "name": "ice_sheet",
+  "about": "a sheet of lake ice: a flat slab of pale blue ice with cracks and patches of snow, floating on the water",
+  "tags": [
+    "water",
+    "nature",
+    "winter"
+  ],
+  "aliases": [
+    "lake_ice",
+    "ice_floe",
+    "floating_ice",
+    "ice_slab",
+    "frozen_lake_ice"
+  ],
+  "key_part": "ice",
+  "blueprint": {
+    "what": "A slab of lake ice about 3 m across and 14 cm thick with a rounded, irregular edge: see-through pale blue ice, a few darker cracks on top, patches of snow. Most of it sits under the water line.",
+    "size_m": [
+      3.0,
+      0.18,
+      2.4
+    ],
+    "sits_on": "water",
+    "front": "seen from above and the side",
+    "parts": [
+      {
+        "name": "ice",
+        "shape": "a flat irregular slab",
+        "importance": "key"
+      },
+      {
+        "name": "cracks",
+        "shape": "thin dark lines on top"
+      },
+      {
+        "name": "snow",
+        "shape": "flat white patches"
+      }
+    ],
+    "visible_details": [
+      "irregular edge",
+      "cracks",
+      "snow patches"
+    ]
+  },
+  "parts": [
+    {
+      "name": "ice",
+      "cad": "extrude",
+      "poly": [
+        [
+          1.5,
+          0.0
+        ],
+        [
+          1.38,
+          0.55
+        ],
+        [
+          0.9,
+          1.1
+        ],
+        [
+          0.2,
+          1.22
+        ],
+        [
+          -0.6,
+          1.05
+        ],
+        [
+          -1.3,
+          0.7
+        ],
+        [
+          -1.52,
+          0.0
+        ],
+        [
+          -1.25,
+          -0.72
+        ],
+        [
+          -0.5,
+          -1.15
+        ],
+        [
+          0.35,
+          -1.2
+        ],
+        [
+          1.05,
+          -0.85
+        ]
+      ],
+      "size": [
+        0.14
+      ],
+      "rot": [
+        90,
+        0,
+        0
+      ],
+      "pos": [
+        0,
+        0.14,
+        0
+      ],
+      "color": "#dcf0fa",
+      "material": "ceramic",
+      "opacity": 1.0
+    },
+    {
+      "name": "cracks",
+      "cad": "box",
+      "size": [
+        1.1,
+        0.01,
+        0.022
+      ],
+      "pos": [
+        0.3,
+        0.145,
+        0.2
+      ],
+      "rot": [
+        0,
+        35,
+        0
+      ],
+      "color": "#7fb3cc"
+    },
+    {
+      "name": "cracks",
+      "cad": "box",
+      "size": [
+        0.9,
+        0.01,
+        0.022
+      ],
+      "pos": [
+        -0.5,
+        0.145,
+        -0.3
+      ],
+      "rot": [
+        0,
+        -20,
+        0
+      ],
+      "color": "#7fb3cc"
+    },
+    {
+      "name": "cracks",
+      "cad": "box",
+      "size": [
+        0.6,
+        0.01,
+        0.022
+      ],
+      "pos": [
+        0.7,
+        0.145,
+        -0.5
+      ],
+      "rot": [
+        0,
+        80,
+        0
+      ],
+      "color": "#7fb3cc"
+    },
+    {
+      "name": "cracks",
+      "cad": "box",
+      "size": [
+        0.7,
+        0.01,
+        0.022
+      ],
+      "pos": [
+        -0.2,
+        0.145,
+        0.6
+      ],
+      "rot": [
+        0,
+        110,
+        0
+      ],
+      "color": "#7fb3cc"
+    },
+    {
+      "name": "snow",
+      "cad": "box",
+      "size": [
+        0.7,
+        0.025,
+        0.45
+      ],
+      "pos": [
+        -0.7,
+        0.152,
+        0.3
+      ],
+      "fillet": 0.01,
+      "color": "#f7fbfd",
+      "material": "plastic"
+    },
+    {
+      "name": "snow",
+      "cad": "box",
+      "size": [
+        0.5,
+        0.025,
+        0.35
+      ],
+      "pos": [
+        0.8,
+        0.152,
+        0.4
+      ],
+      "fillet": 0.01,
+      "color": "#f7fbfd",
+      "material": "plastic"
+    },
+    {
+      "name": "snow",
+      "cad": "box",
+      "size": [
+        0.6,
+        0.025,
+        0.3
+      ],
+      "pos": [
+        0.1,
+        0.152,
+        -0.7
+      ],
+      "fillet": 0.01,
+      "color": "#f7fbfd",
+      "material": "plastic"
+    }
+  ],
+  "tour": [
+    [
+      "ice",
+      "Ice is lighter than water, so it floats on top."
+    ]
+  ],
+  "label": [
+    0,
+    0.5,
+    0
+  ]
+}

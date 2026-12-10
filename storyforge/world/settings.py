@@ -1022,7 +1022,9 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         w, d = max(14.0, size * 3.2), max(10.0, size * 2.6)
         put("slab", cx, cz, w=round(w, 2), d=round(d, 2), color="#c9cdd1")
         put("pad", cx, cz, w=round(size + 2.0, 2), d=round(float(hi[2] - lo[2]) + 2.0, 2), color="#f4c430")
-        put("slab", cx, cz, w=round(size + 1.7, 2), d=round(float(hi[2] - lo[2]) + 1.7, 2), h=0.092, color="#c9cdd1")  # 3 cm over the 6 cm pad (no depth fight far away)
+        put(
+            "slab", cx, cz, w=round(size + 1.7, 2), d=round(float(hi[2] - lo[2]) + 1.7, 2), h=0.092, color="#c9cdd1"
+        )  # 3 cm over the 6 cm pad (no depth fight far away)
         put(
             "wall",
             cx,
@@ -1050,7 +1052,9 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         w, d = max(11.0, size + 11), max(7.0, size + 6)  # room for racks beside the machine
         put("slab", cx, cz, w=round(w, 2), d=round(d, 2), color="#7c8187")
         put("pad", cx, cz, w=round(size + 1.6, 2), d=round(float(hi[2] - lo[2]) + 1.6, 2), color="#f4c430")
-        put("slab", cx, cz, w=round(size + 1.3, 2), d=round(float(hi[2] - lo[2]) + 1.3, 2), h=0.092, color="#7c8187")  # 3 cm over the 6 cm pad (no depth fight far away)
+        put(
+            "slab", cx, cz, w=round(size + 1.3, 2), d=round(float(hi[2] - lo[2]) + 1.3, 2), h=0.092, color="#7c8187"
+        )  # 3 cm over the 6 cm pad (no depth fight far away)
         for dx in (-1, 1):
             put("barrel", cx + dx * (w / 2 - 0.8), cz - d / 2 + 0.8)
             put("crate", cx + dx * (w / 2 - 1.8), cz - d / 2 + 0.7)

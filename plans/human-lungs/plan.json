@@ -1,0 +1,249 @@
+{
+ "title": "How Do Your Lungs Pull In Air?",
+ "preset": "body",
+ "areas": [
+  {
+   "id": "chest",
+   "setting": "studio",
+   "look": "micro_body"
+  }
+ ],
+ "objects": [
+  {
+   "id": "lungs1",
+   "asset": "human_lungs",
+   "area": "chest",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "lungs1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lungs1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lungs1.diaphragm"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "lungs1.diaphragm",
+     "at": "dome"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lungs1.diaphragm",
+     "text": "diaphragm",
+     "kind": "part",
+     "at": "diaphragm"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "lungs1.diaphragm"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lungs1",
+     "at": "tightens",
+     "speed": 0.5
+    }
+   ],
+   "labels": [
+    {
+     "target": "lungs1.ribs",
+     "text": "ribs",
+     "kind": "part",
+     "at": "ribs"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "lungs1.right_lung"
+   },
+   "actions": [
+    {
+     "do": "xray",
+     "target": "lungs1",
+     "at": 0.1
+    },
+    {
+     "do": "spin",
+     "target": "lungs1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [
+    {
+     "target": "lungs1.right_lung",
+     "text": "lungs",
+     "kind": "part",
+     "at": "lungs"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lungs1.trachea"
+   },
+   "actions": [
+    {
+     "do": "xray",
+     "target": "lungs1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "lungs1",
+     "at": "rushes",
+     "path": "air",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lungs1.trachea",
+     "text": "windpipe",
+     "kind": "part",
+     "at": "windpipe"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "lungs1.bronchi"
+   },
+   "actions": [
+    {
+     "do": "xray",
+     "target": "lungs1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "lungs1",
+     "at": "splits",
+     "path": "air2",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lungs1.bronchi",
+     "text": "two tubes",
+     "kind": "part",
+     "at": "tubes"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "lungs1.alveoli"
+   },
+   "actions": [
+    {
+     "do": "xray",
+     "target": "lungs1",
+     "at": 0.0
+    },
+    {
+     "do": "spin",
+     "target": "lungs1",
+     "at": 0.0,
+     "speed": 0.5
+    },
+    {
+     "do": "glow",
+     "target": "lungs1.alveoli",
+     "at": "bags"
+    }
+   ],
+   "labels": [
+    {
+     "target": "lungs1.alveoli",
+     "text": "tiny bags",
+     "kind": "part",
+     "at": "bags"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "A SMALL APARTMENT",
+     "kind": "wow",
+     "at": "apartment"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "lungs1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lungs1",
+     "at": 0.0,
+     "speed": 0.5
+    },
+    {
+     "do": "flow",
+     "target": "lungs1",
+     "at": "pushed",
+     "path": "air",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "reveal",
+    "target": "lungs1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "lungs1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

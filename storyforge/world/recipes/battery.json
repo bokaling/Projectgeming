@@ -1,0 +1,965 @@
+{
+ "name": "battery",
+ "about": "a 12-volt battery: six cells of lead plates in acid, with a plus and a minus terminal on top",
+ "tags": [
+  "energy",
+  "electricity"
+ ],
+ "aliases": [
+  "car_battery",
+  "accumulator",
+  "lead_acid_battery",
+  "12v_battery",
+  "power_cell"
+ ],
+ "key_part": "plates",
+ "blueprint": {
+  "what": "A lead-acid car battery: a black plastic case and lid, a red label on the front, two lead terminals on top (+ with a red collar, - black), six vent caps. Inside: six cells, each a stack of lead and lead dioxide plates in acid, joined by lead straps.",
+  "size_m": [
+   0.28,
+   0.23,
+   0.18
+  ],
+  "sits_on": "table",
+  "front": "+z (the label)",
+  "parts": [
+   {
+    "name": "case",
+    "shape": "a black box with rounded edges",
+    "size_m": [
+     0.27,
+     0.17,
+     0.17
+    ]
+   },
+   {
+    "name": "positive_terminal",
+    "shape": "a lead post with a red collar",
+    "importance": "key"
+   },
+   {
+    "name": "negative_terminal",
+    "shape": "a lead post with a black collar",
+    "importance": "key"
+   },
+   {
+    "name": "plates",
+    "shape": "thin plates in six cells",
+    "importance": "key"
+   },
+   {
+    "name": "charge",
+    "shape": "the acid around the plates"
+   }
+  ],
+  "visible_details": [
+   "+ and - signs",
+   "red label",
+   "vent caps",
+   "terminals"
+  ]
+ },
+ "parts": [
+  {
+   "name": "case",
+   "cad": "box",
+   "size": [
+    0.27,
+    0.17,
+    0.17
+   ],
+   "pos": [
+    0,
+    0.085,
+    0
+   ],
+   "fillet": 0.006,
+   "color": "#2b2f35",
+   "material": "plastic",
+   "shell": true
+  },
+  {
+   "name": "lid",
+   "cad": "box",
+   "size": [
+    0.276,
+    0.022,
+    0.176
+   ],
+   "pos": [
+    0,
+    0.181,
+    0
+   ],
+   "fillet": 0.004,
+   "color": "#1f2328",
+   "material": "plastic",
+   "shell": true
+  },
+  {
+   "name": "label",
+   "cad": "box",
+   "size": [
+    0.2,
+    0.075,
+    0.004
+   ],
+   "pos": [
+    0,
+    0.1,
+    0.0865
+   ],
+   "fillet": 0.002,
+   "color": "#e0442f",
+   "material": "plastic",
+   "shell": true
+  },
+  {
+   "name": "label",
+   "cad": "box",
+   "size": [
+    0.2,
+    0.012,
+    0.005
+   ],
+   "pos": [
+    0,
+    0.068,
+    0.0866
+   ],
+   "color": "#f2f2f2",
+   "material": "plastic",
+   "shell": true
+  },
+  {
+   "name": "positive_terminal",
+   "cad": "cylinder",
+   "size": [
+    0.022,
+    0.012
+   ],
+   "pos": [
+    0.1,
+    0.198,
+    -0.045
+   ],
+   "color": "#d6332a",
+   "material": "plastic"
+  },
+  {
+   "name": "positive_terminal",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.028
+   ],
+   "pos": [
+    0.1,
+    0.212,
+    -0.045
+   ],
+   "chamfer": 0.003,
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "negative_terminal",
+   "cad": "cylinder",
+   "size": [
+    0.022,
+    0.012
+   ],
+   "pos": [
+    -0.1,
+    0.198,
+    -0.045
+   ],
+   "color": "#26292e",
+   "material": "plastic"
+  },
+  {
+   "name": "negative_terminal",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.028
+   ],
+   "pos": [
+    -0.1,
+    0.212,
+    -0.045
+   ],
+   "chamfer": 0.003,
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "plus_sign",
+   "cad": "box",
+   "size": [
+    0.03,
+    0.004,
+    0.008
+   ],
+   "pos": [
+    0.1,
+    0.193,
+    0.02
+   ],
+   "color": "#d6332a"
+  },
+  {
+   "name": "plus_sign",
+   "cad": "box",
+   "size": [
+    0.008,
+    0.004,
+    0.03
+   ],
+   "pos": [
+    0.1,
+    0.193,
+    0.02
+   ],
+   "color": "#d6332a"
+  },
+  {
+   "name": "minus_sign",
+   "cad": "box",
+   "size": [
+    0.03,
+    0.004,
+    0.008
+   ],
+   "pos": [
+    -0.1,
+    0.193,
+    0.02
+   ],
+   "color": "#e6e8ea"
+  },
+  {
+   "name": "vent_caps",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.008
+   ],
+   "pos": [
+    -0.075,
+    0.195,
+    0.045
+   ],
+   "color": "#3a3f46",
+   "material": "plastic"
+  },
+  {
+   "name": "vent_caps",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.008
+   ],
+   "pos": [
+    -0.045,
+    0.195,
+    0.045
+   ],
+   "color": "#3a3f46",
+   "material": "plastic"
+  },
+  {
+   "name": "vent_caps",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.008
+   ],
+   "pos": [
+    -0.015,
+    0.195,
+    0.045
+   ],
+   "color": "#3a3f46",
+   "material": "plastic"
+  },
+  {
+   "name": "vent_caps",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.008
+   ],
+   "pos": [
+    0.015,
+    0.195,
+    0.045
+   ],
+   "color": "#3a3f46",
+   "material": "plastic"
+  },
+  {
+   "name": "vent_caps",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.008
+   ],
+   "pos": [
+    0.045,
+    0.195,
+    0.045
+   ],
+   "color": "#3a3f46",
+   "material": "plastic"
+  },
+  {
+   "name": "vent_caps",
+   "cad": "cylinder",
+   "size": [
+    0.011,
+    0.008
+   ],
+   "pos": [
+    0.075,
+    0.195,
+    0.045
+   ],
+   "color": "#3a3f46",
+   "material": "plastic"
+  },
+  {
+   "name": "cell_walls",
+   "cad": "box",
+   "size": [
+    0.004,
+    0.15,
+    0.16
+   ],
+   "pos": [
+    -0.09,
+    0.08,
+    0
+   ],
+   "color": "#4a5058",
+   "material": "plastic"
+  },
+  {
+   "name": "cell_walls",
+   "cad": "box",
+   "size": [
+    0.004,
+    0.15,
+    0.16
+   ],
+   "pos": [
+    -0.045,
+    0.08,
+    0
+   ],
+   "color": "#4a5058",
+   "material": "plastic"
+  },
+  {
+   "name": "cell_walls",
+   "cad": "box",
+   "size": [
+    0.004,
+    0.15,
+    0.16
+   ],
+   "pos": [
+    0.0,
+    0.08,
+    0
+   ],
+   "color": "#4a5058",
+   "material": "plastic"
+  },
+  {
+   "name": "cell_walls",
+   "cad": "box",
+   "size": [
+    0.004,
+    0.15,
+    0.16
+   ],
+   "pos": [
+    0.04500000000000001,
+    0.08,
+    0
+   ],
+   "color": "#4a5058",
+   "material": "plastic"
+  },
+  {
+   "name": "cell_walls",
+   "cad": "box",
+   "size": [
+    0.004,
+    0.15,
+    0.16
+   ],
+   "pos": [
+    0.09,
+    0.08,
+    0
+   ],
+   "color": "#4a5058",
+   "material": "plastic"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.1125,
+    0.075,
+    -0.06
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.1125,
+    0.075,
+    -0.02
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.1125,
+    0.075,
+    0.02
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.1125,
+    0.075,
+    0.06
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "cell_straps",
+   "cad": "box",
+   "size": [
+    0.04,
+    0.008,
+    0.012
+   ],
+   "pos": [
+    -0.1125,
+    0.142,
+    -0.05
+   ],
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0675,
+    0.075,
+    -0.06
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0675,
+    0.075,
+    -0.02
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0675,
+    0.075,
+    0.02
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0675,
+    0.075,
+    0.06
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "cell_straps",
+   "cad": "box",
+   "size": [
+    0.04,
+    0.008,
+    0.012
+   ],
+   "pos": [
+    -0.0675,
+    0.142,
+    0.05
+   ],
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0225,
+    0.075,
+    -0.06
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0225,
+    0.075,
+    -0.02
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0225,
+    0.075,
+    0.02
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    -0.0225,
+    0.075,
+    0.06
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "cell_straps",
+   "cad": "box",
+   "size": [
+    0.04,
+    0.008,
+    0.012
+   ],
+   "pos": [
+    -0.0225,
+    0.142,
+    -0.05
+   ],
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0225,
+    0.075,
+    -0.06
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0225,
+    0.075,
+    -0.02
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0225,
+    0.075,
+    0.02
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0225,
+    0.075,
+    0.06
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "cell_straps",
+   "cad": "box",
+   "size": [
+    0.04,
+    0.008,
+    0.012
+   ],
+   "pos": [
+    0.0225,
+    0.142,
+    0.05
+   ],
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0675,
+    0.075,
+    -0.06
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0675,
+    0.075,
+    -0.02
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0675,
+    0.075,
+    0.02
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.0675,
+    0.075,
+    0.06
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "cell_straps",
+   "cad": "box",
+   "size": [
+    0.04,
+    0.008,
+    0.012
+   ],
+   "pos": [
+    0.0675,
+    0.142,
+    -0.05
+   ],
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.1125,
+    0.075,
+    -0.06
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.1125,
+    0.075,
+    -0.02
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.1125,
+    0.075,
+    0.02
+   ],
+   "color": "#8f969c",
+   "material": "metal"
+  },
+  {
+   "name": "plates",
+   "cad": "box",
+   "size": [
+    0.034,
+    0.12,
+    0.004
+   ],
+   "pos": [
+    0.1125,
+    0.075,
+    0.06
+   ],
+   "color": "#6b4a36",
+   "material": "metal"
+  },
+  {
+   "name": "cell_straps",
+   "cad": "box",
+   "size": [
+    0.04,
+    0.008,
+    0.012
+   ],
+   "pos": [
+    0.1125,
+    0.142,
+    0.05
+   ],
+   "color": "#a3a8ad",
+   "material": "metal"
+  },
+  {
+   "name": "charge",
+   "cad": "box",
+   "size": [
+    0.262,
+    0.13,
+    0.162
+   ],
+   "pos": [
+    0,
+    0.072,
+    0
+   ],
+   "color": "#7fc8e8",
+   "kind": "liquid",
+   "opacity": 0.45
+  }
+ ],
+ "ports": {
+  "power": [
+   0.1,
+   0.226,
+   -0.045
+  ],
+  "out": [
+   0.1,
+   0.226,
+   -0.045
+  ],
+  "negative": [
+   -0.1,
+   0.226,
+   -0.045
+  ]
+ },
+ "paths": {
+  "power": [
+   [
+    -0.1,
+    0.226,
+    -0.045
+   ],
+   [
+    -0.1,
+    0.12,
+    0
+   ],
+   [
+    0.1,
+    0.12,
+    0
+   ],
+   [
+    0.1,
+    0.226,
+    -0.045
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "plates",
+   "Lead plates sit in acid in six cells."
+  ],
+  [
+   "positive_terminal",
+   "A chemical reaction pushes electrons out of the minus post, round the circuit, and back into the plus post."
+  ]
+ ],
+ "label": [
+  0,
+  0.3,
+  0
+ ]
+}

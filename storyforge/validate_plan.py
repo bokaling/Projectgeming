@@ -87,7 +87,7 @@ NUMBER_WORDS.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "hundr
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
             "ninth": 9, "tenth": 10, "twelfth": 12, "twentieth": 20, "thirtieth": 30, "fortieth": 40}  # fmt: skip
 PEOPLE = {"person", "people", "passenger", "passengers", "worker", "workers", "man", "men", "woman", "women",
-          "rider", "riders", "engineer", "engineers", "inventor", "kid", "child", "driver"}  # fmt: skip
+          "rider", "riders", "engineer", "engineers", "inventor", "kid", "kids", "child", "children", "driver"}  # fmt: skip
 FLOOR_WORDS = {"floor", "floors", "story", "stories", "storey", "storeys"}
 STARTERS = {"The", "A", "An", "In", "On", "At", "Why", "How", "What", "When", "But", "So", "And", "Your", "This", "That",
             "It", "Its", "Then", "Now", "Inside", "Here", "There", "Every", "One", "Our"}  # fmt: skip
@@ -174,6 +174,10 @@ def _models(plan: dict) -> dict:
     return out
 
 
+# parts named after where they are: "sinking to the bottom" is not about a beaker's bottom
+WHERE_WORDS = {"bottom", "top", "side", "front", "back", "base", "inside", "outside", "middle", "end", "left", "right"}
+
+
 def _stems(model) -> list[str]:
     return list(dict.fromkeys(p.name.rstrip("0123456789").rstrip("_") for p in model.parts if p.name))
 
@@ -213,7 +217,9 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
     objects = {o["id"]: o for o in plan.get("objects") or []}
     scenes = plan.get("scenes") or []
     out = []
-    people = sum(int(o.get("count") or 1) for o in objects.values() if o.get("asset") in ("person", "people", "worker"))
+    people = sum(
+        int(o.get("count") or 1) for o in objects.values() if o.get("asset") in ("person", "people", "worker", "child")
+    )
     people += sum(1 for m in models.values() if any(p.name.startswith("passenger") for p in m.parts))
     floors = [m.floors for m in models.values() if getattr(m, "floors", None)]
     for i, (sc, text) in enumerate(zip(scenes, texts, strict=False)):
@@ -260,9 +266,10 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
         named = []
         for oid, m in models.items():
             o = objects[oid]
-            if P.named_at(hook, o.get("asset", "")) or P.named_at(hook, oid):
+            short = o.get("asset", "").split("_")[-1]  # "this little jack" names the hydraulic_jack
+            if P.named_at(hook, o.get("asset", "")) or P.named_at(hook, oid) or P.named_at(hook, short):
                 named.append(oid)
-            named += [f"{oid}.{s}" for s in _stems(m) if P.named_at(hook, s)]
+            named += [f"{oid}.{s}" for s in _stems(m) if s not in WHERE_WORDS and P.named_at(hook, s)]
         if named and not any(cam == n or cam == n.split(".")[0] or n == cam.split(".")[0] for n in named):
             out.append(f"scene 1: the hook asks about {', '.join(named[:3])} but shot 1 films '{cam}'")
         if any(w in hook.lower().split() for w in ("back", "behind", "rear", "پشت")) and not (
@@ -279,7 +286,8 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
             continue
         area = (objects.get(str((sc.get("camera") or {}).get("target", "")).split(".")[0]) or {}).get("area")
         if not any(
-            o.get("asset") in ("person", "people", "worker") and o.get("area") == area for o in objects.values()
+            o.get("asset") in ("person", "people", "worker", "child") and o.get("area") == area
+            for o in objects.values()
         ):
             out.append(
                 f"scene {i + 1}: a history beat ({year}): film a low poly person doing the key action on a simple "
@@ -340,7 +348,10 @@ def object_problems(plan: dict) -> tuple[list[str], list[str]]:
     for o in plan.get("objects") or []:
         raw = str(o.get("asset") or o.get("type") or "").strip() if isinstance(o, dict) else ""
         name = builder.known(raw) if raw else None
-        if raw and not name and not kit.compose(f"{raw.replace('_', ' ')} {o.get('about') or ''}"):
+        broken = builder.FAILED.get(re.sub(r"[^a-z0-9_]+", "_", raw.lower()).strip("_"))
+        if raw and not name and broken:
+            missing.append(f"object {o.get('id', raw)}: its recipe does not load ({broken}). Fix the recipe")
+        elif raw and not name and not kit.compose(f"{raw.replace('_', ' ')} {o.get('about') or ''}"):
             missing.append(
                 f"object {o.get('id', raw)}: the library has no '{raw}' (it would be drawn as '{assets.resolve(raw)}')."
                 " Design it (skill design-object) or use a name from docs/CATALOG.md"

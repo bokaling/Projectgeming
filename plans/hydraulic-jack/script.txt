@@ -1,0 +1,19 @@
+[TITLE] How Can a Tiny Jack Lift a Whole Car?
+[SCENE] the jack next to the car
+NARRATOR: How can this little jack lift a two ton car?
+[SCENE] the oil inside the jack
+NARRATOR: The answer is hiding inside: a few cups of oil.
+[SCENE] the handle pumps the plunger
+NARRATOR: Each push of the handle drives a thin plunger down into the oil.
+[SCENE] the check valve
+NARRATOR: A check valve lets the oil go one way only, so it can't flow back.
+[SCENE] the oil pushes the ram
+NARRATOR: The trapped oil can't be squashed, so it piles up under the big ram.
+[SCENE] the ram rises
+NARRATOR: But wait. The ram is twenty times bigger than the plunger, so it pushes twenty times harder.
+[SCENE] the saddle lifts
+NARRATOR: It's like a seesaw made of oil: many small pushes make one giant lift.
+[SCENE] the release valve
+NARRATOR: To lower the car, you open the release valve, and the oil flows back.
+[SCENE] the whole jack
+NARRATOR: That's how a little jack lifts a car: oil turns your small pushes into one huge push. What's the heaviest thing you've ever lifted?

@@ -73,6 +73,8 @@ def pace(words: list[dict]) -> float:
     talk = sum(w["e"] - w["s"] for w in words)
     talk += sum(min(b["s"] - a["e"], 0.3) for a, b in zip(words, words[1:], strict=False) if 0 < b["s"] - a["e"] < 0.3)
     return len(words) / max(talk, 1e-6) * 60.0
+
+
 ENGINE_NAMES = {"kokoro": "Kokoro", "piper": "Piper", "espeak": "espeak-ng (robotic)"}
 
 
@@ -105,7 +107,9 @@ UNITS = {  # written unit → spoken (after a number)
     "hz": "hertz", "kpa": "kilopascals", "mpa": "megapascals", "x": "times", "ms": "milliseconds",
 }  # fmt: skip
 SAY = {"h2o": "H two O", "co2": "C O two", "led": "L E D", "leds": "L E Ds", "wi-fi": "wifi", "tv": "T V"}
-UNIT_RE = re.compile(r"^(-?\d[\d,]*(?:\.\d+)?)\s*(°[cf]|°|%|km/h|mph|m/s|kg|km|cm|mm|kw|ghz|mhz|hz|kpa|mpa|ms|x|w|m)?$", re.I)
+UNIT_RE = re.compile(
+    r"^(-?\d[\d,]*(?:\.\d+)?)\s*(°[cf]|°|%|km/h|mph|m/s|kg|km|cm|mm|kw|ghz|mhz|hz|kpa|mpa|ms|x|w|m)?$", re.I
+)
 YEAR_WORDS = {"in", "since", "by", "from", "until", "year", "around", "before", "after", "till"}
 COUNTED = {"watts", "degrees", "meters", "metres", "kilometers", "miles", "people", "floors", "times", "rpm", "volts",
            "kilograms", "tons", "feet", "pounds", "years", "dollars", "liters", "litres", "seconds", "minutes", "hours",

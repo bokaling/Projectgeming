@@ -1,5 +1,32 @@
 # StoryForge changelog
 
+## Factory round (Dec 2026)
+
+* **Reliability.** A clip counts only after ffprobe checks it (`.part` file, then rename): a cut-short clip is drawn
+  again, never joined into a black video. Helpers die with their parent (`media.popen`, PDEATHSIG); one run per
+  episode (`pipeline.lock_folder`). A noexec /tmp moves temp files into the work folder. requirements use ranges that
+  install on Python 3.11-3.13. review.md is written after every review round.
+* **One command batch** (`python -m storyforge.batch topics.txt --budget <min>`): plans/<slug>/script.txt (+ plan.json,
+  + voice.wav|mp3), progress after every step, resume after a stop, the budget picks size and review rounds from a
+  learned cost (speed.json). Plans that name an object the library can't build are blocked, never a stand-in crate.
+  Own voice (`--own-voice`, or voice.* in the topic folder): no TTS, no pace block. AGENTS.md for other agents.
+* **New objects designed, not faked.** Recipes for electric motor, battery, robot arm (joint chains with a pivot per
+  motion), ice, submarine (teardrop hull, ballast tanks), power generator, hydraulic jack, vending machine (helix
+  spirals), pin tumbler lock, hot air balloon, human lungs. A recipe part that can't be built (unknown shape or CAD
+  kind, too many parts, CAD error) is reported by `quality.check` (`builder.DROPPED`), never silently a box. Long
+  swept paths keep 240 points (a 6-turn spiral). Body, nature, animal, plant and food objects get no bolts or collars.
+* **Scenes.** Objects that cut into each other are pushed apart (`logic.separate`); floaters ride on the water and
+  fish swim in it (`logic.on_water`, a lake with a sloped bank and a pool); small things stand ON a floor slab, not in
+  it (`logic.on_floor`); a person or prop that would hog the foreground of a shot it isn't needed in is left out; the
+  camera stays under a ceiling; a moving `to` with 3 numbers is x, y, z (a sub dives) and starts high enough.
+  Small things (a key, a lock) are filmed close: the camera floor, the part box and the eye height scale with the
+  subject (`scene.min_eye`), and the ending frames them even on a table.
+* **Motion.** A machine spins up over 0.6 s (`scene.spun`), a door swings a touch past open and settles
+  (`scene.settle`); a part that travels (a key sliding in) needs no strut. Air and water streaks scale with the path
+  (a windpipe gets small streaks). Pale glowing parts glow warm, not white.
+* **Checks.** "jack" in a hook names the hydraulic_jack; "kid/children" mean child (a smaller person); a hero shot on a
+  plain part or a shaft becomes a close-up; the shot checker's floor rule follows the subject's size.
+
 ## Director pass (Dec 2026)
 
 * **Part 0, videos stay out of git.** Videos and thumbnails are sent in the chat (`SendUserFile`), never committed,

@@ -73,7 +73,8 @@ def model_from_recipe(recipe: dict) -> Model:
 
     m = Model()
     flat, kit_paths, kit_ports = [], {}, {}
-    for p in parts[:60]:  # mechanism kit pieces ({"kit": "turbine", …}) become their own named parts
+    dropped = [f"only the first 100 of {len(parts)} parts are used"] if len(parts) > 100 else []
+    for p in parts[:100]:  # mechanism kit pieces ({"kit": "turbine", …}) become their own named parts
         if isinstance(p, dict) and p.get("kit"):
             kp, kpaths, kports = kit_mod.expand(p)
             flat += kp
@@ -82,11 +83,13 @@ def model_from_recipe(recipe: dict) -> Model:
                 kit_ports.setdefault(k, v)  # plain "inlet"/"outlet": the first piece that has one
         else:
             flat.append(p)
-    for p in flat[:120]:
+    for p in flat[:160]:
         if not isinstance(p, dict):
             continue
+        name = p.get("name") or "?"
         shape = str(p.get("shape", "box")).lower()
         if shape not in SHAPES:
+            dropped.append(f"{name}: unknown shape '{shape}' (drawn as a box)")
             shape = "box"
         size = p.get("size") if isinstance(p.get("size"), (list, tuple)) else [p.get("size", 1.0)]
         s = [_num(x, 0.1 if p.get("cad") else 1.0, 0.001 if p.get("cad") else 0.01, 60.0) for x in size] or [1.0]
@@ -95,9 +98,14 @@ def model_from_recipe(recipe: dict) -> Model:
         if p.get("cad"):  # a real CAD shape (build123d / bd_warehouse; mesh version without the CAD kernel)
             from . import cad  # noqa: PLC0415
 
+            if str(p["cad"]).lower() not in cad.KINDS:
+                dropped.append(f"{name}: unknown cad '{p['cad']}' (drawn as a box)")
+            if len(p.get("path") or []) > cad.PATH_MAX:
+                dropped.append(f"{name}: only the first {cad.PATH_MAX} path points are used")
             try:
                 g = cad.shape(p, builtin=_BUILTIN.get("on", False))
-            except Exception:  # noqa: BLE001
+            except Exception as exc:  # noqa: BLE001
+                dropped.append(f"{name}: left out ({exc})")
                 continue
             shape = "cad"
         elif shape == "box":
@@ -202,7 +210,7 @@ def model_from_recipe(recipe: dict) -> Model:
         raise ValueError("no usable parts")
     lo, hi = m.bounds()
     ext = hi - lo
-    if not np.all(np.isfinite(ext)) or float(ext.max()) < 0.05 or float(ext.max()) > 120:
+    if not np.all(np.isfinite(ext)) or float(ext.max()) < 0.01 or float(ext.max()) > 120:  # mm or km by mistake
         raise ValueError(f"odd size ({ext.round(2).tolist()} m)")
     dy = -float(lo[1]) if lo[1] < -0.3 else 0.0  # stand it on the ground: its ports and paths go up with it
 
@@ -248,6 +256,7 @@ def model_from_recipe(recipe: dict) -> Model:
     for name, pts in (recipe.get("paths") or {}).items():  # e.g. "flow": blood through a vessel
         if isinstance(pts, list) and len(pts) >= 2:
             m.paths[str(name)] = [up(q) for q in pts[:40]]
+    m.dropped = dropped  # parts drawn as a box or left out: the object check reports them (never silent)
     return m
 
 
@@ -256,10 +265,10 @@ def register(recipe: dict) -> str:
     name = re.sub(r"[^a-z0-9_]+", "_", str(recipe.get("name") or "").lower()).strip("_")
     if not name:
         raise ValueError("a recipe needs a name")
-    model_from_recipe(recipe)  # check it builds
-
+    m = model_from_recipe(recipe)  # check it builds
+    DROPPED[name] = m.dropped
     sits = str((recipe.get("blueprint") or {}).get("sits_on") or recipe.get("sits_on") or "").lower()
-    if sits in ("counter", "table", "wall", "ceiling", "floor"):
+    if sits in ("counter", "table", "wall", "ceiling", "floor", "water"):
         assets.PLACE[name] = sits  # where it belongs (a microwave on the counter, a ceiling fan on the ceiling)
 
     def make(**_):
@@ -270,8 +279,8 @@ def register(recipe: dict) -> str:
         return m
 
     make.__name__ = name
+    make.recipe = recipe  # its blueprint gives the real size (quality.real_size)
     tags = [str(t) for t in (recipe.get("tags") or ["built"])][:8]
-    m = model_from_recipe(recipe)
     if any(p.motion for p in m.parts) and "machine" not in tags:
         tags.append("machine")
     if any(p.shell for p in m.parts) and any(p.motion or p.kind in ("liquid", "blade") for p in m.parts):
@@ -297,6 +306,10 @@ def load_dir(folder: Path) -> list[str]:
         _BUILTIN["on"] = False
 
 
+FAILED: dict[str, str] = {}  # recipe file stem → why it doesn't load
+DROPPED: dict[str, list] = {}  # asset name → its parts drawn as a box or left out
+
+
 def _load_dir(folder: Path, names: list) -> list[str]:
     for f in sorted(folder.glob("*.json")):
         if str(f) in _loaded:
@@ -304,7 +317,9 @@ def _load_dir(folder: Path, names: list) -> list[str]:
         try:
             names.append(register(json.loads(f.read_text(encoding="utf-8"))))
             _loaded.add(str(f))
-        except (ValueError, OSError, json.JSONDecodeError):
+            FAILED.pop(f.stem, None)
+        except (ValueError, OSError, json.JSONDecodeError) as exc:
+            FAILED[f.stem] = f"{f.name}: {exc}"  # told by validate_plan, never a silent stand-in
             continue
     return names
 

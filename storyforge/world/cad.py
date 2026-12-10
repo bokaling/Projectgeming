@@ -112,6 +112,7 @@ def _key(spec: dict) -> str:
         )
     }
     ver = CAD_VERSION + ("-centred" if spec.get("cad") in ("bearing", "flange") else "")  # were off-centre before
+    ver += "-long" if len(spec.get("path") or []) > 30 else ""  # long paths were cut at 30-40 points before
     return hashlib.sha1((ver + json.dumps(keep, sort_keys=True, default=str)).encode()).hexdigest()[:16]
 
 
@@ -153,6 +154,11 @@ def _save(key: str, geo: M.Geo, folder: Path | None) -> None:
         tmp.replace(folder / f"{key}.npz")
     except Exception:  # noqa: BLE001
         pass
+
+
+PATH_MAX = 240  # points of a sweep / pipe path (a coil spring or a vending spiral needs ~20 per turn)
+KINDS = {"box", "cylinder", "revolve", "loft", "extrude", "sweep", "pipe", "gear", "sprocket", "bearing", "bolt", "nut",
+         "washer", "flange"}  # fmt: skip
 
 
 def shape(spec: dict, builtin: bool = False) -> M.Geo:
@@ -251,7 +257,7 @@ def _build_cad(spec: dict) -> M.Geo:
             raise ValueError("loft needs 2+ sections")
         part = bd.loft(secs)
     elif kind == "sweep":
-        pts = [_to_b(p) for p in (spec.get("path") or [])][:40]
+        pts = [_to_b(p) for p in (spec.get("path") or [])][:PATH_MAX]
         if len(pts) < 2:
             raise ValueError("sweep needs a path")
         r = _mm(spec.get("r", 0.01))
@@ -398,7 +404,7 @@ def _warehouse(kind: str, spec: dict):
     if kind == "pipe":
         from bd_warehouse.pipe import Pipe  # noqa: PLC0415
 
-        pts = [_to_b(p) for p in (spec.get("path") or [])][:30]
+        pts = [_to_b(p) for p in (spec.get("path") or [])][:PATH_MAX]
         if len(pts) < 2:
             raise ValueError("pipe needs a path")
         path = bd.FilletPolyline(*pts, radius=_mm(spec.get("bend", 0.1))) if len(pts) > 2 else bd.Polyline(*pts)
@@ -544,7 +550,7 @@ def fallback(spec: dict) -> M.Geo:
         prof = [(float(s.get("r", max(_vec(s.get("size"), 2, 0.1)) / 2)), float(s.get("y", 0.0))) for s in secs]
         g = M.lathe(prof, 20) if len(prof) >= 2 else M.box(0.1, 0.1, 0.1)
     elif kind in ("sweep", "pipe"):
-        pts = [tuple(_vec(p)) for p in (spec.get("path") or [])][:40]
+        pts = [tuple(_vec(p)) for p in (spec.get("path") or [])][:PATH_MAX]
         r = float(spec.get("r", {"pipe": 0.03}.get(kind, 0.01)))
         g = M.tube(pts, r, 10) if len(pts) >= 2 else M.box(0.1, 0.1, 0.1)
     elif kind == "extrude":

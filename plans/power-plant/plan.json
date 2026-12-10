@@ -1,0 +1,272 @@
+{
+ "title": "How Fire Turns Into Electricity",
+ "preset": "factory",
+ "areas": [
+  {
+   "id": "plant",
+   "setting": "factory"
+  },
+  {
+   "id": "town",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "boil1",
+   "asset": "boiler",
+   "area": "plant",
+   "pos": [
+    -4.5,
+    0
+   ]
+  },
+  {
+   "id": "turb1",
+   "asset": "turbine",
+   "area": "plant",
+   "pos": [
+    0.5,
+    0
+   ]
+  },
+  {
+   "id": "gen1",
+   "asset": "power_generator",
+   "area": "plant",
+   "pos": [
+    5.2,
+    0
+   ]
+  },
+  {
+   "id": "pipe1",
+   "asset": "pipe",
+   "area": "plant",
+   "from": "boil1.outlet",
+   "to": "turb1.inlet"
+  },
+  {
+   "id": "home1",
+   "asset": "house",
+   "area": "town",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "line1",
+   "asset": "power_line",
+   "area": "town",
+   "pos": [
+    -9,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "boil1"
+   },
+   "actions": [
+    {
+     "do": "smoke",
+     "target": "boil1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "boil1.fire",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "boil1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "boil1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "glow",
+     "target": "boil1.fire",
+     "at": "fire"
+    }
+   ],
+   "labels": [
+    {
+     "target": "boil1.fire",
+     "text": "fire",
+     "kind": "part",
+     "at": "fire"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "pipe1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "boil1",
+     "at": "steam",
+     "to": "turb1",
+     "style": "heat"
+    }
+   ],
+   "labels": [
+    {
+     "target": "pipe1",
+     "text": "steam pipe",
+     "kind": "part",
+     "at": "pipe"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "turb1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "turb1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "spin",
+     "target": "turb1",
+     "at": "spin",
+     "speed": 1.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "turb1.rotor",
+     "text": "blades",
+     "kind": "part",
+     "at": "blades"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "gen1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "turb1",
+     "at": 0.0,
+     "speed": 1.6
+    },
+    {
+     "do": "spin",
+     "target": "gen1",
+     "at": "turns",
+     "speed": 1.4
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "NOTHING TOUCHES",
+     "kind": "wow",
+     "at": "nothing"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "gen1.magnet"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "gen1",
+     "at": 0.0,
+     "speed": 1.4
+    },
+    {
+     "do": "glow",
+     "target": "gen1.coil",
+     "at": "magnet"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "home1"
+   },
+   "actions": [
+    {
+     "do": "sparks",
+     "target": "line1",
+     "at": "races",
+     "to": "home1"
+    },
+    {
+     "do": "light_on",
+     "target": "home1",
+     "at": "house"
+    }
+   ],
+   "labels": [],
+   "keywords": [],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "turb1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "turb1",
+     "at": 0.0,
+     "speed": 1.6
+    },
+    {
+     "do": "spin",
+     "target": "gen1",
+     "at": 0.0,
+     "speed": 1.4
+    },
+    {
+     "do": "flow",
+     "target": "boil1",
+     "at": 0.0,
+     "to": "turb1",
+     "style": "heat"
+    }
+   ],
+   "labels": [],
+   "keywords": [],
+   "cut": true
+  }
+ ]
+}

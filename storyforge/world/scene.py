@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..captions import zone
-from . import assets, motion
+from . import assets, motion, quality
 from . import mesh as M
 from . import plan as P
 from .gl import Draw, Frame, Label, hex_rgb, project_points
@@ -45,8 +45,19 @@ LABEL_MARGIN = 0.12  # labels stay 12 % away from every edge of the frame
 CARD_SECONDS = 3.0  # a stat or date card stays this long (the captions hide under it)
 ESTABLISH = 1.5  # the first shot of a machine shows it whole and closed this long before it is cut or x-rayed
 BIG_HIT = {"snap": 0.25, "clamp": 0.0, "shake": 0.0}  # big moments: seconds from the event start to the hit
-FLOORS_FLAT = {"pad", "slab", "ground", "terrain", "ground_plate", "floor_tiles", "planks", "street_road", "rug",
-               "bath_mat", "grass_patch"}  # flat floor pieces: never in front of anything, never left out
+FLOORS_FLAT = {
+    "pad",
+    "slab",
+    "ground",
+    "terrain",
+    "ground_plate",
+    "floor_tiles",
+    "planks",
+    "street_road",
+    "rug",
+    "bath_mat",
+    "grass_patch",
+}  # flat floor pieces: never in front of anything, never left out
 ENV_DIM = 0.8  # light looks: set dressing 20 % darker (and a little greyer) than its own colour: the subject pops
 MIN_TURN = 1.0  # every shot turns at least this many degrees a second: never a still picture for 3 s
 
@@ -146,6 +157,7 @@ FLOW_COLORS = {
 
 
 FADE_OUT = 0.4  # seconds a glow or alarm takes to fade away after its shot
+SPIN_UP = 0.6  # seconds a machine takes to reach full speed: it has weight
 XFADE = 0.45  # seconds of the crossfade into / out of the micro world (no dip to a colour, no flash)
 
 
@@ -186,7 +198,7 @@ def arc_eye(e0, t0, e1, t1, w: float, lift: float = 0.08) -> np.ndarray:
     if dot < -0.97:  # straight opposite: go over the top, not through
         mid = np.array([0.0, 1.0, 0.0]) - u0 * u0[1]
         mid /= max(float(np.linalg.norm(mid)), 1e-6)
-        u = (_slerp(u0, mid, w * 2) if w < 0.5 else _slerp(mid, u1, w * 2 - 1))
+        u = _slerp(u0, mid, w * 2) if w < 0.5 else _slerp(mid, u1, w * 2 - 1)
     else:
         u = _slerp(u0, u1, w)
     d = d0 + (d1 - d0) * w
@@ -215,6 +227,22 @@ def smoother(x: float) -> float:
 def ease_out(x: float) -> float:
     x = min(1.0, max(0.0, x))
     return 1 - (1 - x) ** 3
+
+
+def min_eye(lo, hi) -> float:
+    """Lowest camera height: above the floor, but low enough to look a small thing (a key, a lock) in the eye."""
+    return min(0.35, float(lo[1]) + 0.02 + 0.3 * float(np.max(np.asarray(hi) - np.asarray(lo))))
+
+
+def spun(t: float) -> float:
+    """Machine time t s after a spin starts: it speeds up over SPIN_UP s (it has weight), never jumps to full speed."""
+    return t - SPIN_UP * (1 - math.exp(-t / SPIN_UP)) if t > 0 else 0.0
+
+
+def settle(x: float) -> float:
+    """0 → 1 with zero speed at both ends and a small follow-through (about 2 % past 1 near the end)."""
+    x = min(1.0, max(0.0, x))
+    return 1 + (1 - x) ** 2 * (5 * x * x - 1 - 2 * x)
 
 
 def pop(x: float) -> float:
@@ -339,9 +367,12 @@ class World:
         self._build()
         self.notes = logic.place_on_surfaces(self)  # a microwave on the counter, a ceiling fan on the ceiling
         self.notes += logic.ground_everything(self)  # nothing floats without support
+        self.notes += logic.on_water(self)  # ice and boats on the water, fish in it
+        self.notes += logic.separate(self)  # nothing cuts into anything else
         self.notes += logic.auto_connect(self)  # pipes/cables without ends get connected to the nearest ports
         self.notes += logic.build_connections(self)  # routed pipes, cables, chains between ports
         self._build_env()
+        logic.on_floor(self)  # on the slab's top, not buried in it
         self._timing()
         self._events()
         self._add_env(logic.assemblies(self))  # complete machines (scraper rail, chain, motor)
@@ -742,7 +773,9 @@ class World:
         from . import decor  # noqa: PLC0415
 
         self.env_ids = set()
-        keep = [decor.keepout_box(i) for i in self.insts if not i.oid.startswith("_env") and i.asset not in decor.GROUNDS]
+        keep = [
+            decor.keepout_box(i) for i in self.insts if not i.oid.startswith("_env") and i.asset not in decor.GROUNDS
+        ]
 
         def box(it):
             _, m = self._model(it["asset"], it.get("params", {}))
@@ -851,7 +884,8 @@ class World:
             if e.do in ("cutaway", "xray"):
                 open_cut[(e.oid, e.do)] = e
             keep.append(e)
-        self.events = keep
+        self.events = keep + self._outside_shots(keep)
+        self.events.sort(key=lambda e: e.start)
         self.hits = sorted(e.start + BIG_HIT[e.do] for e in self.events if e.do in BIG_HIT)
         self.events_of: dict[str, list] = {}  # per object (long videos have hundreds of events)
         for e in self.events:
@@ -942,14 +976,15 @@ class World:
                     st["yaw"] = math.degrees(math.atan2(-d[2], d[0]))
                 st["travel"] += float(np.linalg.norm(d)) * u
             elif e.do == "spin" and active:
+                te = spun(t)
                 st["spin_on"] = True
-                st["spin"] += 2 * math.pi * e.params.get("speed", 1.2) * t
+                st["spin"] += 2 * math.pi * e.params.get("speed", 1.2) * te
                 if not any(_works(q) or q.kind == "wheel" for q in inst.model.parts):  # nothing inside moves:
                     k = soft_ramp(t, T, e.end)  # the whole thing turns (a molecule flips back and forth in the field)
                     if "micro" in getattr(assets.REGISTRY.get(inst.asset), "tags", ()):
                         st["yaw"] = inst.rot + 70.0 * k * math.sin(2 * math.pi * 0.9 * e.params.get("speed", 1.2) * t)
                     else:
-                        st["yaw"] = inst.rot + 90.0 * e.params.get("speed", 1.2) * t
+                        st["yaw"] = inst.rot + 90.0 * e.params.get("speed", 1.2) * te
             elif e.do in ("fill", "drain"):
                 now = st["fills"].get(e.part, st["fill"]) if e.part else st["fill"]
                 a = e.params.get("from", now if e.do == "fill" else 1.0)
@@ -968,7 +1003,7 @@ class World:
                 b = e.params.get("to_value", 0.0 if st["lift"] > 0.5 else 1.0)
                 st["lift"] = a + (b - a) * ease(p)
             elif e.do in ("open", "close"):
-                u = ease(p) if e.do == "open" else 1 - ease(p)
+                u = settle(p) if e.do == "open" else 1 - ease(p)  # a door swings a touch past open and settles
                 if e.part:
                     st["opens"][e.part] = u
                 else:
@@ -1122,6 +1157,27 @@ class World:
             local[1, 3] += (st["fill"] - 1) * float(lo[1])
         return local, extra_glow, recolor
 
+    def _outside_shots(self, events: list) -> list:
+        """A cut kept open closes for a shot about the outside (the fins on the case, the handle) and opens again
+        at the next shot about a part inside. Returns the reopening events (the closing edits `end`)."""
+        more = []
+        for e in [x for x in events if x.do in ("cutaway", "xray") and x.end == math.inf]:
+            model, shut = self.groups[e.oid][0].model, None
+            for j in range(e.scene + 1, len(self.scenes)):
+                cam = self.scenes[j]["plan"]["camera"]
+                if cam["target"].split(".")[0] != e.oid or not cam.get("part"):
+                    continue
+                ks = self.part_names(model, cam["part"])
+                outside = bool(ks) and all(model.parts[k].shell for k in ks)
+                if outside and shut is None:
+                    e.end = shut = self.scenes[j]["start"]  # closes softly while the camera flies over
+                elif not outside and shut is not None:
+                    t0 = self.scenes[j]["start"]
+                    more += [Event(e.do, e.oid, e.part, t0, e.dur, math.inf, j, dict(e.params))]
+                    more += self._outside_shots(more[-1:])
+                    break
+        return more
+
     @staticmethod
     def part_names(model, name: str) -> list[int]:
         """The parts a name means: 'piston' → piston1..piston4, 'car' → car_floor, car_walls, car_door…
@@ -1176,7 +1232,7 @@ class World:
                     lo[ax], hi[ax] = c0 - win / 2, c0 + win / 2
         elif name in inst.model.anchors:
             a = self.anchor(oid, name, T)
-            r = max(0.08, inst.radius * 0.18)
+            r = max(min(0.08, inst.radius * 0.4), inst.radius * 0.18)
             lo, hi = a - r, a + r
         else:
             return None
@@ -1186,7 +1242,8 @@ class World:
         floor = min(
             inst.radius * 0.22, 0.35 + 0.6 * float(np.max(half))
         )  # thin parts get some context, not a whole wall
-        half = np.maximum(half * 1.6, max(0.06, floor))
+        whole = (inst.hi - inst.lo) / 2 * inst.scale  # a part as big as its object (a diaphragm): no extra room
+        half = np.maximum(np.minimum(half * 1.6, np.maximum(half, whole)), max(min(0.06, inst.radius * 0.5), floor))
         return c - half, c + half
 
     def label_point(self, i: int, lb: dict, T: float) -> np.ndarray:
@@ -1285,6 +1342,38 @@ class World:
                 lo, hi = u_lo, u_hi
         return ids
 
+    def _needed(self, i: int) -> set:
+        """Every object shot i's story uses: its subject, what it acts on, points to or labels, what its line names
+        (people when it talks about someone), and what those are mounted on or carry."""
+        cache = self.__dict__.setdefault("_needed_c", {})
+        if i not in cache:
+            from ..validate_plan import PEOPLE  # noqa: PLC0415
+            from . import plan as P  # noqa: PLC0415
+            from .logic import ROUTED  # noqa: PLC0415
+
+            sc = self.scenes[i]
+            out = set(self._focus[i])
+            for a in sc["plan"]["actions"] + sc["plan"]["labels"]:
+                for ref in (a.get("target"), a.get("to")):
+                    if isinstance(ref, str):
+                        out.add(ref.split(".")[0])
+            text = " ".join(w["w"] for w in sc["words"])
+            people = any(word_norm(w["w"]) in PEOPLE for w in sc["words"])
+            for o in self.plan["objects"]:
+                if (
+                    P.named_at(text, o["id"])
+                    or P.named_at(text, o["asset"])
+                    or o["asset"] in ROUTED
+                    or people
+                    and o["asset"] in PEOPLE_ASSETS
+                ):
+                    out.add(o["id"])
+            for child, (parent, _) in self.mounts.items():  # a car around its engine, a rider in its car
+                if child in out or parent.oid in out:
+                    out |= {child, parent.oid}
+            cache[i] = out
+        return cache[i]
+
     def named_props(self, i: int) -> list[tuple[str, tuple]]:
         """[(object id, (word index, word))]: the other objects in the filmed area that shot i's line names, by id or
         kind (“the candy bar” = id 'bar'). People are left to `checker.people_problems`."""
@@ -1350,7 +1439,8 @@ class World:
             x, y = rx / (depth * th), ry / (depth * tv)
             return max((x.max() - x.min()) / 2 / W_DIV, (y.max() - y.min()) / 2 / (half_h * H_DIV)), x, y
 
-        a, b = float(max(-rz.min(), 0.0) + 0.3), 600.0
+        gap = min(0.3, 0.5 * float(np.max(np.asarray(hi) - np.asarray(lo))) + 0.01)  # a key: 3 cm off, not 30
+        a, b = float(max(-rz.min(), 0.0) + gap), 600.0
         for _ in range(40):  # bigger distance = smaller subject
             m = (a + b) / 2
             if size(m)[0] > fill:
@@ -1641,8 +1731,22 @@ class World:
             tgt2 = tgt + (inside - tgt) * ease(q)
             eye = tgt2 + (eye - tgt) * (1.0 - 0.85 * (q * q * (3 - 2 * q)))
             tgt = tgt2
-        eye[1] = max(eye[1], 0.35)
+        eye[1] = max(eye[1], min_eye(lo, hi))
+        ceil = self._ceiling(sp["target"])
+        if ceil is not None:  # a ceiling fan: filmed from under its ceiling, never through it from above
+            eye[1] = min(eye[1], ceil)
         return eye, tgt, sp["fov"]
+
+    def _ceiling(self, oid: str) -> float | None:
+        """How high the camera may go in the room of `oid` when something there hangs from the ceiling."""
+        from .decor import inst_box  # noqa: PLC0415
+
+        cache = self.__dict__.setdefault("_ceil_cache", {})
+        if oid not in cache:
+            area = self.groups[oid][0].area if oid in self.groups else None
+            tops = [inst_box(x)[1][1] for x in self.insts if getattr(x, "support", "") == "ceiling" and x.area == area]
+            cache[oid] = float(min(tops)) - 0.2 if tops else None
+        return cache[oid]
 
     # ------------------------------------------------------------------ framing check (Part 15)
     def framing_problems(self, i: int) -> list[str]:
@@ -1651,7 +1755,7 @@ class World:
         area: under the captions or the app buttons), 'small' (under 30 % of the frame), 'low' (camera under the
         floor), 'blocked' (another solid object between the camera and the subject)."""
         from .gl import project_points  # noqa: PLC0415
-        from .logic import CONNECTORS  # noqa: PLC0415
+        from .logic import ROUTED  # noqa: PLC0415
 
         sp = self._cams[i]
         if sp["move"] in ("hero", "macro", "zoom_into") or self.isolated(i) in ("hero", "macro"):
@@ -1667,7 +1771,7 @@ class World:
             corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
             pts = project_points(eye, tgt, fov, (W, H), corners)
             front = pts[pts[:, 2] > 0.05]
-            if eye[1] < 0.3:
+            if eye[1] < 0.85 * min_eye(lo, hi):
                 out.add("low")
             if len(front) < 8:
                 out.add("behind")
@@ -1681,11 +1785,12 @@ class World:
                 x0 < -0.03 * W or x1 > 1.03 * W or y0 < (top - 0.04) * H or y1 > (1 - bottom + 0.04) * H
             ):
                 out.add("cut_off")
-            if u == 0.55 and self._blocked(i, eye, tgt, sc["start"] + t, CONNECTORS):
+            if u == 0.55 and self._blocked(i, eye, tgt, sc["start"] + t, ROUTED, fov):
                 out.add("blocked")
         return sorted(out)
 
-    def _blocked(self, i: int, eye, tgt, T: float, connectors=()) -> bool:
+    def _blocked(self, i: int, eye, tgt, T: float, connectors=(), fov: float | None = None) -> bool:
+        """Something solid hides the subject, or (given fov) fills the foreground in front of it."""
         parents = {self.mounts[f][0].oid for f in self._focus[i] if f in getattr(self, "mounts", {})}
         self._aim_i = i
         for inst in self.insts:
@@ -1698,7 +1803,12 @@ class World:
             ):
                 continue  # props in front and walls in the way are left out of the picture anyway
             st = self.state(inst, T)
-            if st["vis"] > 0.5 and self._blocks(inst, st, eye, tgt):
+            if st["vis"] > 0.5 and (
+                self._blocks(inst, st, eye, tgt)
+                or fov is not None
+                and not self._around_subject(inst, st, i)
+                and self._in_front_of_subject(inst, st, eye, tgt, fov, i, big_only=True)
+            ):
                 return True
         return False
 
@@ -1752,6 +1862,7 @@ class World:
             when.setdefault(self.groups[self._target(k)][0].area, set()).add(sc["plan"].get("look") == "archive")
         micro |= {a for a, w in when.items() if w == {True}}
         ids = [o["id"] for o in self.plan["objects"] if o["area"] not in micro and o["id"] in self.groups]
+        ids = ids or [o["id"] for o in self.plan["objects"] if o["id"] in self.groups]  # a lock alone on a table
         real = [o for o in ids if "symbol" not in getattr(assets.REGISTRY.get(self.groups[o][0].asset), "tags", [])]
         ids = real or ids  # counters, scales and arrows are not "the system"
         shots = [self._target(k) for k in range(len(self.scenes))]
@@ -1811,7 +1922,11 @@ class World:
             if 0.0 <= dt < 0.9:
                 a = 0.012 * d * math.exp(-5.0 * dt)
                 drift = drift + np.array([math.sin(dt * 55), 0.6 * math.sin(dt * 47 + 1), math.sin(dt * 51 + 2)]) * a
-        return np.asarray(eye) + drift, np.asarray(tgt) + look, fov, fade
+        eye = np.asarray(eye) + drift
+        ceil = self._ceiling(self._cams[i]["target"])
+        if ceil is not None:  # flights and the ending stay under the ceiling of a room with a ceiling fan
+            eye[1] = min(eye[1], ceil)
+        return eye, np.asarray(tgt) + look, fov, fade
 
     def _camera(self, i: int, t: float) -> tuple[np.ndarray, np.ndarray, float, float]:
         du_i = self.scenes[i]["dur"]
@@ -2192,7 +2307,10 @@ class World:
                 emi += st["glow"] + part.emissive * 0.6 * nite  # at night small lights and screens glow brighter
                 for name, g in st.get("glows", {}).items():
                     if part.name == name or (part.name.startswith(name) and part.name[len(name) :].isdigit()):
-                        emi += g
+                        mx = max(color)  # a white or grey part glows warm and softer, never a blown-out white blob
+                        w = min(0.6, g) * (1.0 - (mx - min(color)) / max(mx, 1e-6))
+                        color = tuple(a + (b - a) * w for a, b in zip(color, (1.0, 0.6, 0.25)))
+                        emi += g * (1.0 - 0.5 * sum(color) / 3)
                     elif part.name.startswith(name + "_"):  # its fins and brackets: a soft glow, the detail stays
                         emi += 0.3 * g
                 al = st["alarm"]
@@ -2449,6 +2567,14 @@ class World:
             # what is under it (a floor slab left out showed the yellow pad below it)
         if inst.oid in self.env_ids and self._in_front_of_subject(inst, st, eye, tgt, fov, i):
             return True, set(), set()  # a prop drawn over the subject: leave it out (clean composition)
+        if (
+            inst.oid in self.groups
+            and inst.oid not in self._needed(i)
+            and not any(p.shell for p in inst.model.parts)
+            and not self._around_subject(inst, st, i)
+            and self._in_front_of_subject(inst, st, eye, tgt, fov, i)
+        ):
+            return True, set(), set()  # an object this line doesn't use, in front of the subject: out of the shot
         hidden_parts = set()
         if (
             inst.oid not in self._focus[i]
@@ -2487,6 +2613,9 @@ class World:
             # CUT OPEN through the part, never removed: the part stays inside its body (Part 15). Only the
             # machine's flat side panels that are not round the part are left out.
             shells = {k for k in blocking - see_through if inst.model.parts[k].shell}
+            if quality.outside_part(inst.model, part):
+                blocking -= shells  # fins on the case, a door: filmed from outside, the casing stays closed
+                shells = set()
             if shells:
                 self.__dict__.setdefault("_own_cut", {}).setdefault((i, inst.oid), set()).update(shells)
             hidden_parts |= blocking - see_through - shells
@@ -3055,10 +3184,11 @@ class World:
             else:  # air / water: short streaks racing along the path
                 rng = np.random.default_rng(seed)
                 n, speed = (14, 1.6) if style == "air" else (10, 0.9)
+                ln, spread = min(0.35 * kr, 0.12 * total), min(0.12 * kr, 0.05 * total)  # a windpipe: small streaks
                 for _ in range(n):
                     s = ((rng.random() + speed * max(0.25, k) * t / total) % 1.0) * total
-                    off = rng.normal(0, 0.12 * kr, 3)
-                    a_, b_ = _along(path, lengths, s) + off, _along(path, lengths, min(total, s + 0.35 * kr)) + off
+                    off = rng.normal(0, spread, 3)
+                    a_, b_ = _along(path, lengths, s) + off, _along(path, lengths, min(total, s + ln)) + off
                     if float(np.linalg.norm(b_ - a_)) > 1e-4:
                         r = max((0.008 if style == "air" else 0.016) * kr, thin)
                         out.append((M.tube([a_, b_], r, 5).pos, col, 0.5 * fade))
@@ -3184,8 +3314,17 @@ class World:
                     break
         return out
 
-    def _in_front_of_subject(self, inst: Inst, st: dict, eye, tgt, fov, i: int) -> bool:
-        """A prop that is nearer than the subject and overlaps it on screen."""
+    def _around_subject(self, inst: Inst, st: dict, i: int) -> bool:
+        """The subject is in it or on it (a fish in its lake, a cup on its table): never left out."""
+        from .decor import inst_box  # noqa: PLC0415
+
+        lo, hi = inst_box(inst, st["pos"], st["yaw"], st["scale"])
+        c = (np.asarray(self._cams[i]["lo"]) + self._cams[i]["hi"]) / 2
+        return bool(np.all(c[[0, 2]] >= lo[[0, 2]] - 0.05) and np.all(c[[0, 2]] <= hi[[0, 2]] + 0.05))
+
+    def _in_front_of_subject(self, inst: Inst, st: dict, eye, tgt, fov, i: int, big_only: bool = False) -> bool:
+        """A prop that is nearer than the subject and overlaps it on screen. big_only: only one that fills a big
+        part of the picture (a head in front of a ceiling fan steals the shot even when it hides nothing)."""
         if inst.asset in FLOORS:
             return False
         from .decor import inst_box  # noqa: PLC0415
@@ -3193,7 +3332,7 @@ class World:
         lo, hi = inst_box(inst, st["pos"], st["yaw"], st["scale"])
         slo, shi = self._cams[i]["lo"], self._cams[i]["hi"]
         e = np.asarray(eye, np.float64)
-        if np.linalg.norm((lo + hi) / 2 - e) >= np.linalg.norm((slo + shi) / 2 - e):
+        if np.linalg.norm((lo + hi) / 2 - e) >= np.linalg.norm((slo + shi) / 2 - e) * (0.85 if big_only else 1.0):
             return False
 
         def rect(a, b):  # noqa: E306
@@ -3205,8 +3344,10 @@ class World:
         sx0, sx1, sy0, sy1, ok2 = rect(slo, shi)
         W, H = self.size
         if not ok1:  # nearer than the subject and partly behind the lens: it wraps around the camera
-            return True
+            return not big_only or float(np.linalg.norm(np.clip(e, lo, hi) - e)) < 0.6
         big = (min(px1, W) - max(px0, 0)) * (min(py1, H) - max(py0, 0)) > 0.12 * W * H  # a big blob up front
+        if big_only:
+            return bool(big)
         return bool(ok2 and (px0 < sx1 and px1 > sx0 and py0 < sy1 and py1 > sy0 or big))
 
     def _shell_parts_over_subject(
@@ -3497,7 +3638,7 @@ World.hud_labels = _hud_labels
 STAGING = {"cutaway", "xray", "show_part", "hide_part", "open", "close", "appear", "disappear", "light_off",
            "count_up"}  # fmt: skip  # how a shot shows the machine, not the machine working
 
-PEOPLE_ASSETS = ("person", "people", "worker")
+PEOPLE_ASSETS = ("person", "people", "worker", "child")
 WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", "stretch"}
 
 

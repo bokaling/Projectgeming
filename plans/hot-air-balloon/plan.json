@@ -1,0 +1,211 @@
+{
+ "title": "How Does a Hot Air Balloon Fly Without Wings?",
+ "preset": "farm",
+ "areas": [
+  {
+   "id": "field",
+   "setting": "farm"
+  }
+ ],
+ "objects": [
+  {
+   "id": "bal1",
+   "asset": "hot_air_balloon",
+   "area": "field",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "pilot1",
+   "asset": "person",
+   "area": "field",
+   "pos": [
+    0,
+    0
+   ],
+   "mount": "bal1.pilot"
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "bal1"
+   },
+   "actions": [
+    {
+     "do": "move",
+     "target": "bal1",
+     "at": "lift",
+     "to": [
+      0,
+      6,
+      0
+     ]
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "bal1.burner"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "bal1.flame",
+     "at": "roars"
+    }
+   ],
+   "labels": [
+    {
+     "target": "bal1.burner",
+     "text": "burner",
+     "kind": "part",
+     "at": "burner"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "bal1.flame"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "bal1",
+     "at": "blasts",
+     "path": "heat",
+     "style": "heat"
+    }
+   ],
+   "labels": [
+    {
+     "target": "bal1.envelope",
+     "text": "envelope",
+     "kind": "part",
+     "at": "envelope"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "bal1.hot_air"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "bal1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "flow",
+     "target": "bal1",
+     "at": "spreads",
+     "path": "heat",
+     "style": "heat"
+    }
+   ],
+   "labels": [
+    {
+     "target": "bal1.hot_air",
+     "text": "hot air",
+     "kind": "part",
+     "at": "hot"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "bal1.envelope"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "2 CARS",
+     "kind": "wow",
+     "at": "two"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "bal1"
+   },
+   "actions": [
+    {
+     "do": "move",
+     "target": "bal1",
+     "at": "floats",
+     "to": [
+      0,
+      14,
+      0
+     ]
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "bal1.crown_vent"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "bal1.crown_vent",
+     "at": "vent"
+    },
+    {
+     "do": "smoke",
+     "target": "bal1.crown_vent",
+     "at": "escapes"
+    }
+   ],
+   "labels": [
+    {
+     "target": "bal1.crown_vent",
+     "text": "vent",
+     "kind": "part",
+     "at": "vent"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "bal1"
+   },
+   "actions": [
+    {
+     "do": "move",
+     "target": "bal1",
+     "at": 0.0,
+     "to": [
+      0,
+      16,
+      0
+     ]
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

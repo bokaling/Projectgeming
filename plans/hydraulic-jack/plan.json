@@ -1,0 +1,269 @@
+{
+ "title": "How Can a Tiny Jack Lift a Whole Car?",
+ "preset": "factory",
+ "areas": [
+  {
+   "id": "gar",
+   "setting": "garage"
+  }
+ ],
+ "objects": [
+  {
+   "id": "car1",
+   "asset": "car",
+   "area": "gar",
+   "pos": [
+    0,
+    -1.2
+   ]
+  },
+  {
+   "id": "jack1",
+   "asset": "hydraulic_jack",
+   "area": "gar",
+   "pos": [
+    0.4,
+    0.4
+   ],
+   "rot": 20
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "jack1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "jack1",
+     "at": 0.0,
+     "speed": 0.8
+    },
+    {
+     "do": "lift",
+     "target": "jack1",
+     "at": "lift",
+     "to": 0.5
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "jack1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "jack1",
+     "at": 0.1,
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "jack1.oil",
+     "text": "oil",
+     "kind": "part",
+     "at": "oil"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "jack1.plunger"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "jack1",
+     "at": "push",
+     "speed": 0.8
+    }
+   ],
+   "labels": [
+    {
+     "target": "jack1.handle",
+     "text": "handle",
+     "kind": "part",
+     "at": "handle"
+    },
+    {
+     "target": "jack1.plunger",
+     "text": "plunger",
+     "kind": "part",
+     "at": "plunger"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "jack1.check_valve"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "jack1",
+     "at": 0.0,
+     "speed": 0.8
+    },
+    {
+     "do": "flow",
+     "target": "jack1",
+     "at": "oil",
+     "path": "oil",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "jack1.check_valve",
+     "text": "check valve",
+     "kind": "part",
+     "at": "valve"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "jack1.pressure_oil"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "jack1",
+     "at": 0.0,
+     "speed": 0.8
+    },
+    {
+     "do": "lift",
+     "target": "jack1",
+     "at": "piles",
+     "to": 0.7
+    }
+   ],
+   "labels": [
+    {
+     "target": "jack1.ram",
+     "text": "ram",
+     "kind": "part",
+     "at": "ram"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "jack1.ram"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "jack1",
+     "at": "pushes",
+     "to": 0.85
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "20\u00d7 HARDER",
+     "kind": "wow",
+     "at": "twenty"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "jack1.saddle"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "jack1",
+     "at": 0.0,
+     "speed": 0.8
+    },
+    {
+     "do": "lift",
+     "target": "jack1",
+     "at": "lift",
+     "to": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "jack1.saddle",
+     "text": "saddle",
+     "kind": "info",
+     "at": "lift"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "jack1.release_valve"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "jack1",
+     "at": "open",
+     "to": 0.2
+    },
+    {
+     "do": "flow",
+     "target": "jack1",
+     "at": "flows",
+     "path": "oil",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "jack1.release_valve",
+     "text": "release valve",
+     "kind": "part",
+     "at": "valve"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "jack1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "jack1",
+     "at": 0.0,
+     "speed": 0.8
+    },
+    {
+     "do": "lift",
+     "target": "jack1",
+     "at": 0.3,
+     "to": 0.8
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

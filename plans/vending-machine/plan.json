@@ -1,0 +1,210 @@
+{
+ "title": "How Does a Vending Machine Know You Paid?",
+ "preset": "office",
+ "areas": [
+  {
+   "id": "hall",
+   "setting": "office"
+  }
+ ],
+ "objects": [
+  {
+   "id": "vm1",
+   "asset": "vending_machine",
+   "area": "hall",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "vm1"
+   },
+   "actions": [
+    {
+     "do": "light_on",
+     "target": "vm1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "vm1.coin_slot"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "vm1.coin_slot",
+     "at": "drops"
+    }
+   ],
+   "labels": [
+    {
+     "target": "vm1.coin_slot",
+     "text": "coin slot",
+     "kind": "part",
+     "at": "slot"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "vm1.coin_mech"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "vm1",
+     "at": 0.1,
+     "keep": true
+    },
+    {
+     "do": "glow",
+     "target": "vm1.coin_mech",
+     "at": "magnet"
+    }
+   ],
+   "labels": [
+    {
+     "target": "vm1.coin_mech",
+     "text": "coin mech",
+     "kind": "part",
+     "at": "mech"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "vm1.keypad"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "vm1.keypad",
+     "at": "keypad"
+    }
+   ],
+   "labels": [
+    {
+     "target": "vm1.keypad",
+     "text": "keypad",
+     "kind": "part",
+     "at": "keypad"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "vm1.motor",
+    "then": {
+     "part": "spiral",
+     "at": "spiral"
+    }
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "vm1",
+     "at": "turns",
+     "speed": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "vm1.motor",
+     "text": "motor",
+     "kind": "part",
+     "at": "motor"
+    },
+    {
+     "target": "vm1.spiral",
+     "text": "spiral",
+     "kind": "part",
+     "at": "spiral"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "vm1.snack"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "vm1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "flow",
+     "target": "vm1",
+     "at": "falls",
+     "path": "drop",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "vm1.drop_sensor"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "vm1.drop_sensor",
+     "at": "light"
+    }
+   ],
+   "labels": [
+    {
+     "target": "vm1.drop_sensor",
+     "text": "light beam",
+     "kind": "part",
+     "at": "beam"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "IT TURNS AGAIN",
+     "kind": "wow",
+     "at": "again"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "vm1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "vm1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

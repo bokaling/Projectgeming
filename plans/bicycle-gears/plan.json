@@ -1,0 +1,199 @@
+{
+ "title": "Why Bike Gears Make Hills Easy",
+ "preset": "city",
+ "areas": [
+  {
+   "id": "road",
+   "setting": "street"
+  }
+ ],
+ "objects": [
+  {
+   "id": "bike1",
+   "asset": "bicycle",
+   "area": "road",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "hill1",
+   "asset": "hill",
+   "area": "road",
+   "pos": [
+    0,
+    -9
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "bike1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "bike1.chain"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "bike1.chain",
+     "text": "chain",
+     "kind": "part",
+     "at": "chain"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "bike1.chainring"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 0.8
+    }
+   ],
+   "labels": [
+    {
+     "target": "bike1.cranks",
+     "text": "pedals",
+     "kind": "part",
+     "at": "pedals"
+    },
+    {
+     "target": "bike1.chainring",
+     "text": "front gear",
+     "kind": "part",
+     "at": "front"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "bike1.rear_cog"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 0.8
+    }
+   ],
+   "labels": [
+    {
+     "target": "bike1.rear_cog",
+     "text": "back gear",
+     "kind": "part",
+     "at": "gear"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "bike1.rear_wheel_rim"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 1.6
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "FAST",
+     "kind": "wow",
+     "at": "fly"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "bike1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "STRONGER",
+     "kind": "wow",
+     "at": "stronger"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "bike1.cranks"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 0.5
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "bike1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "bike1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

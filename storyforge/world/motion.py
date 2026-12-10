@@ -21,6 +21,8 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
     {"type": "stretch", "axis": "y", "amp": 9.0}   a rope/cable: its pivot end stays, the other end follows the lift
     {"type": "spin", "drive": "lift", "ratio": 6}   a pulley that turns while the lift moves
 * level: {"type": "level", "of": "tank_water", "axis": "y", "amp": 0.2}   a float that rides on a liquid part's level
+* a joint chain (a robot arm): a list of motions, each with its own "pivot", the nearest joint first:
+    forearm: [{"type": "swing", "axis": "z", "deg": 25, "pivot": elbow}, {"type": "swing", ..., "pivot": shoulder}]
 
 Everything is a pure function of the state (and so of T): resume and single-shot renders still match.
 """
@@ -105,6 +107,9 @@ def check(m) -> dict | None:
     for k in ("drive", "of"):
         if isinstance(m.get(k), str) and m[k].strip():
             out[k] = m[k].strip()[:24]
+    pv = m.get("pivot")  # its own pivot: a joint in a chain (a forearm turns at the elbow, then the shoulder)
+    if isinstance(pv, (list, tuple)) and len(pv) == 3 and all(isinstance(v, (int, float)) and v == v for v in pv):
+        out["pivot"] = [max(-80.0, min(80.0, float(v))) for v in pv]
     return out
 
 
@@ -114,7 +119,7 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
     kind = m.get("type")
     run = st.get("spin_on", False)
     theta = float(st.get("spin", 0.0))
-    pv = np.asarray(part.pivot, np.float32)
+    pv = np.asarray(m.get("pivot", part.pivot), np.float32)
     ax = _axis(m)
     if kind == "spin":
         if m.get("drive") == "lift":

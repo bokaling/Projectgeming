@@ -1,0 +1,1041 @@
+{
+ "name": "power_generator",
+ "about": "a big power-station generator: a turbine turns its magnet rotor inside copper coils and electricity comes out",
+ "tags": [
+  "machine",
+  "energy",
+  "electricity",
+  "industry"
+ ],
+ "aliases": [
+  "turbo_generator",
+  "alternator",
+  "power_station_generator",
+  "dynamo",
+  "big_generator"
+ ],
+ "key_part": "magnet",
+ "blueprint": {
+  "what": "A turbine-driven power generator: a long ribbed drum on a steel base between two bearing pedestals, the shaft coupling at one end (to the turbine), an exciter at the other, a terminal box with thick cables on top. Inside: a stator ring with copper coils round a rotor with four magnet poles (red north, blue south) that spins.",
+  "size_m": [
+   5.3,
+   3.1,
+   2.1
+  ],
+  "sits_on": "floor",
+  "front": "+z side; the shaft runs along x, the turbine connects at -x",
+  "parts": [
+   {
+    "name": "housing",
+    "shape": "a ribbed drum",
+    "importance": "key"
+   },
+   {
+    "name": "magnet",
+    "shape": "four magnet poles round the rotor",
+    "moves": "spins",
+    "axis": "x",
+    "importance": "key"
+   },
+   {
+    "name": "coil",
+    "shape": "copper coils round the inside of the stator",
+    "moves": "glow in turn",
+    "importance": "key"
+   },
+   {
+    "name": "shaft",
+    "shape": "a long steel rod through the bearings",
+    "moves": "spins",
+    "axis": "x"
+   },
+   {
+    "name": "terminal_box",
+    "shape": "a box with three thick cables on top"
+   }
+  ],
+  "shared_axes": [
+   [
+    "rotor",
+    "magnet",
+    "shaft",
+    "coupling"
+   ]
+  ],
+  "visible_details": [
+   "housing ribs",
+   "bearing pedestals",
+   "coupling",
+   "exciter vents",
+   "terminal cables",
+   "nameplate"
+  ]
+ },
+ "parts": [
+  {
+   "name": "base",
+   "cad": "box",
+   "size": [
+    4.6,
+    0.3,
+    2.0
+   ],
+   "pos": [
+    0,
+    0.15,
+    0
+   ],
+   "fillet": 0.04,
+   "color": "#5d646b",
+   "material": "metal"
+  },
+  {
+   "name": "bearing",
+   "cad": "box",
+   "size": [
+    0.42,
+    0.95,
+    0.7
+   ],
+   "pos": [
+    -1.9,
+    0.7749999999999999,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#5d646b",
+   "material": "metal"
+  },
+  {
+   "name": "bearing",
+   "cad": "cylinder",
+   "size": [
+    0.3,
+    0.46
+   ],
+   "axis": "x",
+   "pos": [
+    -1.9,
+    1.25,
+    0
+   ],
+   "fillet": 0.04,
+   "color": "#33383e",
+   "material": "metal"
+  },
+  {
+   "name": "bearing",
+   "cad": "box",
+   "size": [
+    0.42,
+    0.95,
+    0.7
+   ],
+   "pos": [
+    1.9,
+    0.7749999999999999,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#5d646b",
+   "material": "metal"
+  },
+  {
+   "name": "bearing",
+   "cad": "cylinder",
+   "size": [
+    0.3,
+    0.46
+   ],
+   "axis": "x",
+   "pos": [
+    1.9,
+    1.25,
+    0
+   ],
+   "fillet": 0.04,
+   "color": "#33383e",
+   "material": "metal"
+  },
+  {
+   "name": "housing",
+   "cad": "cylinder",
+   "size": [
+    1.0,
+    3.0
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    1.25,
+    0
+   ],
+   "fillet": 0.12,
+   "color": "#3f7f6e",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "housing",
+   "cad": "revolve",
+   "profile": [
+    [
+     1.0,
+     -0.06
+    ],
+    [
+     1.07,
+     -0.06
+    ],
+    [
+     1.07,
+     0.06
+    ],
+    [
+     1.0,
+     0.06
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    -1.2,
+    1.25,
+    0
+   ],
+   "color": "#356b5d",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "housing",
+   "cad": "revolve",
+   "profile": [
+    [
+     1.0,
+     -0.06
+    ],
+    [
+     1.07,
+     -0.06
+    ],
+    [
+     1.07,
+     0.06
+    ],
+    [
+     1.0,
+     0.06
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    -0.4,
+    1.25,
+    0
+   ],
+   "color": "#356b5d",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "housing",
+   "cad": "revolve",
+   "profile": [
+    [
+     1.0,
+     -0.06
+    ],
+    [
+     1.07,
+     -0.06
+    ],
+    [
+     1.07,
+     0.06
+    ],
+    [
+     1.0,
+     0.06
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    0.4,
+    1.25,
+    0
+   ],
+   "color": "#356b5d",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "housing",
+   "cad": "revolve",
+   "profile": [
+    [
+     1.0,
+     -0.06
+    ],
+    [
+     1.07,
+     -0.06
+    ],
+    [
+     1.07,
+     0.06
+    ],
+    [
+     1.0,
+     0.06
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    1.2,
+    1.25,
+    0
+   ],
+   "color": "#356b5d",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "housing",
+   "cad": "box",
+   "size": [
+    2.6,
+    0.55,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.55,
+    -0.75
+   ],
+   "fillet": 0.04,
+   "color": "#3f7f6e",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "housing",
+   "cad": "box",
+   "size": [
+    2.6,
+    0.55,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.55,
+    0.75
+   ],
+   "fillet": 0.04,
+   "color": "#3f7f6e",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "terminal_box",
+   "cad": "box",
+   "size": [
+    0.8,
+    0.5,
+    0.7
+   ],
+   "pos": [
+    0.5,
+    2.45,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#3f7f6e",
+   "material": "paint"
+  },
+  {
+   "name": "cables",
+   "cad": "cylinder",
+   "size": [
+    0.05,
+    0.7
+   ],
+   "pos": [
+    0.5,
+    3.0,
+    -0.2
+   ],
+   "color": "#33383e",
+   "material": "rubber"
+  },
+  {
+   "name": "cables",
+   "cad": "cylinder",
+   "size": [
+    0.05,
+    0.7
+   ],
+   "pos": [
+    0.5,
+    3.0,
+    0.0
+   ],
+   "color": "#33383e",
+   "material": "rubber"
+  },
+  {
+   "name": "cables",
+   "cad": "cylinder",
+   "size": [
+    0.05,
+    0.7
+   ],
+   "pos": [
+    0.5,
+    3.0,
+    0.2
+   ],
+   "color": "#33383e",
+   "material": "rubber"
+  },
+  {
+   "name": "nameplate",
+   "cad": "box",
+   "size": [
+    0.5,
+    0.3,
+    0.02
+   ],
+   "pos": [
+    -0.5,
+    1.45,
+    1.02
+   ],
+   "color": "#d9dde1",
+   "material": "metal"
+  },
+  {
+   "name": "stator",
+   "cad": "cylinder",
+   "size": [
+    0.92,
+    2.6
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    1.25,
+    0
+   ],
+   "bore": 0.62,
+   "color": "#5b636b",
+   "material": "metal"
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    1.5332,
+    0.6837
+   ],
+   "rot": [
+    -67.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 0
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    1.9337,
+    0.2832
+   ],
+   "rot": [
+    -22.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 45
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    1.9337,
+    -0.2832
+   ],
+   "rot": [
+    22.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 90
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    1.5332,
+    -0.6837
+   ],
+   "rot": [
+    67.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 135
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    0.9668,
+    -0.6837
+   ],
+   "rot": [
+    112.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 180
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    0.5663,
+    -0.2832
+   ],
+   "rot": [
+    157.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 225
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    0.5663,
+    0.2832
+   ],
+   "rot": [
+    202.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 270
+   }
+  },
+  {
+   "name": "coil",
+   "cad": "box",
+   "size": [
+    2.7,
+    0.2,
+    0.26
+   ],
+   "pos": [
+    0,
+    0.9668,
+    0.6837
+   ],
+   "rot": [
+    247.5,
+    0,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#c8743a",
+   "material": "metal",
+   "motion": {
+    "type": "pulse",
+    "speed": 1.4,
+    "phase": 315
+   }
+  },
+  {
+   "name": "coil_ends",
+   "cad": "revolve",
+   "profile": [
+    [
+     0.6,
+     -0.08
+    ],
+    [
+     0.9,
+     -0.08
+    ],
+    [
+     0.9,
+     0.08
+    ],
+    [
+     0.6,
+     0.08
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    -1.38,
+    1.25,
+    0
+   ],
+   "color": "#c8743a",
+   "material": "metal"
+  },
+  {
+   "name": "coil_ends",
+   "cad": "revolve",
+   "profile": [
+    [
+     0.6,
+     -0.08
+    ],
+    [
+     0.9,
+     -0.08
+    ],
+    [
+     0.9,
+     0.08
+    ],
+    [
+     0.6,
+     0.08
+    ]
+   ],
+   "ring": true,
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "pos": [
+    1.38,
+    1.25,
+    0
+   ],
+   "color": "#c8743a",
+   "material": "metal"
+  },
+  {
+   "name": "rotor",
+   "cad": "cylinder",
+   "size": [
+    0.36,
+    2.4
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    1.25,
+    0
+   ],
+   "color": "#aab2b9",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "magnet",
+   "cad": "box",
+   "size": [
+    2.3,
+    0.2,
+    0.36
+   ],
+   "pos": [
+    0,
+    1.25,
+    0.47
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#d8443a",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "magnet",
+   "cad": "box",
+   "size": [
+    2.3,
+    0.2,
+    0.36
+   ],
+   "pos": [
+    0,
+    1.72,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#3c6fd0",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "magnet",
+   "cad": "box",
+   "size": [
+    2.3,
+    0.2,
+    0.36
+   ],
+   "pos": [
+    0,
+    1.25,
+    -0.47
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#d8443a",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "magnet",
+   "cad": "box",
+   "size": [
+    2.3,
+    0.2,
+    0.36
+   ],
+   "pos": [
+    0,
+    0.78,
+    -0.0
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "fillet": 0.05,
+   "color": "#3c6fd0",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "shaft",
+   "cad": "cylinder",
+   "size": [
+    0.14,
+    4.8
+   ],
+   "axis": "x",
+   "pos": [
+    0,
+    1.25,
+    0
+   ],
+   "color": "#aab2b9",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "coupling",
+   "cad": "cylinder",
+   "size": [
+    0.26,
+    0.22
+   ],
+   "axis": "x",
+   "pos": [
+    -2.35,
+    1.25,
+    0
+   ],
+   "fillet": 0.03,
+   "color": "#33383e",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.4
+   },
+   "pivot": [
+    0,
+    1.25,
+    0
+   ]
+  },
+  {
+   "name": "exciter",
+   "cad": "cylinder",
+   "size": [
+    0.42,
+    0.5
+   ],
+   "axis": "x",
+   "pos": [
+    2.3,
+    1.25,
+    0
+   ],
+   "fillet": 0.06,
+   "color": "#3f7f6e",
+   "material": "paint"
+  },
+  {
+   "name": "exciter",
+   "cad": "cylinder",
+   "size": [
+    0.3,
+    0.06
+   ],
+   "axis": "x",
+   "pos": [
+    2.58,
+    1.25,
+    0
+   ],
+   "color": "#33383e",
+   "material": "metal",
+   "holes": [
+    {
+     "at": [
+      0.03,
+      0,
+      0
+     ],
+     "r": 0.04,
+     "axis": "x",
+     "grid": [
+      3,
+      3,
+      0.16
+     ]
+    }
+   ]
+  }
+ ],
+ "ports": {
+  "inlet": [
+   -2.45,
+   1.25,
+   0
+  ],
+  "outlet": [
+   0.5,
+   3.35,
+   0
+  ],
+  "shaft": [
+   -2.45,
+   1.25,
+   0
+  ],
+  "power": [
+   0.5,
+   3.35,
+   0
+  ]
+ },
+ "tour": [
+  [
+   "coupling",
+   "The turbine turns the shaft."
+  ],
+  [
+   "magnet",
+   "The shaft spins big magnets inside the machine."
+  ],
+  [
+   "coil",
+   "The moving magnets push electricity through the copper coils."
+  ],
+  [
+   "cables",
+   "The electricity leaves through thick cables to the grid."
+  ]
+ ],
+ "label": [
+  0,
+  3.3,
+  0
+ ]
+}

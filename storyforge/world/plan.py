@@ -21,8 +21,6 @@ import copy
 import functools
 import re
 
-import numpy as np
-
 from .. import beats
 from . import assets, quality
 from . import settings as settings_mod
@@ -227,20 +225,7 @@ def auto_cutaway(i: int, camera: dict, actions: list, objects: list, done: set) 
 
 def _inner_part(o: dict, name: str) -> bool:
     """Is this part of the machine inside its shell (not one of the outer walls)?"""
-    from .scene import World  # noqa: PLC0415
-
-    model = assets.build(o["asset"], **o["params"])
-    ks = World.part_names(model, name)
-    shells = [p.geo.bounds() for p in model.parts if p.shell and p.geo.tris]
-    if not ks or any(model.parts[k].shell for k in ks) or not shells:
-        return False
-    slo, shi = np.min([b[0] for b in shells], 0), np.max([b[1] for b in shells], 0)
-    lo, hi = (
-        np.min([model.parts[k].geo.bounds()[0] for k in ks], 0),
-        np.max([model.parts[k].geo.bounds()[1] for k in ks], 0),
-    )
-    c, pad = (lo + hi) / 2, (shi - slo) * 0.15  # well inside the casing, not a handle on its face
-    return bool(np.all(c > slo + pad) and np.all(c < shi - pad))
+    return quality.inner_part(assets.build(o["asset"], **o["params"]), name)
 
 
 def _paths_of(o: dict) -> set:
@@ -788,8 +773,8 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         if part:
             if focus_ok(tgt, part):
                 camera["part"] = part  # aim at one part of the machine (lift1.car, eng1.piston)
-                if move == "hero" and quality.plain_part(built[tgt], part):  # its cut would show one flat face
-                    fixes.append(
+                if move == "hero" and (quality.plain_part(built[tgt], part) or quality.rod_part(built[tgt], part)):
+                    fixes.append(  # its cut would show one flat face: a confusing ghost, not a reveal
                         f"scene {i + 1}: hero on {tgt}.{part}: a plain shape, cut open it shows nothing → close_up"
                     )
                     camera["move"] = move = "close_up"
@@ -832,6 +817,8 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 to = a.get("to")
                 if isinstance(to, (list, tuple)):
                     act["to"] = _xy(to)
+                    if do == "move" and len(to) == 3 and isinstance(to[1], NUM) and "y" not in act:
+                        act["y"] = float(to[1])  # [x, y, z]: the height counts too (a sub dives, a lift rises)
                 elif to is not None:
                     tt = target(to, "")
                     if tt and tt.split(".")[0] != tg.split(".")[0]:  # a flow into itself goes nowhere
@@ -973,6 +960,25 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             scene.setdefault("look", "archive")
         scenes.append(scene)
     vary_framing(scenes, fixes)
+    for o in out["objects"]:  # filmed before it 'appears': it is there from the start (never an empty shot)
+        first = next((k for k, sc in enumerate(scenes) if any(a["do"] == "appear" and a["target"] == o["id"]
+                                                               for a in sc["actions"])), None)  # fmt: skip
+        if first and any(sc["camera"]["target"].split(".")[0] == o["id"] for sc in scenes[:first]):
+            for sc in scenes:
+                sc["actions"] = [a for a in sc["actions"] if not (a["do"] == "appear" and a["target"] == o["id"])]
+            fixes.append(f"{o['id']} is filmed before it appears (scene {first + 1}): it is there from the start")
+    for o in out["objects"]:  # moves down from where it starts (-3 = 3 m deeper): it starts that much higher
+        ys = [
+            a["y"] for sc in scenes for a in sc["actions"] if a["do"] == "move" and a["target"] == o["id"] and "y" in a
+        ]
+        if ys and min(ys) < 0:
+            lift = -min(ys)
+            o["y"] = round(float(o.get("y") or 0.0) + lift, 3)
+            for sc in scenes:
+                for a in sc["actions"]:
+                    if a["do"] == "move" and a["target"] == o["id"] and "y" in a:
+                        a["y"] = round(a["y"] + lift, 3)
+            fixes.append(f"{o['id']} moves {lift:g} m down: it starts {lift:g} m higher (never into the ground)")
     out["scenes"] = scenes
     _viral(p, out, len(scenes), fixes)
     if isinstance(p.get("ideas"), list):  # step 1 of the AI planner: what every shot must show (kept for the checks)
@@ -1062,8 +1068,8 @@ SYNONYMS = {
     "worker": "person",
     "passenger": "person",
     "driver": "person",
-    "kid": "person",
-    "child": "person",
+    "kid": "child",
+    "children": "child",
     "cabin": "car",
     "cable": "rope",
     "cables": "rope",

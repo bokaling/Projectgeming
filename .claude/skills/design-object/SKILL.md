@@ -14,6 +14,9 @@ description: Design a NEW 3D object (machine, appliance, part) for StoryForge as
    colours and materials (metal, paint, plastic, glass, rubber, ceramic, water). Shapes, CAD shapes and kit pieces:
    `docs/PLAN_CHEATSHEET.md` (end) and `docs/CATALOG.md`.
    * Moving mechanisms: kit pieces `{"kit": "turbine", "name": "compressor", "pos", "size", "axis"}` (they move right).
+   * Joints (robot arms, cranes, hinges): a list of motions, each with its own `"pivot"` (the joint centre),
+     child joint first: `[{"type":"swing","pivot":[elbow]}, {"type":"swing","pivot":[shoulder]}]`.
+   * `sits_on: "water"` = it floats (ice, boats): placed on the water it is in. Fish (tags animal + water) swim mid-water.
    * Casings: `"shell": true` (a cutaway cuts only shells), rounded edges (`"fillet"`), hollow things `"hollow"`.
    * Round things are revolve/cylinder/lathe, never boxes. Every part touches what holds it.
    * Key parts are never one primitive: build the features people know (a magnetron = round anode body + cooling
@@ -21,7 +24,10 @@ description: Design a NEW 3D object (machine, appliance, part) for StoryForge as
      kit pieces `magnetron`, `transformer`, `poppet_valve` where they fit.
    * `paths` for every flow (water in, air through, waves, heat, current), `ports` (inlet, outlet, power),
      `tour`: key parts in working order, one plain true sentence each.
-3. **Check**: `python tools/asset_qa.py --only <name>,<name>.<key_part> --out work/qa` → look at
+   * Write big recipes with a small Python script (loops for fins, blades, bolts), not by hand.
+3. **Check**: `python -m storyforge.validate_plan plans/<slug>/plan.json` lists objects the library can't build and
+   every quality problem (a typo in a shape or a part that did not build is reported, never drawn as a crate).
+   `python tools/asset_qa.py --only <name>,<name>.<key_part> --out work/qa` → look at
    `work/qa/sheet_01.jpg` (4 views of the object, then each key part alone) and the report (quality + physical
    sense checks). Fix and repeat (max 2 rounds). Sheets stay local (never committed).
    It must clearly look like the thing, with believable proportions and visible working parts.
