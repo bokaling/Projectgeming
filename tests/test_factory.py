@@ -304,7 +304,7 @@ def test_script_checks_hear_payoff_and_surprise():
 def test_small_things_stand_on_the_floor_slab_and_machines_have_weight():
     """A jack in a garage stands ON the slab (its 2 cm base was buried in it); a machine spins up instead of
     jumping to full speed; a door opens a touch past open and settles."""
-    from storyforge.world.scene import settle, spun
+    from storyforge.world.scene import settle, spin_angle
 
     w, _ = _world({"areas": [{"id": "g", "setting": "garage"}],
                    "objects": [{"id": "car", "asset": "car", "area": "g", "pos": [0, -1.2]},
@@ -314,7 +314,7 @@ def test_small_things_stand_on_the_floor_slab_and_machines_have_weight():
                               {"camera": {"move": "orbit", "target": "car"}}]})  # fmt: skip
     slab = max(float(e.pos[1] + e.hi[1]) for e in w.insts if e.asset == "slab" and e.oid.startswith("_env"))
     assert abs(float(w.groups["jack"][0].pos[1]) - slab) < 1e-3
-    a = [spun(t) for t in (0.05, 0.1, 2.0, 2.05)]
+    a = [spin_angle(t, 0.0, 1.0) for t in (0.05, 0.1, 2.0, 2.05)]
     assert a[1] - a[0] < 0.2 * (a[3] - a[2]) and abs((a[3] - a[2]) - 0.05) < 0.002  # slow start, then full speed
     v = [settle(x / 50) for x in range(51)]
     assert v[0] == 0 and abs(v[-1] - 1) < 1e-9 and 1.0 < max(v) < 1.05

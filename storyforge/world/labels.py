@@ -41,7 +41,7 @@ class LabelMaker:
         self.size = tuple(size)
         self.lang = lang
         # the keyword up top is the star, but labels read on a phone too: a 16:9 video is seen smaller there
-        self.px = max(16, int(min(size) * (0.045 if size[1] >= size[0] else 0.05)))
+        self.px = max(16, int(min(size) * (0.052 if size[1] >= size[0] else 0.056)))  # readable on a phone
         self.cache: dict = {}
 
     def __call__(self, text: str, kind: str = "part"):

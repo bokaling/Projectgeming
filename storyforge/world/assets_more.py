@@ -14,7 +14,7 @@ import math
 import numpy as np
 
 from . import mesh as M
-from .assets import C, asset, col
+from .assets import C, _trot, asset, col
 from .mesh import Model
 
 
@@ -34,7 +34,8 @@ def _quadruped(m: Model, body, length, height, color, legs_color, head_color=Non
     m.add("body", M.xf(M.box(length, height, length * 0.45, base=True), (0, leg, 0)), color)
     for x in (-length * 0.36, length * 0.36):
         for z in (-length * 0.15, length * 0.15):
-            m.add("leg", M.xf(M.box(0.14 * body, leg, 0.14 * body, base=True), (x, 0, z)), legs_color)
+            m.add("leg", M.xf(M.box(0.14 * body, leg, 0.14 * body, base=True), (x, 0, z)), legs_color,
+                  motion=_trot(x, z, leg))  # fmt: skip
     hc = head_color or color
     m.add(
         "head",
@@ -91,7 +92,8 @@ def horse(color="#8b5a2b"):
 def fish(color="#f28c28"):
     c = col(color, C["orange"])
     m = Model().add("body", M.xf(M.sphere(0.4, 1), (0, 0.5, 0), s=(1.6, 0.8, 0.5)), c)
-    m.add("tail", M.xf(M.extrude([(0, 0), (-0.45, 0.3), (-0.45, -0.3)], 0.06), (-0.55, 0.5, 0)), c)
+    m.add("tail", M.xf(M.extrude([(0, 0), (-0.45, 0.3), (-0.45, -0.3)], 0.06), (-0.55, 0.5, 0)), c,
+          motion={"type": "swing", "axis": "y", "deg": 24.0, "drive": "life", "speed": 1.4, "pivot": [-0.5, 0.5, 0.0]})  # fmt: skip
     m.add("eye", M.xf(M.sphere(0.06, 0), (0.45, 0.6, 0.17)), C["black"])
     return m
 
@@ -107,10 +109,8 @@ def bird(color="#3d8fd6"):
             "wing",
             M.xf(M.box(0.3, 0.04, 0.5), (0, 0.48, z * 0.3), (z * 15, 0, 0)),
             c,
-            kind="rocker",
-            axis="x",
-            pivot=(0, 0.48, 0),
-        )
+            motion={"type": "swing", "axis": "x", "deg": 28.0 * z, "drive": "life", "speed": 3.0, "pivot": [0, 0.48, 0]},
+        )  # wings flap all the time (it flies)
     m.add("beak", M.xf(M.cone(0.05, 0.14, 6), (0.33, 0.42, 0), (0, 0, -90)), C["yellow"])
     return m
 

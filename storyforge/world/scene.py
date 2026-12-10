@@ -158,6 +158,8 @@ FLOW_COLORS = {
 
 FADE_OUT = 0.4  # seconds a glow or alarm takes to fade away after its shot
 SPIN_UP = 0.6  # seconds a machine takes to reach full speed: it has weight
+LEAN_K, LEAN_MAX, LEAN_WINDOW = 0.5, 3.5, 2.0  # degrees per m/s² of push, at most; seconds a push is felt
+READABLE = 0.9  # turns a second of a machine's fastest part (12° a frame at 30 fps): the eye can follow it
 XFADE = 0.45  # seconds of the crossfade into / out of the micro world (no dip to a colour, no flash)
 
 
@@ -234,9 +236,22 @@ def min_eye(lo, hi) -> float:
     return min(0.35, float(lo[1]) + 0.02 + 0.3 * float(np.max(np.asarray(hi) - np.asarray(lo))))
 
 
-def spun(t: float) -> float:
-    """Machine time t s after a spin starts: it speeds up over SPIN_UP s (it has weight), never jumps to full speed."""
-    return t - SPIN_UP * (1 - math.exp(-t / SPIN_UP)) if t > 0 else 0.0
+def spin_angle(t: float, w0: float, w1: float) -> float:
+    """Angle (rad) t s after a machine's speed starts changing from w0 to w1 rad/s: it eases to the new speed over
+    SPIN_UP s (it has weight), so it never jumps to full speed and a second 'spin' changes the speed (0 = spin down)
+    instead of adding a second one."""
+    return w1 * t + (w0 - w1) * SPIN_UP * (1 - math.exp(-t / SPIN_UP)) if t > 0 else 0.0
+
+
+def spin_speed(t: float, w0: float, w1: float) -> float:
+    return w1 + (w0 - w1) * math.exp(-max(t, 0.0) / SPIN_UP)
+
+
+def readable_speed(speed: float, fastest: float) -> float:
+    """Turns per second of a machine whose fastest part turns `fastest` times per machine turn: that part stays under
+    READABLE turns a second (above it a part jumps 40° a frame and strobes); slower and faster still read as such."""
+    cap = READABLE / max(fastest, 1e-3)
+    return cap * math.tanh(speed / cap) if speed > 0 else 0.0
 
 
 def settle(x: float) -> float:
@@ -245,10 +260,42 @@ def settle(x: float) -> float:
     return 1 + (1 - x) ** 2 * (5 * x * x - 1 - 2 * x)
 
 
+def back_in(x: float, s: float = 1.2) -> float:
+    """0 → 1, dipping a little below 0 first: anticipation (a wind-up before it goes)."""
+    x = min(1.0, max(0.0, x))
+    return x * x * ((s + 1) * x - s)
+
+
+def slam(x: float) -> float:
+    """1 → 0 for a closing door or lid: it speeds up as it swings shut, hits, bounces back a little and settles."""
+    x = min(1.0, max(0.0, x))
+    if x < 0.78:
+        return 1.0 - (x / 0.78) ** 2
+    q = (x - 0.78) / 0.22
+    return 0.06 * math.sin(math.pi * q) * (1.0 - q)
+
+
+def spring_kernel(tau: np.ndarray, hz: float, zeta: float) -> np.ndarray:
+    """Impulse response of a damped spring (static gain 1): a body pushed by a force leans, overshoots and settles."""
+    w = 2 * math.pi * hz
+    wd = w * math.sqrt(1 - zeta * zeta)
+    return np.exp(-zeta * w * tau) * np.sin(wd * tau) * (w * w / wd)
+
+
 def pop(x: float) -> float:
     """0 → overshoot 1.12 → 1."""
     x = min(1.0, max(0.0, x))
     return 1 - (1 - x) ** 3 + 0.35 * math.sin(math.pi * x) * (1 - x)
+
+
+def wheel_radius(part) -> float:
+    """A wheel's radius across its axle: it rolls this far per radian, so it never skids along the road."""
+    r = part.__dict__.get("_r")
+    if r is None:
+        lo, hi = part.geo.bounds()
+        i = "xyz".index(part.axis) if part.axis in ("x", "y", "z") else 2
+        r = part._r = max(0.02, max(float(hi[j] - lo[j]) for j in range(3) if j != i) / 2)
+    return r
 
 
 def _extent_along(part, m, n) -> tuple[float, float, float]:
@@ -386,6 +433,10 @@ class World:
         self._focus = [self.focus_ids(i) for i in range(len(self.scenes))]
         self._looks = [self.look_of(i) for i in range(len(self.scenes))]
         self._cams = [self._cam_spec(i) for i in range(len(self.scenes))]
+        for a, b in zip(self._cams, self._cams[1:]):  # subjects far apart (a battery 3 m from a small motor): a
+            size = max(float(np.max(a["hi"] - a["lo"])), float(np.max(b["hi"] - b["lo"])))  # flight would show
+            if float(np.linalg.norm(b["c"] - a["c"])) > 3.0 * size + 0.5:  # empty floor between them: cut
+                b["cut"] = True
         city_area = next((a for a in self.plan["areas"] if a.get("setting") == "city" and not a.get("micro")), None)
         if city_area is not None:
             from . import city as city_mod  # noqa: PLC0415
@@ -935,6 +986,7 @@ class World:
             "open": 0.0,
             "opens": {},
             "fills": {},
+            "size": float(inst.scale),
         }
         for part in [p for (o, p) in self.hidden_parts if o == inst.oid]:
             st["parts"][part] = 0.0
@@ -943,6 +995,7 @@ class World:
         ):
             st["opens"]["hood"] = 1.0  # an engine sits in the bay: the hood is open so we can see it
         n_group = len(self.groups[inst.oid])
+        seg = None  # the machine's speed: (start, angle then, speed then, new speed)
         for e in self.events_of.get(inst.oid, ()):
             if e.start > T:
                 break  # sorted by start time
@@ -954,37 +1007,48 @@ class World:
             p = t / max(e.dur, 1e-3)
             if e.do == "appear":
                 st["vis"] = pop(p)
-            elif e.do == "drop":  # falls from above, lands with a small squash ("plop")
+            elif e.do == "drop":  # falls (faster and faster), stretches, lands with a squash, hops once, settles
                 st["vis"] = 1.0
                 h = float(e.params.get("from", 2.2))
                 st["drop"] = h * (1 - min(1.0, p) ** 2)
-                if p >= 1:
-                    q = (t - e.dur) / 0.35
-                    st["scale"] = 1.0 + (0.18 * math.sin(q * math.pi) * (1 - q) if q < 1 else 0.0)
+                if p < 1:
+                    st["squash"] = 1.0 + 0.08 * p * p
+                else:
+                    q = t - e.dur
+                    hop = min(0.06 * h, 0.12 * inst.radius * inst.scale)
+                    th = 2 * math.sqrt(2 * hop / 9.8) if hop > 0 else 0.0
+                    if q < th:  # one small hop, a real parabola
+                        st["drop"] = 4 * hop * (q / th) * (1 - q / th)
+                    st["squash"] = 1.0 - 0.2 * math.exp(-5.0 * q) * math.cos(2 * math.pi * 2.4 * q)
             elif e.do == "disappear":
-                st["vis"] = 1 - ease(p)
+                st["vis"] = 1 - back_in(p)  # swells a touch, then shrinks away
             elif e.do == "grow":
                 a, b = e.params.get("from", 0.2), e.params.get("to_value", 1.0)
-                st["scale"] = a + (b - a) * ease_out(p)
+                st["scale"] = a + (b - a) * settle(p)  # grows a touch past its size and settles
             elif e.do == "move":
                 start = st["pos"].copy()
                 dest = self._dest(inst, e)
                 u = ease(p)
                 st["pos"] = start + (dest - start) * u
                 d = dest - start
+                if 0 <= p <= 1:  # walking pace: legs swing and the body bobs only while it moves
+                    st["gait"] = float(np.linalg.norm(d)) * 6 * p * (1 - p) / max(e.dur, 1e-3)
                 if np.hypot(d[0], d[2]) > 0.3 and self._faces_travel(inst):
                     st["yaw"] = math.degrees(math.atan2(-d[2], d[0]))
                 st["travel"] += float(np.linalg.norm(d)) * u
             elif e.do == "spin" and active:
-                te = spun(t)
+                s0, th0, w0 = T - t, 0.0, 0.0
+                if seg is not None:  # already running: the angle goes on from where it is, the speed eases over
+                    th0, w0 = seg[1] + spin_angle(s0 - seg[0], seg[2], seg[3]), spin_speed(s0 - seg[0], seg[2], seg[3])
+                seg = (s0, th0, w0, 2 * math.pi * readable_speed(float(e.params.get("speed", 1.2)), self._fastest(inst)))
                 st["spin_on"] = True
-                st["spin"] += 2 * math.pi * e.params.get("speed", 1.2) * te
+                st["spin"] = th0 + spin_angle(t, w0, seg[3])
                 if not any(_works(q) or q.kind == "wheel" for q in inst.model.parts):  # nothing inside moves:
                     k = soft_ramp(t, T, e.end)  # the whole thing turns (a molecule flips back and forth in the field)
                     if "micro" in getattr(assets.REGISTRY.get(inst.asset), "tags", ()):
                         st["yaw"] = inst.rot + 70.0 * k * math.sin(2 * math.pi * 0.9 * e.params.get("speed", 1.2) * t)
                     else:
-                        st["yaw"] = inst.rot + 90.0 * e.params.get("speed", 1.2) * te
+                        st["yaw"] = inst.rot + math.degrees(st["spin"]) / 4  # a quarter turn per machine turn
             elif e.do in ("fill", "drain"):
                 now = st["fills"].get(e.part, st["fill"]) if e.part else st["fill"]
                 a = e.params.get("from", now if e.do == "fill" else 1.0)
@@ -1001,9 +1065,9 @@ class World:
             elif e.do == "lift":  # the machine's lifting part: 0 = bottom, 1 = top (elevator car, counterweight…)
                 a = e.params.get("from", st["lift"])
                 b = e.params.get("to_value", 0.0 if st["lift"] > 0.5 else 1.0)
-                st["lift"] = a + (b - a) * ease(p)
+                st["lift"] = a + (b - a) * smoother(p)  # heavy: starts and stops gently
             elif e.do in ("open", "close"):
-                u = settle(p) if e.do == "open" else 1 - ease(p)  # a door swings a touch past open and settles
+                u = settle(p) if e.do == "open" else slam(p)  # past open and settles / shuts with a small bounce
                 if e.part:
                     st["opens"][e.part] = u
                 else:
@@ -1049,7 +1113,8 @@ class World:
             elif e.do == "show_part":
                 st["parts"][e.part] = pop(p)
             elif e.do == "hide_part":
-                st["parts"][e.part] = 1 - ease(p)
+                st["parts"][e.part] = 1 - back_in(p)
+        self._body_motion(inst, st, T)
         if inst.oid in getattr(self, "mounts", {}):  # riding on its parent (an engine in a car that drives away)
             parent, a = self.mounts[inst.oid]
             pst = self.state(parent, T)
@@ -1067,8 +1132,171 @@ class World:
             st["opens"] = {k: min(v, om) for k, v in st["opens"].items()}
         return st
 
+    def _walk_leg(self, inst: Inst) -> float:
+        """Hip height (m) of a thing that walks (legs that swing with the stride), 0 for everything else."""
+        got = self.__dict__.setdefault("_hips", {}).get(id(inst.model))
+        if got is None:
+            hips = [
+                float(mo.get("pivot", p.pivot)[1])
+                for p in inst.model.parts
+                for mo in (p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else [])
+                if mo.get("drive") == "walk"
+            ]
+            got = self._hips[id(inst.model)] = min(hips, default=0.0)  # the hips (legs), not the shoulders
+        return got * inst.scale
+
+    def _wave(self, inst: Inst, st: dict, part, T: float) -> tuple | None:
+        """How a liquid's surface tilts now (shader slosh): against its container's push, and swirling while it fills
+        or drains (a slow 1 Hz spring that keeps rocking a little after the pour stops)."""
+        slope = np.zeros(3)
+        if st.get("slosh") is not None:
+            slope += np.asarray(st["slosh"], np.float64)
+        tau = np.linspace(0.0, 4.0, 49)
+        rate = np.zeros(49)
+        for e in self.events_of.get(inst.oid, ()):
+            if e.do in ("fill", "drain") and e.part in ("", part.name) and e.start <= T:
+                a = float(e.params.get("from", 0.15 if e.do == "fill" else 1.0))
+                b = float(e.params.get("to_value", 1.0 if e.do == "fill" else 0.25))
+                pp = (T - tau - e.start) / max(e.dur, 1e-3)
+                on = (pp >= 0) & (pp <= 1)
+                rate[on] += abs(b - a) * 6 * pp[on] * (1 - pp[on]) / max(e.dur, 1e-3)
+        if rate.any():
+            k = spring_kernel(tau, 1.0, 0.12) * rate
+            x = float((k[1:] + k[:-1]).sum() * (tau[1] - tau[0]) / 2)
+            k2 = spring_kernel(np.maximum(tau - 0.25, 0.0), 1.0, 0.12) * rate  # a quarter turn later: it swirls
+            z = float((k2[1:] + k2[:-1]).sum() * (tau[1] - tau[0]) / 2)
+            yaw = math.radians(st["yaw"])
+            slope += 0.05 * np.array([x * math.cos(yaw) - z * math.sin(yaw), 0.0, x * math.sin(yaw) + z * math.cos(yaw)])
+        if float(np.abs(slope).max()) < 1e-4:
+            return None
+        local = np.asarray(rot_matrix(0, st["yaw"], 0), np.float64).T @ slope  # into the object's own axes
+        level = max(0.1, float(st["fills"].get(part.name, st["fill"])))
+        lo, hi = part.geo.bounds()
+        h = max(float(hi[1] - lo[1]), 1e-4)
+        sx, sz = (float(np.clip(v / level, -0.25, 0.25)) for v in (local[0], local[2]))  # (the level squashes it)
+        return (sx, sz, float(lo[1]), 1.0 / h, float(lo[0] + hi[0]) / 2, float(lo[2] + hi[2]) / 2)
+
+    def _foot_drop(self, inst: Inst, g: float, stride: float) -> float:
+        """How far the body moves up (+) or down (-) so its lowest swinging foot (a shoe, a hoof) just touches the
+        ground: the body dips at a full stride and rises a little as the legs pass (no sinking, no floating)."""
+        from .motion import _axis  # noqa: PLC0415
+
+        lo_rest, low = float(inst.lo[1]), math.inf
+        for p in inst.model.parts:
+            mo = p.motion if isinstance(p.motion, dict) else None
+            if not mo or mo.get("drive") != "walk":
+                continue
+            lo, hi = p.geo.bounds()
+            if float(lo[1]) > lo_rest + 0.02:  # an arm: it never touches the ground
+                continue
+            c = np.array([[x, lo[1], z] for x in (lo[0], hi[0]) for z in (lo[2], hi[2])], np.float64)
+            ang = float(mo.get("deg", 0.0)) * g * math.sin(stride + math.radians(float(mo.get("phase", 0.0))))
+            r = np.asarray(rot_matrix(*(_axis(mo) * ang)), np.float64)
+            pv = np.asarray(mo.get("pivot", p.pivot), np.float64)
+            low = min(low, float(((c - pv) @ r.T + pv)[:, 1].min()))
+        return 0.0 if low == math.inf else (lo_rest - low) * float(inst.scale)
+
+    def _legs(self, inst: Inst) -> list:
+        """The object's moves as (start time, seconds, from, to): its speed and push at any time, in closed form."""
+        key = (inst.oid, inst.index)
+        got = self.__dict__.setdefault("_moves", {}).get(key)
+        if got is None:
+            got, pos = [], inst.pos.astype(np.float64)
+            n_group = len(self.groups[inst.oid])
+            for e in self.events_of.get(inst.oid, ()):
+                if e.do != "move":
+                    continue
+                t0 = e.start + e.params.get("stagger", STAGGER.get(e.do, 0.0)) * inst.index * (n_group > 1)
+                dest = self._dest(inst, e).astype(np.float64)
+                got.append((t0, max(float(e.dur), 1e-3), pos, dest))
+                pos = dest
+            self._moves[key] = got
+        return got
+
+    def _push(self, inst: Inst, T: float) -> np.ndarray | None:
+        """The object's acceleration seen through a damped spring (1.3 Hz): how far its top leans behind when it
+        speeds up, swings ahead when it brakes, and rocks after it stops. None when it is not moving."""
+        legs = self._legs(inst)
+        if not legs or T < legs[0][0] or T > legs[-1][0] + legs[-1][1] + LEAN_WINDOW:
+            return None
+        tau = np.linspace(0.0, LEAN_WINDOW, 33)
+        acc = np.zeros((33, 3))
+        for t0, du, a, b in legs:
+            p = (T - tau - t0) / du
+            on = (p >= 0) & (p <= 1)
+            acc[on] += np.outer((6 - 12 * p[on]) / (du * du), b - a)  # smoothstep: accel 6-12p
+        if not acc.any():
+            return None
+        y = spring_kernel(tau, 1.3, 0.3)[:, None] * acc
+        return (y[1:] + y[:-1]).sum(0) * (tau[1] - tau[0]) / 2
+
+    def _body_motion(self, inst: Inst, st: dict, T: float) -> None:
+        """Life on top of the action: a walker swings its legs with its stride, bobs and leans into the walk; anything
+        else that moves leans with its acceleration and rocks to a stop (a car dips when it brakes)."""
+        hip = self._walk_leg(inst)
+        if hip:
+            g = min(1.0, st.get("gait", 0.0) / (1.4 * hip))
+            st["gait"] = g
+            st["stride"] = st["travel"] * 2 * math.pi / (1.7 * hip)
+            if g > 1e-3:
+                st["bob"] += self._foot_drop(inst, g, st["stride"])  # the lowest foot stays on the ground
+                st["lean"] = self._tilt(inst, st, np.array([1.0, 0.0, 0.0]), 3.0 * g, local=True)
+            return
+        if inst.oid in getattr(self, "mounts", {}) or getattr(inst, "support", "") in ("wall", "ceiling"):
+            return
+        a = self._push(inst, T)
+        if a is None:
+            return
+        a[1] = 0.0
+        mag = float(np.linalg.norm(a))
+        if mag > 1e-4:
+            top = min(LEAN_MAX, 5.0 / (1.0 + inst.radius * inst.scale))  # a bus tips less than a box
+            st["lean"] = self._tilt(inst, st, -a / mag, min(top, LEAN_K * mag))
+            st["slosh"] = -a / 9.8  # a liquid inside tilts against the push too
+
+    def _tilt(self, inst: Inst, st: dict, d: np.ndarray, deg: float, local: bool = False) -> np.ndarray:
+        """Local 4x4 that tips the object's top toward direction d by deg degrees, about the bottom edge on that side
+        (nothing sinks into the floor) or, for a vehicle, about its axles (the wheels stay on the road)."""
+        if not local:
+            r = rot_matrix(0, st["yaw"], 0)
+            d = np.asarray(r, np.float64).T @ d
+        d = np.array([d[0], 0.0, d[2]])
+        d /= max(float(np.linalg.norm(d)), 1e-6)
+        lo, hi = np.asarray(inst.lo, np.float64), np.asarray(inst.hi, np.float64)
+        c = (lo + hi) / 2
+        wheels = [p for p in inst.model.parts if _rolls(p)]
+        if wheels:
+            pv = np.array([c[0], float(np.mean([w.pivot[1] for w in wheels])), c[2]])
+        else:
+            half = abs(d[0]) * (hi[0] - lo[0]) / 2 + abs(d[2]) * (hi[2] - lo[2]) / 2
+            pv = np.array([c[0], lo[1], c[2]]) + d * half
+        axis = np.cross([0.0, 1.0, 0.0], d)
+        ang = math.radians(deg)
+        k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        rot = np.eye(3) + math.sin(ang) * k + (1 - math.cos(ang)) * (k @ k)  # Rodrigues
+        out = np.eye(4, dtype=np.float32)
+        out[:3, :3] = rot
+        out[:3, 3] = pv - rot @ pv
+        return out
+
+    def _fastest(self, inst: Inst) -> float:
+        """Turns of the machine's fastest part per machine turn (a small gear driven by a big one: 2.5)."""
+        got = self.__dict__.setdefault("_fast", {}).get(id(inst.model))
+        if got is None:
+            sp = [1.0 if p.kind in ("blade", "wheel") else 0.0 for p in inst.model.parts]
+            for p in inst.model.parts:
+                for mo in p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []:
+                    if mo.get("drive") is None and mo.get("type") not in ("open", "lift", "stretch", "level", "flicker"):
+                        sp.append(abs(float(mo.get("speed", 1.0))))
+            got = self._fast[id(inst.model)] = max(sp + [0.5])
+        return got
+
     def _faces_travel(self, inst: Inst) -> bool:
-        return any(p.kind == "wheel" for p in inst.model.parts) or inst.asset in ("cow", "person", "scraper")
+        return (
+            any(p.kind == "wheel" for p in inst.model.parts)
+            or inst.asset in ("cow", "person", "scraper")
+            or bool(self._walk_leg(inst))
+        )
 
     def _dest(self, inst: Inst, e: Event) -> np.ndarray:
         to = e.params.get("to")
@@ -1123,7 +1351,7 @@ class World:
                 local = r @ sm @ local
                 extra_glow += 0.3 * min(1.0, ts / 0.25) * math.exp(-1.8 * max(0.0, ts - 0.25))  # a soft glow, no flash
         if part.kind in ("blade", "wheel") and st["spin_on"] or (part.kind == "wheel" and st["travel"]):
-            ang = st["spin"] if part.kind == "blade" else (st["travel"] / 0.6 + st["spin"])
+            ang = st["spin"] if part.kind == "blade" else (st["travel"] / (wheel_radius(part) * st.get("size", 1.0)) + st["spin"])
             axis = {"x": (1, 0, 0), "y": (0, 1, 0), "z": (0, 0, 1)}[part.axis]
             deg = math.degrees(ang) * (-1 if part.kind == "wheel" else 1)
             r = rot_matrix(*(np.array(axis) * deg))
@@ -1155,6 +1383,8 @@ class World:
         if part.kind == "crust" and st["fill"] != 1.0:
             lo, hi = part.geo.bounds()
             local[1, 3] += (st["fill"] - 1) * float(lo[1])
+        if st.get("lean") is not None and not _rolls(part):  # the body leans; wheels stay on the road
+            local = st["lean"] @ local
         return local, extra_glow, recolor
 
     def _outside_shots(self, events: list) -> list:
@@ -1284,10 +1514,13 @@ class World:
         m = np.eye(4, dtype=np.float32)
         s = inst.scale * st["scale"] * max(0.0, st["vis"])
         m[:3, :3] = rot_matrix(0, st["yaw"], 0) * s
+        sq = st.get("squash", 1.0)
+        if sq != 1.0:  # squash and stretch keep the volume: flatter is wider (about its base: nothing sinks)
+            m[:3, :3] = m[:3, :3] @ np.diag([1 / math.sqrt(sq), sq, 1 / math.sqrt(sq)]).astype(np.float32)
         m[:3, 3] = st["pos"] + st["shake"] + np.array([0, st["bob"] + st.get("drop", 0.0), 0])
         return m
 
-    def group_box(self, oid: str, T: float | None = None, insts=None) -> tuple[np.ndarray, np.ndarray]:
+    def group_box(self, oid: str, T: float | None = None, insts=None, landed: bool = False) -> tuple[np.ndarray, np.ndarray]:
         from .decor import inst_box  # noqa: PLC0415
 
         los, his = [], []
@@ -1297,7 +1530,8 @@ class World:
             else:
                 st = self.state(inst, T)
                 lo, hi = inst_box(inst, st["pos"], st["yaw"], st["scale"])
-                lo, hi = lo + [0, st.get("drop", 0.0), 0], hi + [0, st.get("drop", 0.0), 0]
+                if not landed:  # (landed: where a falling thing will land, the spot a shot frames)
+                    lo, hi = lo + [0, st.get("drop", 0.0), 0], hi + [0, st.get("drop", 0.0), 0]
             los.append(lo)
             his.append(hi)
         if not los:
@@ -1310,7 +1544,7 @@ class World:
         if len(insts) > 3:  # the 3 closest to the middle (rows, grids and scatters alike)
             mid = np.mean([i.pos for i in insts], 0)
             insts = sorted(insts, key=lambda i: float(np.linalg.norm(i.pos - mid)))[:3]
-        return self.group_box(oid, T, insts)
+        return self.group_box(oid, T, insts, landed=True)  # a drop falls INTO the picture and lands in it
 
     def focus_ids(self, i: int) -> list[str]:
         """What shot i is about: the camera's subject + the things its line acts on or labels nearby.
@@ -1478,6 +1712,12 @@ class World:
         cam = sc["plan"]["camera"]
         tgt = self._target(i)
         lo, hi = self.focus_box(i, sc["start"] + sc["dur"] * 0.6)
+        if self._cam_part(i) and cam["move"] not in ("follow", "hero", "macro"):
+            # a part that moves (a gripper on a swinging arm, a piston): its whole sweep is in the picture, so it
+            # never leaves the frame (a camera chasing a fast part would shake)
+            for f in (0.15, 0.3, 0.45, 0.75, 0.9, 1.0):
+                b = self.focus_box(i, sc["start"] + sc["dur"] * f)
+                lo, hi = np.minimum(lo, b[0]), np.maximum(hi, b[1])
         if cam["move"] == "hero":
             hp = self.hero_parts(i, sc["start"] + sc["dur"] * 0.6)
             if hp is not None:
@@ -1720,6 +1960,9 @@ class World:
             lo2, hi2 = self.then_box(i, self.scenes[i]["start"] + t)
             w = smoother(min(1.0, max(0.0, (self.scenes[i]["start"] + t - t2 + 0.1) / 0.6)))
             lo, hi = lo + (lo2 - lo) * w, hi + (hi2 - hi) * w
+        if mv != "follow":  # the subject walks, drives or falls: the camera glides with it (a touch behind)
+            off = self._track(i, t)
+            lo, hi = lo + off, hi + off
         if sp.get("room"):  # a room set is open at the front and the right: never film it from behind a wall
             a = (az + 180.0) % 360.0 - 180.0
             az = min(95.0, max(-5.0, a))
@@ -1738,6 +1981,40 @@ class World:
         if ceil is not None:  # a ceiling fan: filmed from under its ceiling, never through it from above
             eye[1] = min(eye[1], ceil)
         return eye, tgt, sp["fov"]
+
+    def _where(self, i: int, T: float) -> np.ndarray:
+        """Where the shot's subject is at T (its middle few members: a herd, a fleet), sampled 20 times a second."""
+        cache = self.__dict__.setdefault("_where_cache", {})
+        k = T * 20.0
+        k0 = math.floor(k)
+        out = []
+        for kk in (k0, k0 + 1):
+            if (i, kk) not in cache:  # (a fall is not followed: we watch it land)
+                insts = self.groups[self._cams[i]["target"]][:3]
+                cache[i, kk] = np.mean([np.asarray(self.state(x, kk / 20.0)["pos"], np.float64) for x in insts], 0)
+            out.append(cache[i, kk])
+        return out[0] + (out[1] - out[0]) * (k - k0)
+
+    def _track(self, i: int, t: float) -> np.ndarray:
+        """How far the camera has to slide at time t of shot i to keep a moving subject where it was framed (at 60 %
+        of the shot). It eases in behind the subject (a smooth average of the last 0.3 s), like an operator: a stop
+        ends in a soft catch-up, never a jerk."""
+        cache = self.__dict__.setdefault("_tracks", {})
+        sc = self.scenes[i]
+        if i not in cache:
+            a, b = self._where(i, sc["start"]), self._where(i, sc["start"] + sc["dur"])
+            ref = self._where(i, sc["start"] + sc["dur"] * 0.6)
+            moves = float(np.linalg.norm(b - a)) > 0.02 or float(np.linalg.norm(ref - a)) > 0.02
+            cache[i] = self._smooth_where(i, sc["start"] + sc["dur"] * 0.6) if moves else None
+        ref = cache[i]
+        if ref is None:
+            return np.zeros(3)
+        return self._smooth_where(i, sc["start"] + t) - ref
+
+    def _smooth_where(self, i: int, T: float) -> np.ndarray:
+        lags = np.linspace(0.0, 0.3, 4)
+        w = 1.0 - lags / 0.4  # recent moments count more (a triangle filter)
+        return np.sum([self._where(i, T - lag) * wk for lag, wk in zip(lags, w)], 0) / w.sum()
 
     def _ceiling(self, oid: str) -> float | None:
         """How high the camera may go in the room of `oid` when something there hangs from the ceiling."""
@@ -1772,6 +2049,11 @@ class World:
             lo, hi = (sp["lo"], sp["hi"]) if sp["move"] != "follow" else self.focus_box(i, sc["start"] + t)
             corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
             pts = project_points(eye, tgt, fov, (W, H), corners)
+            if self._cam_part(i):  # where the part really is now (a gripper on a swinging arm can leave the frame)
+                nlo, nhi = self.focus_box(i, sc["start"] + t)
+                c = project_points(eye, tgt, fov, (W, H), ((nlo + nhi) / 2)[None, :])[0]
+                if c[2] <= 0.05 or not (0.0 < c[0] < W and 0.0 < c[1] < H):
+                    out.add("cut_off")
             front = pts[pts[:, 2] > 0.05]
             if eye[1] < 0.85 * min_eye(lo, hi):
                 out.add("low")
@@ -1858,6 +2140,25 @@ class World:
 
     def _overview(self) -> tuple[np.ndarray, np.ndarray]:
         """The whole system, all normal areas at once (for the ending)."""
+        ids = self._overview_ids()
+        boxes = [self.group_box(o, self.total) for o in ids] or [(np.zeros(3), np.ones(3))]
+        lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
+        if any("cross_section" in getattr(assets.REGISTRY.get(self.groups[o][0].asset), "tags", []) for o in ids):
+            return self.fit(lo, hi, 12.0, 14.0, self.fov, 0.95)  # a cut-open mountain: from the front, like a cake
+        if len({self.groups[o][0].area for o in ids}) <= 1:  # one machine: the whole of it, working, 3/4 view
+            az = float(self._cams[-1]["az"]) + 25.0 if self._cams else 30.0
+            hung = all(getattr(self.groups[o][0], "support", "") == "ceiling" for o in ids)
+            return self.fit(lo, hi, az, -20.0 if hung else 24.0, self.fov, 0.9)  # (a ceiling fan: from below)
+        long_x = (hi[0] - lo[0]) > (hi[2] - lo[2])
+        tall = self.size[1] > self.size[0]
+        az = (-90.0 if long_x else 0.0) if tall else (20.0 if long_x else -70.0)  # along the chain in a tall frame
+        return self.fit(lo, hi, az, 20.0 if tall else 32.0, self.fov, 1.9 if tall else 1.0)
+
+    def _overview_ids(self) -> list:
+        """The objects the ending shows: the system the video is about."""
+        cache = self.__dict__.setdefault("_vis_cache", {})
+        if "end_ids" in cache:
+            return cache["end_ids"]
         micro = {a["id"] for a in self.plan["areas"] if a.get("micro") or a.get("setting") == "table"}
         when = {}  # an area filmed only in history beats (the 1945 stage) is the past, not the system
         for k, sc in enumerate(self.scenes):
@@ -1876,19 +2177,8 @@ class World:
             # else the one filmed most
             best = shots[0] if shots and shots[0] in main else max(main, key=shots.count)
             ids = [o for o in ids if self.groups[o][0].area == self.groups[best][0].area]
-        ids = self._overview_core(ids, shots)
-        boxes = [self.group_box(o, self.total) for o in ids] or [(np.zeros(3), np.ones(3))]
-        lo, hi = np.min([b[0] for b in boxes], 0), np.max([b[1] for b in boxes], 0)
-        if any("cross_section" in getattr(assets.REGISTRY.get(self.groups[o][0].asset), "tags", []) for o in ids):
-            return self.fit(lo, hi, 12.0, 14.0, self.fov, 0.95)  # a cut-open mountain: from the front, like a cake
-        if len({self.groups[o][0].area for o in ids}) <= 1:  # one machine: the whole of it, working, 3/4 view
-            az = float(self._cams[-1]["az"]) + 25.0 if self._cams else 30.0
-            hung = all(getattr(self.groups[o][0], "support", "") == "ceiling" for o in ids)
-            return self.fit(lo, hi, az, -20.0 if hung else 24.0, self.fov, 0.9)  # (a ceiling fan: from below)
-        long_x = (hi[0] - lo[0]) > (hi[2] - lo[2])
-        tall = self.size[1] > self.size[0]
-        az = (-90.0 if long_x else 0.0) if tall else (20.0 if long_x else -70.0)  # along the chain in a tall frame
-        return self.fit(lo, hi, az, 20.0 if tall else 32.0, self.fov, 1.9 if tall else 1.0)
+        cache["end_ids"] = self._overview_core(ids, shots)
+        return cache["end_ids"]
 
     def _overview_core(self, ids: list, shots: list) -> list:
         """The ending is about the machine the video films most: when the rest of the world is much bigger than it
@@ -2410,6 +2700,7 @@ class World:
                         else 0,
                         additive=part.kind == "beam",
                         windows=(2.4, 3.2, lit, 1.0) if part.material == "facade" else None,
+                        wave=self._wave(inst, st, part, T) if part.kind == "liquid" else None,
                     )
                 )  # headlamp beams: light added on top; a building's outer wall gets windows (lit at night)
                 if shadow_only:
@@ -2435,6 +2726,13 @@ class World:
                 inside = np.all((parts[:, :3] >= hero[2] - g) & (parts[:, :3] <= hero[3] + g), axis=1)
                 parts = parts[inside]
         draws += self.puffs(i, T)
+        for d in self.fx(i, T, eye):  # comets, sparks, bubbles, heat haze: never right at the lens
+            pc = d.model[:3, 3]
+            if float(np.linalg.norm(pc - np.asarray(eye))) <= near:
+                continue
+            if hero is not None and not np.all((pc >= hero[2] - 0.05) & (pc <= hero[3] + 0.05)):
+                continue
+            draws.append(d)
         draws += [d for d in self.arrows(i, T) if float(np.linalg.norm(d.model[:3, 3] - np.asarray(eye))) > near]
         dyn += self.effects(i, T)
         c = np.asarray(tgt, np.float64)
@@ -2911,16 +3209,20 @@ class World:
             last = len(self.scenes) - 1
             oe, ot = self._overview()
             out = {}
-            old_aim = getattr(self, "_aim_i", None)
+            old_aim, old_focus = getattr(self, "_aim_i", None), self._focus[last]
             self._aim_i = last
-            for inst in self.insts:
-                st = self.state(inst, self.total)
-                if st["vis"] <= 0.01:
-                    continue
-                skip, hid, see = self._vis_of(last, inst, st, oe, ot, self.fov)
-                if skip or hid:
-                    out[inst.oid] = (skip, hid, set())
-            self._aim_i = old_aim
+            # the system the ending shows is the subject: a beaker's glass is never "in the way" of the overview
+            self._focus[last] = list(dict.fromkeys([*old_focus, *self._overview_ids()]))
+            try:
+                for inst in self.insts:
+                    st = self.state(inst, self.total)
+                    if st["vis"] <= 0.01:
+                        continue
+                    skip, hid, see = self._vis_of(last, inst, st, oe, ot, self.fov)
+                    if skip or hid:
+                        out[inst.oid] = (skip, hid, set())
+            finally:
+                self._aim_i, self._focus[last] = old_aim, old_focus
             cache["end"] = out
         return cache["end"]
 
@@ -2954,24 +3256,6 @@ class World:
     # ------------------------------------------------------------------ particles
     def particles(self, i: int, T: float) -> np.ndarray | None:
         out = self._air(i, T)
-        for e in self.events:  # a snapped rope / a clamp: the brakes grip the rails with a shower of sparks
-            if e.do not in ("snap", "clamp") or abs(e.scene - i) > 1 or not (e.start + 0.25 <= T < e.start + 2.2):
-                continue
-            brake = (e.part or "safety_brakes") if e.do == "clamp" else "safety_brakes"
-            box = self.part_box(e.oid, brake, T, margin=False) if e.oid in self.groups else None
-            if box is None:
-                continue
-            t = T - e.start - 0.25
-            rng = np.random.default_rng(zlib.crc32(f"{e.oid}/brake/{e.scene}".encode()))
-            lo, hi = box
-            for side in (lo[0], hi[0]):
-                for _ in range(34):
-                    ph = rng.random()
-                    age = (ph * 0.6 + t) % 0.6
-                    v = rng.normal(0, 1, 3) * np.array([1.4, 0.6, 1.4]) + np.array([0, 1.8, 0])
-                    p = np.array([side, lo[1] + 0.1, (lo[2] + hi[2]) / 2]) + v * age - np.array([0, 4.9 * age * age, 0])
-                    fade = min(1.0, t / 0.3) * max(0.0, 1.0 - t / 2.0)  # the shower builds up and dies down
-                    out.append([*p, 0.03 * fade, 1.0, 0.78 - 0.4 * age, 0.25, 1.5 * fade])
         for e in self.events:
             if e.do not in ("flow", "bubbles", "smoke", "sparks", "cutaway") or not (e.start <= T < e.end):
                 continue
@@ -2982,6 +3266,8 @@ class World:
             rise = smoother(t / 1.0) if e.do == "flow" else min(1.0, t / 0.4)  # a stream glows up over 1 s (no pop)
             fade = rise * (min(1.0, max(0.0, (e.end - T) / 0.35)) if e.end != math.inf else 1.0)
             rng = np.random.default_rng(zlib.crc32(f"{e.oid}/{e.do}/{e.scene}".encode()))
+            if e.do in ("flow", "sparks", "bubbles"):  # drawn by fx(): comets and see-through bubbles
+                continue
             if e.do in ("flow", "sparks"):
                 path = self._flow_path(e, T)
                 if path is None or (e.do == "flow" and P.flow_style(e.params) in OWN_LOOK):
@@ -3176,25 +3462,8 @@ class World:
                 pts = [_along(path, lengths, total * q) for q in np.linspace(0, 1, 9)]
                 pts = [pts[0]] + [q + rng.normal(0, 0.04 * total, 3) for q in pts[1:-1]] + [pts[-1]]
                 out.append((M.tube(pts, thin, 5, joints=True).pos, col, 1.6 * fade))
-            elif style == "heat":
-                for w in range(5):  # wavy lines rising off the hot part, each wobbling on its own
-                    base = path[0] + np.array([kr * 0.5 * (w / 4 - 0.5), 0.0, kr * 0.15 * math.sin(w * 2.1)])
-                    pts = [
-                        base + np.array([0.06 * kr * math.sin(5.0 * T + 7 * h + 1.7 * w), 1.1 * kr * h, 0.0])
-                        for h in np.linspace(0, 1, 10)
-                    ]
-                    out.append((M.tube(pts, 1.2 * thin, 5, joints=False).pos, col, 0.8 * fade))
-            else:  # air / water: short streaks racing along the path
-                rng = np.random.default_rng(seed)
-                n, speed = (14, 1.6) if style == "air" else (10, 0.9)
-                ln, spread = min(0.35 * kr, 0.12 * total), min(0.12 * kr, 0.05 * total)  # a windpipe: small streaks
-                for _ in range(n):
-                    s = ((rng.random() + speed * max(0.25, k) * t / total) % 1.0) * total
-                    off = rng.normal(0, spread, 3)
-                    a_, b_ = _along(path, lengths, s) + off, _along(path, lengths, min(total, s + ln)) + off
-                    if float(np.linalg.norm(b_ - a_)) > 1e-4:
-                        r = max((0.008 if style == "air" else 0.016) * kr, thin)
-                        out.append((M.tube([a_, b_], r, 5).pos, col, 0.5 * fade))
+            elif style in ("heat", "air", "water"):  # soft haze and comets: fx()
+                continue
         return out
 
     def _air(self, i: int, T: float) -> list:
@@ -3259,6 +3528,165 @@ class World:
             out.append([c[0] + x, y, c[2] + z, size * kk, *col, emi])
         return out
 
+    def _px(self, i: int, T: float, at) -> float:
+        """Metres per pixel at a point (lines stay a few pixels thick in every shot)."""
+        eye, _, fov, _ = self.camera(i, T - self.scenes[i]["start"])
+        d = float(np.linalg.norm(np.asarray(at, np.float64) - np.asarray(eye, np.float64)))
+        return 2.0 * d * math.tan(math.radians(fov) / 2) / self.size[1]
+
+    def fx(self, i: int, T: float, eye) -> list:
+        """Effects that look like the real thing in our style, as see-through or glowing meshes: air and water as
+        tapered comets racing along the flow, a liquid in a pipe as soft blobs stretched along it, sparks as bright
+        streaks that fly and fall, bubbles as shiny see-through balls that wobble up and grow, heat as a warm haze that
+        rises and sways, electricity with a soft glow around its jagged core."""
+        out = []
+        for e in self.events:
+            if e.do not in ("flow", "sparks", "bubbles", "snap", "clamp") or abs(e.scene - i) > 1:
+                continue
+            if e.do in ("snap", "clamp"):
+                if e.start + 0.25 <= T < e.start + 2.2:
+                    out += self._brake_sparks(e, T)
+                continue
+            if not (e.start <= T < e.end):
+                continue
+            t = T - e.start
+            fade = smoother(min(1.0, t / 0.6)) * (min(1.0, max(0.0, (e.end - T) / 0.35)) if e.end != math.inf else 1.0)
+            rng = np.random.default_rng(zlib.crc32(f"{e.oid}/{e.do}/{e.scene}/fx".encode()))
+            if e.do == "bubbles":
+                out += self._bubbles(e, T, t, fade, rng)
+                continue
+            path = self._flow_path(e, T)
+            if path is None or len(path) < 2:
+                continue
+            lengths = np.linalg.norm(np.diff(path, axis=0), axis=1)
+            total = float(lengths.sum()) or 1.0
+            style = P.flow_style(e.params) if e.do == "flow" else "sparks"
+            kr = float(self.groups[e.oid][0].radius)
+            px = self._px(i, T, np.mean(path, 0))
+            col = hex_rgb(e.params["color"]) if e.params.get("color") else (
+                EFFECT_COLORS.get(style) or FLOW_COLORS.get(e.do, (0.45, 0.86, 0.36)))  # fmt: skip
+            if style == "heat":
+                out += self._heat(path[0], kr, T, t, fade, col, rng)
+                continue
+            if style == "arc":
+                pts = [_along(path, lengths, total * q) for q in np.linspace(0, 1, 9)]
+                jr = np.random.default_rng(zlib.crc32(f"{e.oid}/{e.scene}/arc".encode()) + int(T * 15))
+                pts = [pts[0]] + [q + jr.normal(0, 0.04 * total, 3) for q in pts[1:-1]] + [pts[-1]]
+                for a_, b_ in zip(pts[:-1], pts[1:]):  # the glow around the jagged core (same jitter as the core)
+                    out.append(self._streak(a_, b_, 5.0 * px, col, 0.45 * fade, emi=1.4, additive=True))
+                continue
+            if style == "waves":
+                continue
+            k_size = self._flow_scale(e)
+            streaks = style in ("air", "water")
+            if streaks:  # streaks racing along: a few px thick, tapered, see-through
+                n = 14 if style == "air" else 10
+                rate = (1.6 if style == "air" else 0.9) * max(0.25, k_size) / total  # of the path per second
+                ln = min(0.35 * kr, 0.12 * total, 110 * px)
+                spread = min(0.12 * kr, 0.05 * total)
+                r = min(max((0.008 if style == "air" else 0.016) * kr, 1.6 * px), 4.0 * px)
+                op, emi = (0.4, 0.5) if style == "air" else (0.5, 0.35)
+            else:  # a liquid or gas in a pipe, or electric sparks: blobs stretched along the flow
+                n = int(e.params.get("count", max(18, min(60, int(total / (0.55 * k_size))))) if e.do == "flow" else 14)
+                rate = e.params.get("speed", (2.2 if e.do == "flow" else 7.0) * max(0.25, k_size)) / total
+                r = min((0.16 if e.do == "flow" else 0.1) * k_size, 1.25 * self._pipe_radius(e)) * 0.6
+                ln, spread = r * (3.2 if e.do == "flow" else 5.0), (0.05 * k_size if e.do == "sparks" else 0.0)
+                op, emi = (0.55, 0.5) if e.do == "flow" else (0.9, 1.6)
+            c2 = hex_rgb(e.params["color2"]) if e.params.get("color2") else None
+            ph = rng.random(n)
+            offs = rng.normal(0, 1, (n, 3))
+            for k in range(n):
+                s = ((ph[k] + rate * t) % 1.0) * total
+                if not streaks and s > rate * t * total:
+                    continue  # it starts at the beginning (no pop-in in the middle)
+                ends = min(1.0, s / (0.06 * total), (total - s) / (0.06 * total))
+                if ends <= 0.02:
+                    continue
+                off = offs[k] * spread
+                a_ = _along(path, lengths, max(0.0, s - ln)) + off
+                b_ = _along(path, lengths, s) + off
+                c = col if c2 is None else tuple(x + (y - x) * (s / total) for x, y in zip(col, c2))
+                out.append(self._streak(a_, b_, r * max(0.3, ends), c, op * fade * ends, emi=emi,
+                                        additive=e.do == "sparks"))  # fmt: skip
+        return [d for d in out if d is not None]
+
+    @staticmethod
+    def _streak(a, b, r: float, color, opacity: float, emi: float = 0.5, additive: bool = False):
+        """A tapered comet from tail a to head b, r thick at the head."""
+        d = np.asarray(b, np.float64) - np.asarray(a, np.float64)
+        ln = float(np.linalg.norm(d))
+        if ln < 1e-5 or opacity <= 0.01 or r <= 0:
+            return None
+        m = np.eye(4, dtype=np.float32)
+        m[:3, :3] = _y_to(d / ln) @ np.diag([r, ln, r])
+        m[:3, 3] = a
+        return Draw("__streak", m, tuple(color), emi, min(0.59, opacity) if not additive else opacity,
+                    shadow=False, additive=additive)  # fmt: skip
+
+    def _bubbles(self, e: Event, T: float, t: float, fade: float, rng) -> list:
+        inst = self.groups[e.oid][0]
+        lo, hi = self.group_box(e.oid, T)
+        c = (lo + hi) / 2
+        surf = self.anchor(e.oid, "surface", T) if "surface" in inst.model.anchors else np.array([c[0], hi[1], c[2]])
+        r = min(hi[0] - lo[0], hi[2] - lo[2]) * 0.35
+        kb = float(min(1.0, max(0.08, inst.radius / 4.0)))  # bubbles in a toilet bowl are small
+        top = float(surf[1]) - float(lo[1]) + 1.2 * kb
+        color = hex_rgb(e.params["color"]) if e.params.get("color") else (0.82, 0.94, 1.0)
+        out = []
+        for k in range(int(e.params.get("count", 26))):
+            a, rr, ph, v = rng.random() * 6.283, math.sqrt(rng.random()) * r, rng.random(), 0.35 + 0.25 * rng.random()
+            u = (ph + t * v) % 1.0
+            h = u * u * (1.6 - 0.6 * u)  # it speeds up as it rises (buoyancy), then keeps going
+            wob = 0.25 * kb * (0.4 + h) * math.sin(2 * math.pi * (2.2 + rng.random()) * t + 6.3 * ph)  # a zig-zag
+            size = (0.08 + 0.07 * h) * kb * fade * min(1.0, u / 0.08, (1.0 - u) / 0.08)
+            if size <= 1e-4:
+                continue
+            m = np.eye(4, dtype=np.float32)
+            m[:3, :3] = np.diag([size, size * (0.9 + 0.1 * math.sin(9 * t + k)), size])  # it wobbles in shape too
+            m[:3, 3] = [c[0] + rr * math.cos(a) + wob, float(lo[1]) + 0.3 * kb + h * top, c[2] + rr * math.sin(a)]
+            out.append(Draw("__bubble", m, color, 0.15, 0.32, shadow=False, shine=1.0))
+        return out
+
+    def _heat(self, src, kr: float, T: float, t: float, fade: float, col, rng) -> list:
+        """Heat: a warm, see-through haze rising off the hot part, swaying and fading as it climbs."""
+        out = []
+        for k in range(10):
+            ph, x0, z0 = rng.random(), rng.normal(0, 0.18), rng.normal(0, 0.1)
+            h = (ph + t * 0.35) % 1.0
+            if h > t * 0.35 + 0.02:
+                continue
+            sway = 0.12 * kr * math.sin(2 * math.pi * (0.8 * t + ph)) * h
+            s = (0.08 + 0.16 * h) * kr
+            m = np.eye(4, dtype=np.float32)
+            m[:3, :3] = np.diag([s * 0.7, s * 1.6, s * 0.7])
+            m[:3, 3] = np.asarray(src) + np.array([x0 * kr + sway, 1.1 * kr * h, z0 * kr])
+            op = 0.35 * fade * min(1.0, h / 0.12) * (1.0 - h) ** 1.3
+            out.append(Draw("__puff", m, tuple(col), 1.0, op, shadow=False, additive=True, soft=True))
+        return out
+
+    def _brake_sparks(self, e: Event, T: float) -> list:
+        """A snapped rope / a clamp: the brakes grip the rails with a shower of sparks that fly out and fall."""
+        brake = (e.part or "safety_brakes") if e.do == "clamp" else "safety_brakes"
+        box = self.part_box(e.oid, brake, T, margin=False) if e.oid in self.groups else None
+        if box is None:
+            return []
+        t = T - e.start - 0.25
+        rng = np.random.default_rng(zlib.crc32(f"{e.oid}/brake/{e.scene}".encode()))
+        lo, hi = box
+        out = []
+        fade = min(1.0, t / 0.3) * max(0.0, 1.0 - t / 2.0)  # the shower builds up and dies down
+        for side in (lo[0], hi[0]):
+            for _ in range(34):
+                ph = rng.random()
+                age = (ph * 0.6 + t) % 0.6
+                v = rng.normal(0, 1, 3) * np.array([1.4, 0.6, 1.4]) + np.array([0, 1.8, 0])
+                p0 = np.array([side, lo[1] + 0.1, (lo[2] + hi[2]) / 2])
+                p = p0 + v * age - np.array([0, 4.9 * age * age, 0])
+                vel = v - np.array([0, 9.8 * age, 0])
+                col = (1.0, 0.78 - 0.4 * age, 0.25)
+                out.append(self._streak(p - vel * 0.035, p, 0.012, col, 1.5 * fade * (1 - age / 0.6), 2.0, True))
+        return [d for d in out if d is not None]
+
     def puffs(self, i: int, T: float) -> list:
         """Smoke: soft see-through puffs that rise, grow and fade."""
         out = []
@@ -3275,19 +3703,23 @@ class World:
                     src = (box[0] + box[1]) / 2
                     kk = min(kk, max(0.03, 0.4 * float(np.linalg.norm(box[1] - box[0]))))  # steam fits a bowl
             color = hex_rgb(e.params["color"]) if e.params.get("color") else FLOW_COLORS["smoke"]
-            for k in range(8):
-                h = (k / 8 + t * 0.32) % 1.0
-                if h > t * 0.32 + 0.02:
+            rng = np.random.default_rng(zlib.crc32(f"{e.oid}/smoke/{e.scene}".encode()))
+            end_k = min(1.0, max(0.0, (e.end - T) / 0.4)) if e.end != math.inf else 1.0
+            for k in range(14):  # a rising column of soft puffs, each its own size, swirl and turn
+                ph, big, turn, side = rng.random(), 0.75 + 0.5 * rng.random(), rng.random() * 6.28, rng.normal(0, 1, 2)
+                h = (k / 14 + ph * 0.05 + t * 0.3) % 1.0
+                if h > t * 0.3 + 0.02:
                     continue
-                drift = np.array([0.9 * h + 0.2 * math.sin(k * 2.1 + t), 3.2 * h, 0.35 * math.sin(k * 1.3)]) * kk
-                s = (0.25 + 0.75 * h) * kk
+                rise = 3.2 * (1 - (1 - h) ** 1.6)  # it rises fast, then slows as it spreads (it cools)
+                curl = 0.3 * h * np.array([math.sin(6.28 * (0.6 * h + ph) + t), 0.0, math.cos(6.28 * (0.5 * h + ph))])
+                drift = (np.array([0.9 * h + 0.12 * side[0] * h, rise, 0.12 * side[1] * h]) + curl) * kk
+                sz = (0.22 + 0.85 * h**0.7) * kk * big
                 m = np.eye(4, dtype=np.float32)
-                m[:3, :3] *= s
+                m[:3, :3] = rot_matrix(0, math.degrees(turn + 0.6 * t), 0) @ np.diag([sz, sz * 0.82, sz * 1.05])
                 m[:3, 3] = src + drift
-                end_k = min(1.0, max(0.0, (e.end - T) / 0.4)) if e.end != math.inf else 1.0
-                out.append(
-                    Draw("__puff", m, color, 0.0, 0.55 * (1 - h) ** 0.7 * min(1.0, h / 0.08) * end_k, shadow=False)
-                )
+                c = tuple(min(1.0, x * (1.0 + 0.15 * h)) for x in color)  # lighter as it thins out
+                op = 0.55 * min(1.0, h / 0.08) * (1 - h) ** 1.2 * end_k
+                out.append(Draw("__puff", m, c, 0.0, op, shadow=False, soft=True))
         return out
 
     def _blocking_parts(
@@ -3643,6 +4075,13 @@ STAGING = {"cutaway", "xray", "show_part", "hide_part", "open", "close", "appear
 
 PEOPLE_ASSETS = ("person", "people", "worker", "child")
 WORKS = {"spin", "slide", "rod", "valve", "swing", "pulse", "chamber", "level", "stretch"}
+
+
+def _rolls(part) -> bool:
+    """A wheel and what turns with it (tyre, rim, hub, spokes): it stays on the road when the body leans."""
+    return part.kind == "wheel" or any(
+        w.rstrip("s") in ("wheel", "tire", "tyre", "rim", "hub", "spoke") for w in part.name.split("_")
+    )
 
 
 def _opens(part) -> bool:

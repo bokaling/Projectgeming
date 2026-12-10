@@ -18,7 +18,7 @@ from .labels import LabelMaker, card_image
 from .scene import World
 
 FPS = 30
-RENDER_VERSION = "3d-32-ceiling-below"  # change when the look changes, so finished clips are made again
+RENDER_VERSION = "3d-33-alive"  # change when the look changes, so finished clips are made again
 
 
 def make_renderer(size: tuple[int, int]) -> tuple[gl.Renderer, tuple[int, int], str]:

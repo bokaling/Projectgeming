@@ -124,6 +124,8 @@ class Draw:
     visible: bool = True  # False = only casts its shadow (just outside the picture: its shadow still falls in it)
     instances: str = ""  # key of an instance buffer (Renderer.upload_instances): one mesh drawn many times (a city)
     windows: tuple | None = None  # building windows: (spacing x/z m, floor height m, lit share 0-1, window colour seed)
+    wave: tuple | None = None  # a sloshing liquid: (slope x, slope z, bottom y, 1/height, centre x, centre z)
+    soft: bool = False  # smoke, steam, haze: see-through at its edges (a soft cloud, not a faceted ball)
 
 
 @dataclass
@@ -284,6 +286,7 @@ GRADES = {
 
 VERT = """#version 330
 uniform mat4 u_model; uniform mat4 u_vp;
+uniform vec4 u_wave; uniform vec2 u_wave_c;  // a sloshing liquid: (slope x, slope z, bottom y, 1/height), centre x, z
 in vec3 in_pos; in vec3 in_nrm;
 #ifdef INST
 in vec4 i_m0; in vec4 i_m1; in vec4 i_m2; in vec4 i_m3; in vec3 i_col;
@@ -299,7 +302,13 @@ void main(){
   mat4 M = u_model;
   v_n = mat3(M) * in_nrm;
 #endif
-  vec4 w = M * vec4(in_pos, 1.0);
+  vec3 p = in_pos;
+  if (u_wave.w > 0.0) {  // the bottom stays, the surface tilts (the walls only slide up and down: never through)
+    float k = clamp((p.y - u_wave.z) * u_wave.w, 0.0, 1.0);
+    p.y += (u_wave.x * (p.x - u_wave_c.x) + u_wave.y * (p.z - u_wave_c.y)) * k;
+    if (in_nrm.y > 0.5) v_n = mat3(M) * normalize(in_nrm + vec3(-u_wave.x, 0.0, -u_wave.y));
+  }
+  vec4 w = M * vec4(p, 1.0);
   v_world = w.xyz;
   gl_Position = u_vp * w;
 }"""
@@ -397,7 +406,7 @@ vec3 fogged(vec3 col, vec3 world){  // far things melt into the background: no h
 FRAG = (
     """#version 330
 uniform vec3 u_color; uniform float u_emissive; uniform float u_opacity; uniform vec4 u_clip; uniform int u_clip_on;
-uniform vec3 u_inner; uniform float u_xray; uniform float u_shine; uniform int u_additive;
+uniform vec3 u_inner; uniform float u_xray; uniform float u_shine; uniform int u_additive; uniform int u_soft;
 uniform int u_cap; uniform float u_rim; uniform mat4 u_vp;
 uniform vec4 u_win; uniform float u_night;
 in vec3 v_world; in vec3 v_n; out vec4 f_color;
@@ -477,7 +486,10 @@ void main(){
   if (u_opacity < 0.6 && u_shine > 0.5) a = min(1.0, u_opacity + 0.45 * rim);  // glass: clearer face-on, bright edges
   if (u_xray > 0.0) {  // a faint ghost (faded in)
     a = mix(a, 0.06 + 0.22 * rim, u_xray); col = mix(col, mix(col, u_color * 1.2 + 0.1, 0.4), u_xray); }
-  if (u_additive == 1) { f_color = vec4(u_color * u_emissive * (0.25 + 0.75 * (1.0 - rim)) * u_opacity, 1.0); return; }
+  if (u_soft == 1) a *= pow(max(dot(n, V), 0.0), 1.6);  // smoke, steam, haze: a soft edge, no hard outline
+  if (u_additive == 1) {
+    float glow = u_soft == 1 ? pow(max(dot(n, V), 0.0), 1.6) : 0.25 + 0.75 * (1.0 - rim);
+    f_color = vec4(u_color * u_emissive * glow * u_opacity, 1.0); return; }
   f_color = vec4(fogged(col, pw), a);
 }"""
 )
@@ -807,7 +819,12 @@ class Renderer:
         self.out_fbo = ctx.framebuffer(color_attachments=[ctx.renderbuffer((self.W, self.H), 3)])
         from .mesh import sphere  # noqa: PLC0415
 
-        self.upload("__puff", sphere(1.0, 1))  # smoke puffs
+        self.upload("__puff", sphere(1.0, 2), smooth=True)  # smoke and steam puffs, heat haze
+        self.upload("__bubble", sphere(1.0, 2), smooth=True)  # bubbles: see-through, shiny
+        from .mesh import lathe  # noqa: PLC0415
+
+        comet = [(0.0, 0.0), (0.12, 0.05), (0.4, 0.45), (0.82, 0.82), (1.0, 0.93), (0.72, 1.0), (0.0, 1.04)]
+        self.upload("__streak", lathe(comet, 8))  # air, water, sparks: a comet from its thin tail (y 0) to its head
         from .mesh import arrow2d, xf  # noqa: PLC0415
 
         self.upload("__arrow", xf(arrow2d(1.0, 0.32, 0.42, 0.12), (0, -0.06, 0), (90, 0, 0)))  # flow arrows (+x)
@@ -870,11 +887,12 @@ class Renderer:
         vbo = self.ctx.buffer(data.tobytes())
         return self.vertex_array(prog, vbo, [("3f", "in_pos"), ("3f", "in_nrm")]), vbo
 
-    def upload(self, key: str, geo) -> None:
-        """Send a mesh to the GPU once."""
+    def upload(self, key: str, geo, smooth: bool = False) -> None:
+        """Send a mesh to the GPU once (smooth: a round blob's normals point out from its centre, no facets)."""
         if key in self.meshes or geo.tris == 0:
             return
-        pos, nrm = geo.pos.astype(np.float32), geo.normals()
+        pos = geo.pos.astype(np.float32)
+        nrm = pos / np.maximum(np.linalg.norm(pos, axis=1, keepdims=True), 1e-6) if smooth else geo.normals()
         vao, vbo = self._vao(self.prog, pos, nrm)
         cvao = self.vertex_array(self.cap_prog, vbo, [("3f", "in_pos"), ("3f", "in_nrm")])
         svbo = self.ctx.buffer(pos.tobytes())
@@ -1126,6 +1144,10 @@ class Renderer:
                 set_uniform(p, "u_xray", float(d.xray))
                 set_uniform(p, "u_shine", float(d.shine))
                 set_uniform(p, "u_additive", 1 if d.additive else 0)
+                set_uniform(p, "u_soft", 1 if d.soft else 0)
+                set_uniform(p, "u_wave", tuple(float(x) for x in d.wave[:4]) if d.wave else (0.0, 0.0, 0.0, 0.0))
+                if d.wave:
+                    set_uniform(p, "u_wave_c", (float(d.wave[4]), float(d.wave[5])))
                 set_uniform(p, "u_clip_on", 1 if d.clip is not None else 0)
                 if d.clip is not None:
                     set_uniform(p, "u_clip", tuple(float(x) for x in d.clip))
@@ -1282,7 +1304,8 @@ class Renderer:
         """Meshes made for this frame only (the flat cut faces of a hero part)."""
         p = self.prog
         write_uniform(p, "u_model", np.eye(4, dtype=np.float32).tobytes())
-        for k, v in (("u_opacity", 1.0), ("u_xray", 0.0), ("u_shine", 0.0), ("u_additive", 0), ("u_clip_on", 0)):
+        for k, v in (("u_opacity", 1.0), ("u_xray", 0.0), ("u_shine", 0.0), ("u_additive", 0), ("u_soft", 0),
+                     ("u_clip_on", 0)):  # fmt: skip
             set_uniform(p, k, v)
         for item in fr.dyn:
             tris, rgb, emi = item[:3]

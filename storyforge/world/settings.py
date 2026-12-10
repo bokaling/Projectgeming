@@ -994,7 +994,10 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         return out
     if setting == "street":
         L = max(16.0, min(size * 2 + 14, 2 * float(world.area_r.get(aid, size)) + 12))  # stays in its own area
-        put("street_road", cx, float(hi[2]) + 4.6, length=round(L, 1))
+        veh = [i for i in insts if "vehicle" in getattr(assets_mod.REGISTRY.get(i.asset), "tags", [])]
+        # cars drive ON the road (in its near lane), not on the grass beside it; else the road runs in front
+        road_z = float(np.mean([v.pos[2] for v in veh])) - 1.75 if veh else float(hi[2]) + 4.6
+        put("street_road", cx, road_z, length=round(L, 1))
         for k, dx in enumerate((-1, 1)):
             b = ("apartment_building", "shop_building")[k]
             if _cc0(b):  # real little buildings (free CC0 models)

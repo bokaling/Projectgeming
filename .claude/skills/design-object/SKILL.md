@@ -16,6 +16,8 @@ description: Design a NEW 3D object (machine, appliance, part) for StoryForge as
    * Moving mechanisms: kit pieces `{"kit": "turbine", "name": "compressor", "pos", "size", "axis"}` (they move right).
    * Joints (robot arms, cranes, hinges): a list of motions, each with its own `"pivot"` (the joint centre),
      child joint first: `[{"type":"swing","pivot":[elbow]}, {"type":"swing","pivot":[shoulder]}]`.
+   * Speeds are turns per machine turn and keep real ratios (a gear half the size turns twice as fast). Pedals and
+     seats that circle an axle but stay level: `{"type":"spin", ..., "upright": true}`.
    * `sits_on: "water"` = it floats (ice, boats): placed on the water it is in. Fish (tags animal + water) swim mid-water.
    * Casings: `"shell": true` (a cutaway cuts only shells), rounded edges (`"fillet"`), hollow things `"hollow"`.
    * Round things are revolve/cylinder/lathe, never boxes. Every part touches what holds it.

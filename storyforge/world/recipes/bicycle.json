@@ -1913,7 +1913,8 @@
    "motion": {
     "type": "spin",
     "axis": "z",
-    "speed": 0.4
+    "speed": 0.4,
+    "upright": true
    },
    "pivot": [
     -0.05,
@@ -1940,7 +1941,8 @@
    "motion": {
     "type": "spin",
     "axis": "z",
-    "speed": 0.4
+    "speed": 0.4,
+    "upright": true
    },
    "pivot": [
     -0.05,

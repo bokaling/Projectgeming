@@ -4,6 +4,7 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
 
 * run (the `spin` action, machines running): the machine turns; its angle is st["spin"] (radians)
     {"type": "spin", "axis": "x", "speed": 1.0}                  crankshaft, fan, gears (speed = turns per machine turn)
+    {"type": "spin", "axis": "z", "speed": 0.4, "upright": true}  a pedal / Ferris wheel seat: circles, stays level
     {"type": "slide", "axis": "y", "amp": 0.045, "phase": 0, "len": 0.145}
                                                                   a piston (with "len": the exact crank + rod motion)
     {"type": "rod", "axis": "x", "r": 0.045, "len": 0.145, "phase": 0}
@@ -12,6 +13,8 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
     {"type": "valve", "axis": "y", "amp": -0.01, "speed": 0.5, "phase": 135}
                                                                   opens once per 2 turns (a cam pushes it)
     {"type": "swing", "axis": "z", "deg": 18, "phase": 0}        rocker arms, pumpjack heads, wipers
+    {"type": "swing", "drive": "walk", "deg": 26, "phase": 180, "pivot": hip}   legs and arms swing with the stride
+    {"type": "swing", "drive": "life", "deg": 20, "speed": 1.5}  always moving: a fish tail, flapping wings (Hz)
     {"type": "pulse", "speed": 0.5, "phase": 0}                   a spark / flash once per cycle (glows)
     {"type": "chamber", "r": 0.045, "len": 0.145, "phase": 0, "cycle": 0, "top": 0.42}
                                                                   the gas above a piston: squeezed by the piston, its
@@ -104,6 +107,8 @@ def check(m) -> dict | None:
             v = float(m[k])
             if v == v:
                 out[k] = max(lo, min(hi, v))
+    if m.get("upright") is True:
+        out["upright"] = True
     for k in ("drive", "of"):
         if isinstance(m.get(k), str) and m[k].strip():
             out[k] = m[k].strip()[:24]
@@ -128,7 +133,12 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
             ang = theta * float(m.get("speed", 1.0))
         else:
             return None, 0.0, None
-        return _about(rot_matrix(*(ax * math.degrees(ang))), pv), 0.0, None
+        rot = rot_matrix(*(ax * math.degrees(ang)))
+        if m.get("upright"):  # a pedal, a Ferris wheel seat: it circles the axle but stays level
+            lo, hi = part.geo.bounds()
+            c = (np.asarray(lo, np.float32) + np.asarray(hi, np.float32)) / 2
+            return _move(rot @ (c - pv) + pv - c), 0.0, None
+        return _about(rot, pv), 0.0, None
     if kind == "squash":  # a spring: squeezes and springs back while the machine runs (its pivot end stays)
         if not run:
             return None, 0.0, None
@@ -174,6 +184,15 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
             ang = deg * float(st.get("lift", 0.0))
         elif m.get("drive") == "open":
             ang = deg * _open(st, part)
+        elif m.get("drive") == "walk":  # legs and arms: swing with the stride, only while walking
+            g = float(st.get("gait", 0.0))
+            if g <= 1e-3:
+                return None, 0.0, None
+            ang = deg * g * math.sin(float(st.get("stride", 0.0)) + math.radians(float(m.get("phase", 0.0))))
+        elif m.get("drive") == "life":  # always alive: a fish tail swishes, wings flap (faster on the move)
+            g = min(1.0, float(st.get("gait", 0.0)))
+            hz = float(m.get("speed", 1.0)) * (1.0 + 0.6 * g)
+            ang = deg * math.sin(2 * math.pi * hz * T + math.radians(float(m.get("phase", 0.0))))
         elif run:
             ang = deg * math.sin(theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0))))
         else:

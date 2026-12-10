@@ -1,5 +1,29 @@
 # StoryForge changelog
 
+## Visuals round: alive motion (Dec 2026)
+
+* **Animation.** Spins never add up: each `spin` eases the machine to its new speed (`scene.spin_angle`), 0 spins it
+  down, and the fastest part stays readable (under ~1 turn a second, `READABLE`). Wheels roll by their own radius.
+  Drops stretch while falling, land with a squash, hop once and settle; a closing door slams with a tiny rebound;
+  things that leave anticipate (`back_in`). Objects that start or stop rock on a damped spring (`_push`: the
+  acceleration convolved with a spring, so a frame is still a pure function of T) and liquids slosh and swirl in
+  their container (`_wave`, the `u_wave` tilt in the vertex shader).
+* **Characters.** People walk with swinging legs and arms (motion drive `walk`: phase from the distance walked, so
+  feet never slide) and their lowest foot stays on the ground (`_foot_drop`); animals trot on diagonal pairs
+  (`assets._trot`); a fish tail and bird wings move all the time (drive `life`). Bike pedals stay level on the crank
+  (spin motion `"upright": true`).
+* **Effects.** Air, water, flows in pipes and sparks are tapered comets along their path (`World.fx`, `__streak`),
+  never dots or sticks; bubbles are shiny see-through balls that wobble up and grow; heat is a soft warm haze; an
+  arc has a glow around its jagged core; braking sparks fly and fall. Smoke and steam are soft round puffs that
+  rise, curl and thin out (`soft` draws fade at their edges).
+* **Camera.** A subject that walks, drives or falls is followed (`_track`: a smooth average of the last 0.3 s);
+  a drop is framed at its landing spot; a moving part (a gripper on a swinging arm) is framed with its whole sweep
+  and the framing check measures where the part really is (it filmed the floor under the conveyor). The ending
+  never hides part of the system it shows (a beaker's glass vanished in the last seconds). Shots of things far apart
+  (a battery 3 m from a small motor) cut instead of flying over empty floor.
+* **Scenes and text.** In a street, the road runs under the vehicles (a car stood on the grass beside it). Part
+  labels are 15 % bigger (readable on a phone).
+
 ## Factory round (Dec 2026)
 
 * **Reliability.** A clip counts only after ffprobe checks it (`.part` file, then rename): a cut-short clip is drawn

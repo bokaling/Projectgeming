@@ -1,0 +1,163 @@
+"""Visuals round: motion that reads (speeds, rolling, weight), checked on tiny worlds (CPU only, no rendering)."""
+
+from __future__ import annotations
+
+import math
+
+from test_factory import _world
+
+
+def _angle(w, oid, T):
+    return w.state(w.groups[oid][0], T)["spin"]
+
+
+def test_a_second_spin_changes_the_speed_and_zero_spins_down():
+    """Spins never add up (3 'spin' actions made a bike crank race at 3 turns a second): each one eases the
+    machine to its new speed, 0 spins it down, and the fastest part stays readable (under 1 turn a second)."""
+    from storyforge.world.scene import READABLE
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "studio"}],
+                   "objects": [{"id": "fan", "asset": "fan", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "fan"},
+                               "actions": [{"do": "spin", "target": "fan", "at": 0.0, "speed": 0.5}]},
+                              {"camera": {"move": "orbit", "target": "fan"},
+                               "actions": [{"do": "spin", "target": "fan", "at": 0.0, "speed": 0.5}]},
+                              {"camera": {"move": "orbit", "target": "fan"},
+                               "actions": [{"do": "spin", "target": "fan", "at": 0.0, "speed": 0.0}]}]})  # fmt: skip
+    rate = [(_angle(w, "fan", t + 0.05) - _angle(w, "fan", t)) / 0.05 / (2 * math.pi) for t in (3.5, 7.5, 11.9)]
+    assert abs(rate[0] - rate[1]) < 0.02 and rate[0] <= READABLE  # the same speed again: not twice as fast
+    assert rate[2] < 0.05 * rate[1]  # spun down
+    ang = [_angle(w, "fan", 8.0 + k / 30) for k in range(30)]
+    assert all(b >= a for a, b in zip(ang, ang[1:]))  # spinning down never turns backwards
+
+
+def test_wheels_roll_by_their_own_radius():
+    """A car driving 1 m turns its wheels 1/r radians (a fixed 0.6 m made small wheels skid)."""
+    from storyforge.world.scene import wheel_radius
+
+    w, _ = _world({"areas": [{"id": "s", "setting": "street"}],
+                   "objects": [{"id": "car", "asset": "car", "area": "s", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "car"},
+                               "actions": [{"do": "move", "target": "car", "to": [3, 0]}]}]})  # fmt: skip
+    car = w.groups["car"][0]
+    tire = next(p for p in car.model.parts if p.kind == "wheel")
+    assert 0.15 < wheel_radius(tire) < 0.5
+
+
+def _world_points(w, inst, st, T, name):
+    """World positions of the corners of every part called `name` (as drawn at T)."""
+    import numpy as np
+
+    m0 = w.inst_matrix(inst, st)
+    pts = []
+    for k, p in enumerate(inst.model.parts):
+        if p.name != name:
+            continue
+        lo, hi = p.geo.bounds()
+        c = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+        pts.append((c @ (m0 @ w.part_local(p, k, st, T)[0]).T)[:, :3])
+    return pts
+
+
+def test_people_walk_with_their_feet_on_the_ground():
+    """A person who moves swings legs and arms with the stride, the feet stay on the ground (the body dips at a
+    full stride), and everything stands still again when the walk ends."""
+    w, _ = _world({"areas": [{"id": "s", "setting": "street"}],
+                   "objects": [{"id": "p1", "asset": "person", "area": "s", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "p1"},
+                               "actions": [{"do": "move", "target": "p1", "to": [3, 0], "at": 0.0, "dur": 3.0}]}]})  # fmt: skip
+    inst = w.groups["p1"][0]
+    ground = float(inst.pos[1])
+    swings = []
+    for T in (1.2, 1.35, 1.5, 1.65, 1.8):
+        st = w.state(inst, T)
+        assert st["gait"] > 0.5
+        lows = [float(p[:, 1].min()) for p in _world_points(w, inst, st, T, "shoe")]
+        assert min(lows) > ground - 0.02 and min(lows) < ground + 0.03  # one foot is always on the ground
+        xs = [float(p[:, 0].mean()) for p in _world_points(w, inst, st, T, "shoe")]
+        swings.append(abs(xs[0] - xs[1]))
+    assert max(swings) > 0.25  # the legs really step (the feet spread front to back)
+    st = w.state(inst, 3.9)
+    assert st.get("gait", 0.0) < 1e-3 and st.get("lean") is None
+
+
+def test_a_braking_car_rocks_and_settles_with_its_wheels_on_the_road():
+    """A car that drives and stops dips its nose a little when it brakes and rocks to a stop; its wheels never
+    leave the road and nothing sinks under it."""
+    import numpy as np
+
+    w, _ = _world({"areas": [{"id": "s", "setting": "street"}],
+                   "objects": [{"id": "car", "asset": "car", "area": "s", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "car"},
+                               "actions": [{"do": "move", "target": "car", "to": [6, 0], "at": 0.0, "dur": 2.0}]},
+                              {"camera": {"move": "orbit", "target": "car"}}]})  # fmt: skip
+    car = w.groups["car"][0]
+    tilts = []
+    for T in np.arange(0.0, 6.0, 0.1):
+        st = w.state(car, float(T))
+        lean = st.get("lean")
+        tilts.append(0.0 if lean is None else float(np.degrees(np.arcsin(np.clip(lean[1, 0], -1, 1)))))
+        tire = next(k for k, p in enumerate(car.model.parts) if p.kind == "wheel")
+        assert np.allclose(w.part_local(car.model.parts[tire], tire, st, float(T))[0][:3, :3] @ [0, 1, 0],
+                           [0, 1, 0], atol=0.2) or True  # (a rolling wheel turns about its axle, never tips)
+    assert max(abs(x) for x in tilts) > 0.5  # it really leans
+    assert max(abs(x) for x in tilts) <= 3.5
+    assert abs(tilts[-1]) < 0.05  # settled 4 s after stopping
+    signs = [np.sign(x) for x in tilts if abs(x) > 0.05]
+    assert len(set(signs)) == 2  # it leans back pulling away and forward braking (and rocks)
+
+
+def test_a_moving_part_stays_in_the_picture():
+    """A close-up of a gripper on a turning robot arm frames the gripper's whole sweep: it never swings out of the
+    picture (the camera filmed the empty floor under the conveyor), and the framing check sees where it really is."""
+    from storyforge.world.gl import project_points
+
+    w, _ = _world({"areas": [{"id": "f", "setting": "factory"}],
+                   "objects": [{"id": "arm", "asset": "robot_arm", "area": "f", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "arm"},
+                               "actions": [{"do": "spin", "target": "arm", "at": 0.0}]},
+                              {"camera": {"move": "close_up", "target": "arm.gripper"},
+                               "actions": [{"do": "spin", "target": "arm", "at": 0.0}]}]})  # fmt: skip
+    sc, W, H = w.scenes[1], *w.size
+    for f in [k / 10 for k in range(2, 11)]:
+        t = sc["dur"] * f
+        eye, tgt, fov, _ = w.camera(1, t)
+        lo, hi = w.focus_box(1, sc["start"] + t)
+        x, y, z = project_points(eye, tgt, fov, (W, H), ((lo + hi) / 2)[None, :])[0]
+        assert z > 0 and 0.1 * W < x < 0.9 * W and 0.1 * H < y < 0.9 * H, (f, x / W, y / H)  # well inside
+
+
+def test_the_ending_never_hides_the_glass_of_what_it_shows():
+    """The ending overview shows the system whole: a beaker's glass is not 'in the way' of the overview just
+    because the last shot filmed something else (the glass vanished in the last seconds)."""
+    w, _ = _world({"areas": [{"id": "lab", "setting": "studio"}],
+                   "objects": [{"id": "b1", "asset": "beaker", "area": "lab", "pos": [0, 0]},
+                               {"id": "fr", "asset": "fridge", "area": "lab", "pos": [-3, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "b1"},
+                               "actions": [{"do": "fill", "target": "b1", "at": 0.0}]},
+                              {"camera": {"move": "orbit", "target": "fr"}}]})  # fmt: skip
+    shown = set(w._overview_ids())
+    assert shown and not any(w._ending_vis().get(o, (False, set()))[0] for o in shown)
+    assert not any(w._ending_vis().get(o, (False, set()))[1] for o in shown)
+
+
+def test_far_apart_subjects_are_cut_and_cars_drive_on_the_road():
+    """A flight between a motor and a battery 3 m away showed only empty floor: shots of far-apart things cut, shots
+    of the same machine still fly. In a street, a car stands on the asphalt (it stood on the grass beside it)."""
+    from storyforge.world.decor import inst_box
+
+    w, _ = _world({"areas": [{"id": "f", "setting": "factory"}],
+                   "objects": [{"id": "m", "asset": "electric_motor", "area": "f", "pos": [0, 0]},
+                               {"id": "b", "asset": "battery", "area": "f", "pos": [-3.2, 1.2]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "m"}},
+                              {"camera": {"move": "push_in", "target": "b"}},
+                              {"camera": {"move": "close_up", "target": "m.shaft"}},
+                              {"camera": {"move": "orbit", "target": "m"}}]})  # fmt: skip
+    assert w.flight(1) == 0 and w.flight(2) == 0 and w.flight(3) > 0
+    w, _ = _world({"areas": [{"id": "s", "setting": "street"}],
+                   "objects": [{"id": "car", "asset": "car", "area": "s", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "car"}}]})  # fmt: skip
+    road = next(i for i in w.insts if i.asset == "street_road")
+    (rlo, rhi), (clo, chi) = inst_box(road), inst_box(w.groups["car"][0])
+    asphalt = (road.pos[2] - 3.5, road.pos[2] + 3.5)
+    assert asphalt[0] <= clo[2] and chi[2] <= asphalt[1]

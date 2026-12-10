@@ -460,8 +460,9 @@ def cow(color="white", spots="black", seed=1):
     m = Model()
     for x in (-0.62, 0.62):
         for z in (-0.27, 0.27):
-            m.add("leg", M.xf(M.box(0.2, 0.72, 0.2, base=True), (x, 0.08, z)), white)
-            m.add("hoof", M.xf(M.box(0.22, 0.1, 0.22, base=True), (x, 0, z)), black)
+            walk = _trot(x, z, 0.8)
+            m.add("leg", M.xf(M.box(0.2, 0.72, 0.2, base=True), (x, 0.08, z)), white, motion=walk)
+            m.add("hoof", M.xf(M.box(0.22, 0.1, 0.22, base=True), (x, 0, z)), black, motion=dict(walk))
     m.add("body", M.xf(M.box(1.9, 0.86, 0.9, base=True), (0, 0.78, 0)), white)
     for _k in range(3):  # black patches on both sides and on the back
         w, h = rng.uniform(0.35, 0.6), rng.uniform(0.28, 0.45)
@@ -1033,6 +1034,12 @@ def truck(color="#3d8fd6", cargo="tank"):
     return m
 
 
+def _trot(x: float, z: float, hip: float) -> dict:
+    """A four-legged walk: diagonal legs (front left + back right) step together."""
+    return {"type": "swing", "axis": "z", "deg": 22.0, "drive": "walk", "phase": 0.0 if (x > 0) == (z > 0) else 180.0,
+            "pivot": [x, hip, z]}  # fmt: skip
+
+
 @asset(
     "person",
     "a simple low poly person (worker, farmer, scientist)",
@@ -1055,9 +1062,11 @@ def person(
     s = height / 1.8
     sk, sh, pa = col(skin, C["skin"]), col(shirt, C["red"]), col(pants, "#2f5fa8")
     m = Model()
-    for z in (-0.13, 0.13):
-        m.add("leg", M.xf(M.box(0.22, 0.72 * s, 0.24, base=True), (0, 0.08 * s, z)), pa)
-        m.add("shoe", M.xf(M.box(0.32, 0.1 * s, 0.26, base=True), (0.04, 0, z)), "#2a2a2e")
+    for z in (-0.13, 0.13):  # legs (and shoes) swing from the hip while walking; arms swing the other way
+        walk = {"type": "swing", "axis": "z", "deg": 26.0, "drive": "walk", "phase": 0.0 if z < 0 else 180.0,
+                "pivot": [0.0, 0.8 * s, z]}  # fmt: skip
+        m.add("leg", M.xf(M.box(0.22, 0.72 * s, 0.24, base=True), (0, 0.08 * s, z)), pa, motion=walk)
+        m.add("shoe", M.xf(M.box(0.32, 0.1 * s, 0.26, base=True), (0.04, 0, z)), "#2a2a2e", motion=dict(walk))
     m.add("torso", M.xf(M.box(0.34, 0.62 * s, 0.58, base=True), (0, 0.8 * s, 0)), sh)
     if stripes:
         for k in range(3):
@@ -1065,8 +1074,10 @@ def person(
     if overalls:
         m.add("bib", M.xf(M.box(0.02, 0.36 * s, 0.38, base=True), (0.18, 0.86 * s, 0)), pa)
     for z in (-0.38, 0.38):
-        m.add("arm", M.xf(M.box(0.18, 0.58 * s, 0.18, base=True), (0, 0.84 * s, z)), sh)
-        m.add("hand", M.xf(M.box(0.16, 0.14 * s, 0.16, base=True), (0, 0.7 * s, z)), sk)
+        swing = {"type": "swing", "axis": "z", "deg": 20.0, "drive": "walk", "phase": 180.0 if z < 0 else 0.0,
+                 "pivot": [0.0, 1.36 * s, z]}  # fmt: skip
+        m.add("arm", M.xf(M.box(0.18, 0.58 * s, 0.18, base=True), (0, 0.84 * s, z)), sh, motion=swing)
+        m.add("hand", M.xf(M.box(0.16, 0.14 * s, 0.16, base=True), (0, 0.7 * s, z)), sk, motion=dict(swing))
     m.add("head", M.xf(M.box(0.5, 0.48 * s, 0.5, base=True), (0, 1.43 * s, 0)), sk)
     big = mood in ("surprised", "scared")
     for z in (-0.11, 0.11):  # eyes, eyebrows and mouth show the feeling (story characters)
@@ -1116,6 +1127,8 @@ def child(shirt="#f2b134", pants="#4a7bd0", skin="skin", hair="#3b2a1c", seed=2,
         if float(g.bounds()[0][1]) >= 1.42:
             g = M.xf(M.xf(g, tuple(-neck)), tuple(neck), s=1.3)
         part.geo = M.xf(g, s=(0.6, 0.6, 0.62))
+        if isinstance(part.motion, dict) and "pivot" in part.motion:  # the hips and shoulders shrink with the body
+            part.motion = {**part.motion, "pivot": [v * k for v, k in zip(part.motion["pivot"], (0.6, 0.6, 0.62))]}
     m.anchors["label"] = (0.0, 1.55, 0.0)
     return m
 
