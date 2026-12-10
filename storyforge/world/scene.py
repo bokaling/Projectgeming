@@ -3597,6 +3597,9 @@ class World:
             if e.do == "bubbles":
                 out += self._bubbles(e, T, t, fade, rng)
                 continue
+            if e.do == "sparks" and not e.params.get("to") and not e.params.get("path"):
+                out += self._shower(e, T, t, fade, rng)
+                continue
             path = self._flow_path(e, T)
             if path is None or len(path) < 2:
                 continue
@@ -3718,15 +3721,35 @@ class World:
         out = []
         fade = min(1.0, t / 0.3) * max(0.0, 1.0 - t / 2.0)  # the shower builds up and dies down
         for side in (lo[0], hi[0]):
-            for _ in range(34):
-                ph = rng.random()
-                age = (ph * 0.6 + t) % 0.6
-                v = rng.normal(0, 1, 3) * np.array([1.4, 0.6, 1.4]) + np.array([0, 1.8, 0])
-                p0 = np.array([side, lo[1] + 0.1, (lo[2] + hi[2]) / 2])
-                p = p0 + v * age - np.array([0, 4.9 * age * age, 0])
-                vel = v - np.array([0, 9.8 * age, 0])
-                col = (1.0, 0.78 - 0.4 * age, 0.25)
-                out.append(self._streak(p - vel * 0.035, p, 0.012, col, 1.5 * fade * (1 - age / 0.6), 2.0, True))
+            p0 = np.array([side, lo[1] + 0.1, (lo[2] + hi[2]) / 2])
+            out += self._throw(p0, (0, 1.8, 0), (1.4, 0.6, 1.4), 0.6, 34, t, fade, rng, 0.012, (1.0, 0.78, 0.25))
+        return out
+
+    def _shower(self, e: Event, T: float, t: float, fade: float, rng) -> list:
+        """Sparks with nowhere to go: a shower flies up out of the part and falls back (a grinder, lava bombs from a
+        crater). Bigger things throw higher; a glowing part throws bits of its own colour."""
+        box = self.part_box(e.oid, e.part, T, margin=False) if e.part else None
+        lo, hi = box if box is not None else self.group_box(e.oid, T)
+        kr = float(self.groups[e.oid][0].radius)
+        vy = math.sqrt(2 * 9.8 * min(12.0, max(0.25, 0.45 * kr)))  # they climb to about half the object's size
+        hot = [q for q in self.groups[e.oid][0].model.parts if e.part and q.name == e.part and q.emissive > 0.3]
+        col = hex_rgb(e.params["color"]) if e.params.get("color") else (
+            hex_rgb(hot[0].color) if hot else (1.0, 0.78, 0.25))  # fmt: skip
+        p0 = np.array([(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2])
+        sd = (0.3 * vy, 0.2 * vy, 0.3 * vy)
+        return self._throw(p0, (0, vy, 0), sd, 2.2 * vy / 9.8, 40, t, fade, rng, 0.012 * max(1.0, kr / 1.5), col)
+
+    def _throw(self, p0, v0, sd, life, n, t, fade, rng, r, col) -> list:
+        """Bits thrown out of p0 (sparks, lava bombs): each flies on its own arc, falls (gravity) and cools."""
+        out = []
+        for _ in range(n):
+            ph = rng.random()
+            age = (ph * life + t) % life
+            v = rng.normal(0, 1, 3) * np.asarray(sd) + np.asarray(v0, np.float64)
+            p = p0 + v * age - np.array([0, 4.9 * age * age, 0])
+            vel = v - np.array([0, 9.8 * age, 0])
+            c = (col[0], max(0.0, col[1] - 0.24 * age / life), col[2])  # it cools: yellow, then orange, then red
+            out.append(self._streak(p - vel * 0.035, p, r, c, 1.5 * fade * (1 - age / life), 2.0, True))
         return [d for d in out if d is not None]
 
     def puffs(self, i: int, T: float) -> list:

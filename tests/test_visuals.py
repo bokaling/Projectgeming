@@ -212,3 +212,40 @@ def test_a_heart_beats_its_valves_open_one_way_and_it_pops_from_the_body():
     assert min(angles) * max(angles) >= -1e-6  # one way only: never swings through to the other side
     assert clash(hex_rgb("#4a1020"), w._subject_rgb(0))  # the body world's own floor: the same red as the heart
     assert not clash(hex_rgb(w._looks[0][1]["floor"]), w._subject_rgb(0))  # stepped back
+
+
+def test_sparks_with_nowhere_to_go_fly_up_and_fall_back():
+    """Lava bombs from a crater (or a grinder's sparks): sparks with no 'to' are a shower that flies out of the part,
+    arcs over and falls, in the glowing part's own colour (they used to be dropped from the plan)."""
+    w, p = _world({"areas": [{"id": "a", "setting": "studio"}],
+                   "objects": [{"id": "vol", "asset": "volcano", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "vol"},
+                               "actions": [{"do": "sparks", "target": "vol.crater_lava", "at": 0.0}]}]})  # fmt: skip
+    assert [a["do"] for a in p["scenes"][0]["actions"]].count("sparks") == 1  # kept
+    top = float(w.part_box("vol", "crater_lava", 1.0, margin=False)[1][1])
+    heads = [d.model[:3, 3] + d.model[:3, 1] for d in w.frame(2.0).draws if d.key == "__streak"]
+    assert len(heads) > 20
+    assert max(h[1] for h in heads) > top + 3.0  # thrown high above a big crater
+    assert min(h[1] for h in heads) < top + 1.0  # and falling back down
+    from storyforge.world.gl import hex_rgb
+
+    lava = hex_rgb(next(q for q in w.groups["vol"][0].model.parts if q.name == "crater_lava").color)
+    cols = [d.color for d in w.frame(2.0).draws if d.key == "__streak"]
+    assert all(abs(c[2] - lava[2]) < 0.01 and c[1] <= lava[1] + 1e-6 for c in cols)  # bits of the lava, cooling
+
+
+def test_the_plan_check_hears_number_words_and_shared_names():
+    """No false alarms: "ninety" is 90 on a card, a hub is not a fourth blade, and "blue blood" is right when one of
+    the blood parts is blue (the left side's blood is red)."""
+    from storyforge import validate_plan as V
+
+    turbine = {"objects": [{"id": "wt", "asset": "wind_turbine", "area": "a"}],
+               "scenes": [{"camera": {"move": "orbit", "target": "wt"}, "actions": [],
+                           "keywords": [{"text": "90× FASTER", "kind": "number", "at": "ninety"}]}]}  # fmt: skip
+    probs = V.world_problems(turbine, ["Wind pushes three long blades, ninety times faster."])
+    assert not probs, probs
+    heart = {"objects": [{"id": "h", "asset": "heart", "area": "a"}],
+             "scenes": [{"camera": {"move": "orbit", "target": "h"}, "actions": [],
+                         "keywords": [{"text": "RESTS 0.5 s", "kind": "number", "at": "half"}]}]}  # fmt: skip
+    assert not V.world_problems(heart, ["Tired blue blood comes home. It rests for half a second."])
+    assert any("does not look" in p for p in V.world_problems(heart, ["Bright green blood comes home."]))

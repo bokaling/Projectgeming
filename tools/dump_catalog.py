@@ -65,7 +65,7 @@ RULES = """\
 * Viral overlays (top level): `hud` counters for a number that changes (speed, pressure, temperature, volts, money,
   time; one value per scene, null hides it), `countdown` for a race against time, `choice` (A or B) to end a
   documentary with a comment question. Use them only when the script says the numbers.
-* Flows show cause and effect: `flow`/`sparks` ALWAYS have `to` (object id) or `path` (one of the object's paths).
+* Flows show cause and effect: `flow` ALWAYS has `to` (object id) or `path` (one of the object's paths); `sparks` with neither is a shower out of the part.
 * Every action, label, keyword and camera target starts `at` the exact spoken word that names it (left out,
   `validate` sets it to the naming word). A scene that names two parts gets two shots: `camera {target:
   'mw.magnetron', then: {part: 'turntable', at: 'turntable'}}` glides on to the second part on its word (added

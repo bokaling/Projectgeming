@@ -1,0 +1,21 @@
+[TITLE] How Does a Toaster Know When to Pop?
+[SCENE] a toaster on the counter
+NARRATOR: How does your toaster know exactly when to pop?
+[SCENE] inside the toaster
+NARRATOR: There's no computer inside, just a latch and a simple timer.
+[SCENE] the lever goes down
+NARRATOR: When you push the lever down, the bread drops into the slots.
+[SCENE] the carriage locks
+NARRATOR: A latch holds the carriage down, and the power switches on.
+[SCENE] the heating wires glow
+NARRATOR: Thin wires on both sides glow red hot, like tiny stove burners.
+[SCENE] heat reaches the bread
+NARRATOR: They don't touch the bread. They blast it with invisible heat.
+[SCENE] the bread browns
+NARRATOR: But wait. The brown isn't burning. It's sugar turning brown, just like a steak.
+[SCENE] the browning knob
+NARRATOR: The knob sets the timer. Turn it up, and it runs longer.
+[SCENE] the toast pops up
+NARRATOR: When time's up, the latch lets go, and a spring flings the toast up.
+[SCENE] the whole toaster
+NARRATOR: So your toaster just counts the seconds, then lets go. What's your perfect toast setting?

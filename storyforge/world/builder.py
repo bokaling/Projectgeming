@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -157,7 +158,8 @@ def model_from_recipe(recipe: dict) -> Model:
                 n,
                 hub=s[0] * _num(p.get("hub"), 0.55 if dense else 0.18, 0.05, 0.9),
                 pitch_root=_num(p.get("pitch_root"), 48.0 if dense else 58.0, 10.0, 85.0),
-                pitch_tip=_num(p.get("pitch_tip"), 36.0 if dense else 24.0, 5.0, 80.0),
+                pitch_tip=_num(p.get("pitch_tip"), 36.0 if dense else 24.0, 0.0, 80.0),
+                taper=_num(p.get("taper"), 1.0, 0.1, 1.0) if p.get("taper") is not None else None,
             )
         elif shape == "taper":  # a cylinder that narrows: size [bottom radius, height, top radius]
             g = M.cylinder(
@@ -178,6 +180,8 @@ def model_from_recipe(recipe: dict) -> Model:
                 dropped.append(f"{name}: an extrude needs 3+ poly points (left out)")
                 continue
             g = M.extrude(poly, s[0])
+        if p.get("jitter") and shape != "cad":  # rugged rock, a mountain, a volcano: corners nudged, no cracks
+            g = M.jitter(g, _num(p.get("jitter"), 0.0, 0.0, 5.0), zlib.crc32(name.encode()))
         if shape != "tube":
             if p.get("post_rot"):  # a kit piece turned to its axis: the part's own rot first, then the piece's
                 g = M.xf(

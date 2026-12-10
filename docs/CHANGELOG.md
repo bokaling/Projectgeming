@@ -1,5 +1,17 @@
 # StoryForge changelog
 
+## Improvement loop 1 (Dec 2026)
+
+* **Objects.** A volcano is a cut-open block of ground (rock layers, a glowing magma chamber, the vent, a crater,
+  lava flows, trees); a wind turbine is a real 61 m machine (tapered hollow tower, nacelle with main shaft,
+  gearbox gears, brake, generator coils, wind sensors, a cable down the tower to a transformer). Recipes may say
+  `"jitter"` (rugged rock, no cracks) and blades may `"taper"` (turbine and propeller blades narrow to the tip).
+* **Effects.** Sparks with nowhere to go are a shower that flies out of the part and falls back under gravity, in
+  the colour of a glowing part (lava bombs from a crater); they were dropped from the plan.
+* **Gates (no false alarms).** The plan check hears numbers said in words ("ninety", "a thousand", "half a second"
+  match the cards 90, 1000, 0.5), a word that names several parts ("blood": blue and red) is right if one of them
+  fits, and a rotor's hub is not counted as a blade.
+
 ## Visuals round: alive motion (Dec 2026)
 
 * **Animation.** Spins never add up: each `spin` eases the machine to its new speed (`scene.spin_angle`), 0 spins it

@@ -116,11 +116,11 @@ def test_flow_without_to_uses_the_nearest_inlet_or_is_removed():
     lonely = {
         "areas": [{"id": "a"}],
         "objects": [{"id": "c1", "asset": "cow", "area": "a", "pos": [0, 0]}],
-        "scenes": [{"camera": {"move": "orbit", "target": "c1"}, "actions": [{"do": "sparks", "target": "c1"}]}],
+        "scenes": [{"camera": {"move": "orbit", "target": "c1"}, "actions": [{"do": "flow", "target": "c1"}]}],
     }
     p, fixes = plan.validate(lonely, ["x"])
     left = [a["do"] for a in p["scenes"][0]["actions"]]
-    assert "sparks" not in left and any("removed" in f for f in fixes)  # a cow may still breathe (life spin)
+    assert "flow" not in left and any("removed" in f for f in fixes)  # a cow may still breathe (life spin)
 
 
 # ---------------------------------------------------------------- 1c: a new topic never lands in an old series

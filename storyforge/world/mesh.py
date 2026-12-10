@@ -542,6 +542,7 @@ def blades(
     pitch_tip: float = 24.0,
     solidity: float = 1.05,
     stations: int = 6,
+    taper: float | None = None,
 ) -> Geo:
     """Fan / propeller / turbine blades around z (Part 15), like the real thing: each blade is TWISTED (steep at the
     root, flatter at the tip), a little wider at the tip, and never so wide that it overlaps its neighbours like a
@@ -557,7 +558,7 @@ def blades(
         for j, r in enumerate(rs):
             u = j / (stations - 1)
             pitch = math.radians(pitch_root + (pitch_tip - pitch_root) * u)
-            c = chord * (0.62 + 0.38 * u)
+            c = chord * (0.62 + 0.38 * u if taper is None else 1.0 - (1.0 - taper) * u)  # taper: tip/root (a wind turbine)
             c = min(c, solidity * 2 * math.pi * r / (count * max(math.cos(pitch), 0.2)))  # no staircase overlap
             t = thick * (1.0 - 0.45 * u)
             # cross-section in the blade's frame: x = along the blade (radius), y = around (tangent), z = axis

@@ -1,0 +1,230 @@
+{
+ "title": "How Does a Toaster Know When to Pop?",
+ "preset": "house_interior",
+ "areas": [
+  {
+   "id": "kit",
+   "setting": "kitchen"
+  }
+ ],
+ "objects": [
+  {
+   "id": "toaster1",
+   "asset": "toaster",
+   "area": "kit",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "toaster1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "toaster1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "toaster1",
+     "at": "inside",
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "toaster1.carriage",
+     "text": "latch",
+     "kind": "part",
+     "at": "latch"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "toaster1.lever"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": "push"
+    }
+   ],
+   "labels": [
+    {
+     "target": "toaster1.lever",
+     "text": "lever",
+     "kind": "part",
+     "at": "lever"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "toaster1.carriage"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "toaster1.carriage",
+     "text": "carriage",
+     "kind": "part",
+     "at": "carriage"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "toaster1.heating_elements"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "toaster1.heating_elements",
+     "at": "glow"
+    }
+   ],
+   "labels": [
+    {
+     "target": "toaster1.heating_elements",
+     "text": "heating wires",
+     "kind": "part",
+     "at": "wires"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "toaster1.bread"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "toaster1.heating_elements",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "toaster1",
+     "at": "blast",
+     "path": "heat",
+     "style": "heat"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "toaster1.bread"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "toaster1.heating_elements",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "SUGAR, NOT BURNING",
+     "kind": "wow",
+     "at": "sugar"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "toaster1.browning_knob"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "toaster1.browning_knob",
+     "text": "timer knob",
+     "kind": "part",
+     "at": "knob"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "toaster1.bread"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "toaster1",
+     "at": 0.0
+    },
+    {
+     "do": "close",
+     "target": "toaster1",
+     "at": "flings"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "toaster1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

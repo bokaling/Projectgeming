@@ -1,0 +1,898 @@
+{
+ "name": "wind_turbine",
+ "about": "a real wind turbine (hub 40 m): tower, nacelle with main shaft, gearbox, brake, generator, 3 long blades",
+ "tags": [
+  "energy",
+  "machine"
+ ],
+ "aliases": [
+  "windmill",
+  "wind_mill",
+  "wind_farm",
+  "wind_generator",
+  "turbine_tower"
+ ],
+ "key_part": "gearbox",
+ "blueprint": {
+  "size_m": [
+   44,
+   64,
+   12
+  ],
+  "sits_on": "floor",
+  "front": "+z: the blades face the wind; the nacelle on top holds the shaft, gearbox and generator",
+  "casing": "the nacelle (a white fibreglass box) and the hollow steel tower"
+ },
+ "parts": [
+  {
+   "name": "foundation",
+   "shape": "cylinder",
+   "size": [
+    3.2,
+    0.5
+   ],
+   "pos": [
+    0,
+    0.25,
+    0
+   ],
+   "color": "#a7a29a",
+   "material": "concrete"
+  },
+  {
+   "name": "tower",
+   "shape": "taper",
+   "size": [
+    1.6,
+    39.5,
+    1.0
+   ],
+   "pos": [
+    0,
+    20.25,
+    0
+   ],
+   "color": "#eef1f3",
+   "material": "paint",
+   "shell": true,
+   "hollow": 0.04
+  },
+  {
+   "name": "door",
+   "shape": "box",
+   "size": [
+    0.9,
+    2.0,
+    0.12
+   ],
+   "pos": [
+    0,
+    1.6,
+    1.56
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "power_cable",
+   "shape": "tube",
+   "path": [
+    [
+     0.7,
+     42.4,
+     -4.3
+    ],
+    [
+     0.9,
+     41.2,
+     -3.0
+    ],
+    [
+     0.45,
+     40.4,
+     -0.4
+    ],
+    [
+     0.45,
+     30.0,
+     0.0
+    ],
+    [
+     0.45,
+     1.0,
+     0.0
+    ],
+    [
+     1.4,
+     0.6,
+     0.0
+    ],
+    [
+     3.7,
+     0.6,
+     0.0
+    ]
+   ],
+   "size": [
+    0.09
+   ],
+   "smooth": false,
+   "color": "#1e1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "transformer",
+   "shape": "box",
+   "size": [
+    1.4,
+    1.8,
+    1.3
+   ],
+   "pos": [
+    4.4,
+    0.9,
+    0
+   ],
+   "color": "#5b7660",
+   "material": "paint"
+  },
+  {
+   "name": "yaw_bearing",
+   "shape": "cylinder",
+   "size": [
+    1.05,
+    0.3
+   ],
+   "pos": [
+    0,
+    40.15,
+    0
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "nacelle",
+   "cad": "box",
+   "size": [
+    3.3,
+    3.7,
+    9.2
+   ],
+   "pos": [
+    0,
+    42.15,
+    -1.4
+   ],
+   "fillet": 0.6,
+   "hollow": 0.08,
+   "shell": true,
+   "color": "#eef1f3",
+   "material": "paint"
+  },
+  {
+   "name": "bedplate",
+   "shape": "box",
+   "size": [
+    2.6,
+    0.25,
+    8.8
+   ],
+   "pos": [
+    0,
+    40.55,
+    -1.4
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "hub",
+   "shape": "sphere",
+   "size": [
+    1.25
+   ],
+   "pos": [
+    0.0,
+    41.7,
+    4.3
+   ],
+   "color": "#eef1f3",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 1.0,
+    "pivot": [
+     0.0,
+     41.7,
+     4.3
+    ]
+   }
+  },
+  {
+   "name": "spinner",
+   "shape": "lathe",
+   "profile": [
+    [
+     1.35,
+     0
+    ],
+    [
+     1.25,
+     0.8
+    ],
+    [
+     0.95,
+     1.6
+    ],
+    [
+     0.5,
+     2.2
+    ],
+    [
+     0,
+     2.45
+    ]
+   ],
+   "pos": [
+    0,
+    41.7,
+    4.6
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#eef1f3",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 1.0,
+    "pivot": [
+     0.0,
+     41.7,
+     4.3
+    ]
+   }
+  },
+  {
+   "name": "blades",
+   "shape": "blades",
+   "size": [
+    22.0,
+    2.1,
+    0.5
+   ],
+   "count": 3,
+   "hub": 0.06,
+   "taper": 0.28,
+   "pitch_root": 24,
+   "pitch_tip": 3,
+   "pos": [
+    0,
+    41.7,
+    4.5
+   ],
+   "kind": "blade",
+   "axis": "z",
+   "color": "#eef1f3",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 1.0,
+    "pivot": [
+     0,
+     41.7,
+     4.5
+    ]
+   }
+  },
+  {
+   "name": "main_shaft",
+   "shape": "cylinder",
+   "size": [
+    0.3,
+    4.4
+   ],
+   "pos": [
+    0,
+    41.7,
+    1.2
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b7bec6",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 1.0,
+    "pivot": [
+     0,
+     41.7,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "main_bearing",
+   "shape": "torus",
+   "size": [
+    0.42,
+    0.14
+   ],
+   "pos": [
+    0,
+    41.7,
+    2.3
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "bearing_block",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.8,
+    0.4
+   ],
+   "pos": [
+    0,
+    41.07,
+    2.3
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "gearbox",
+   "cad": "box",
+   "size": [
+    2.1,
+    2.5,
+    1.4
+   ],
+   "pos": [
+    0,
+    42.1,
+    -1.4
+   ],
+   "fillet": 0.15,
+   "hollow": 0.05,
+   "shell": true,
+   "color": "#6f8a7a",
+   "material": "metal"
+  },
+  {
+   "name": "big_gear",
+   "shape": "gear",
+   "size": [
+    0.75,
+    0.3
+   ],
+   "teeth": 40,
+   "pos": [
+    0,
+    41.7,
+    -1.4
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 1.0,
+    "pivot": [
+     0,
+     41.7,
+     -1.4
+    ]
+   }
+  },
+  {
+   "name": "pinion",
+   "shape": "gear",
+   "size": [
+    0.2,
+    0.3
+   ],
+   "teeth": 11,
+   "pos": [
+    0,
+    42.650000000000006,
+    -1.4
+   ],
+   "color": "#d8b45a",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": -3.75,
+    "pivot": [
+     0,
+     42.650000000000006,
+     -1.4
+    ]
+   }
+  },
+  {
+   "name": "gearbox_frame",
+   "shape": "box",
+   "size": [
+    1.6,
+    0.4,
+    1.0
+   ],
+   "pos": [
+    0,
+    40.85,
+    -1.4
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "fast_shaft",
+   "shape": "cylinder",
+   "size": [
+    0.11,
+    1.9
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -2.9
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b7bec6",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": -3.75,
+    "pivot": [
+     0,
+     42.650000000000006,
+     -2.9
+    ]
+   }
+  },
+  {
+   "name": "brake_disc",
+   "shape": "cylinder",
+   "size": [
+    0.38,
+    0.06
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -2.6
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#8c9196",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": -3.75,
+    "pivot": [
+     0,
+     42.650000000000006,
+     -2.6
+    ]
+   }
+  },
+  {
+   "name": "brake_caliper",
+   "shape": "box",
+   "size": [
+    0.18,
+    0.22,
+    0.2
+   ],
+   "pos": [
+    0,
+    42.290000000000006,
+    -2.6
+   ],
+   "color": "#c0392b",
+   "material": "metal"
+  },
+  {
+   "name": "generator",
+   "shape": "cylinder",
+   "size": [
+    0.78,
+    1.7
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -4.3
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "hollow": 0.06,
+   "shell": true,
+   "color": "#4f6d8f",
+   "material": "paint"
+  },
+  {
+   "name": "coils",
+   "shape": "torus",
+   "size": [
+    0.62,
+    0.11
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -4.85
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c8742c",
+   "material": "metal"
+  },
+  {
+   "name": "coils",
+   "shape": "torus",
+   "size": [
+    0.62,
+    0.11
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -4.3
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c8742c",
+   "material": "metal"
+  },
+  {
+   "name": "coils",
+   "shape": "torus",
+   "size": [
+    0.62,
+    0.11
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -3.75
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c8742c",
+   "material": "metal"
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "cylinder",
+   "size": [
+    0.46,
+    1.5
+   ],
+   "pos": [
+    0,
+    42.650000000000006,
+    -4.3
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#7a8088",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": -3.75,
+    "pivot": [
+     0,
+     42.650000000000006,
+     -4.3
+    ]
+   }
+  },
+  {
+   "name": "generator_frame",
+   "shape": "box",
+   "size": [
+    1.3,
+    1.2100000000000044,
+    1.4
+   ],
+   "pos": [
+    0,
+    41.265,
+    -4.3
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "converter",
+   "shape": "box",
+   "size": [
+    1.6,
+    1.5,
+    0.8
+   ],
+   "pos": [
+    0,
+    41.43,
+    -5.55
+   ],
+   "color": "#d8dade",
+   "material": "metal"
+  },
+  {
+   "name": "sensor_mast",
+   "shape": "cylinder",
+   "size": [
+    0.05,
+    0.9
+   ],
+   "pos": [
+    0.9,
+    44.45,
+    -4.4
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "anemometer",
+   "shape": "blades",
+   "size": [
+    0.38,
+    0.12,
+    0.08
+   ],
+   "count": 3,
+   "hub": 0.2,
+   "pos": [
+    0.9,
+    44.95,
+    -4.4
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "kind": "blade",
+   "color": "#3b4148",
+   "material": "plastic",
+   "axis": "y",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 2.5,
+    "pivot": [
+     0.9,
+     44.95,
+     -4.4
+    ]
+   }
+  },
+  {
+   "name": "wind_vane",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     0.7,
+     0
+    ],
+    [
+     0.7,
+     0.35
+    ],
+    [
+     0.15,
+     0.12
+    ]
+   ],
+   "size": [
+    0.04
+   ],
+   "pos": [
+    -0.9,
+    44.4,
+    -4.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#3b4148",
+   "material": "plastic"
+  },
+  {
+   "name": "vane_mast",
+   "shape": "cylinder",
+   "size": [
+    0.05,
+    0.5
+   ],
+   "pos": [
+    -0.9,
+    44.15,
+    -4.4
+   ],
+   "color": "#9aa3ab",
+   "material": "metal"
+  }
+ ],
+ "ports": {
+  "inlet": [
+   0,
+   41.7,
+   16.0
+  ],
+  "outlet": [
+   0,
+   41.7,
+   -6.0
+  ],
+  "power": [
+   4.4,
+   1.8,
+   0
+  ],
+  "top": [
+   0,
+   44.2,
+   -1.0
+  ]
+ },
+ "paths": {
+  "wind": [
+   [
+    0,
+    47.7,
+    26
+   ],
+   [
+    0,
+    47.7,
+    10
+   ],
+   [
+    0,
+    47.7,
+    -4
+   ],
+   [
+    0,
+    47.7,
+    -18
+   ]
+  ],
+  "power": [
+   [
+    0.7,
+    42.4,
+    -4.3
+   ],
+   [
+    0.9,
+    41.2,
+    -3.0
+   ],
+   [
+    0.45,
+    40.4,
+    -0.4
+   ],
+   [
+    0.45,
+    20.0,
+    0.0
+   ],
+   [
+    0.45,
+    1.0,
+    0.0
+   ],
+   [
+    3.7,
+    0.6,
+    0.0
+   ]
+  ],
+  "spin": [
+   [
+    0,
+    41.7,
+    4.2
+   ],
+   [
+    0,
+    41.7,
+    -1.4
+   ],
+   [
+    0,
+    42.650000000000006,
+    -2.6
+   ],
+   [
+    0,
+    42.650000000000006,
+    -4.3
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "blades",
+   "Wind pushes on the long twisted blades and turns the rotor."
+  ],
+  [
+   "main_shaft",
+   "The rotor turns a thick main shaft, slowly but with huge force."
+  ],
+  [
+   "gearbox",
+   "The gearbox turns that slow spin into a fast one."
+  ],
+  [
+   "generator",
+   "Magnets spin past copper coils and make electricity."
+  ],
+  [
+   "power_cable",
+   "The power runs down cables inside the tower to the grid."
+  ]
+ ],
+ "label": [
+  0,
+  66.0,
+  0
+ ]
+}

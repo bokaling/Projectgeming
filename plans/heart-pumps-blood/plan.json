@@ -1,0 +1,319 @@
+{
+ "title": "How Does Your Heart Never Get Tired?",
+ "preset": "body",
+ "areas": [
+  {
+   "id": "chest",
+   "setting": "studio",
+   "look": "micro_body"
+  }
+ ],
+ "objects": [
+  {
+   "id": "heart1",
+   "asset": "heart",
+   "area": "chest",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "heart1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "heart1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "heart1",
+     "at": "pumps",
+     "keep": true
+    },
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.right_ventricle",
+     "text": "right pump",
+     "kind": "part",
+     "at": "two"
+    },
+    {
+     "target": "heart1.left_ventricle",
+     "text": "left pump",
+     "kind": "part",
+     "at": "side"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heart1.superior_vena_cava"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "flow",
+     "target": "heart1",
+     "at": "comes",
+     "path": "blood",
+     "style": "water",
+     "color": "#3f6fd8"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.superior_vena_cava",
+     "text": "from the body",
+     "kind": "part",
+     "at": "body"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heart1.right_atrium",
+    "then": {
+     "part": "tricuspid_valve",
+     "at": "valve"
+    }
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "flow",
+     "target": "heart1",
+     "at": "pushes",
+     "path": "blood",
+     "style": "water",
+     "color": "#3f6fd8"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.right_atrium",
+     "text": "top chamber",
+     "kind": "part",
+     "at": "top"
+    },
+    {
+     "target": "heart1.tricuspid_valve",
+     "text": "valve",
+     "kind": "part",
+     "at": "valve"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "heart1.right_ventricle"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "flow",
+     "target": "heart1",
+     "at": "sends",
+     "path": "blood",
+     "style": "water",
+     "color": "#3f6fd8"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.pulmonary_artery",
+     "text": "to the lungs",
+     "kind": "part",
+     "at": "lungs"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heart1.pulmonary_veins"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "flow",
+     "target": "heart1",
+     "at": "comes",
+     "path": "red_blood",
+     "style": "water",
+     "color": "#e2272f"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.pulmonary_veins",
+     "text": "from the lungs",
+     "kind": "part",
+     "at": "oxygen"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "heart1.mitral_valve"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.mitral_valve",
+     "text": "valve",
+     "kind": "part",
+     "at": "valves"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "LUB DUB",
+     "kind": "wow",
+     "at": "lub"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "heart1.aorta"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "flow",
+     "target": "heart1",
+     "at": "blasts",
+     "path": "red_blood",
+     "style": "water",
+     "color": "#e2272f"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.aorta",
+     "text": "aorta",
+     "kind": "part",
+     "at": "aorta"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heart1.coronary_artery"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    },
+    {
+     "do": "glow",
+     "target": "heart1.coronary_artery",
+     "at": "feeds"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heart1.coronary_artery",
+     "text": "coronary arteries",
+     "kind": "part",
+     "at": "arteries"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "heart1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heart1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "RESTS 0.5 s",
+     "kind": "number",
+     "at": "half"
+    }
+   ]
+  }
+ ]
+}

@@ -83,7 +83,42 @@ def check(plan: dict, texts: list[str]) -> tuple[dict, list[str], list[str]]:
 NUMBER_WORDS = {w: k for k, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split())}  # fmt: skip
-NUMBER_WORDS.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "hundred": 100, "single": 1, "a": 1, "an": 1})
+NUMBER_WORDS.update({"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+                     "hundred": 100, "single": 1, "a": 1, "an": 1})  # fmt: skip
+SCALES = {"hundred": 100, "thousand": 1000, "million": 10**6, "billion": 10**9}
+FRACTIONS = {"half": 0.5, "quarter": 0.25}
+
+
+def spoken_numbers(text: str) -> set[str]:
+    """Every number the narrator says in words: "ninety" 90, "a thousand" 1000, "two and a half million" 2500000,
+    "half a second" 0.5, "twenty five" 25."""
+    out, total, cur, on = set(), 0.0, 0.0, False
+    toks = re.findall(r"[a-z]+", text.lower()) + ["."]
+    for k, w in enumerate(toks):
+        nxt = toks[k + 1] if k + 1 < len(toks) else ""
+        if w in ("a", "an") and nxt in SCALES:
+            cur, on = max(cur, 1.0), True
+        elif w in SCALES:
+            unit = max(cur, 1.0) * SCALES[w]
+            total, cur = (total, unit) if w == "hundred" else (total + unit, 0.0)
+            on = True
+        elif w in NUMBER_WORDS and w not in ("a", "an", "single"):
+            cur, on = cur + NUMBER_WORDS[w], True
+        elif on and w == "and" and nxt == "a" and k + 2 < len(toks) and toks[k + 2] in FRACTIONS:
+            cur += FRACTIONS[toks[k + 2]]
+        elif on and w in ("and", "a") or (on and w in FRACTIONS and toks[k - 1] == "a"):
+            continue  # "two hundred and five", "two and a half"
+        else:
+            if on:
+                out.add(f"{total + cur:g}")
+            total, cur, on = 0.0, 0.0, False
+            if w in FRACTIONS:
+                out.add(f"{FRACTIONS[w]:g}")  # "half a second"
+    return out
+
+
+assert spoken_numbers("about ninety times, over a thousand degrees, half a second") == {"90", "1000", "0.5"}
+assert spoken_numbers("two and a half million people and twenty five cars") == {"2.5e+06", "25"}
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
             "ninth": 9, "tenth": 10, "twelfth": 12, "twentieth": 20, "thirtieth": 30, "fortieth": 40}  # fmt: skip
 PEOPLE = {"person", "people", "passenger", "passengers", "worker", "workers", "man", "men", "woman", "women",
@@ -124,12 +159,17 @@ ROUND_FLAT = {"wheel", "wheels", "disc", "disk", "ring", "pulley", "sheave", "pl
 
 def _members(model, part_names) -> list:
     """The pieces a part name means, each as (part, its box): 4 ropes merged in one mesh are 4 pieces."""
+    import numpy as np  # noqa: PLC0415
+
     from .world.quality import components  # noqa: PLC0415
 
     if len(part_names) > 1:
         return [(model.parts[k], model.parts[k].geo.bounds()) for k in part_names]
     p = model.parts[part_names[0]]
     boxes = p.boxes or [(c.min(0), c.max(0)) for c in components(p.geo)] or [p.geo.bounds()]
+    if p.kind == "blade" and len(boxes) > 2:  # the hub in the middle of a rotor is not one of its blades
+        piv = np.asarray(p.pivot, np.float64)
+        boxes = [b for b in boxes if not np.all((np.asarray(b[0]) <= piv + 1e-6) & (piv <= np.asarray(b[1]) + 1e-6))] or boxes
     return [(p, b) for b in boxes]
 
 
@@ -227,11 +267,13 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
         cam = (sc.get("camera") or {}).get("target", "")
         shown = {cam.split(".")[0]} | {str(a.get("target", "")).split(".")[0] for a in sc.get("actions") or []}
         for oid in shown & set(models):  # 1. description words → the part's look
+            hits: dict[int, list] = {}
             for stem in _stems(models[oid]):
                 hit = P.named_at(text, stem)
-                if hit is None:
-                    continue
-                k, raw = hit[0], text.split()
+                if hit is not None:
+                    hits.setdefault(hit[0], []).append(stem)
+            for k, stems in hits.items():
+                raw = text.split()
                 j = k  # the words right before the name, in the same clause ("four steel ropes", not "thirty, the")
                 while j > max(0, k - 3) and not re.search(r"[,.;:!?…]$", raw[j - 1]):
                     j -= 1
@@ -240,7 +282,8 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
                     for x, t in enumerate(toks[j:k], j)
                     if t not in ("the", "its", "of", "and", "this", "that") and not _measure(toks, x)
                 ]
-                for msg in look_problems(models[oid], stem, before + [toks[k]]):
+                # one word can name several parts ("blood": the blue and the red): fine if one of them fits it
+                for msg in min((look_problems(models[oid], st, before + [toks[k]]) for st in stems), key=len):
                     out.append(f"scene {i + 1}: {msg}")
         for k, t in enumerate(toks):  # 2. numbers → the world
             nxt = toks[k + 1] if k + 1 < len(toks) else ""
@@ -311,6 +354,7 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
     script = " ".join(texts).lower().translate(beats.FA_DIGITS)  # 6. one name per thing: cards use the script's words
     said_nums = {str(v) for w, v in {**NUMBER_WORDS, **ORDINALS}.items() if re.search(rf"\b{w}\b", script)}
     said_nums |= {f"{v + 0.5:g}" for w, v in NUMBER_WORDS.items() if re.search(rf"\b{w} and a half\b", script)}
+    said_nums |= {f"{float(n):f}".rstrip("0").rstrip(".") for n in spoken_numbers(script)}
     names = set()
     for nm in re.findall(r"\b([A-Z][a-z]+(?: [A-Z][a-z]+)*(?: \d+)?)", " ".join(texts)):
         words = nm.split()

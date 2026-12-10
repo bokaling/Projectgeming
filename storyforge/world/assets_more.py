@@ -258,26 +258,6 @@ def power_station(color="#b9c3cc"):
     return m
 
 
-@asset(
-    "wind_turbine",
-    "a wind turbine: tall white tower, nacelle and 3 blades that spin",
-    ["energy"],
-    aliases=["windmill", "wind_mill", "wind_farm", "wind_generator"],
-)
-def wind_turbine(h=14.0, blade=5.5, color="white"):
-    c = col(color, C["white"])
-    m = Model().add("tower", M.cylinder(0.45, h, 12, r_top=0.25), c)
-    m.add("nacelle", M.xf(M.box(1.6, 0.8, 0.8), (0, h + 0.2, -0.2)), c)
-    hub = (0.0, h + 0.2, 0.35)
-    blades = [
-        M.xf(M.extrude([(-0.18, 0), (0.22, 0), (0.06, blade), (-0.04, blade)], 0.08), hub, (0, 0, a))
-        for a in (0, 120, 240)
-    ]
-    m.add("blades", M.merge(M.xf(M.sphere(0.32, 1), hub), *blades), c, kind="blade", axis="z", pivot=hub)
-    m.anchors["label"] = (0.0, h + blade + 0.8, 0.0)
-    m.anchors["outlet"] = (0.0, 1.0, 0.0)
-    return m
-
 
 @asset(
     "solar_panel",
@@ -902,17 +882,6 @@ def mountain(r=8.0, h=10.0, color="#7d7a76", seed=5):
     m.add("snow", M.xf(M.jitter(M.cone(r * 0.32, h * 0.33, 9), 0.08, int(seed) + 1), (0, h * 0.68, 0)), C["white"])
     return m
 
-
-@asset(
-    "volcano", "a volcano with glowing lava in the crater", ["nature", "terrain", "fire"], aliases=["lava", "eruption"]
-)
-def volcano(r=8.0, h=7.0, seed=7):
-    m = Model().add(
-        "cone", _floor(M.jitter(M.cylinder(r, h, 12, r_top=r * 0.25), 0.3, int(seed))), "#5a4a42", shell=True
-    )
-    m.add("lava", M.xf(M.cylinder(r * 0.27, 0.3, 12), (0, h - 0.3, 0)), C["fire"], emissive=1.0, kind="flame")
-    m.anchors["exhaust"] = (0.0, h + 0.3, 0.0)
-    return m
 
 
 @asset(

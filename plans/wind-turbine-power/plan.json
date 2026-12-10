@@ -1,0 +1,388 @@
+{
+ "title": "How Does a Wind Turbine Make Electricity?",
+ "preset": "farm",
+ "areas": [
+  {
+   "id": "field",
+   "setting": "field"
+  }
+ ],
+ "objects": [
+  {
+   "id": "wt1",
+   "asset": "wind_turbine",
+   "area": "field",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "wt1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    },
+    {
+     "do": "flow",
+     "target": "wt1",
+     "at": "breeze",
+     "path": "wind",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "wt1.nacelle"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.nacelle",
+     "text": "nacelle",
+     "kind": "part",
+     "at": "box"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.blades"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.blades",
+     "text": "blades",
+     "kind": "part",
+     "at": "blades"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "wt1.blades"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    },
+    {
+     "do": "flow",
+     "target": "wt1",
+     "at": "wings",
+     "path": "wind",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "wt1.hub"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.hub",
+     "text": "rotor",
+     "kind": "part",
+     "at": "rotor"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "wt1.main_shaft"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "wt1",
+     "at": "shaft",
+     "keep": true
+    },
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.main_shaft",
+     "text": "main shaft",
+     "kind": "part",
+     "at": "shaft"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.gearbox"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.gearbox",
+     "text": "gearbox",
+     "kind": "part",
+     "at": "gearbox"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "wt1.big_gear"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.big_gear",
+     "text": "big gear",
+     "kind": "part",
+     "at": "big"
+    },
+    {
+     "target": "wt1.pinion",
+     "text": "small gear",
+     "kind": "part",
+     "at": "small"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.fast_shaft"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.fast_shaft",
+     "text": "fast shaft",
+     "kind": "part",
+     "at": "shaft"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "90\u00d7 FASTER",
+     "kind": "number",
+     "at": "ninety"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.brake_disc"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.brake_disc",
+     "text": "brake",
+     "kind": "part",
+     "at": "brake"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.generator"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    },
+    {
+     "do": "glow",
+     "target": "wt1.coils",
+     "at": "coils"
+    },
+    {
+     "do": "flow",
+     "target": "wt1",
+     "at": "electricity",
+     "path": "power",
+     "style": "arc"
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.generator_rotor",
+     "text": "magnets",
+     "kind": "part",
+     "at": "magnets"
+    },
+    {
+     "target": "wt1.coils",
+     "text": "copper coils",
+     "kind": "part",
+     "at": "copper"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.anemometer"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.anemometer",
+     "text": "wind sensor",
+     "kind": "part",
+     "at": "cups"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "wt1.transformer"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    },
+    {
+     "do": "flow",
+     "target": "wt1",
+     "at": "power",
+     "path": "power",
+     "style": "arc"
+    }
+   ],
+   "labels": [
+    {
+     "target": "wt1.transformer",
+     "text": "transformer",
+     "kind": "part",
+     "at": "transformer"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "wt1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "wt1",
+     "at": 0.0,
+     "speed": 0.35
+    },
+    {
+     "do": "flow",
+     "target": "wt1",
+     "at": "wind",
+     "path": "wind",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+[TITLE] How Does a Wind Turbine Make Electricity?
+[SCENE] a wind turbine turning in a field
+NARRATOR: How does a breeze light up a whole town?
+[SCENE] the nacelle on top
+NARRATOR: The answer is up there, in the box behind the blades.
+[SCENE] the blades
+NARRATOR: Wind pushes on three long blades, each one as long as two buses.
+[SCENE] wind flows over the blades
+NARRATOR: They're shaped like airplane wings, so the wind doesn't just push them, it lifts them.
+[SCENE] the rotor turns
+NARRATOR: That turns the rotor, slowly, about twenty times a minute.
+[SCENE] cut open the nacelle
+NARRATOR: The rotor turns a thick steel shaft, with enormous force.
+[SCENE] the gearbox
+NARRATOR: But a generator needs speed, not force, so the shaft drives a gearbox.
+[SCENE] the gears
+NARRATOR: A big gear turns a small one, and the slow spin becomes a fast one.
+[SCENE] the fast shaft
+NARRATOR: Wait, what? This shaft spins about ninety times faster than the blades.
+[SCENE] the brake
+NARRATOR: A brake disc rides on it, ready to stop everything in a storm.
+[SCENE] the generator
+NARRATOR: Then it spins magnets inside copper coils, and that makes electricity.
+[SCENE] the wind sensor
+NARRATOR: On the roof, little cups measure the wind, and the whole top turns to face it.
+[SCENE] power runs down the tower
+NARRATOR: The power runs down cables inside the tower, to a transformer at its foot.
+[SCENE] the whole turbine
+NARRATOR: So the blades catch the wind, the gears speed it up, and magnets make the power. Would you want one in your backyard?

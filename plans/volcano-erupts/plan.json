@@ -1,0 +1,289 @@
+{
+ "title": "Why Do Volcanoes Explode?",
+ "preset": "studio",
+ "areas": [
+  {
+   "id": "geo",
+   "setting": "studio"
+  },
+  {
+   "id": "compare",
+   "setting": "table"
+  }
+ ],
+ "objects": [
+  {
+   "id": "vol1",
+   "asset": "volcano",
+   "area": "geo",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "soda1",
+   "asset": "bottle",
+   "area": "compare",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "vol1"
+   },
+   "actions": [
+    {
+     "do": "smoke",
+     "target": "vol1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "vol1.crater_lava",
+     "at": "explode"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "vol1.magma_chamber"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "vol1",
+     "at": "hiding",
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "vol1.magma_chamber",
+     "text": "magma chamber",
+     "kind": "part",
+     "at": "lake"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "vol1.magma_chamber"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "vol1.magma_chamber",
+     "at": "melts"
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "vol1.magma_chamber",
+     "text": "magma",
+     "kind": "part",
+     "at": "magma"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "vol1.conduit"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "vol1",
+     "at": "rises",
+     "path": "magma",
+     "style": "heat"
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "vol1.conduit"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "vol1",
+     "at": "squeezes",
+     "path": "magma",
+     "style": "heat"
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "vol1.conduit",
+     "text": "vent",
+     "kind": "part",
+     "at": "vent"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "vol1.conduit"
+   },
+   "actions": [
+    {
+     "do": "bubbles",
+     "target": "vol1.conduit",
+     "at": "gas"
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "GAS!",
+     "kind": "wow",
+     "at": "gas"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "soda1"
+   },
+   "actions": [
+    {
+     "do": "shake",
+     "target": "soda1",
+     "at": "shaken"
+    },
+    {
+     "do": "bubbles",
+     "target": "soda1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": [],
+   "cut": true
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "vol1.crater_lava"
+   },
+   "actions": [
+    {
+     "do": "smoke",
+     "target": "vol1",
+     "at": "bursts"
+    },
+    {
+     "do": "sparks",
+     "target": "vol1.crater_lava",
+     "at": "erupts"
+    },
+    {
+     "do": "shake",
+     "target": "vol1",
+     "at": "erupts"
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "vol1.lava_flow"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "vol1",
+     "at": "lava",
+     "path": "lava",
+     "style": "heat"
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "vol1.lava_flow",
+     "text": "lava",
+     "kind": "part",
+     "at": "lava"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "1000 \u00b0C",
+     "kind": "number",
+     "at": "thousand"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "vol1"
+   },
+   "actions": [
+    {
+     "do": "smoke",
+     "target": "vol1",
+     "at": 0.0
+    },
+    {
+     "do": "spin",
+     "target": "vol1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

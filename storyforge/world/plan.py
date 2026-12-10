@@ -55,7 +55,7 @@ ACTIONS = {
     "style: waves (rippling wave fronts), arc (electricity), heat (shimmer), air (streaks), water (streaks)",
     "bubbles": "bubbles rise from it",
     "smoke": "smoke puffs rise",
-    "sparks": "electric sparks travel from the target to 'to' (REQUIRED: an object id)",
+    "sparks": "electric sparks travel from the target to 'to' (an object id); with no 'to': a shower flies out of the part and falls (lava bombs, a grinder)",
     "light_on": "lights/windows/screens turn on",
     "light_off": "lights turn off",
     "glow": "pulse with light",
@@ -833,11 +833,12 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                     and not _has_path(next(o["asset"] for o in objects if o["id"] == tg.split(".")[0]))
                 ):
                     to = _flow_target(tg.split(".")[0], objects, s, target)
-                    if not to:
+                    if not to and do == "flow":
                         fixes.append(f"scene {i + 1}: '{do}' from {tg} has no 'to' (where does it go?): removed")
                         continue
-                    act["to"] = to
-                    fixes.append(f"scene {i + 1}: '{do}' from {tg} had no 'to': it now goes to {to}")
+                    if to:  # (sparks with nowhere to go: a shower flies out of the part, like lava bombs)
+                        act["to"] = to
+                        fixes.append(f"scene {i + 1}: '{do}' from {tg} had no 'to': it now goes to {to}")
             elif isinstance(a.get("to"), NUM):
                 act["to_value"] = float(a["to"])
             if do in ("flow", "sparks"):
