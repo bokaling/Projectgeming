@@ -1,0 +1,257 @@
+{
+ "title": "How Do Car Brakes Stop a Car?",
+ "preset": "studio",
+ "areas": [
+  {
+   "id": "shop",
+   "setting": "garage"
+  }
+ ],
+ "objects": [
+  {
+   "id": "b1",
+   "asset": "disc_brake",
+   "area": "shop",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "b1.tire"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "b1",
+     "at": 0.0,
+     "speed": 1.2
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "2 TONS",
+     "kind": "number",
+     "at": "two-ton"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "b1.brake_line"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "b1",
+     "at": 0.0,
+     "speed": 1.2
+    }
+   ],
+   "labels": [
+    {
+     "target": "b1.brake_line",
+     "text": "brake line",
+     "kind": "part",
+     "at": "pipe"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "b1.pedal"
+   },
+   "actions": [
+    {
+     "do": "open",
+     "target": "b1",
+     "at": "press"
+    }
+   ],
+   "labels": [
+    {
+     "target": "b1.booster",
+     "text": "booster",
+     "kind": "part",
+     "at": "booster"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "b1.master_cylinder"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "b1",
+     "at": 0.0,
+     "keep": true
+    },
+    {
+     "do": "flow",
+     "target": "b1",
+     "at": "shoves",
+     "path": "fluid",
+     "style": "water",
+     "color": "#c9a227"
+    }
+   ],
+   "labels": [
+    {
+     "target": "b1.master_piston",
+     "text": "piston",
+     "kind": "part",
+     "at": "piston"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "fly_over",
+    "target": "b1.brake_line"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "b1",
+     "at": 0.0,
+     "path": "fluid",
+     "style": "water",
+     "color": "#c9a227"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "CAN'T BE SQUEEZED",
+     "kind": "info",
+     "at": "squeezed"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "b1.caliper"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "b1",
+     "at": 0.0,
+     "speed": 1.2
+    }
+   ],
+   "labels": [
+    {
+     "target": "b1.brake_pads",
+     "text": "brake pads",
+     "kind": "part",
+     "at": "pads"
+    },
+    {
+     "target": "b1.brake_disc",
+     "text": "disc",
+     "kind": "part",
+     "at": "disc"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "b1.brake_disc"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "b1",
+     "at": "destroy",
+     "speed": 0.0
+    },
+    {
+     "do": "tint",
+     "target": "b1.brake_disc",
+     "at": "heat",
+     "color": "#a8452a"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "SPEED \u2192 HEAT",
+     "kind": "wow",
+     "at": "heat"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "b1.brake_disc"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "b1.brake_disc",
+     "at": "hotter"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "600 \u00b0C",
+     "kind": "number",
+     "at": "six"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "b1.brake_disc_vanes"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "b1",
+     "at": "rushes",
+     "path": "cooling",
+     "style": "air",
+     "color": "#bfe6ff"
+    }
+   ],
+   "labels": [
+    {
+     "target": "b1.brake_disc_vanes",
+     "text": "cooling vents",
+     "kind": "part",
+     "at": "vents"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "b1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

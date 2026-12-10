@@ -446,31 +446,6 @@ def airplane(color="white"):
     return m
 
 
-@asset(
-    "rocket",
-    "a space rocket (smoke/fire at the bottom when it launches)",
-    ["vehicle", "space"],
-    aliases=["spaceship", "space_rocket", "missile", "launch_vehicle"],
-)
-def rocket(h=8.0, color="white"):
-    c = col(color, C["white"])
-    y0 = 1.6  # stands on a launch pad, the flame goes down to it
-    m = Model().add("pad", M.box(3.0, 0.4, 3.0, base=True), C["dark_steel"])
-    m.add("body", M.xf(M.cylinder(0.7, h * 0.75, 14), (0, y0, 0)), c)
-    m.add("nose", M.xf(M.cone(0.7, h * 0.2, 14), (0, y0 + h * 0.75, 0)), C["red"])
-    for a in (0, 120, 240):
-        fin = M.extrude([(0, 0), (1.0, 0), (0, 1.8)], 0.1)
-        m.add(
-            "fin",
-            M.xf(fin, (0.6 * math.cos(math.radians(a)), y0, 0.6 * math.sin(math.radians(a))), (0, -a, 0)),
-            C["red"],
-        )
-    m.add("window", M.xf(M.sphere(0.25, 1), (0, y0 + h * 0.5, 0.62)), C["glass"], kind="light")
-    m.add("flame", M.xf(M.cone(0.5, 1.2, 10), (0, y0 + 0.05, 0), (180, 0, 0)), C["fire"], emissive=0.9, kind="flame")
-    m.anchors["exhaust"] = (0.0, 0.5, 0.0)
-    return m
-
-
 @asset("helicopter", "a helicopter with spinning rotors", ["vehicle"], aliases=["chopper"])
 def helicopter(color="#3d8fd6"):
     c = col(color, C["blue"])

@@ -51,6 +51,7 @@ LINER_WORDS = re.compile(r"(^|_)(cylinders?|liners?|bores?|barrel|sleeve)(_|\d|$
 CONTROLS = ("handle", "lever", "pedal", "crank_handle", "socket", "trigger", "knob")
 OPEN = {
     "bicycle",
+    "disc_brake",  # a wheel and its brake: the spinning parts are outside on every car
     "robot_arm",
     "elevator",
     "crane",
@@ -722,6 +723,11 @@ def outside_part(model, name: str) -> bool:
         return False
     ks, (lo, hi), (slo, shi) = got
     out = np.maximum(slo - lo, 0) + np.maximum(hi - shi, 0)
+    names = {model.parts[k].name for k in ks}
+    held = any(q.shell and q.name not in names and np.all(lo >= q.geo.bounds()[0] - 1e-3)
+               and np.all(hi <= q.geo.bounds()[1] + 1e-3) for q in model.parts if q.geo.tris)  # fmt: skip
+    if held:  # an inner case (the gearbox inside the nacelle): the outer casing opens to show it
+        return False
     return any(model.parts[k].shell for k in ks) or bool(np.any(out > 0.15 * np.maximum(hi - lo, 1e-6)))
 
 
@@ -792,8 +798,8 @@ def plain_key_parts(model) -> list[str]:
     return [
         f"key part '{n}' is one plain shape: build it from kit pieces"
         for n in key_parts(model)
-        if plain_part(model, n) and not plate(model, n)
-    ]
+        if plain_part(model, n) and not plate(model, n) and not all(model.parts[k].shell for k in group(model, n))
+    ]  # (a casing is a smooth skin: a fairing, a tank)
 
 
 def detail_plain(model) -> list[str]:
@@ -805,6 +811,8 @@ def detail_plain(model) -> list[str]:
     for name in key_parts(model):
         if not plain_part(model, name) or plate(model, name):
             continue
+        if all(model.parts[k].shell for k in group(model, name)):
+            continue  # a casing is a smooth skin (collars stuck out of a rocket's fairing and interstage)
         part = model.parts[group(model, name)[0]]
         lo, hi = part.geo.bounds()
         c, d = (lo + hi) / 2, np.maximum(hi - lo, 1e-4)

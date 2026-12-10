@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+import numpy as np
 from test_factory import _world
 
 
@@ -280,7 +281,8 @@ def test_toast_browns_and_heating_wires_glow_red_hot():
 
 
 def test_a_cutaway_cuts_what_sits_on_the_outside_and_a_key_part_never_hides_in_its_casing():
-    """Trees on a cut-open volcano are cut with the ground (they floated in front of the cut); the lost-inside gate
+    """Trees on a cut-open volcano are cut with the ground (they floated in front of the cut), a wheel standing
+    beside a cut caliper is not (it fell apart into black chunks); the lost-inside gate
     flags a key part the same colour as its casing (it vanishes when the casing turns see-through)."""
     from storyforge.world import mesh as M
     from storyforge.world import quality
@@ -292,6 +294,11 @@ def test_a_cutaway_cuts_what_sits_on_the_outside_and_a_key_part_never_hides_in_i
     trees = _part_draws(w, "vol", "tree_trunk", 3.5)
     assert trees and all(d.clip is not None for d in trees)
     assert all(d.clip is None for d in _part_draws(w, "vol", "magma_chamber", 3.5))  # the works stay whole
+    w, _ = _world({"areas": [{"id": "a", "setting": "garage"}],
+                   "objects": [{"id": "b", "asset": "disc_brake", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "cutaway", "target": "b.caliper"},
+                               "actions": [{"do": "cutaway", "target": "b", "at": 0.0, "keep": True}]}]})  # fmt: skip
+    assert all(d.clip is None for d in _part_draws(w, "b", "tire", 3.5))  # a wheel beside the cut stays whole
 
     m = M.Model()
     m.add("casing", M.box(1, 1, 1), "#e9ecef", shell=True)
@@ -319,3 +326,85 @@ def test_glare_is_caught_and_fixed_without_false_alarms():
     plan = {"scenes": [{"camera": {"move": "macro", "target": "v.conduit"}}]}
     assert checker.fix_local(plan, 0, ["glare"]) == ["camera back from the glow"]
     assert plan["scenes"][0]["camera"]["move"] == "close_up" and plan["scenes"][0]["camera"]["zoom"] < 1
+
+
+def test_a_rocket_stands_on_its_engines_drops_its_booster_and_flies_in_starry_space():
+    """The flame hangs below the nozzles (it never lifts the rocket off the pad) and flickers from the nozzle end;
+    'open' on 'booster' drops every booster_* part, even high above the pad; the fairing halves are half lathes;
+    a shot with the space look has stars whatever the world's preset."""
+    from storyforge.world import builder
+
+    w, _ = _world({"areas": [{"id": "pad", "setting": "outdoors"}],
+                   "objects": [{"id": "r", "asset": "rocket", "area": "pad", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "r"},
+                               "actions": [{"do": "move", "target": "r", "to": [0, 80, 0], "at": 0.0}]},
+                              {"camera": {"move": "orbit", "target": "r.booster_interstage"}, "look": "space",
+                               "actions": [{"do": "open", "target": "r.booster", "at": 0.0}]}]})  # fmt: skip
+    inst = w.groups["r"][0]
+    eng = w.part_box("r", "booster_engines", 0.0, margin=False)
+    assert abs(float(eng[0][1])) < 0.05  # the nozzles on the pad
+    flame = next(k for k, p in enumerate(inst.model.parts) if p.name == "booster_flame")
+    top = [float((w.part_local(inst.model.parts[flame], flame, w.state(inst, t), t)[0] @ [0, 0, 0, 1])[1]) for t in (1, 1.3, 1.7)]
+    assert max(top) - min(top) < 1e-3  # the nozzle end stays put while the flame flickers
+    up_f = next(k for k, p in enumerate(inst.model.parts) if p.name == "upper_flame")
+    y0 = float(inst.model.parts[up_f].geo.bounds()[1][1])  # its wide end, under the upper engine (no pivot given)
+    top = [float((w.part_local(inst.model.parts[up_f], up_f, w.state(inst, t), t)[0] @ [0, y0, 0, 1])[1]) for t in (1, 1.3)]
+    assert max(abs(y - y0) for y in top) < 1e-3
+    t_end = w.scenes[1]["start"] + w.scenes[1]["dur"] * 0.9
+    up = float(w.part_box("r", "upper_tank", t_end, margin=False)[0][1])
+    tank = float(w.part_box("r", "booster_tank", t_end, margin=False)[1][1])
+    assert up - tank > 15  # the booster (and its interstage) fell well away
+    halves = [p for p in inst.model.parts if p.name == "fairing"]
+    assert len(halves) == 2 and all(abs(float(p.geo.bounds()[1][2] + p.geo.bounds()[0][2])) > 1.0 for p in halves)
+    assert w._air(1, t_end) and not w._air(0, 1.0)  # stars only in the space shot (the pad is outdoors)
+    assert builder.DROPPED.get("rocket") == []
+
+
+def test_an_inner_case_keeps_the_casing_open_and_rotor_blades_in_the_way_turn_see_through():
+    """Filming the gearbox (a case inside the nacelle) kept the nacelle shut; a turbine's rotor in front of the
+    gearbox swept across the lens. Now the cut stays open and the blades in the way are see-through."""
+    from storyforge.world import quality
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "outdoors"}],
+                   "objects": [{"id": "wt", "asset": "wind_turbine", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "cutaway", "target": "wt.main_shaft"},
+                               "actions": [{"do": "cutaway", "target": "wt", "at": 0.0, "keep": True}]},
+                              {"camera": {"move": "close_up", "target": "wt.gearbox"},
+                               "actions": [{"do": "spin", "target": "wt", "at": 0.0}]}]})  # fmt: skip
+    inst = w.groups["wt"][0]
+    assert not quality.outside_part(inst.model, "gearbox") and quality.outside_part(inst.model, "nacelle")
+    T = w.scenes[1]["start"] + 2.0
+    st = w.state(inst, T)
+    assert st["cut"] > 0.99
+    gear = w.part_box("wt", "gearbox", T, margin=False)
+    c = (np.asarray(gear[0]) + gear[1]) / 2
+    eye = c + np.array([0.0, 0.0, 30.0])  # in front of the rotor, looking back at the gearbox
+    blades = {k for k, p in enumerate(inst.model.parts) if p.name == "blades"}
+    assert blades & w._blocking_parts(inst, st, eye, c, any_part=True, T=T)
+
+
+def test_a_car_brake_films_the_hot_disc_clear_and_keeps_what_the_shot_names():
+    """The macro of a brake disc is filmed from the open side, not through the turning spokes (a flat disc is not
+    a rope); a booster the shot glides to and labels stays solid (it was glass); a shot that asks for a cutaway on
+    a casing keeps it open (a kept cut closed for 'the outside of the master cylinder')."""
+    import numpy as np
+
+    plan = {"areas": [{"id": "g", "setting": "garage"}],
+            "objects": [{"id": "b", "asset": "disc_brake", "area": "g", "pos": [0, 0]}],
+            "scenes": [{"camera": {"move": "close_up", "target": "b.pedal", "then": {"part": "booster", "at": 0.5}},
+                        "actions": [], "labels": [{"target": "b.booster", "text": "booster", "kind": "part", "at": 0.5}]},
+                       {"camera": {"move": "cutaway", "target": "b.brake_line"},
+                        "actions": [{"do": "cutaway", "target": "b", "at": 0.0, "keep": True}]},
+                       {"camera": {"move": "cutaway", "target": "b.master_cylinder"},
+                        "actions": [{"do": "cutaway", "target": "b", "at": 0.0, "keep": True}]},
+                       {"camera": {"move": "macro", "target": "b.brake_disc"}, "actions": []}]}  # fmt: skip
+    w, _ = _world(plan)
+    cam = w._cams[3]
+    assert float(np.max(cam["hi"] - cam["lo"])) < 0.5  # the disc itself, not a 1.3 m "rope end"
+    assert abs(((cam["az"] - 58.0) + 180) % 360 - 180) > 30  # moved off the view through the wheel spokes
+    inst = w.groups["b"][0]
+    k = w.part_names(inst.model, "booster")[0]
+    _, hid, see = w._shot_vis(0).get("b", (False, set(), set()))
+    assert k not in hid and k not in see
+    T = w.scenes[2]["start"] + 0.6 * w.scenes[2]["dur"]
+    assert w.state(inst, T)["cut"] > 0.9

@@ -1,0 +1,998 @@
+{
+ "name": "disc_brake",
+ "about": "a car's disc brake from pedal to wheel: pedal, booster, master cylinder, brake line, caliper, pads, disc, wheel",
+ "tags": [
+  "vehicle",
+  "machine"
+ ],
+ "aliases": [
+  "disc_brakes",
+  "car_brake",
+  "car_brakes",
+  "brakes",
+  "brake_system",
+  "brake_rotor",
+  "brake_caliper"
+ ],
+ "key_part": "caliper",
+ "blueprint": {
+  "size_m": [
+   1.35,
+   0.92,
+   0.55
+  ],
+  "sits_on": "floor",
+  "front": "+z; the pedal on the left (in the car), the wheel on the right; the axle runs along x",
+  "casing": "the caliper and the master cylinder (shells: a cutaway shows the piston, pads and fluid)"
+ },
+ "parts": [
+  {
+   "name": "tire",
+   "shape": "torus",
+   "size": [
+    0.26,
+    0.075
+   ],
+   "pos": [
+    0.5,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#1c1d20",
+   "material": "rubber",
+   "kind": "wheel",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.172,
+     -0.08
+    ],
+    [
+     0.2,
+     -0.08
+    ],
+    [
+     0.2,
+     0.08
+    ],
+    [
+     0.172,
+     0.08
+    ],
+    [
+     0.172,
+     -0.08
+    ]
+   ],
+   "caps": false,
+   "pos": [
+    0.5,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim_spokes",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.034
+   ],
+   "pos": [
+    0.55,
+    0.44,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0,
+    0
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim_spokes",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.034
+   ],
+   "pos": [
+    0.55,
+    0.364,
+    0.1046
+   ],
+   "rot": [
+    72.0,
+    0,
+    0
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim_spokes",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.034
+   ],
+   "pos": [
+    0.55,
+    0.241,
+    0.0647
+   ],
+   "rot": [
+    144.0,
+    0,
+    0
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim_spokes",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.034
+   ],
+   "pos": [
+    0.55,
+    0.241,
+    -0.0647
+   ],
+   "rot": [
+    216.0,
+    0,
+    0
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim_spokes",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.034
+   ],
+   "pos": [
+    0.55,
+    0.364,
+    -0.1046
+   ],
+   "rot": [
+    288.0,
+    0,
+    0
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rim_cap",
+   "shape": "cylinder",
+   "size": [
+    0.055,
+    0.03
+   ],
+   "pos": [
+    0.55,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa2aa",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.5,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "hub",
+   "shape": "cylinder",
+   "size": [
+    0.075,
+    0.09
+   ],
+   "pos": [
+    0.395,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3136",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.395,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "brake_disc",
+   "shape": "cylinder",
+   "size": [
+    0.16,
+    0.009
+   ],
+   "pos": [
+    0.3205,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8c9196",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.33,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "brake_disc",
+   "shape": "cylinder",
+   "size": [
+    0.16,
+    0.009
+   ],
+   "pos": [
+    0.3395,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8c9196",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.33,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "brake_disc_vanes",
+   "shape": "blades",
+   "size": [
+    0.155,
+    0.012,
+    0.01
+   ],
+   "count": 18,
+   "hub": 0.6,
+   "pos": [
+    0.33,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#6f757c",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.33,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "axle",
+   "shape": "cylinder",
+   "size": [
+    0.025,
+    0.3
+   ],
+   "pos": [
+    0.2,
+    0.33,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3136",
+   "material": "metal",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.2,
+     0.33,
+     0
+    ]
+   }
+  },
+  {
+   "name": "knuckle",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.3,
+    0.08
+   ],
+   "pos": [
+    0.07,
+    0.33,
+    0
+   ],
+   "color": "#4a4f56",
+   "material": "metal"
+  },
+  {
+   "name": "caliper",
+   "cad": "box",
+   "size": [
+    0.1,
+    0.075,
+    0.15
+   ],
+   "pos": [
+    0.326,
+    0.46,
+    0
+   ],
+   "fillet": 0.01,
+   "hollow": 0.008,
+   "shell": true,
+   "color": "#c0392b",
+   "material": "paint"
+  },
+  {
+   "name": "caliper_bracket",
+   "shape": "box",
+   "size": [
+    0.03,
+    0.15,
+    0.04
+   ],
+   "pos": [
+    0.25,
+    0.405,
+    -0.06
+   ],
+   "color": "#4a4f56",
+   "material": "metal"
+  },
+  {
+   "name": "brake_pads",
+   "shape": "box",
+   "size": [
+    0.012,
+    0.05,
+    0.11
+   ],
+   "pos": [
+    0.2955,
+    0.445,
+    0
+   ],
+   "color": "#5b4a3a",
+   "material": "plastic",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "amp": 0.01
+   }
+  },
+  {
+   "name": "brake_pads",
+   "shape": "box",
+   "size": [
+    0.012,
+    0.05,
+    0.11
+   ],
+   "pos": [
+    0.36450000000000005,
+    0.445,
+    0
+   ],
+   "color": "#5b4a3a",
+   "material": "plastic",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "amp": -0.01
+   }
+  },
+  {
+   "name": "caliper_piston",
+   "shape": "cylinder",
+   "size": [
+    0.024,
+    0.03
+   ],
+   "pos": [
+    0.27449999999999997,
+    0.445,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d5dade",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "amp": 0.01
+   }
+  },
+  {
+   "name": "brake_fluid",
+   "shape": "box",
+   "size": [
+    0.012,
+    0.04,
+    0.05
+   ],
+   "pos": [
+    0.258,
+    0.445,
+    0
+   ],
+   "color": "#c9a227",
+   "kind": "liquid",
+   "opacity": 0.85,
+   "material": "water"
+  },
+  {
+   "name": "brake_line",
+   "shape": "tube",
+   "points": [
+    [
+     -0.04,
+     0.62,
+     0.0
+    ],
+    [
+     0.05,
+     0.62,
+     0.0
+    ],
+    [
+     0.12,
+     0.58,
+     0.05
+    ],
+    [
+     0.2,
+     0.5,
+     0.06
+    ],
+    [
+     0.255,
+     0.46,
+     0.04
+    ]
+   ],
+   "size": [
+    0.006
+   ],
+   "color": "#b07a2a",
+   "material": "metal"
+  },
+  {
+   "name": "firewall",
+   "shape": "box",
+   "size": [
+    0.02,
+    0.85,
+    0.5
+   ],
+   "pos": [
+    -0.47,
+    0.425,
+    0
+   ],
+   "color": "#7d858d",
+   "material": "paint"
+  },
+  {
+   "name": "booster",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.14
+   ],
+   "pos": [
+    -0.39,
+    0.62,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3136",
+   "material": "paint"
+  },
+  {
+   "name": "master_cylinder",
+   "shape": "cylinder",
+   "size": [
+    0.028,
+    0.2
+   ],
+   "pos": [
+    -0.22,
+    0.62,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "hollow": 0.004,
+   "shell": true,
+   "color": "#9aa3ab",
+   "material": "metal"
+  },
+  {
+   "name": "master_piston",
+   "shape": "cylinder",
+   "size": [
+    0.022,
+    0.05
+   ],
+   "pos": [
+    -0.27,
+    0.62,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d5dade",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "amp": 0.06
+   }
+  },
+  {
+   "name": "master_fluid",
+   "shape": "cylinder",
+   "size": [
+    0.022,
+    0.12
+   ],
+   "pos": [
+    -0.18,
+    0.62,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#c9a227",
+   "kind": "liquid",
+   "opacity": 0.85,
+   "material": "water"
+  },
+  {
+   "name": "reservoir",
+   "shape": "box",
+   "size": [
+    0.1,
+    0.07,
+    0.07
+   ],
+   "pos": [
+    -0.2,
+    0.69,
+    0
+   ],
+   "color": "#e8e2c8",
+   "opacity": 0.55,
+   "material": "plastic"
+  },
+  {
+   "name": "reservoir_fluid",
+   "shape": "box",
+   "size": [
+    0.09,
+    0.045,
+    0.06
+   ],
+   "pos": [
+    -0.2,
+    0.68,
+    0
+   ],
+   "color": "#c9a227",
+   "kind": "liquid",
+   "opacity": 0.9,
+   "material": "water"
+  },
+  {
+   "name": "pushrod",
+   "shape": "cylinder",
+   "size": [
+    0.008,
+    0.2
+   ],
+   "pos": [
+    -0.55,
+    0.62,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8c9196",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "amp": 0.06
+   }
+  },
+  {
+   "name": "pedal",
+   "shape": "box",
+   "size": [
+    0.025,
+    0.42,
+    0.03
+   ],
+   "pos": [
+    -0.66,
+    0.5,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    -8
+   ],
+   "color": "#2e3136",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "z",
+    "deg": -16,
+    "pivot": [
+     -0.68,
+     0.72,
+     0
+    ]
+   }
+  },
+  {
+   "name": "pedal_pad",
+   "shape": "box",
+   "size": [
+    0.03,
+    0.06,
+    0.09
+   ],
+   "pos": [
+    -0.635,
+    0.3,
+    0
+   ],
+   "color": "#1c1d20",
+   "material": "rubber",
+   "motion": {
+    "type": "open",
+    "axis": "z",
+    "deg": -16,
+    "pivot": [
+     -0.68,
+     0.72,
+     0
+    ]
+   }
+  },
+  {
+   "name": "pedal_bracket",
+   "shape": "box",
+   "size": [
+    0.2,
+    0.05,
+    0.06
+   ],
+   "pos": [
+    -0.57,
+    0.74,
+    0
+   ],
+   "color": "#4a4f56",
+   "material": "metal"
+  }
+ ],
+ "ports": {
+  "inlet": [
+   -0.04,
+   0.62,
+   0
+  ],
+  "outlet": [
+   0.255,
+   0.46,
+   0.04
+  ],
+  "top": [
+   0,
+   0.8,
+   0
+  ]
+ },
+ "paths": {
+  "fluid": [
+   [
+    -0.18,
+    0.62,
+    0.0
+   ],
+   [
+    -0.04,
+    0.62,
+    0.0
+   ],
+   [
+    0.05,
+    0.62,
+    0.0
+   ],
+   [
+    0.12,
+    0.58,
+    0.05
+   ],
+   [
+    0.2,
+    0.5,
+    0.06
+   ],
+   [
+    0.255,
+    0.46,
+    0.04
+   ],
+   [
+    0.28,
+    0.445,
+    0.0
+   ]
+  ],
+  "heat": [
+   [
+    0.33,
+    0.51,
+    0.0
+   ],
+   [
+    0.33,
+    0.63,
+    0.0
+   ],
+   [
+    0.33,
+    0.78,
+    0.0
+   ]
+  ],
+  "cooling": [
+   [
+    0.33,
+    0.31,
+    0.06
+   ],
+   [
+    0.33,
+    0.26,
+    0.1
+   ],
+   [
+    0.33,
+    0.2,
+    0.13
+   ],
+   [
+    0.33,
+    0.13,
+    0.16
+   ],
+   [
+    0.33,
+    0.030000000000000027,
+    0.2
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "pedal",
+   "You press the pedal, and a booster multiplies your push."
+  ],
+  [
+   "master_cylinder",
+   "A piston in the master cylinder pushes on brake fluid."
+  ],
+  [
+   "brake_line",
+   "Fluid can't be squeezed, so the push travels down the brake line."
+  ],
+  [
+   "caliper",
+   "At the wheel, the caliper's piston squeezes two pads together."
+  ],
+  [
+   "brake_disc",
+   "The pads grip the spinning disc, and friction turns speed into heat."
+  ]
+ ],
+ "label": [
+  0,
+  1.0,
+  0
+ ]
+}

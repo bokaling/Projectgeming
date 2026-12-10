@@ -1,0 +1,21 @@
+[TITLE] How Does a Rocket Reach Orbit?
+[SCENE] the rocket on the pad
+NARRATOR: How does a rocket get fast enough to stay up in space?
+[SCENE] cut open: the tanks
+NARRATOR: The secret is hiding inside. It's mostly tanks: liquid oxygen on top, kerosene fuel below.
+[SCENE] pumps and engines
+NARRATOR: Pumps shove both into five engines, where they burn.
+[SCENE] liftoff
+NARRATOR: Hot gas blasts down, and that pushes the rocket up.
+[SCENE] climbing
+NARRATOR: But wait. Going up isn't the hard part. Orbit means going sideways, at twenty-eight thousand kilometers an hour.
+[SCENE] stage separation
+NARRATOR: When the booster runs dry, it drops away, so the rocket stops carrying empty tanks.
+[SCENE] the upper stage engine
+NARRATOR: A smaller engine takes over, up in the thin air.
+[SCENE] the fairing opens
+NARRATOR: Then the nose cone splits open, and the satellite is free.
+[SCENE] in orbit
+NARRATOR: Now it falls around Earth forever, like a ball thrown so fast it keeps missing the ground.
+[SCENE] the whole rocket
+NARRATOR: So rockets don't just go up. They go sideways, really fast. Would you ride one?

@@ -324,11 +324,12 @@ def sync_problems(world, i: int) -> list[str]:
     model = world.groups[tgt][0].model
     text = " ".join(w["w"] for w in sc["words"])
     own = world._cam_part(i)
+    mine = P.named_at(text, own) if own else None
     out = []
     for q in quality.key_parts(model):
         hit = P.named_at(text, q)
-        if hit is None or hit[0] >= len(sc["words"]):
-            continue
+        if hit is None or hit[0] >= len(sc["words"]) or (mine and mine[0] == hit[0]):
+            continue  # (one word, "engine", names the filmed upper engine too: the shot is in sync)
         t = min(sc["words"][hit[0]]["s"] - sc["start"] + SYNC_LAG, sc["dur"] * 0.98)
         if world.isolated(i) in ("hero", "macro"):  # only the filmed part is drawn
             shown = bool(set(world.part_names(model, q)) & set(world.part_names(model, own)))

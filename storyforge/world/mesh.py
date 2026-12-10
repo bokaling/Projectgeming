@@ -222,10 +222,14 @@ def cone(r: float = 0.5, h: float = 1, seg: int = 12) -> Geo:
     return cylinder(r, h, seg, r_top=0.0)
 
 
-def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool = True, close_top: bool = True) -> Geo:
-    """Spin a profile [(radius, y), …] around the Y axis (tanks, domes, bottles)."""
+def lathe(
+    profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool = True, close_top: bool = True, arc: float = 360
+) -> Geo:
+    """Spin a profile [(radius, y), …] around the Y axis (tanks, domes, bottles); arc < 360: a part of it, on the +z
+    side first (180 = half a nose cone, a fairing half)."""
     seg = round_seg(max((abs(q[0]) for q in profile), default=0.1), seg)
-    ang = np.linspace(0, 2 * math.pi, seg + 1)
+    seg = max(3, round(seg * arc / 360))
+    ang = np.linspace(0, 2 * math.pi * arc / 360, seg + 1)
     tris = []
     for k in range(len(profile) - 1):
         (r0, y0), (r1, y1) = profile[k], profile[k + 1]
@@ -256,7 +260,7 @@ def lathe(profile: list[tuple[float, float]], seg: int = 14, close_bottom: bool 
                 (r * math.cos(ang[i]), y, r * math.sin(ang[i])),
             ]
     g = orient_out(geo(tris), "axis")
-    g.seg, g.seg_r = seg, max((abs(q[0]) for q in profile), default=0.0)
+    g.seg, g.seg_r = round(seg * 360 / arc), max((abs(q[0]) for q in profile), default=0.0)  # (sides of a full turn)
     return g
 
 

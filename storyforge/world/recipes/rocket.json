@@ -1,0 +1,1218 @@
+{
+ "name": "rocket",
+ "about": "a real two-stage orbital rocket (50 m): booster with 5 engines and two tanks, upper stage, fairing, satellite",
+ "tags": [
+  "space",
+  "vehicle",
+  "machine"
+ ],
+ "aliases": [
+  "rockets",
+  "space_rocket",
+  "launch_vehicle",
+  "booster_rocket",
+  "spaceship"
+ ],
+ "key_part": "booster_engines",
+ "blueprint": {
+  "size_m": [
+   4.4,
+   51.6,
+   4.4
+  ],
+  "sits_on": "floor",
+  "front": "+z; it stands upright on its engines, the nose at the top",
+  "casing": "the tanks, the interstage and the fairing (shells: a cutaway shows fuel, oxygen and the satellite)"
+ },
+ "parts": [
+  {
+   "name": "booster_engines",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.46,
+     0.0
+    ],
+    [
+     0.4,
+     0.3
+    ],
+    [
+     0.28,
+     0.75
+    ],
+    [
+     0.17,
+     1.08
+    ],
+    [
+     0.2,
+     1.3
+    ],
+    [
+     0.24,
+     1.5
+    ]
+   ],
+   "pos": [
+    0,
+    0.0,
+    0
+   ],
+   "color": "#3a3f45",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_engines",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.46,
+     0.0
+    ],
+    [
+     0.4,
+     0.3
+    ],
+    [
+     0.28,
+     0.75
+    ],
+    [
+     0.17,
+     1.08
+    ],
+    [
+     0.2,
+     1.3
+    ],
+    [
+     0.24,
+     1.5
+    ]
+   ],
+   "pos": [
+    1.08,
+    0.0,
+    0
+   ],
+   "color": "#3a3f45",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_engines",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.46,
+     0.0
+    ],
+    [
+     0.4,
+     0.3
+    ],
+    [
+     0.28,
+     0.75
+    ],
+    [
+     0.17,
+     1.08
+    ],
+    [
+     0.2,
+     1.3
+    ],
+    [
+     0.24,
+     1.5
+    ]
+   ],
+   "pos": [
+    -1.08,
+    0.0,
+    0
+   ],
+   "color": "#3a3f45",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_engines",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.46,
+     0.0
+    ],
+    [
+     0.4,
+     0.3
+    ],
+    [
+     0.28,
+     0.75
+    ],
+    [
+     0.17,
+     1.08
+    ],
+    [
+     0.2,
+     1.3
+    ],
+    [
+     0.24,
+     1.5
+    ]
+   ],
+   "pos": [
+    0,
+    0.0,
+    1.08
+   ],
+   "color": "#3a3f45",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_engines",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.46,
+     0.0
+    ],
+    [
+     0.4,
+     0.3
+    ],
+    [
+     0.28,
+     0.75
+    ],
+    [
+     0.17,
+     1.08
+    ],
+    [
+     0.2,
+     1.3
+    ],
+    [
+     0.24,
+     1.5
+    ]
+   ],
+   "pos": [
+    0,
+    0.0,
+    -1.08
+   ],
+   "color": "#3a3f45",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_heat_shield",
+   "shape": "cylinder",
+   "size": [
+    1.84,
+    0.25
+   ],
+   "pos": [
+    0,
+    1.62,
+    0
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_pumps",
+   "shape": "cylinder",
+   "size": [
+    0.34,
+    0.8
+   ],
+   "pos": [
+    0.75,
+    2.2,
+    0.0
+   ],
+   "color": "#aab2ba",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_pumps",
+   "shape": "cylinder",
+   "size": [
+    0.34,
+    0.8
+   ],
+   "pos": [
+    -0.75,
+    2.2,
+    0.0
+   ],
+   "color": "#aab2ba",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_tank",
+   "shape": "cylinder",
+   "size": [
+    1.85,
+    29.5
+   ],
+   "pos": [
+    0,
+    16.5,
+    0
+   ],
+   "hollow": 0.05,
+   "shell": true,
+   "color": "#eef0f2",
+   "material": "paint",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_fuel",
+   "shape": "cylinder",
+   "size": [
+    1.74,
+    8.4
+   ],
+   "pos": [
+    0,
+    7.2,
+    0
+   ],
+   "color": "#d9a441",
+   "kind": "liquid",
+   "opacity": 0.92,
+   "material": "water",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_bulkhead",
+   "shape": "dome",
+   "size": [
+    1.75,
+    0.5
+   ],
+   "pos": [
+    0,
+    11.6,
+    0
+   ],
+   "color": "#aab2ba",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_oxygen",
+   "shape": "cylinder",
+   "size": [
+    1.74,
+    18.6
+   ],
+   "pos": [
+    0,
+    21.5,
+    0
+   ],
+   "color": "#7fbfff",
+   "kind": "liquid",
+   "opacity": 0.85,
+   "material": "water",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_oxygen_line",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     12.2,
+     0
+    ],
+    [
+     0,
+     3.2,
+     0
+    ],
+    [
+     0.4,
+     2.7,
+     0.3
+    ],
+    [
+     0.75,
+     2.6,
+     0.0
+    ]
+   ],
+   "size": [
+    0.16
+   ],
+   "color": "#aab2ba",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_fuel_line",
+   "shape": "tube",
+   "points": [
+    [
+     -0.2,
+     3.0,
+     0.5
+    ],
+    [
+     -0.6,
+     2.8,
+     0.3
+    ],
+    [
+     -0.75,
+     2.6,
+     0.0
+    ]
+   ],
+   "size": [
+    0.12
+   ],
+   "color": "#b07a2a",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_grid_fins",
+   "shape": "box",
+   "size": [
+    1.1,
+    0.12,
+    1.0
+   ],
+   "pos": [
+    1.9100000000000001,
+    29.6,
+    0.0
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_grid_fins",
+   "shape": "box",
+   "size": [
+    1.0,
+    0.12,
+    1.1
+   ],
+   "pos": [
+    0.0,
+    29.6,
+    1.9100000000000001
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_grid_fins",
+   "shape": "box",
+   "size": [
+    1.1,
+    0.12,
+    1.0
+   ],
+   "pos": [
+    -1.9100000000000001,
+    29.6,
+    0.0
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_grid_fins",
+   "shape": "box",
+   "size": [
+    1.0,
+    0.12,
+    1.1
+   ],
+   "pos": [
+    0.0,
+    29.6,
+    -1.9100000000000001
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_legs",
+   "shape": "box",
+   "size": [
+    0.5,
+    7.5,
+    0.22
+   ],
+   "pos": [
+    0,
+    4.6,
+    1.9600000000000002
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_legs",
+   "shape": "box",
+   "size": [
+    0.22,
+    7.5,
+    0.5
+   ],
+   "pos": [
+    1.9600000000000002,
+    4.6,
+    0
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_legs",
+   "shape": "box",
+   "size": [
+    0.5,
+    7.5,
+    0.22
+   ],
+   "pos": [
+    0,
+    4.6,
+    -1.9600000000000002
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_legs",
+   "shape": "box",
+   "size": [
+    0.22,
+    7.5,
+    0.5
+   ],
+   "pos": [
+    -1.9600000000000002,
+    4.6,
+    0
+   ],
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_flame",
+   "shape": "cone",
+   "size": [
+    2.1,
+    16.0
+   ],
+   "pos": [
+    0,
+    0.0,
+    0
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#ffb347",
+   "emissive": 1.0,
+   "opacity": 0.8,
+   "kind": "flame",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "booster_interstage",
+   "shape": "cylinder",
+   "size": [
+    1.85,
+    4.0
+   ],
+   "pos": [
+    0,
+    33.25,
+    0
+   ],
+   "hollow": 0.05,
+   "shell": true,
+   "color": "#26282c",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": -22.0
+   }
+  },
+  {
+   "name": "upper_engine",
+   "shape": "lathe",
+   "profile": [
+    [
+     1.0,
+     0.0
+    ],
+    [
+     0.86,
+     0.6
+    ],
+    [
+     0.62,
+     1.4
+    ],
+    [
+     0.4,
+     2.1
+    ],
+    [
+     0.26,
+     2.55
+    ],
+    [
+     0.32,
+     2.85
+    ],
+    [
+     0.36,
+     3.1
+    ]
+   ],
+   "pos": [
+    0,
+    31.4,
+    0
+   ],
+   "color": "#5d636b",
+   "material": "metal"
+  },
+  {
+   "name": "upper_engine_chamber",
+   "shape": "cylinder",
+   "size": [
+    0.42,
+    0.75
+   ],
+   "pos": [
+    0,
+    34.875,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal"
+  },
+  {
+   "name": "upper_engine_pump",
+   "shape": "cylinder",
+   "size": [
+    0.22,
+    0.6
+   ],
+   "pos": [
+    1.25,
+    34.6,
+    0.0
+   ],
+   "color": "#aab2ba",
+   "material": "metal"
+  },
+  {
+   "name": "upper_flame",
+   "shape": "cone",
+   "size": [
+    1.0,
+    12.0
+   ],
+   "pos": [
+    0,
+    31.4,
+    0
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#ffc46b",
+   "emissive": 1.0,
+   "opacity": 0.7,
+   "kind": "flame"
+  },
+  {
+   "name": "upper_tank",
+   "shape": "cylinder",
+   "size": [
+    1.85,
+    9.0
+   ],
+   "pos": [
+    0,
+    39.75,
+    0
+   ],
+   "hollow": 0.05,
+   "shell": true,
+   "color": "#eef0f2",
+   "material": "paint"
+  },
+  {
+   "name": "upper_fuel",
+   "shape": "cylinder",
+   "size": [
+    1.74,
+    3.2
+   ],
+   "pos": [
+    0,
+    37.2,
+    0
+   ],
+   "color": "#d9a441",
+   "kind": "liquid",
+   "opacity": 0.92,
+   "material": "water"
+  },
+  {
+   "name": "upper_oxygen",
+   "shape": "cylinder",
+   "size": [
+    1.74,
+    4.6
+   ],
+   "pos": [
+    0,
+    41.599999999999994,
+    0
+   ],
+   "color": "#7fbfff",
+   "kind": "liquid",
+   "opacity": 0.85,
+   "material": "water"
+  },
+  {
+   "name": "upper_bulkhead",
+   "shape": "dome",
+   "size": [
+    1.75,
+    0.4
+   ],
+   "pos": [
+    0,
+    38.85,
+    0
+   ],
+   "color": "#aab2ba",
+   "material": "metal"
+  },
+  {
+   "name": "payload_adapter",
+   "shape": "cylinder",
+   "size": [
+    1.4,
+    0.9
+   ],
+   "pos": [
+    0,
+    44.7,
+    0
+   ],
+   "color": "#aab2ba",
+   "material": "metal"
+  },
+  {
+   "name": "payload",
+   "shape": "box",
+   "size": [
+    1.7,
+    2.4,
+    1.7
+   ],
+   "pos": [
+    0,
+    46.35,
+    0
+   ],
+   "color": "#c9a24a",
+   "material": "metal"
+  },
+  {
+   "name": "payload_panels",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.2,
+    1.5
+   ],
+   "pos": [
+    0.9,
+    46.35,
+    0
+   ],
+   "color": "#2c4a8a",
+   "material": "glass",
+   "motion": {
+    "type": "open",
+    "axis": "z",
+    "deg": 90,
+    "pivot": [
+     0.9,
+     47.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "payload_panels",
+   "shape": "box",
+   "size": [
+    0.08,
+    2.2,
+    1.5
+   ],
+   "pos": [
+    -0.9,
+    46.35,
+    0
+   ],
+   "color": "#2c4a8a",
+   "material": "glass",
+   "motion": {
+    "type": "open",
+    "axis": "z",
+    "deg": -90,
+    "pivot": [
+     -0.9,
+     47.45,
+     0
+    ]
+   }
+  },
+  {
+   "name": "payload_thrusters",
+   "shape": "cone",
+   "size": [
+    0.12,
+    0.25
+   ],
+   "pos": [
+    0.5,
+    45.15,
+    0.5
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#3a3f45",
+   "material": "metal"
+  },
+  {
+   "name": "payload_thrusters",
+   "shape": "cone",
+   "size": [
+    0.12,
+    0.25
+   ],
+   "pos": [
+    -0.5,
+    45.15,
+    -0.5
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#3a3f45",
+   "material": "metal"
+  },
+  {
+   "name": "payload_antenna",
+   "shape": "cylinder",
+   "size": [
+    0.03,
+    0.6
+   ],
+   "pos": [
+    0.5,
+    47.85,
+    0.5
+   ],
+   "color": "#aab2ba",
+   "material": "metal"
+  },
+  {
+   "name": "payload_dish",
+   "shape": "dome",
+   "size": [
+    0.55,
+    0.25
+   ],
+   "pos": [
+    0,
+    47.55,
+    0
+   ],
+   "color": "#e6e8ea",
+   "material": "metal"
+  },
+  {
+   "name": "fairing",
+   "shape": "lathe",
+   "profile": [
+    [
+     1.85,
+     0.0
+    ],
+    [
+     1.85,
+     3.0
+    ],
+    [
+     1.72,
+     4.4
+    ],
+    [
+     1.4,
+     5.6
+    ],
+    [
+     0.95,
+     6.5
+    ],
+    [
+     0.45,
+     7.1
+    ],
+    [
+     0.0,
+     7.35
+    ]
+   ],
+   "arc": 180,
+   "pos": [
+    0,
+    44.25,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "shell": true,
+   "color": "#eef0f2",
+   "material": "paint",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "deg": 28,
+    "pivot": [
+     0,
+     44.25,
+     1.85
+    ]
+   }
+  },
+  {
+   "name": "fairing",
+   "shape": "lathe",
+   "profile": [
+    [
+     1.85,
+     0.0
+    ],
+    [
+     1.85,
+     3.0
+    ],
+    [
+     1.72,
+     4.4
+    ],
+    [
+     1.4,
+     5.6
+    ],
+    [
+     0.95,
+     6.5
+    ],
+    [
+     0.45,
+     7.1
+    ],
+    [
+     0.0,
+     7.35
+    ]
+   ],
+   "arc": 180,
+   "pos": [
+    0,
+    44.25,
+    0
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "shell": true,
+   "color": "#eef0f2",
+   "material": "paint",
+   "motion": {
+    "type": "open",
+    "axis": "x",
+    "deg": -28,
+    "pivot": [
+     0,
+     44.25,
+     -1.85
+    ]
+   }
+  }
+ ],
+ "ports": {
+  "exhaust": [
+   0,
+   -2.0,
+   0
+  ],
+  "top": [
+   0,
+   51.6,
+   0
+  ],
+  "inlet": [
+   0,
+   12.0,
+   0
+  ]
+ },
+ "paths": {
+  "fuel": [
+   [
+    0,
+    4.0,
+    0
+   ],
+   [
+    -0.4,
+    3.0,
+    0.4
+   ],
+   [
+    -0.75,
+    2.6,
+    0
+   ],
+   [
+    0,
+    1.2,
+    0
+   ],
+   [
+    0,
+    -1.0,
+    0
+   ]
+  ],
+  "oxygen": [
+   [
+    0,
+    14.0,
+    0
+   ],
+   [
+    0,
+    3.2,
+    0
+   ],
+   [
+    0.75,
+    2.6,
+    0
+   ],
+   [
+    0,
+    1.2,
+    0
+   ],
+   [
+    0,
+    -1.0,
+    0
+   ]
+  ],
+  "exhaust": [
+   [
+    0,
+    0.5,
+    0
+   ],
+   [
+    0,
+    -6.0,
+    0
+   ],
+   [
+    0,
+    -14.0,
+    0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "booster_oxygen",
+   "Most of the rocket is tanks: liquid oxygen on top, kerosene fuel below."
+  ],
+  [
+   "booster_pumps",
+   "Pumps push fuel and oxygen into the engines at huge rates."
+  ],
+  [
+   "booster_engines",
+   "In each engine they burn, and hot gas blasts out of the nozzle."
+  ],
+  [
+   "booster_interstage",
+   "When the booster runs dry, it drops away."
+  ],
+  [
+   "upper_engine",
+   "The upper stage's own engine takes over in the thin air."
+  ],
+  [
+   "fairing",
+   "The nose cone splits open and the satellite is set free."
+  ]
+ ],
+ "label": [
+  0,
+  53.5,
+  0
+ ]
+}

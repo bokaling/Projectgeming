@@ -133,7 +133,8 @@ def model_from_recipe(recipe: dict) -> Model:
                 dropped.append(f"{name}: a lathe needs 2+ profile points (left out)")
                 continue
             closed = p.get("caps", True) is not False  # "caps": false = an open ring (an engine intake, a pipe)
-            g = M.lathe(prof, 16, close_bottom=closed and prof[0][0] > 0, close_top=closed and prof[-1][0] > 0)
+            arc = _num(p.get("arc"), 360.0, 30.0, 360.0)  # "arc": 180 = half of it (a fairing half, a half pipe)
+            g = M.lathe(prof, 16, close_bottom=closed and prof[0][0] > 0, close_top=closed and prof[-1][0] > 0, arc=arc)
         elif shape == "dome":  # half a sphere (a compressor dome, a tank top): size [radius, height]
             r, h = s[0], s[1]
             g = M.lathe([(r * math.cos(a), h * math.sin(a)) for a in np.linspace(0, math.pi / 2, 7)], 16)
@@ -219,7 +220,8 @@ def model_from_recipe(recipe: dict) -> Model:
     ext = hi - lo
     if not np.all(np.isfinite(ext)) or float(ext.max()) < 0.01 or float(ext.max()) > 120:  # mm or km by mistake
         raise ValueError(f"odd size ({ext.round(2).tolist()} m)")
-    dy = -float(lo[1]) if lo[1] < -0.3 else 0.0  # stand it on the ground: its ports and paths go up with it
+    low = min((float(q.geo.bounds()[0][1]) for q in m.parts if q.kind != "flame" and q.geo.tris), default=float(lo[1]))
+    dy = -low if low < -0.3 else 0.0  # stand it on the ground (a rocket's flame goes into the trench below it)
 
     def up(q) -> tuple:
         x, y, z = _vec(q)
@@ -229,12 +231,12 @@ def model_from_recipe(recipe: dict) -> Model:
         m.parts = [
             M.Part(
                 q.name,
-                M.xf(q.geo, (0, -float(lo[1]), 0)),
+                M.xf(q.geo, (0, dy, 0)),
                 q.color,
                 q.emissive,
                 q.opacity,
                 q.shell,
-                tuple(np.asarray(q.pivot) + [0, -float(lo[1]), 0]),
+                tuple(np.asarray(q.pivot) + [0, dy, 0]),
                 q.axis,
                 q.kind,
                 motion=q.motion,

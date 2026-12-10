@@ -496,6 +496,7 @@ LOOKS = {
         fog=1.0,
         sky_mode=0,
         grade="space",
+        air="stars",  # (a shot in space has stars, whatever the world's preset)
     ),
     # a city district (world/city.py): the floor is the asphalt, the fog melts the skyline away
     "city_day": dict(

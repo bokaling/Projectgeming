@@ -1,5 +1,24 @@
 # StoryForge changelog
 
+## Improvement loop 2 (Dec 2026)
+
+* **Objects.** A real multi-stage rocket (5 booster engines, tanks of fuel and liquid oxygen, pumps, grid fins,
+  legs, an upper stage with a vacuum bell, a fairing in two halves around a satellite with solar panels) that
+  stands on its engines, drops its booster and opens its fairing; a car disc brake from pedal to wheel (booster,
+  master cylinder and reservoir, brake line, red caliper, pads, a vented disc, an alloy wheel with spokes).
+  Lathe shapes may be a part of a turn (`"arc": 180`, a fairing half). A rocket's flame never lifts it off the pad.
+* **Space.** The space look has stars; a flame flickers from its wide end (the nozzle), so it never drifts off.
+* **Cutaways.** Only small pieces ON a casing are cut with it (trees on a volcano); a wheel beside a caliper or a
+  booster bolted to a master cylinder stays whole (they fell apart into black chunks). A shot that asks for a
+  cutaway keeps its casing open (a kept cut closed for "the outside of the master cylinder"). An inner case (a
+  gearbox in a nacelle) keeps the outer casing open; rotor blades in the way of the lens turn see-through.
+* **Camera.** A macro also finds the clear side (a hot brake disc was filmed through the wheel spokes, which now
+  count as the whole disc they sweep); a close camera may go round to any side in a room (it never reaches the
+  walls). A flat disc is no longer taken for a rope (its macro framed a 1.3 m strip). A part the shot glides to or
+  labels stays solid for the whole shot (a booster was glass). Labels hand over with no overlap.
+* **Light.** On a dark backdrop (macro, space, night) the edge light is stronger: a black tyre keeps its outline.
+* **Gates.** Casings get no collars or bolts; one word that names the filmed part too is not a sync error.
+
 ## Improvement loop 1 (Dec 2026)
 
 * **Objects.** A volcano is a cut-open block of ground (rock layers, a glowing magma chamber, the vent, a crater,

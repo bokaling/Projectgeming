@@ -283,4 +283,7 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
 
 
 def _open(st: dict, part) -> float:
-    return float(st.get("opens", {}).get(part.name, st.get("open", 0.0)))
+    for n, u in st.get("opens", {}).items():  # 'booster' opens booster_tank, booster_engines…: a whole stage falls away
+        if part.name == n or part.name.startswith(n + "_"):
+            return float(u)
+    return float(st.get("open", 0.0))

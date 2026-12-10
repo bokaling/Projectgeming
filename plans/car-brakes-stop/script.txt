@@ -1,0 +1,21 @@
+[TITLE] How Do Car Brakes Stop a Car?
+[SCENE] a spinning wheel
+NARRATOR: How does one small pedal stop a two-ton car?
+[SCENE] the brake line
+NARRATOR: The secret is a liquid, hiding in a thin pipe.
+[SCENE] the pedal
+NARRATOR: You press the pedal, and a booster multiplies your push.
+[SCENE] the master cylinder
+NARRATOR: A piston in the master cylinder shoves brake fluid down the line.
+[SCENE] the fluid travels
+NARRATOR: Fluid can't be squeezed, so the push arrives at the wheel instantly.
+[SCENE] the caliper
+NARRATOR: There, the caliper squeezes two pads onto the spinning disc.
+[SCENE] the disc heats up
+NARRATOR: But wait. Brakes don't destroy your speed. They turn it into heat.
+[SCENE] glowing disc
+NARRATOR: It's like rubbing your hands together, just way hotter. A hard stop can heat the disc to six hundred degrees.
+[SCENE] the vents
+NARRATOR: That's why the disc has vents. Air rushes through them to cool it down.
+[SCENE] the whole brake
+NARRATOR: So brakes stop your car by turning speed into heat. Have you ever smelled hot brakes?

@@ -1,0 +1,270 @@
+{
+ "title": "How Does a Rocket Reach Orbit?",
+ "preset": "studio",
+ "areas": [
+  {
+   "id": "pad",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "r1",
+   "asset": "rocket",
+   "area": "pad",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "smoke",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "r1.booster_oxygen"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "r1",
+     "at": "hiding"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.booster_oxygen",
+     "text": "liquid oxygen",
+     "kind": "part",
+     "at": "oxygen"
+    },
+    {
+     "target": "r1.booster_fuel",
+     "text": "kerosene",
+     "kind": "part",
+     "at": "kerosene"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.booster_engines"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "r1",
+     "at": "shove",
+     "path": "oxygen",
+     "style": "water"
+    },
+    {
+     "do": "flow",
+     "target": "r1",
+     "at": "shove",
+     "path": "fuel",
+     "style": "water",
+     "color": "#d9a441"
+    },
+    {
+     "do": "show_part",
+     "target": "r1",
+     "part": "booster_flame",
+     "at": "burn"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.booster_pumps",
+     "text": "pumps",
+     "kind": "part",
+     "at": "Pumps"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "5 ENGINES",
+     "kind": "number",
+     "at": "five"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "move",
+     "target": "r1",
+     "to": [
+      0,
+      60,
+      0
+     ],
+     "at": "blasts"
+    },
+    {
+     "do": "smoke",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "r1"
+   },
+   "look": "space",
+   "actions": [
+    {
+     "do": "move",
+     "target": "r1",
+     "to": [
+      0,
+      160,
+      0
+     ],
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "28,000 KM/H SIDEWAYS",
+     "kind": "number",
+     "at": "sideways"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "r1.booster_interstage"
+   },
+   "look": "space",
+   "actions": [
+    {
+     "do": "hide_part",
+     "target": "r1",
+     "part": "booster_flame",
+     "at": "dry"
+    },
+    {
+     "do": "open",
+     "target": "r1.booster",
+     "at": "drops"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.booster_interstage",
+     "text": "stage separation",
+     "kind": "info",
+     "at": "drops"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.upper_engine"
+   },
+   "look": "space",
+   "actions": [
+    {
+     "do": "show_part",
+     "target": "r1",
+     "part": "upper_flame",
+     "at": "takes"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.upper_engine",
+     "text": "upper stage",
+     "kind": "part",
+     "at": "smaller"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.payload"
+   },
+   "look": "space",
+   "actions": [
+    {
+     "do": "open",
+     "target": "r1.fairing",
+     "at": "splits"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.payload",
+     "text": "satellite",
+     "kind": "part",
+     "at": "satellite"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "r1.payload"
+   },
+   "look": "space",
+   "actions": [
+    {
+     "do": "open",
+     "target": "r1.payload",
+     "at": "falls"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "ALWAYS FALLING",
+     "kind": "wow",
+     "at": "falls"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "r1"
+   },
+   "look": "space",
+   "actions": [],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}
