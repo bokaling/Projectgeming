@@ -413,17 +413,21 @@ def capsule(r: float = 0.3, length: float = 1.0, seg: int = 10) -> Geo:
     return xf(g, r=(0, 0, 90))
 
 
-def sweep(points, r: float = 0.15, seg: int = 8, caps: bool = True) -> Geo:
+def sweep(points, r=0.15, seg: int = 8, caps: bool = True) -> Geo:
     """One CONTINUOUS round tube along a path (Part 15): the rings share their corners from one point to the next
-    (rotation-minimising frames), so a coil or a hanging cable is smooth, with no gaps or steps at the bends."""
+    (rotation-minimising frames), so a coil or a hanging cable is smooth, with no gaps or steps at the bends.
+    r: one radius, or one per point (a stomach that bulges and narrows, a horn, a branch that thins out)."""
     pts = [np.asarray(p, np.float64) for p in points]
-    keep = [pts[0]]
-    for p in pts[1:]:
+    radii = np.broadcast_to(np.asarray(r, np.float64), (len(pts),))
+    keep, kr = [pts[0]], [float(radii[0])]
+    for p, rp in zip(pts[1:], radii[1:]):
         if np.linalg.norm(p - keep[-1]) > 1e-6:
             keep.append(p)
+            kr.append(float(rp))
     pts = np.array(keep)
     if len(pts) < 2:
         return Geo(np.zeros((0, 3), np.float32))
+    r = max(kr)
     seg = round_seg(r, seg)
     tang = np.zeros_like(pts)
     tang[1:-1] = pts[2:] - pts[:-2]
@@ -440,7 +444,7 @@ def sweep(points, r: float = 0.15, seg: int = 8, caps: bool = True) -> Geo:
             ln = float(np.linalg.norm(nrm))
             nrm = nrm / ln if ln > 1e-9 else np.cross(t, a) / max(1e-9, float(np.linalg.norm(np.cross(t, a))))
         b = np.cross(t, nrm)
-        rings.append(p + r * (np.cos(ang)[:, None] * nrm + np.sin(ang)[:, None] * b))
+        rings.append(p + kr[k] * (np.cos(ang)[:, None] * nrm + np.sin(ang)[:, None] * b))
     tris = []
     for r0, r1 in zip(rings[:-1], rings[1:]):
         for i in range(seg):

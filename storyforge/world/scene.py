@@ -1415,7 +1415,7 @@ class World:
             sm[1, 3] = self._flame_base(part) * (1 - f)
             local = local @ sm
         level = st["fills"].get(part.name, st["fill"])
-        if part.kind == "liquid" and level != 1.0:  # the level drops inside its own container
+        if part.kind == "liquid" and level != 1.0 and not self._curved(part):  # the level drops inside its tank
             lo, hi = part.geo.bounds()
             f = max(0.02, level)
             sm = np.diag([1, f, 1, 1]).astype(np.float32)
@@ -1910,6 +1910,8 @@ class World:
         except np.linalg.LinAlgError:
             return az0
         keep = set(self.part_names(inst.model, part))
+        if st["cut"] > 0.5:  # cut open now: the outside pieces in front are cut away with the casing, not in the way
+            keep |= self._outer(inst.model) - self._attached(inst.model, part)
         solid = [
             p
             for k, p in enumerate(inst.model.parts)
@@ -2575,7 +2577,8 @@ class World:
                     pb = self.part_box(inst.oid, self._cam_part(i), T, margin=False)
                     if pb is not None:
                         c = (pb[0] + pb[1]) / 2
-                clip = (*n, float(np.dot(n, c) + inst.radius * (1 - st["cut"]) * 1.2 - 0.02))  # sweeps in gently
+                # sweeps in gently; just past the centre (a fixed 2 cm took a whole food pipe off a small stomach)
+                clip = (*n, float(np.dot(n, c) + inst.radius * (1 - st["cut"]) * 1.2 - 0.01 * inst.radius))
             has_shell = clip is not None and any(p.shell for p in inst.model.parts)
             own_cut = {}  # a shell part the camera films (a compressor's dome): cut through ITS centre, not removed
             if clip is not None and inst.oid == focus_id and self._cam_part(i):
@@ -2609,7 +2612,7 @@ class World:
                     ):
                         near_keep.add(k)
             beam_ok = None
-            filmed = set(self.part_names(inst.model, self._cam_part(i))) if inst.oid == focus_id and self._cam_part(i) else set()
+            filmed = self._attached(inst.model, self._cam_part(i)) if inst.oid == focus_id and self._cam_part(i) else set()
             for k, part in enumerate(inst.model.parts):
                 vis = st["parts"].get(part.name, 1.0)
                 ghost = hero is not None and inst.oid == hero[0] and k not in hero[1]
@@ -2686,6 +2689,17 @@ class World:
                 if part_clip is not None and inst.oid in door_shot and _opens(part):
                     part_clip = None  # "the door closes": the door stays in the picture, it isn't cut away
                 part_clip = own_cut.get(k, part_clip)
+                lev = st["fills"].get(part.name, st["fill"])
+                if part.kind == "liquid" and lev < 1.0 and self._curved(part):
+                    lo_p, hi_p = part.geo.bounds()  # a bag or a flask fills under a flat level (squashed, it poked out)
+                    if part_clip is None:
+                        ys = [(m @ np.array([x, y, z, 1.0], np.float32))[1] for x in (lo_p[0], hi_p[0])
+                              for y in (lo_p[1], hi_p[1]) for z in (lo_p[2], hi_p[2])]  # fmt: skip
+                        part_clip, inner = (0.0, 1.0, 0.0, float(min(ys) + max(0.02, lev) * (max(ys) - min(ys)))), color
+                    else:  # the clip is taken (a hero cut): squashed, as a tank's water
+                        sm = np.diag([1.0, max(0.02, lev), 1.0, 1.0]).astype(np.float32)
+                        sm[1, 3] = float(lo_p[1]) * (1 - max(0.02, lev))
+                        m = m @ sm
                 op = part.opacity * inst_k * (beam_ok if part.kind == "beam" else 1.0)
                 if k in fade_k and fade_k[k] < 0.999:  # fading out (left out / see-through here) or back in
                     op = min(op, fade_k[k])
@@ -3817,9 +3831,9 @@ class World:
                 out.append(Draw("__puff", m, c, 0.0, op, shadow=False, soft=True))
         return out
 
-    def _flame_base(self, part) -> float:
-        """The height of a flame's wide end (its base on the burner or nozzle; the tip is the narrow end)."""
-        cache = self.__dict__.setdefault("_flame_cache", {})
+    def _ends(self, part) -> tuple:
+        """(bottom y, top y, width at the bottom, width at the top, widest width) of a part (x + z extents)."""
+        cache = self.__dict__.setdefault("_ends_cache", {})
         if id(part) not in cache:
             v = np.asarray(part.geo.pos, np.float64).reshape(-1, 3)
             lo, hi = v[:, 1].min(), v[:, 1].max()
@@ -3829,8 +3843,35 @@ class World:
                 q = v[np.abs(v[:, 1] - y0) <= band]
                 return float(np.ptp(q[:, 0]) + np.ptp(q[:, 2])) if len(q) else 0.0
 
-            cache[id(part)] = float(lo if width(lo) >= width(hi) else hi)
+            cache[id(part)] = (float(lo), float(hi), width(lo), width(hi), float(np.ptp(v[:, 0]) + np.ptp(v[:, 2])))
         return cache[id(part)]
+
+    def _flame_base(self, part) -> float:
+        """The height of a flame's wide end (its base on the burner or nozzle; the tip is the narrow end)."""
+        lo, hi, w_lo, w_hi, _ = self._ends(part)
+        return lo if w_lo >= w_hi else hi
+
+    def _curved(self, part) -> bool:
+        """A liquid in a bag or a flask (narrow at the bottom): it fills under a flat level, it is not squashed."""
+        _, _, w_lo, _, w = self._ends(part)
+        return w_lo < 0.75 * w
+
+    def _attached(self, model, name: str) -> set:
+        """The filmed part and the outside parts that touch it (the food pipe through its ring muscle, the gut after
+        the valve): a cutaway keeps them whole, so the part is seen in its place (cut, a loop fell apart in chunks)."""
+        cache = self.__dict__.setdefault("_attached_cache", {})
+        key = (id(model), name)
+        if key not in cache:
+            ks = set(self.part_names(model, name))
+            boxes = [model.parts[k].geo.bounds() for k in ks]
+            g = [0.02 * float(np.max(b - a)) for a, b in boxes]
+            cache[key] = ks | {
+                k
+                for k in self._outer(model)
+                if any(np.all(model.parts[k].geo.bounds()[0] <= b + e) and np.all(model.parts[k].geo.bounds()[1] >= a - e)
+                       for (a, b), e in zip(boxes, g))
+            }  # fmt: skip
+        return cache[key]
 
     def _outer(self, model) -> set:
         """Parts on the OUTSIDE of an object's shells (a tree on the ground, a handle on the casing): a cutaway cuts
@@ -3842,12 +3883,13 @@ class World:
             def inside(lo, hi) -> bool:
                 return any(np.all((lo + hi) / 2 >= a - 1e-6) and np.all((lo + hi) / 2 <= b + 1e-6) for a, b in boxes)
 
-            def touches(lo, hi) -> bool:  # small and on a shell: a wheel beside the caliper, a booster bolted to
-                # the master cylinder stay whole
+            def touches(lo, hi) -> bool:  # small and on a shell (trees, the vessels along a stomach): a wheel beside
+                # the caliper, a booster bolted to the master cylinder stay whole
                 return any(
-                    np.all(lo <= b + 0.05 * (b - a)) and np.all(hi >= a - 0.05 * (b - a)) and np.max(hi - lo) < np.max(b - a)
+                    np.all(lo <= b + 0.05 * (b - a)) and np.all(hi >= a - 0.05 * (b - a))
+                    and np.prod(hi - lo) < 0.5 * np.prod(b - a)
                     for a, b in boxes
-                )
+                )  # fmt: skip
 
             cache[id(model)] = {  # most pieces outside (six trees merged into one part, one by the cone's box corner)
                 k

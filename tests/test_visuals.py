@@ -408,3 +408,24 @@ def test_a_car_brake_films_the_hot_disc_clear_and_keeps_what_the_shot_names():
     assert k not in hid and k not in see
     T = w.scenes[2]["start"] + 0.6 * w.scenes[2]["dur"]
     assert w.state(inst, T)["cut"] > 0.9
+
+
+def test_a_stomach_fills_under_a_flat_level_and_keeps_its_gut_whole_in_a_cutaway():
+    """Acid filling a J-shaped stomach rises under a flat level (squashed, it poked out of the bag); in a cutaway the
+    gut that leaves the filmed valve stays whole (cut, its loop fell apart in floating chunks) and the cut of a small
+    organ keeps its food pipe (a fixed 2 cm past the centre took it all)."""
+    w, _ = _world({"areas": [{"id": "b", "setting": "studio", "look": "micro_body"}],
+                   "objects": [{"id": "s", "asset": "stomach", "area": "b", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "close_up", "target": "s.gastric_juice"},
+                               "actions": [{"do": "cutaway", "target": "s", "at": 0.0, "keep": True},
+                                           {"do": "fill", "target": "s.gastric_juice", "at": 0.0}]},
+                              {"camera": {"move": "close_up", "target": "s.pyloric_sphincter"}, "actions": []},
+                              {"camera": {"move": "close_up", "target": "s.lower_sphincter"}, "actions": []}]})  # fmt: skip
+    inst = w.groups["s"][0]
+    T = next(T for T in (0.2 + 0.1 * k for k in range(40)) if 0.1 < w.state(inst, T)["fills"].get("gastric_juice", 1) < 0.9)
+    juice = _part_draws(w, "s", "gastric_juice", T)
+    assert juice and all(d.clip is not None and abs(d.clip[1] - 1.0) < 1e-6 for d in juice)  # a level, not a squash
+    sc = w.scenes[1]
+    assert all(d.clip is None for d in _part_draws(w, "s", "duodenum", sc["start"] + 0.6 * sc["dur"]))
+    sc = w.scenes[2]
+    assert _part_draws(w, "s", "esophagus", sc["start"] + 0.6 * sc["dur"])

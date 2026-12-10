@@ -1,0 +1,249 @@
+{
+ "title": "What Happens Inside Your Stomach?",
+ "preset": "body",
+ "areas": [
+  {
+   "id": "belly",
+   "setting": "studio",
+   "look": "micro_body"
+  }
+ ],
+ "objects": [
+  {
+   "id": "s1",
+   "asset": "stomach",
+   "area": "belly",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "s1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "s1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "s1.esophagus"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "s1",
+     "at": "drops",
+     "path": "food",
+     "color": "#d9a05b"
+    }
+   ],
+   "labels": [
+    {
+     "target": "s1.wall",
+     "text": "stomach",
+     "kind": "part",
+     "at": "stomach"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "s1.lower_sphincter"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "s1.lower_sphincter",
+     "at": "snaps"
+    }
+   ],
+   "labels": [
+    {
+     "target": "s1.lower_sphincter",
+     "text": "ring muscle",
+     "kind": "part",
+     "at": "ring"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "s1.rugae"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "s1",
+     "at": 0.0,
+     "keep": true
+    }
+   ],
+   "labels": [
+    {
+     "target": "s1.rugae",
+     "text": "folds",
+     "kind": "part",
+     "at": "folds"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "s1.gastric_juice"
+   },
+   "actions": [
+    {
+     "do": "fill",
+     "target": "s1.gastric_juice",
+     "at": "pours"
+    },
+    {
+     "do": "bubbles",
+     "target": "s1.gastric_juice",
+     "at": "acid"
+    }
+   ],
+   "labels": [
+    {
+     "target": "s1.gastric_juice",
+     "text": "acid",
+     "kind": "part",
+     "at": "acid"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "DISSOLVES METAL",
+     "kind": "wow",
+     "at": "metal"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "s1.mucus"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "s1.mucus",
+     "text": "slime layer",
+     "kind": "part",
+     "at": "slime"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "SLIME SHIELD",
+     "kind": "info",
+     "at": "protects"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "s1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "s1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "3\u00d7 A MINUTE",
+     "kind": "number",
+     "at": "three"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "s1.pyloric_sphincter"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "s1.pyloric_sphincter",
+     "at": "opens"
+    }
+   ],
+   "labels": [
+    {
+     "target": "s1.pyloric_sphincter",
+     "text": "valve",
+     "kind": "part",
+     "at": "valve"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "s1.duodenum"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "s1",
+     "at": "squirt",
+     "path": "chyme",
+     "style": "water",
+     "color": "#c9a86a"
+    }
+   ],
+   "labels": [
+    {
+     "target": "s1.duodenum",
+     "text": "small intestine",
+     "kind": "part",
+     "at": "intestine"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "s1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "s1",
+     "at": 0.0,
+     "speed": 1.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

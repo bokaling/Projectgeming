@@ -44,7 +44,7 @@ Kit pieces (recipes, or objects kit_<piece>): gear_train, piston_crank, valve, p
 - rocket: booster, upper, upper_engine, upper_engine_chamber, upper_engine_pump, upper_bulkhead, payload_adapter, payload, payload_thrusters, payload_antenna, payload_dish, booster_engines, booster_heat_shield, booster_pumps, booster_tank, booster_fuel, booster_bulkhead, booster_oxygen, booster_oxygen_line, booster_fuel_line, booster_grid_fins, booster_legs, booster_flame, booster_interstage, upper_flame, upper_tank, upper_fuel, upper_oxygen, payload_panels, fairing | exhaust, top, inlet, key | fuel, oxygen, exhaust
 - scraper: blade, frame, shoe | blade, blade_half, top | 
 - seesaw: stand, plank, left_seat, right_seat | left_seat, right_seat, top | 
-- stomach: food_pipe, exit, wall, acid | inlet, outlet, top | 
+- stomach: esophagus, duodenum, arteries, veins, wall, rugae, mucus, gastric_juice, food, lower_sphincter, pyloric_sphincter | inlet, outlet, top, key | food, chyme, acid
 - submarine: tower, periscope, dive_planes, stern_planes, rudder, vent, flood_hole, pressure_hull, front_ballast, rear_ballast, hull, propeller, window, water | vent, inlet, outlet, key, top | flood, blow
 - toaster: browning, heating, base, crumb_tray, heating_card, lever_slot, browning_knob, cancel_button, cord, feet, heating_mount, body, bread, heating_elements, carriage, lever, browning_knob_collar, browning_knob_bolts | power, key, top | heat
 - toilet: seat, siphon, flush_valve, overflow_tube, chain, fill_valve, supply_pipe, shutoff_valve, pedestal, bowl, rim, lid, bowl_water, tank, tank_lid, tank_water, flapper, handle, lever_arm, float, float_collar, float_bolts | inlet, outlet, top | rinse, siphon, refill

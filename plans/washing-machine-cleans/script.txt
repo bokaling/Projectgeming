@@ -1,0 +1,27 @@
+[TITLE] How Does a Washing Machine Get Clothes Clean?
+[SCENE] a washing machine running
+NARRATOR: How does a box of spinning water get mud out of your jeans?
+[SCENE] the machine cut open
+NARRATOR: The secret is inside: a drum, a motor, and some clever plumbing.
+[SCENE] the inlet valve
+NARRATOR: It all starts when an electric valve clicks open and lets cold water in.
+[SCENE] the soap drawer
+NARRATOR: The water rushes through the soap drawer and carries the detergent with it.
+[SCENE] the tub fills
+NARRATOR: Then it fills the tub, a sealed plastic tank around the drum.
+[SCENE] the heater
+NARRATOR: At the bottom, a heating element warms the water, just like a kettle.
+[SCENE] the drum
+NARRATOR: The clothes sit in a steel drum with hundreds of tiny holes.
+[SCENE] the paddles
+NARRATOR: Paddles lift them up and drop them back into the water, over and over.
+[SCENE] the motor and belt
+NARRATOR: Because under the tub, a motor turns the drum with a rubber belt.
+[SCENE] the final spin
+NARRATOR: Wait, what? In the final spin, the drum turns over a thousand times a minute.
+[SCENE] the springs
+NARRATOR: That shakes the heavy tub, so springs and dampers hold it steady.
+[SCENE] the drain pump
+NARRATOR: The water flies out through the holes, and a pump pushes it down the drain.
+[SCENE] the whole machine
+NARRATOR: So soap, heat and tumbling get the mud out of your jeans. What's the dirtiest thing you've ever washed?

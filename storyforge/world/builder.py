@@ -172,7 +172,13 @@ def model_from_recipe(recipe: dict) -> Model:
                 dropped.append(f"{name}: a tube needs 2+ points (left out)")
                 continue
             if len(pts) >= 3 and max(M.bends(pts), default=0.0) < 85.0 and p.get("smooth", True):
-                g = M.sweep(M.smooth_path(pts), s[0], 12)  # a curvy tube (hose, gut, vessel): smooth bends
+                rad = p.get("radii")  # one radius per point: a stomach that bulges and narrows, a horn, a branch
+                if isinstance(rad, list) and len(rad) >= len(pts):
+                    rr = [_num(x, s[0], 0.001, 60.0) for x in rad[: len(pts)]]
+                    rr = [rr[j // 6] + (rr[min(j // 6 + 1, len(rr) - 1)] - rr[j // 6]) * (j % 6) / 6 for j in range(6 * (len(rr) - 1) + 1)]
+                else:
+                    rr = s[0]
+                g = M.sweep(M.smooth_path(pts), rr, 12)  # a curvy tube (hose, gut, vessel): smooth bends
             else:
                 g = M.tube(pts, s[0], 8)  # right-angle pipe runs keep their elbow joints
         elif shape != "cad":  # extrude

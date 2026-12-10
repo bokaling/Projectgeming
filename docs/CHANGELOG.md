@@ -17,6 +17,12 @@
   walls). A flat disc is no longer taken for a rope (its macro framed a 1.3 m strip). A part the shot glides to or
   labels stays solid for the whole shot (a booster was glass). Labels hand over with no overlap.
 * **Light.** On a dark backdrop (macro, space, night) the edge light is stronger: a black tyre keeps its outline.
+* **Body.** A real J-shaped stomach (fundus, body, antrum, folds inside, a slime lining, acid with churning food,
+  both ring muscles, the duodenum, vessels on the outer curve). Recipe tubes may change radius along the path
+  (`"radii"`, one per point: a bag that bulges and narrows, a horn, a branch). A liquid in a bag or a flask fills
+  under a flat level (squashed, it poked out of the bag). A cutaway of a small thing cuts just past the centre
+  (a fixed 2 cm took off a whole food pipe); the pipe or gut attached to the filmed part stays whole (a loop fell
+  apart in chunks); the side search ignores the pieces the cut removes.
 * **Gates.** Casings get no collars or bolts; one word that names the filmed part too is not a sync error.
 
 ## Improvement loop 1 (Dec 2026)
