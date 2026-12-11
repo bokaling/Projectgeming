@@ -268,9 +268,35 @@ No better than loop 5: new small things (an ear, a watch) found new weak spots. 
 Still open: the geyser's vent close-up hides the top ground layer and leaves a tree floating; the hovercraft never
 visibly lifts; its thrust streaks from behind look like laser beams.
 
+## Loop 7 (3d-44-loop7): vacuum cleaner, kidneys, tree drinks water, Mars rover (16:9)
+
+Four new objects built for it (vacuum cleaner, kidney with nephrons, oak tree in section, Mars rover with a
+rocker-bogie). Render times on 4 cores: vacuum 6.2 min, kidneys 4.2 min, tree 4.5 min, Mars rover 5.0 min.
+
+| Video | Anim | Phys | FX | Obj | Mat | Scene | Cam | Sync | Text |
+|---|---|---|---|---|---|---|---|---|---|
+| vacuum cleaner | 6 | 6 | 5 | 7 | 7 | 7 | 5 | 6 | 8 |
+| kidneys | 5 | 6 | 6 | 6 | 7 | 6 | 4 | 5 | 8 |
+| tree drinks water | 6 | 7 | 5 | 7 | 6 | 6 | 5 | 7 | 8 |
+| Mars rover (16:9) | 5 | 6 | 5 | 7 | 5 | 5 | 6 | 6 | 8 |
+
+Best: the tree (blue beads climb the xylem exactly on "like a chain of beads"). What hurt most (fixed in
+3d-45-loop7fix):
+1. A running flow turned its pipe fully see-through: the vacuum's filmed wand vanished and its hose became floating
+   rings → a pipe that carries a flow is at most 65 % see-through (a glassy tube with the flow inside).
+2. "Close-up on the leaves" was filmed from 21 m: three leaves spread round the crown made one big box, the tiny
+   leaves were lost behind see-through crown puffs, and the self review passed it → the part check judges a
+   spread-out group by its biggest piece (`part_too_small` → macro), and a macro on pieces merged in one part
+   frames one piece (now 1.2 m from one leaf).
+3. Mars had glassy blue crystals (they read as ice) → the planet surface gets red rocks; a look's props may carry
+   their own params.
+Also fixed while committing loops 3-6: a part framed with its whole swing may be half as big (never a speck); a flat
+thing is never filmed edge-on, even when hidden from every side; a wheel's cleats and hub count as one wheel.
+Still open: a small part on top of a big organ (the kidney's adrenal gland) gives 6 s of organ; the rover is one
+cream colour; overview and ending shots are small in every loop; plain shapes for organic parts (an octagon leaf, a
+pyramid gland); the vacuum's fan macro is a blurry haze; the tree's vapour is faint; the hovercraft never lifts.
+
 ## Where the next session continues
 
-Loop 7: plans written and checked for a vacuum cleaner, kidneys, a tree drinking water and a Mars rover (16:9):
-plans/vacuum-cleaner-sucks, kidneys-clean-blood, tree-drinks-water, mars-rover-drives (all new objects). Render
-with `python -m storyforge.batch <topics file> --budget 0` (one slug per line, `| --long` for 16:9), judge (1 fps
-sheets + motion strips), log scores here, fix the system, and loop 8 with NEW topics (none of the 28 above).
+Stopped after loop 7 at the owner's request (no loop 8 started). Next session: loop 8 with NEW topics (none of the
+28 above), starting with the "Still open" list of loop 7. Every loop plan is in plans/<slug>/.

@@ -217,7 +217,7 @@ def dress(world) -> list[dict]:
                 spots.append((x, z))
         props = PROPS[kind]
         if getattr(world, "preset", "studio") not in ("studio", "farm") and look.get("props"):
-            props = [(a, {}) for a in look["props"]]
+            props = [(a, {}) if isinstance(a, str) else a for a in look["props"]]  # (a name, or (name, params))
         for k, (x, z) in enumerate(spots[:5]):
             asset, params = props[k % len(props)]
             y = float(rng.uniform(1.2, 4.5)) if asset in FLOATERS else 0.0

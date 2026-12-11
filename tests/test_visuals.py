@@ -723,6 +723,7 @@ def test_jets_turn_with_a_spray_arm_signals_show_inside_a_nerve_and_a_plain_set_
     inst = e.groups["eye"][0]
     names = {inst.model.parts[k].name for k in e._carriers(inst, 2.0)}
     assert "optic_nerve" in names and "retina" not in names  # (inside its solid, not just inside its box)
+    assert 0.5 < max(e._carriers(inst, 2.0).values()) <= 0.65  # a glassy pipe, never gone (a vacuum's wand vanished)
     assert clash((0.85, 0.8, 0.72), (0.9, 0.86, 0.78)) and not clash((0.3, 0.3, 0.3), (0.9, 0.9, 0.9))
     assert sum(apart((0.85, 0.8, 0.72))) < 0.75 * 2.37
     assert World._path_parts(World.__new__(World), inst.model, "light") == []
@@ -931,6 +932,22 @@ def test_a_small_part_fills_its_shot_and_a_speck_of_a_part_goes_macro():
     checker.fix_local(plan, 0, probs)
     assert plan["scenes"][0]["camera"]["move"] == "macro"
     w, _ = _world(plan)
+    assert "part_too_small" not in checker.local_problems(w, 0)
+
+
+def test_a_close_up_of_leaves_spread_round_a_crown_goes_macro_on_one_leaf():
+    """Loop 7: "close-up on the leaves" was filmed from 21 m (three leaves round a crown made one big box) and the
+    self review passed it → a spread-out group is judged by its biggest piece, and a macro frames one piece."""
+    from storyforge.world import checker
+
+    plan = {"objects": [{"id": "t", "asset": "oak_tree"}], "scenes": [{"camera": {"move": "close_up", "target": "t.leaves"}}]}
+    w, _ = _world(plan)
+    probs = checker.local_problems(w, 0)
+    assert "part_too_small" in probs
+    checker.fix_local(plan, 0, probs)
+    w, _ = _world(plan)
+    eye, tgt = w.camera(0, 1.0)[:2]
+    assert plan["scenes"][0]["camera"]["move"] == "macro" and float(np.linalg.norm(np.subtract(eye, tgt))) < 3.0
     assert "part_too_small" not in checker.local_problems(w, 0)
 
 

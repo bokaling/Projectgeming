@@ -44,7 +44,8 @@ def test_presets_resolve_guess_and_style():
     assert studio["grid"] == "#000000" and presets.PRESETS["studio"]["grid"] is None  # a clean light studio: no grid
     for name, p in presets.PRESETS.items():  # every preset has every colour the renderer needs
         assert set(presets.style_of(name)) >= {"background", "horizon", "floor", "grid", "sky", "ground_light", "sun"}
-        assert all(a in assets.REGISTRY for a in p["props"]), name
+        assert all((a if isinstance(a, str) else a[0]) in assets.REGISTRY for a in p["props"]), name
+    assert "crystal" not in str(presets.PRESETS["planet_surface"]["props"])  # Mars: red rocks, not blue ice shards
 
 
 def test_plan_keeps_or_guesses_the_preset():

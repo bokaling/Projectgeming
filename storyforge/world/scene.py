@@ -1839,8 +1839,8 @@ class World:
         return (self.inst_matrix(inst, {**st, "vis": 1.0}) @ np.append(a, 1.0))[:3]
 
     def _carriers(self, inst, T: float) -> dict:
-        """{part index: 0-1}: solid parts a running flow goes through turn see-through while it runs (signals drawn
-        inside a solid optic nerve were never seen)."""
+        """{part index: 0-0.65}: solid parts a running flow goes through turn see-through while it runs (signals drawn
+        inside a solid optic nerve were never seen); never fully: a vacuum's filmed wand vanished, its hose left rings."""
         out = {}
         for e in self.events_of.get(inst.oid, ()):
             if e.do != "flow" or not e.params.get("path") or not (e.start <= T < e.end):
@@ -1848,7 +1848,7 @@ class World:
             f = smoother(min(1.0, (T - e.start) / 0.6))
             f *= min(1.0, max(0.0, (e.end - T) / 0.35)) if e.end != math.inf else 1.0
             for k in self._path_parts(inst.model, e.params["path"]):
-                out[k] = max(out.get(k, 0.0), f)
+                out[k] = max(out.get(k, 0.0), 0.65 * f)  # a glassy tube with the flow inside
         return out
 
     def _path_parts(self, model, name: str) -> list:
@@ -1899,6 +1899,13 @@ class World:
             ks = self.part_names(model, self._cam_part(i))
             # framed as it is when the shot starts (a rope that snaps later whips OUT of this box: we watch it go)
             b = self.part_box(tgt, model.parts[ks[0]].name, sc["start"] + sc["dur"] * 0.1, margin=False) if ks else None
+            if b is not None and len(model.parts[ks[0]].boxes or ()) > 1:  # pieces merged in one part (three leaves
+                inst, T0, p0 = self.groups[tgt][0], sc["start"] + sc["dur"] * 0.1, model.parts[ks[0]]  # round a crown,
+                st0 = self.state(inst, T0)  # 14 m away): the first piece alone
+                mk = (self.inst_matrix(inst, {**st0, "vis": 1.0}) @ self.part_local(p0, ks[0], st0, T0)[0]).astype(np.float64)
+                a, z = p0.boxes[0]
+                c8 = np.array([[x, y, w, 1.0] for x in (a[0], z[0]) for y in (a[1], z[1]) for w in (a[2], z[2])]) @ mk.T
+                b = (c8[:, :3].min(0), c8[:, :3].max(0))
             if b is not None:
                 mlo, mhi = model.bounds()
                 big = float(np.max(mhi - mlo)) * self.groups[tgt][0].scale  # (5 cm at least, a third of a small

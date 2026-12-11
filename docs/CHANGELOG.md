@@ -1,5 +1,11 @@
 # StoryForge changelog
 
+## Improvement loops 3 to 7 (Dec 2026)
+
+* 20 new objects (3D printer, honeybee, dam, thundercloud, helicopter, eye, locomotive, tornado, eclipse, zipper,
+  sailboat, watch, ear, geyser, hovercraft, flower, vacuum cleaner, kidney, oak tree, Mars rover) and their plans.
+* System fixes per loop, with scores and what is still open: `docs/LOOP_LOG.md` (loops 3 to 7).
+
 ## Improvement loop 2 (Dec 2026)
 
 * **Objects.** A real multi-stage rocket (5 booster engines, tanks of fuel and liquid oxygen, pumps, grid fins,

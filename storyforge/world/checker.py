@@ -108,6 +108,18 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
                   for f in (0.15, 0.45, 0.75, 1.0)]  # be half as big, never a speck (a nozzle over its whole bed)
             sw = np.max([b[1] for b in bs if b is not None] + [own[1]], 0) - np.min([b[0] for b in bs if b is not None] + [own[0]], 0)
             least *= 0.5 if float(np.max(sw)) > 1.5 * float(np.max(own[1] - own[0])) else 1.0
+            inst = world.groups[world._target(i)][0]  # a group spread out (three leaves round a crown): its box is
+            st = world.state(inst, T)  # mostly air, judge its biggest member (merged pieces keep their own boxes)
+            m0, mem = world.inst_matrix(inst, {**st, "vis": 1.0}), []
+            for k in world.part_names(inst.model, world._cam_part(i)):
+                p = inst.model.parts[k]
+                mk = (m0 @ world.part_local(p, k, st, T)[0]).astype(np.float64)
+                for a, b in p.boxes or [p.geo.bounds()]:
+                    c = np.array([[x, y, z, 1.0] for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]) @ mk.T
+                    mem.append((c[:, :3].min(0), c[:, :3].max(0)))
+            big = max(mem, key=lambda bx: float(np.max(bx[1] - bx[0])), default=None)
+            if big is not None and 3 * float(np.max(big[1] - big[0])) < float(np.max(own[1] - own[0])):
+                own = big
         if own is not None and not iso and size >= MIN_FILL:  # the part itself, not the room framed round it (an
             op = project_points(eye, tgt, fov, (W, H), np.array(  # ear's cochlea in a box 4 times its size scored 10)
                 [[x, y, z] for x in (own[0][0], own[1][0]) for y in (own[0][1], own[1][1]) for z in (own[0][2], own[1][2])]))  # fmt: skip
