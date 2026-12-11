@@ -1,0 +1,37 @@
+{
+ "title": "How Can a Sailboat Sail Into the Wind?",
+ "preset": "ocean",
+ "areas": [{"id": "sea", "setting": "outdoors", "look": "outdoor_day"}],
+ "objects": [
+  {"id": "sea1", "asset": "water", "area": "sea", "pos": [0, 0], "params": {"w": 90, "d": 70, "depth": 3.0, "color": "#2a86b8", "bank": "#1c6d8f"}},
+  {"id": "boat1", "asset": "sailboat", "area": "sea", "pos": [0, 0]}
+ ],
+ "scenes": [
+  {"camera": {"move": "follow", "target": "boat1"},
+   "actions": [{"do": "flow", "target": "boat1", "path": "wind", "style": "air", "at": "wind"}], "labels": [], "keywords": []},
+  {"camera": {"move": "orbit", "target": "boat1.mainsail"},
+   "actions": [], "labels": [{"target": "boat1.mainsail", "text": "sail", "kind": "part", "at": "sail"}], "keywords": []},
+  {"camera": {"move": "push_in", "target": "boat1.mainsail"},
+   "actions": [{"do": "flow", "target": "boat1", "path": "wind", "style": "air", "at": "wind"}], "labels": [], "keywords": []},
+  {"camera": {"move": "top_down", "target": "boat1.mainsail"},
+   "actions": [], "labels": [], "keywords": [{"text": "LIKE A WING", "kind": "info", "at": "wing"}]},
+  {"camera": {"move": "orbit", "target": "boat1.mainsail"},
+   "actions": [{"do": "flow", "target": "boat1", "path": "lift", "style": "air", "color": "#ffd34d", "at": "pulls"}],
+   "labels": [], "keywords": [{"text": "LOW PRESSURE", "kind": "info", "at": "pressure"}]},
+  {"camera": {"move": "close_up", "target": "boat1.jib"},
+   "actions": [{"do": "flow", "target": "boat1", "path": "wind", "style": "air", "at": "funnels"}],
+   "labels": [{"target": "boat1.jib", "text": "jib", "kind": "part", "at": "jib"}], "keywords": []},
+  {"camera": {"move": "low_angle", "target": "boat1.keel"},
+   "actions": [{"do": "flow", "target": "boat1", "path": "keel_water", "style": "water", "at": "sliding"}],
+   "labels": [{"target": "boat1.keel", "text": "keel", "kind": "part", "at": "keel"}], "keywords": []},
+  {"camera": {"move": "close_up", "target": "boat1.keel_bulb"},
+   "actions": [], "labels": [{"target": "boat1.keel_bulb", "text": "lead bulb", "kind": "part", "at": "bulb"}], "keywords": []},
+  {"camera": {"move": "follow", "target": "boat1"},
+   "actions": [{"do": "move", "target": "boat1", "to": [14, 0], "at": "forward"}], "labels": [], "keywords": [{"text": "FORWARD", "kind": "wow", "at": "forward"}]},
+  {"camera": {"move": "close_up", "target": "boat1.rudder"},
+   "actions": [], "labels": [{"target": "boat1.rudder", "text": "rudder", "kind": "part", "at": "rudder"}],
+   "keywords": [{"text": "45°", "kind": "number", "at": "45"}]},
+  {"camera": {"move": "pull_out", "target": "boat1"},
+   "actions": [{"do": "move", "target": "boat1", "to": [24, 4], "at": 0.1}], "labels": [], "keywords": []}
+ ]
+}

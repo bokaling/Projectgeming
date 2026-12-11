@@ -1,0 +1,2532 @@
+{
+ "name": "steam_locomotive",
+ "about": "a 2-6-0 steam locomotive and tender on a track: firebox and fire, a boiler with fire tubes and water, steam dome, two cylinders with pistons, crossheads, connecting and coupling rods turning six driving wheels",
+ "tags": [
+  "vehicle",
+  "machine",
+  "transport",
+  "history",
+  "energy"
+ ],
+ "aliases": [
+  "steam_engine",
+  "steam_train",
+  "locomotive",
+  "steam_locomotives",
+  "loco",
+  "choo_choo"
+ ],
+ "key_part": "pistons",
+ "blueprint": {
+  "what": "A steam locomotive: coal burns in the firebox; hot gases run through the fire tubes in the boiler and boil the water around them; steam (about 15 bar) gathers in the dome, the regulator lets it down to the cylinders, where it pushes the pistons back and forth; crossheads and connecting rods turn the middle driving wheels and coupling rods turn the others; used steam puffs up the chimney, which draws the fire.",
+  "size_m": [
+   2.8,
+   4.3,
+   16.0
+  ],
+  "sits_on": "floor",
+  "front": "+z: the smokebox, chimney and buffers; the cab and the tender at the back (-z)",
+  "casing": "the boiler, smokebox, firebox, cylinders, cab and tender are casings (a cutaway opens them)",
+  "parts": [
+   {
+    "name": "firebox",
+    "shape": "a box at the back of the boiler with the fire inside",
+    "importance": "key"
+   },
+   {
+    "name": "fire_tubes",
+    "shape": "tubes through the boiler",
+    "importance": "key"
+   },
+   {
+    "name": "boiler",
+    "shape": "a long green cylinder full of water",
+    "importance": "key"
+   },
+   {
+    "name": "steam_dome",
+    "shape": "a brass dome on top",
+    "importance": "key"
+   },
+   {
+    "name": "cylinders",
+    "shape": "one at the front on each side",
+    "importance": "key"
+   },
+   {
+    "name": "pistons",
+    "shape": "inside the cylinders",
+    "moves": "slides back and forth",
+    "importance": "key"
+   },
+   {
+    "name": "connecting_rods",
+    "shape": "from the crosshead to the middle wheel",
+    "moves": "pushes the crank pin round",
+    "importance": "key"
+   },
+   {
+    "name": "driving_wheels",
+    "shape": "six big spoked wheels",
+    "moves": "spin",
+    "importance": "key"
+   }
+  ]
+ },
+ "ports": {
+  "chimney": [
+   0,
+   4.1,
+   3.75
+  ],
+  "firebox_door": [
+   0,
+   2.45,
+   -2.85
+  ]
+ },
+ "paths": {
+  "heat": [
+   [
+    0,
+    2.45,
+    -2.0
+   ],
+   [
+    0,
+    2.5,
+    -1.2
+   ],
+   [
+    0,
+    2.5,
+    1.0
+   ],
+   [
+    0,
+    2.5,
+    3.3
+   ],
+   [
+    0,
+    2.9,
+    3.75
+   ],
+   [
+    0,
+    4.1,
+    3.75
+   ]
+  ],
+  "steam": [
+   [
+    0,
+    3.7,
+    1.3
+   ],
+   [
+    0,
+    3.15,
+    1.6
+   ],
+   [
+    0,
+    3.15,
+    3.4
+   ],
+   [
+    0.55,
+    2.6,
+    3.65
+   ],
+   [
+    0.95,
+    2.1,
+    3.55
+   ],
+   [
+    1.06,
+    1.6,
+    3.35
+   ],
+   [
+    1.06,
+    1.0,
+    3.3
+   ]
+  ],
+  "exhaust": [
+   [
+    1.06,
+    1.0,
+    2.8
+   ],
+   [
+    0.6,
+    1.9,
+    3.5
+   ],
+   [
+    0,
+    2.4,
+    3.75
+   ],
+   [
+    0,
+    4.1,
+    3.75
+   ],
+   [
+    0,
+    5.2,
+    3.6
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "firebox",
+   "Coal burns in the firebox."
+  ],
+  [
+   "fire_tubes",
+   "Hot gases rush through tubes inside the boiler."
+  ],
+  [
+   "boiler",
+   "They boil the water around them into steam."
+  ],
+  [
+   "steam_dome",
+   "Steam collects in the dome at the top."
+  ],
+  [
+   "cylinders",
+   "It is sent down to the cylinders."
+  ],
+  [
+   "pistons",
+   "It pushes the pistons back and forth."
+  ],
+  [
+   "connecting_rods",
+   "Rods turn the back and forth push into the wheels' spin."
+  ],
+  [
+   "driving_wheels",
+   "The coupling rods make all six wheels turn together."
+  ]
+ ],
+ "label": [
+  0,
+  4.6,
+  0
+ ],
+ "parts": [
+  {
+   "name": "rails",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.1,
+    16.0
+   ],
+   "pos": [
+    -0.72,
+    0.15,
+    -2.5
+   ],
+   "color": "#8b9096",
+   "material": "metal"
+  },
+  {
+   "name": "rails",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.1,
+    16.0
+   ],
+   "pos": [
+    0.72,
+    0.15,
+    -2.5
+   ],
+   "color": "#8b9096",
+   "material": "metal"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    -9.9
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    -7.9
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    -5.9
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    -3.9
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    -1.9
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    0.1
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    2.1
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "sleepers",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.05,
+    4.1
+   ],
+   "color": "#5a4632",
+   "material": "wood"
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "torus",
+   "size": [
+    0.75,
+    0.06
+   ],
+   "pos": [
+    0.72,
+    1.0,
+    -2.2
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "blades",
+   "size": [
+    0.7200000000000001,
+    0.07,
+    0.05
+   ],
+   "count": 14,
+   "hub": 0.22,
+   "taper": 1.0,
+   "pitch_root": 2,
+   "pitch_tip": 2,
+   "pos": [
+    0.72,
+    1.0,
+    -2.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "counterweights",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.5,
+    0.34
+   ],
+   "pos": [
+    0.75,
+    1.0,
+    -2.6550000000000002
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "crank_pins",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.26
+   ],
+   "pos": [
+    0.84,
+    1.0,
+    -1.85
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "torus",
+   "size": [
+    0.75,
+    0.06
+   ],
+   "pos": [
+    0.72,
+    1.0,
+    -0.5
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "blades",
+   "size": [
+    0.7200000000000001,
+    0.07,
+    0.05
+   ],
+   "count": 14,
+   "hub": 0.22,
+   "taper": 1.0,
+   "pitch_root": 2,
+   "pitch_tip": 2,
+   "pos": [
+    0.72,
+    1.0,
+    -0.5
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "counterweights",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.5,
+    0.34
+   ],
+   "pos": [
+    0.75,
+    1.0,
+    -0.955
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "crank_pins",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.26
+   ],
+   "pos": [
+    0.84,
+    1.0,
+    -0.15000000000000002
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "torus",
+   "size": [
+    0.75,
+    0.06
+   ],
+   "pos": [
+    0.72,
+    1.0,
+    1.2
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "blades",
+   "size": [
+    0.7200000000000001,
+    0.07,
+    0.05
+   ],
+   "count": 14,
+   "hub": 0.22,
+   "taper": 1.0,
+   "pitch_root": 2,
+   "pitch_tip": 2,
+   "pos": [
+    0.72,
+    1.0,
+    1.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "counterweights",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.5,
+    0.34
+   ],
+   "pos": [
+    0.75,
+    1.0,
+    0.745
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "crank_pins",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.26
+   ],
+   "pos": [
+    0.84,
+    1.0,
+    1.5499999999999998
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "coupling_rods",
+   "cad": "box",
+   "size": [
+    0.05,
+    0.13,
+    3.74
+   ],
+   "pos": [
+    0.88,
+    1.0,
+    -0.15000000000000002
+   ],
+   "fillet": 0.02,
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     0.88,
+     1.0,
+     -0.5
+    ],
+    "upright": true
+   }
+  },
+  {
+   "name": "connecting_rods",
+   "cad": "box",
+   "size": [
+    0.06,
+    0.16,
+    2.2
+   ],
+   "pos": [
+    1.0,
+    1.0,
+    0.9500000000000001
+   ],
+   "fillet": 0.02,
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "rod",
+    "axis": "x",
+    "line": "z",
+    "r": 0.35,
+    "len": 2.2,
+    "phase": 0,
+    "pivot": [
+     1.0,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "crossheads",
+   "shape": "box",
+   "size": [
+    0.16,
+    0.24,
+    0.28
+   ],
+   "pos": [
+    1.06,
+    1.0,
+    2.0500000000000003
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.35,
+    "len": 2.2,
+    "phase": 0
+   }
+  },
+  {
+   "name": "slide_bars",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.04,
+    1.5
+   ],
+   "pos": [
+    1.06,
+    1.15,
+    1.9500000000000002
+   ],
+   "color": "#7d858c",
+   "material": "metal"
+  },
+  {
+   "name": "piston_rods",
+   "shape": "cylinder",
+   "size": [
+    0.045,
+    1.25
+   ],
+   "pos": [
+    1.06,
+    1.0,
+    2.6700000000000004
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.35,
+    "len": 2.2,
+    "phase": 0
+   }
+  },
+  {
+   "name": "pistons",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.12
+   ],
+   "pos": [
+    1.06,
+    1.0,
+    3.3000000000000003
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.35,
+    "len": 2.2,
+    "phase": 0
+   }
+  },
+  {
+   "name": "cylinders",
+   "cad": "cylinder",
+   "size": [
+    0.32,
+    1.3
+   ],
+   "axis": "z",
+   "pos": [
+    1.06,
+    1.0,
+    3.1
+   ],
+   "fillet": 0.03,
+   "color": "#202326",
+   "material": "metal",
+   "shell": true
+  },
+  {
+   "name": "valve_chests",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.3,
+    1.0
+   ],
+   "pos": [
+    1.06,
+    1.45,
+    3.1
+   ],
+   "fillet": 0.03,
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "steam_pipes",
+   "shape": "tube",
+   "points": [
+    [
+     0.55,
+     2.6,
+     3.65
+    ],
+    [
+     0.95,
+     2.1,
+     3.55
+    ],
+    [
+     1.06,
+     1.6,
+     3.35
+    ]
+   ],
+   "size": [
+    0.09
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "pony_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.45,
+    0.12
+   ],
+   "pos": [
+    0.72,
+    0.65,
+    3.6
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.777777777777778,
+    "pivot": [
+     0.72,
+     0.65,
+     3.6
+    ]
+   }
+  },
+  {
+   "name": "tender_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    0.12
+   ],
+   "pos": [
+    0.72,
+    0.7,
+    -8.6
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.6,
+    "pivot": [
+     0.72,
+     0.7,
+     -8.6
+    ]
+   }
+  },
+  {
+   "name": "tender_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    0.12
+   ],
+   "pos": [
+    0.72,
+    0.7,
+    -7.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.6,
+    "pivot": [
+     0.72,
+     0.7,
+     -7.0
+    ]
+   }
+  },
+  {
+   "name": "tender_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    0.12
+   ],
+   "pos": [
+    0.72,
+    0.7,
+    -5.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.6,
+    "pivot": [
+     0.72,
+     0.7,
+     -5.4
+    ]
+   }
+  },
+  {
+   "name": "frames",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.6,
+    7.9
+   ],
+   "pos": [
+    0.55,
+    1.05,
+    0.35
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "buffers",
+   "shape": "cylinder",
+   "size": [
+    0.18,
+    0.4
+   ],
+   "pos": [
+    0.85,
+    1.1,
+    4.55
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "torus",
+   "size": [
+    0.75,
+    0.06
+   ],
+   "pos": [
+    -0.72,
+    1.0,
+    -2.2
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "blades",
+   "size": [
+    0.7200000000000001,
+    0.07,
+    0.05
+   ],
+   "count": 14,
+   "hub": 0.22,
+   "taper": 1.0,
+   "pitch_root": 2,
+   "pitch_tip": 2,
+   "pos": [
+    -0.72,
+    1.0,
+    -2.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "counterweights",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.34,
+    0.5
+   ],
+   "pos": [
+    -0.75,
+    1.455,
+    -2.2
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "crank_pins",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.26
+   ],
+   "pos": [
+    -0.84,
+    0.65,
+    -2.2
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -2.2
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "torus",
+   "size": [
+    0.75,
+    0.06
+   ],
+   "pos": [
+    -0.72,
+    1.0,
+    -0.5
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "blades",
+   "size": [
+    0.7200000000000001,
+    0.07,
+    0.05
+   ],
+   "count": 14,
+   "hub": 0.22,
+   "taper": 1.0,
+   "pitch_root": 2,
+   "pitch_tip": 2,
+   "pos": [
+    -0.72,
+    1.0,
+    -0.5
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "counterweights",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.34,
+    0.5
+   ],
+   "pos": [
+    -0.75,
+    1.455,
+    -0.5
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "crank_pins",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.26
+   ],
+   "pos": [
+    -0.84,
+    0.65,
+    -0.5
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "torus",
+   "size": [
+    0.75,
+    0.06
+   ],
+   "pos": [
+    -0.72,
+    1.0,
+    1.2
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "driving_wheels",
+   "shape": "blades",
+   "size": [
+    0.7200000000000001,
+    0.07,
+    0.05
+   ],
+   "count": 14,
+   "hub": 0.22,
+   "taper": 1.0,
+   "pitch_root": 2,
+   "pitch_tip": 2,
+   "pos": [
+    -0.72,
+    1.0,
+    1.2
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "counterweights",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.34,
+    0.5
+   ],
+   "pos": [
+    -0.75,
+    1.455,
+    1.2
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "crank_pins",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.26
+   ],
+   "pos": [
+    -0.84,
+    0.65,
+    1.2
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.72,
+     1.0,
+     1.2
+    ]
+   }
+  },
+  {
+   "name": "coupling_rods",
+   "cad": "box",
+   "size": [
+    0.05,
+    0.13,
+    3.74
+   ],
+   "pos": [
+    -0.88,
+    0.65,
+    -0.5
+   ],
+   "fillet": 0.02,
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.0,
+    "pivot": [
+     -0.88,
+     1.0,
+     -0.5
+    ],
+    "upright": true
+   }
+  },
+  {
+   "name": "connecting_rods",
+   "cad": "box",
+   "size": [
+    0.06,
+    0.16,
+    2.2
+   ],
+   "pos": [
+    -1.0,
+    1.0,
+    0.9500000000000001
+   ],
+   "fillet": 0.02,
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "rod",
+    "axis": "x",
+    "line": "z",
+    "r": 0.35,
+    "len": 2.2,
+    "phase": 90,
+    "pivot": [
+     -1.0,
+     1.0,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "crossheads",
+   "shape": "box",
+   "size": [
+    0.16,
+    0.24,
+    0.28
+   ],
+   "pos": [
+    -1.06,
+    1.0,
+    2.0500000000000003
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.35,
+    "len": 2.2,
+    "phase": 90
+   }
+  },
+  {
+   "name": "slide_bars",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.04,
+    1.5
+   ],
+   "pos": [
+    -1.06,
+    1.15,
+    1.9500000000000002
+   ],
+   "color": "#7d858c",
+   "material": "metal"
+  },
+  {
+   "name": "piston_rods",
+   "shape": "cylinder",
+   "size": [
+    0.045,
+    1.25
+   ],
+   "pos": [
+    -1.06,
+    1.0,
+    2.6700000000000004
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#9aa3ab",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.35,
+    "len": 2.2,
+    "phase": 90
+   }
+  },
+  {
+   "name": "pistons",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.12
+   ],
+   "pos": [
+    -1.06,
+    1.0,
+    3.3000000000000003
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.35,
+    "len": 2.2,
+    "phase": 90
+   }
+  },
+  {
+   "name": "cylinders",
+   "cad": "cylinder",
+   "size": [
+    0.32,
+    1.3
+   ],
+   "axis": "z",
+   "pos": [
+    -1.06,
+    1.0,
+    3.1
+   ],
+   "fillet": 0.03,
+   "color": "#202326",
+   "material": "metal",
+   "shell": true
+  },
+  {
+   "name": "valve_chests",
+   "cad": "box",
+   "size": [
+    0.32,
+    0.3,
+    1.0
+   ],
+   "pos": [
+    -1.06,
+    1.45,
+    3.1
+   ],
+   "fillet": 0.03,
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "steam_pipes",
+   "shape": "tube",
+   "points": [
+    [
+     -0.55,
+     2.6,
+     3.65
+    ],
+    [
+     -0.95,
+     2.1,
+     3.55
+    ],
+    [
+     -1.06,
+     1.6,
+     3.35
+    ]
+   ],
+   "size": [
+    0.09
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "pony_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.45,
+    0.12
+   ],
+   "pos": [
+    -0.72,
+    0.65,
+    3.6
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.777777777777778,
+    "pivot": [
+     -0.72,
+     0.65,
+     3.6
+    ]
+   }
+  },
+  {
+   "name": "tender_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    0.12
+   ],
+   "pos": [
+    -0.72,
+    0.7,
+    -8.6
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.6,
+    "pivot": [
+     -0.72,
+     0.7,
+     -8.6
+    ]
+   }
+  },
+  {
+   "name": "tender_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    0.12
+   ],
+   "pos": [
+    -0.72,
+    0.7,
+    -7.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.6,
+    "pivot": [
+     -0.72,
+     0.7,
+     -7.0
+    ]
+   }
+  },
+  {
+   "name": "tender_wheels",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    0.12
+   ],
+   "pos": [
+    -0.72,
+    0.7,
+    -5.4
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2e3033",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 1.6,
+    "pivot": [
+     -0.72,
+     0.7,
+     -5.4
+    ]
+   }
+  },
+  {
+   "name": "frames",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.6,
+    7.9
+   ],
+   "pos": [
+    -0.55,
+    1.05,
+    0.35
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "buffers",
+   "shape": "cylinder",
+   "size": [
+    0.18,
+    0.4
+   ],
+   "pos": [
+    -0.85,
+    1.1,
+    4.55
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "buffer_beam",
+   "shape": "box",
+   "size": [
+    2.6,
+    0.4,
+    0.14
+   ],
+   "pos": [
+    0,
+    1.1,
+    4.3
+   ],
+   "color": "#a8322a",
+   "material": "paint"
+  },
+  {
+   "name": "footplate",
+   "shape": "box",
+   "size": [
+    2.7,
+    0.07,
+    8.2
+   ],
+   "pos": [
+    0,
+    1.88,
+    0.2
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "footplate",
+   "shape": "box",
+   "size": [
+    2.72,
+    0.12,
+    8.2
+   ],
+   "pos": [
+    0,
+    1.8,
+    0.2
+   ],
+   "color": "#a8322a",
+   "material": "paint"
+  },
+  {
+   "name": "boiler",
+   "cad": "cylinder",
+   "size": [
+    0.75,
+    4.5
+   ],
+   "axis": "z",
+   "pos": [
+    0,
+    2.65,
+    1.05
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "boiler_water",
+   "shape": "cylinder",
+   "size": [
+    0.7,
+    4.4
+   ],
+   "pos": [
+    0,
+    2.65,
+    1.05
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3f8fd8",
+   "kind": "liquid",
+   "opacity": 0.7
+  },
+  {
+   "name": "boiler_bands",
+   "shape": "torus",
+   "size": [
+    0.76,
+    0.025
+   ],
+   "pos": [
+    0,
+    2.65,
+    -0.4
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c9a227",
+   "material": "metal"
+  },
+  {
+   "name": "boiler_bands",
+   "shape": "torus",
+   "size": [
+    0.76,
+    0.025
+   ],
+   "pos": [
+    0,
+    2.65,
+    2.4
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c9a227",
+   "material": "metal"
+  },
+  {
+   "name": "fire_tubes",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    4.5
+   ],
+   "pos": [
+    0,
+    2.45,
+    1.05
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#5d6166",
+   "material": "metal"
+  },
+  {
+   "name": "fire_tubes",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    4.5
+   ],
+   "pos": [
+    -0.32,
+    2.45,
+    1.05
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#5d6166",
+   "material": "metal"
+  },
+  {
+   "name": "fire_tubes",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    4.5
+   ],
+   "pos": [
+    0.32,
+    2.45,
+    1.05
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#5d6166",
+   "material": "metal"
+  },
+  {
+   "name": "fire_tubes",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    4.5
+   ],
+   "pos": [
+    -0.17,
+    2.2,
+    1.05
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#5d6166",
+   "material": "metal"
+  },
+  {
+   "name": "fire_tubes",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    4.5
+   ],
+   "pos": [
+    0.17,
+    2.2,
+    1.05
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#5d6166",
+   "material": "metal"
+  },
+  {
+   "name": "smokebox",
+   "cad": "cylinder",
+   "size": [
+    0.78,
+    0.9
+   ],
+   "axis": "z",
+   "pos": [
+    0,
+    2.65,
+    3.75
+   ],
+   "color": "#202326",
+   "material": "metal",
+   "shell": true
+  },
+  {
+   "name": "smokebox_door",
+   "shape": "dome",
+   "size": [
+    0.7,
+    0.18
+   ],
+   "pos": [
+    0,
+    2.65,
+    4.2
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2a2d31",
+   "material": "metal"
+  },
+  {
+   "name": "blast_pipe",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.6
+   ],
+   "pos": [
+    0,
+    2.4,
+    3.75
+   ],
+   "color": "#2e3033",
+   "material": "metal"
+  },
+  {
+   "name": "chimney",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.24,
+     0.0
+    ],
+    [
+     0.2,
+     0.15
+    ],
+    [
+     0.2,
+     0.6
+    ],
+    [
+     0.28,
+     0.7
+    ],
+    [
+     0.24,
+     0.75
+    ]
+   ],
+   "caps": false,
+   "pos": [
+    0,
+    3.3,
+    3.75
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "steam_dome",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.36,
+     0.0
+    ],
+    [
+     0.34,
+     0.25
+    ],
+    [
+     0.28,
+     0.42
+    ],
+    [
+     0.15,
+     0.5
+    ],
+    [
+     0.0,
+     0.52
+    ]
+   ],
+   "pos": [
+    0,
+    3.3,
+    1.3
+   ],
+   "color": "#c9a227",
+   "material": "metal"
+  },
+  {
+   "name": "regulator",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     3.55,
+     1.3
+    ],
+    [
+     0,
+     3.15,
+     1.6
+    ],
+    [
+     0,
+     3.15,
+     3.4
+    ],
+    [
+     0,
+     2.75,
+     3.65
+    ]
+   ],
+   "size": [
+    0.07
+   ],
+   "color": "#6c7a89",
+   "material": "metal"
+  },
+  {
+   "name": "safety_valves",
+   "shape": "cylinder",
+   "size": [
+    0.1,
+    0.3
+   ],
+   "pos": [
+    0.0,
+    3.5,
+    -0.7
+   ],
+   "color": "#c9a227",
+   "material": "metal"
+  },
+  {
+   "name": "whistle",
+   "shape": "cylinder",
+   "size": [
+    0.06,
+    0.3
+   ],
+   "pos": [
+    0,
+    3.55,
+    -1.35
+   ],
+   "color": "#c9a227",
+   "material": "metal"
+  },
+  {
+   "name": "firebox",
+   "cad": "box",
+   "size": [
+    1.55,
+    1.7,
+    1.6
+   ],
+   "pos": [
+    0,
+    2.65,
+    -2.0
+   ],
+   "fillet": 0.25,
+   "color": "#1f4d33",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "grate",
+   "shape": "box",
+   "size": [
+    1.3,
+    0.06,
+    1.4
+   ],
+   "pos": [
+    0,
+    2.0,
+    -2.0
+   ],
+   "color": "#2e3033",
+   "material": "metal"
+  },
+  {
+   "name": "fire",
+   "shape": "cone",
+   "size": [
+    0.3,
+    0.85
+   ],
+   "pos": [
+    0.0,
+    2.605,
+    -1.95
+   ],
+   "color": "#ffa12a",
+   "emissive": 1.0,
+   "opacity": 0.85,
+   "kind": "flame",
+   "motion": {
+    "type": "flicker",
+    "speed": 1.5
+   }
+  },
+  {
+   "name": "fire",
+   "shape": "cone",
+   "size": [
+    0.22,
+    0.55
+   ],
+   "pos": [
+    -0.33,
+    2.455,
+    -2.3
+   ],
+   "color": "#ff7a18",
+   "emissive": 1.0,
+   "opacity": 0.85,
+   "kind": "flame",
+   "motion": {
+    "type": "flicker",
+    "speed": 1.5
+   }
+  },
+  {
+   "name": "fire",
+   "shape": "cone",
+   "size": [
+    0.22,
+    0.62
+   ],
+   "pos": [
+    0.32,
+    2.49,
+    -1.65
+   ],
+   "color": "#ff8a1f",
+   "emissive": 1.0,
+   "opacity": 0.85,
+   "kind": "flame",
+   "motion": {
+    "type": "flicker",
+    "speed": 1.5
+   }
+  },
+  {
+   "name": "coal_bed",
+   "shape": "box",
+   "size": [
+    1.2,
+    0.16,
+    1.3
+   ],
+   "pos": [
+    0,
+    2.1,
+    -2.0
+   ],
+   "jitter": 0.04,
+   "color": "#d9531e",
+   "emissive": 0.7,
+   "material": "rubber"
+  },
+  {
+   "name": "firebox_door",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.4,
+    0.04
+   ],
+   "pos": [
+    0,
+    2.45,
+    -2.82
+   ],
+   "color": "#ff9a3c",
+   "emissive": 0.6,
+   "material": "metal"
+  },
+  {
+   "name": "cab",
+   "shape": "box",
+   "size": [
+    2.7,
+    0.08,
+    2.2
+   ],
+   "pos": [
+    0,
+    4.2,
+    -3.1
+   ],
+   "color": "#202326",
+   "material": "metal",
+   "shell": true
+  },
+  {
+   "name": "cab",
+   "shape": "box",
+   "size": [
+    0.06,
+    2.3,
+    2.0
+   ],
+   "pos": [
+    1.3,
+    3.05,
+    -3.1
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "cab",
+   "shape": "box",
+   "size": [
+    0.06,
+    2.3,
+    2.0
+   ],
+   "pos": [
+    -1.3,
+    3.05,
+    -3.1
+   ],
+   "color": "#1f4d33",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "pressure_gauge",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.05
+   ],
+   "pos": [
+    0.35,
+    3.35,
+    -2.84
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#f4efe6",
+   "material": "glass"
+  },
+  {
+   "name": "tender",
+   "cad": "box",
+   "size": [
+    2.6,
+    1.7,
+    5.0
+   ],
+   "pos": [
+    0,
+    2.15,
+    -7.0
+   ],
+   "fillet": 0.08,
+   "color": "#1f4d33",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "tender_frame",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.35,
+    5.2
+   ],
+   "pos": [
+    0,
+    1.15,
+    -7.0
+   ],
+   "color": "#202326",
+   "material": "metal"
+  },
+  {
+   "name": "tender_water",
+   "shape": "box",
+   "size": [
+    2.4,
+    1.3,
+    3.0
+   ],
+   "pos": [
+    0,
+    2.0,
+    -7.8
+   ],
+   "color": "#3f8fd8",
+   "kind": "liquid",
+   "opacity": 0.7
+  },
+  {
+   "name": "coal",
+   "shape": "wedge",
+   "size": [
+    2.3,
+    0.6,
+    3.2
+   ],
+   "pos": [
+    0,
+    3.3,
+    -6.6
+   ],
+   "jitter": 0.08,
+   "color": "#1b1c1f",
+   "material": "rubber"
+  }
+ ]
+}

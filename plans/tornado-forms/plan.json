@@ -1,0 +1,252 @@
+{
+ "title": "How Does a Tornado Form?",
+ "preset": "storm",
+ "areas": [
+  {
+   "id": "plain",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "tor1",
+   "asset": "tornado",
+   "area": "plain",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "tor1.funnel"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "at": "spin",
+     "speed": 1.4
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "300 KM/H",
+     "kind": "number",
+     "at": "300"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "tor1.supercell"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "speed": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "tor1.supercell",
+     "text": "supercell",
+     "kind": "part",
+     "at": "supercell"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "tor1.debris_cloud"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "tor1",
+     "path": "inflow",
+     "style": "air",
+     "color": "#ffb25e",
+     "at": "rushes"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "WARM AIR",
+     "kind": "info",
+     "at": "warm"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "tor1.supercell"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "tor1",
+     "path": "shear",
+     "style": "air",
+     "at": "winds"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "WIND SHEAR",
+     "kind": "info",
+     "at": "faster"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "tor1.wall_cloud"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "speed": 0.8,
+     "at": "turn"
+    }
+   ],
+   "labels": [
+    {
+     "target": "tor1.wall_cloud",
+     "text": "wall cloud",
+     "kind": "part",
+     "at": "wall"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "tor1.wall_cloud"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "tor1",
+     "path": "downdraft",
+     "style": "air",
+     "color": "#8fd0ff",
+     "at": "crashes"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "COLD AIR",
+     "kind": "info",
+     "at": "cold"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "tor1.funnel"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "speed": 2.0,
+     "at": "tighter"
+    }
+   ],
+   "labels": [
+    {
+     "target": "tor1.funnel",
+     "text": "funnel",
+     "kind": "part",
+     "at": "funnel"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "tor1.debris_cloud"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "speed": 2.0
+    },
+    {
+     "do": "smoke",
+     "target": "tor1.debris_cloud",
+     "at": "dust"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "tor1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "speed": 2.0
+    },
+    {
+     "do": "shake",
+     "target": "tor1.barn",
+     "at": "flatten"
+    }
+   ],
+   "labels": [
+    {
+     "target": "tor1.barn",
+     "text": "barn",
+     "kind": "part",
+     "at": "barn"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "UNDER 10 MIN",
+     "kind": "number",
+     "at": "ten"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "tor1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "tor1",
+     "speed": 1.6
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

@@ -1,0 +1,4051 @@
+{
+ "name": "mars_rover",
+ "about": "a car-sized Mars rover: six motor-driven wheels on a rocker-bogie, cameras on a mast, a nuclear battery, a robot arm with a drill and a dish antenna to talk to Earth",
+ "tags": [
+  "vehicle",
+  "space",
+  "robot",
+  "machine"
+ ],
+ "aliases": [
+  "rover",
+  "mars_rover",
+  "curiosity",
+  "perseverance",
+  "moon_rover",
+  "planetary_rover"
+ ],
+ "key_part": "rocker",
+ "blueprint": {
+  "what": "Six aluminium wheels, each with its own motor, sit on a rocker-bogie: a rocker on each side pivots on the body and carries a bogie, so each wheel can climb a rock while the body stays level. A nuclear battery turns heat into electricity; cameras on the mast map the rocks so the computer can plan its own path; the arm drills rock samples and the dish antenna sends results to Earth.",
+  "size_m": [
+   2.0,
+   2.6,
+   3.4
+  ],
+  "sits_on": "floor",
+  "front": "+z: the mast and the arm at the front; the nuclear battery sticks out at the back",
+  "casing": "the white body (shell: a cutaway shows the computer, batteries and radio)",
+  "parts": [
+   {
+    "name": "rocker",
+    "shape": "a bent bar on each side, pivoting on the body",
+    "moves": "rocks about x",
+    "importance": "key"
+   },
+   {
+    "name": "bogie",
+    "shape": "a short bar holding the middle and rear wheels",
+    "moves": "rocks about x"
+   },
+   {
+    "name": "wheels",
+    "shape": "six aluminium wheels with cleats",
+    "moves": "spin about x",
+    "importance": "key"
+   },
+   {
+    "name": "nuclear_battery",
+    "shape": "a finned cylinder at the back",
+    "moves": "no"
+   },
+   {
+    "name": "camera_head",
+    "shape": "a box with two camera eyes on the mast",
+    "moves": "looks round"
+   },
+   {
+    "name": "arm",
+    "shape": "a two-joint arm with a drill",
+    "moves": "swings"
+   }
+  ]
+ },
+ "tour": [
+  [
+   "wheels",
+   "Six wheels, each with its own motor."
+  ],
+  [
+   "rocker",
+   "The rocker-bogie lets each wheel climb a rock."
+  ],
+  [
+   "nuclear_battery",
+   "A nuclear battery makes the electricity."
+  ],
+  [
+   "camera_head",
+   "Cameras on the mast map the rocks ahead."
+  ],
+  [
+   "computer",
+   "The computer plans the path."
+  ],
+  [
+   "drill",
+   "The arm drills out rock samples."
+  ],
+  [
+   "antenna",
+   "The dish antenna sends the results to Earth."
+  ]
+ ],
+ "paths": {
+  "power": [
+   [
+    0,
+    1.2,
+    -1.05
+   ],
+   [
+    0,
+    1.1500000000000001,
+    -0.6
+   ],
+   [
+    0.25,
+    1.05,
+    -0.35
+   ],
+   [
+    0,
+    1.1,
+    0.0
+   ],
+   [
+    -0.25,
+    1.05,
+    0.3
+   ]
+  ],
+  "signal": [
+   [
+    -0.45,
+    1.7000000000000002,
+    -0.45
+   ],
+   [
+    -0.6,
+    2.6500000000000004,
+    -0.9
+   ],
+   [
+    -0.9,
+    4.05,
+    -1.6
+   ],
+   [
+    -1.2,
+    5.55,
+    -2.4
+   ]
+  ],
+  "view": [
+   [
+    0.45,
+    2.3,
+    0.85
+   ],
+   [
+    0.4,
+    1.4,
+    2.2
+   ],
+   [
+    0.3,
+    0.6,
+    4.0
+   ]
+  ]
+ },
+ "ports": {
+  "power": [
+   0,
+   1.2,
+   -1.05
+  ],
+  "antenna": [
+   -0.45,
+   1.7000000000000002,
+   -0.45
+  ]
+ },
+ "label": [
+  0,
+  2.6500000000000004,
+  0
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "shape": "box",
+   "size": [
+    1.3,
+    0.5,
+    1.7
+   ],
+   "pos": [
+    0,
+    1.05,
+    0
+   ],
+   "fillet": 0.04,
+   "color": "#e8e4da",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "deck",
+   "shape": "box",
+   "size": [
+    1.4,
+    0.05,
+    1.8
+   ],
+   "pos": [
+    0,
+    1.32,
+    0
+   ],
+   "color": "#cfc9bb",
+   "material": "metal"
+  },
+  {
+   "name": "computer",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.12,
+    0.5
+   ],
+   "pos": [
+    -0.25,
+    1.0,
+    0.3
+   ],
+   "color": "#2e7d4f",
+   "material": "plastic"
+  },
+  {
+   "name": "computer",
+   "shape": "box",
+   "size": [
+    0.3,
+    0.04,
+    0.4
+   ],
+   "pos": [
+    -0.25,
+    1.08,
+    0.3
+   ],
+   "color": "#d9a440",
+   "material": "metal"
+  },
+  {
+   "name": "batteries",
+   "shape": "box",
+   "size": [
+    0.45,
+    0.25,
+    0.35
+   ],
+   "pos": [
+    0.25,
+    0.98,
+    -0.35
+   ],
+   "fillet": 0.03,
+   "color": "#2f5d8a",
+   "material": "plastic"
+  },
+  {
+   "name": "radio",
+   "shape": "box",
+   "size": [
+    0.3,
+    0.15,
+    0.3
+   ],
+   "pos": [
+    0.3,
+    0.9700000000000001,
+    0.35
+   ],
+   "color": "#d9a440",
+   "material": "metal"
+  },
+  {
+   "name": "wiring",
+   "shape": "tube",
+   "points": [
+    [
+     0.25,
+     1.11,
+     -0.2
+    ],
+    [
+     0.0,
+     1.1500000000000001,
+     0.0
+    ],
+    [
+     -0.25,
+     1.11,
+     0.2
+    ]
+   ],
+   "size": [
+    0.02
+   ],
+   "color": "#c0392b",
+   "material": "rubber"
+  },
+  {
+   "name": "mast",
+   "shape": "cylinder",
+   "size": [
+    0.05,
+    0.9
+   ],
+   "pos": [
+    0.45,
+    1.77,
+    0.7
+   ],
+   "color": "#b9bec4",
+   "material": "metal"
+  },
+  {
+   "name": "camera_head",
+   "shape": "box",
+   "size": [
+    0.38,
+    0.16,
+    0.18
+   ],
+   "pos": [
+    0.45,
+    2.3,
+    0.72
+   ],
+   "fillet": 0.02,
+   "color": "#e8e4da",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 35,
+    "drive": "life",
+    "speed": 0.15,
+    "pivot": [
+     0.45,
+     2.3,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "cameras",
+   "shape": "cylinder",
+   "size": [
+    0.045,
+    0.06
+   ],
+   "pos": [
+    0.36,
+    2.3,
+    0.82
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3d4249",
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 35,
+    "drive": "life",
+    "speed": 0.15,
+    "pivot": [
+     0.45,
+     2.3,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "cameras",
+   "shape": "cylinder",
+   "size": [
+    0.045,
+    0.06
+   ],
+   "pos": [
+    0.54,
+    2.3,
+    0.82
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3d4249",
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 35,
+    "drive": "life",
+    "speed": 0.15,
+    "pivot": [
+     0.45,
+     2.3,
+     0.7
+    ]
+   }
+  },
+  {
+   "name": "nuclear_battery",
+   "shape": "cylinder",
+   "size": [
+    0.2,
+    0.7
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    55,
+    0,
+    0
+   ],
+   "color": "#4a4e55",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    0.0
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    22.5
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    45.0
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    67.5
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    90.0
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    112.5
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    135.0
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "rtg_fins",
+   "shape": "box",
+   "size": [
+    0.56,
+    0.62,
+    0.025
+   ],
+   "pos": [
+    0,
+    1.2,
+    -1.05
+   ],
+   "rot": [
+    -35,
+    0,
+    157.5
+   ],
+   "color": "#5a5f66",
+   "material": "metal"
+  },
+  {
+   "name": "antenna",
+   "shape": "cylinder",
+   "size": [
+    0.04,
+    0.3
+   ],
+   "pos": [
+    -0.45,
+    1.47,
+    -0.45
+   ],
+   "color": "#b9bec4",
+   "material": "metal"
+  },
+  {
+   "name": "antenna",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.15,
+     0.02
+    ],
+    [
+     0.28,
+     0.07
+    ],
+    [
+     0.29,
+     0.08
+    ]
+   ],
+   "pos": [
+    -0.45,
+    1.65,
+    -0.45
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#e8e4da",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 25,
+    "drive": "life",
+    "speed": 0.1,
+    "pivot": [
+     -0.45,
+     1.65,
+     -0.45
+    ]
+   }
+  },
+  {
+   "name": "arm",
+   "shape": "tube",
+   "points": [
+    [
+     0.45,
+     0.9500000000000001,
+     0.9
+    ],
+    [
+     0.45,
+     0.7000000000000001,
+     1.5
+    ]
+   ],
+   "size": [
+    0.05
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 10,
+     "drive": "life",
+     "speed": 0.12,
+     "pivot": [
+      0.45,
+      0.9500000000000001,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm",
+   "shape": "sphere",
+   "size": [
+    0.075
+   ],
+   "pos": [
+    0.45,
+    0.7000000000000001,
+    1.5
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 10,
+     "drive": "life",
+     "speed": 0.12,
+     "pivot": [
+      0.45,
+      0.9500000000000001,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm",
+   "shape": "tube",
+   "points": [
+    [
+     0.45,
+     0.7000000000000001,
+     1.5
+    ],
+    [
+     0.45,
+     0.4,
+     1.75
+    ]
+   ],
+   "size": [
+    0.045
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 14,
+     "drive": "life",
+     "speed": 0.12,
+     "phase": 90,
+     "pivot": [
+      0.45,
+      0.7000000000000001,
+      1.5
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 10,
+     "drive": "life",
+     "speed": 0.12,
+     "pivot": [
+      0.45,
+      0.9500000000000001,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drill",
+   "shape": "box",
+   "size": [
+    0.22,
+    0.2,
+    0.22
+   ],
+   "pos": [
+    0.45,
+    0.34,
+    1.78
+   ],
+   "fillet": 0.03,
+   "color": "#e8e4da",
+   "material": "paint",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 14,
+     "drive": "life",
+     "speed": 0.12,
+     "phase": 90,
+     "pivot": [
+      0.45,
+      0.7000000000000001,
+      1.5
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 10,
+     "drive": "life",
+     "speed": 0.12,
+     "pivot": [
+      0.45,
+      0.9500000000000001,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drill",
+   "shape": "cone",
+   "size": [
+    0.035,
+    0.16
+   ],
+   "pos": [
+    0.45,
+    0.08,
+    1.78
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "y",
+     "speed": 3.0,
+     "pivot": [
+      0.45,
+      0.16,
+      1.78
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 14,
+     "drive": "life",
+     "speed": 0.12,
+     "phase": 90,
+     "pivot": [
+      0.45,
+      0.7000000000000001,
+      1.5
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 10,
+     "drive": "life",
+     "speed": 0.12,
+     "pivot": [
+      0.45,
+      0.9500000000000001,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rocker",
+   "shape": "tube",
+   "points": [
+    [
+     -0.861,
+     0.51,
+     1.0
+    ],
+    [
+     -0.82,
+     1.0,
+     0.25
+    ],
+    [
+     -0.82,
+     0.58,
+     -0.45
+    ]
+   ],
+   "size": [
+    0.045
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rocker",
+   "shape": "sphere",
+   "size": [
+    0.07
+   ],
+   "pos": [
+    -0.82,
+    1.0,
+    0.25
+   ],
+   "color": "#3d4249",
+   "material": "metal"
+  },
+  {
+   "name": "bogie",
+   "shape": "tube",
+   "points": [
+    [
+     -0.82,
+     0.51,
+     0.0
+    ],
+    [
+     -0.82,
+     0.58,
+     -0.45
+    ],
+    [
+     -0.82,
+     0.51,
+     -0.95
+    ]
+   ],
+   "size": [
+    0.04
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.4
+   ],
+   "pos": [
+    -0.861,
+    0.26,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.42
+   ],
+   "pos": [
+    -0.861,
+    0.26,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_motors",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.16
+   ],
+   "pos": [
+    -0.621,
+    0.26,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_struts",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.07
+   ],
+   "pos": [
+    -0.5609999999999999,
+    0.4,
+    1.05
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.515,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.38750000000000007,
+    1.2708364779650319
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.13250000000000006,
+    1.2708364779650319
+   ],
+   "rot": [
+    -120,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.0050000000000000044,
+    1.05
+   ],
+   "rot": [
+    -180,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.1324999999999999,
+    0.8291635220349682
+   ],
+   "rot": [
+    -240,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.38750000000000007,
+    0.8291635220349682
+   ],
+   "rot": [
+    -300,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.4
+   ],
+   "pos": [
+    -0.861,
+    0.26,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.42
+   ],
+   "pos": [
+    -0.861,
+    0.26,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_motors",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.16
+   ],
+   "pos": [
+    -0.621,
+    0.26,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_struts",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.07
+   ],
+   "pos": [
+    -0.5609999999999999,
+    0.4,
+    0.0
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.515,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.38750000000000007,
+    0.22083647796503184
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.13250000000000006,
+    0.22083647796503186
+   ],
+   "rot": [
+    -120,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.0050000000000000044,
+    3.1228493378257505e-17
+   ],
+   "rot": [
+    -180,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.1324999999999999,
+    -0.22083647796503178
+   ],
+   "rot": [
+    -240,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.38750000000000007,
+    -0.22083647796503184
+   ],
+   "rot": [
+    -300,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.4
+   ],
+   "pos": [
+    -0.861,
+    0.26,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.42
+   ],
+   "pos": [
+    -0.861,
+    0.26,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_motors",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.16
+   ],
+   "pos": [
+    -0.621,
+    0.26,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_struts",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.07
+   ],
+   "pos": [
+    -0.5609999999999999,
+    0.4,
+    -0.95
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.515,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.38750000000000007,
+    -0.7291635220349681
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.13250000000000006,
+    -0.7291635220349681
+   ],
+   "rot": [
+    -120,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.0050000000000000044,
+    -0.95
+   ],
+   "rot": [
+    -180,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.1324999999999999,
+    -1.1708364779650318
+   ],
+   "rot": [
+    -240,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    -0.861,
+    0.38750000000000007,
+    -1.1708364779650318
+   ],
+   "rot": [
+    -300,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      -0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 240,
+     "speed": 1.6,
+     "pivot": [
+      -0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 180,
+     "pivot": [
+      -0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rocker",
+   "shape": "tube",
+   "points": [
+    [
+     0.861,
+     0.51,
+     1.0
+    ],
+    [
+     0.82,
+     1.0,
+     0.25
+    ],
+    [
+     0.82,
+     0.58,
+     -0.45
+    ]
+   ],
+   "size": [
+    0.045
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rocker",
+   "shape": "sphere",
+   "size": [
+    0.07
+   ],
+   "pos": [
+    0.82,
+    1.0,
+    0.25
+   ],
+   "color": "#3d4249",
+   "material": "metal"
+  },
+  {
+   "name": "bogie",
+   "shape": "tube",
+   "points": [
+    [
+     0.82,
+     0.51,
+     0.0
+    ],
+    [
+     0.82,
+     0.58,
+     -0.45
+    ],
+    [
+     0.82,
+     0.51,
+     -0.95
+    ]
+   ],
+   "size": [
+    0.04
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.4
+   ],
+   "pos": [
+    0.861,
+    0.26,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.42
+   ],
+   "pos": [
+    0.861,
+    0.26,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_motors",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.16
+   ],
+   "pos": [
+    0.621,
+    0.26,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_struts",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.07
+   ],
+   "pos": [
+    0.5609999999999999,
+    0.4,
+    1.05
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.515,
+    1.05
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.38750000000000007,
+    1.2708364779650319
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.13250000000000006,
+    1.2708364779650319
+   ],
+   "rot": [
+    -120,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.0050000000000000044,
+    1.05
+   ],
+   "rot": [
+    -180,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.1324999999999999,
+    0.8291635220349682
+   ],
+   "rot": [
+    -240,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.38750000000000007,
+    0.8291635220349682
+   ],
+   "rot": [
+    -300,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      1.05
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.4
+   ],
+   "pos": [
+    0.861,
+    0.26,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.42
+   ],
+   "pos": [
+    0.861,
+    0.26,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_motors",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.16
+   ],
+   "pos": [
+    0.621,
+    0.26,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_struts",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.07
+   ],
+   "pos": [
+    0.5609999999999999,
+    0.4,
+    0.0
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.515,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.38750000000000007,
+    0.22083647796503184
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.13250000000000006,
+    0.22083647796503186
+   ],
+   "rot": [
+    -120,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.0050000000000000044,
+    3.1228493378257505e-17
+   ],
+   "rot": [
+    -180,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.1324999999999999,
+    -0.22083647796503178
+   ],
+   "rot": [
+    -240,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.38750000000000007,
+    -0.22083647796503184
+   ],
+   "rot": [
+    -300,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      0.0
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.26,
+    0.4
+   ],
+   "pos": [
+    0.861,
+    0.26,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.42
+   ],
+   "pos": [
+    0.861,
+    0.26,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_motors",
+   "shape": "cylinder",
+   "size": [
+    0.07,
+    0.16
+   ],
+   "pos": [
+    0.621,
+    0.26,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#3d4249",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheel_struts",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.28,
+    0.07
+   ],
+   "pos": [
+    0.5609999999999999,
+    0.4,
+    -0.95
+   ],
+   "color": "#b9bec4",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.515,
+    -0.95
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.38750000000000007,
+    -0.7291635220349681
+   ],
+   "rot": [
+    -60,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.13250000000000006,
+    -0.7291635220349681
+   ],
+   "rot": [
+    -120,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.0050000000000000044,
+    -0.95
+   ],
+   "rot": [
+    -180,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.1324999999999999,
+    -1.1708364779650318
+   ],
+   "rot": [
+    -240,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wheels",
+   "shape": "box",
+   "size": [
+    0.41,
+    0.03,
+    0.06
+   ],
+   "pos": [
+    0.861,
+    0.38750000000000007,
+    -1.1708364779650318
+   ],
+   "rot": [
+    -300,
+    0,
+    0
+   ],
+   "color": "#8a9098",
+   "material": "metal",
+   "motion": [
+    {
+     "type": "spin",
+     "axis": "x",
+     "speed": 0.35,
+     "pivot": [
+      0.861,
+      0.26,
+      -0.95
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 9,
+     "phase": 60,
+     "speed": 1.6,
+     "pivot": [
+      0.82,
+      0.58,
+      -0.45
+     ]
+    },
+    {
+     "type": "swing",
+     "axis": "x",
+     "deg": 5,
+     "phase": 0,
+     "pivot": [
+      0.82,
+      1.0,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "differential_bar",
+   "shape": "box",
+   "size": [
+    1.5,
+    0.05,
+    0.06
+   ],
+   "pos": [
+    0,
+    1.36,
+    0.25
+   ],
+   "color": "#b9bec4",
+   "material": "metal"
+  }
+ ]
+}

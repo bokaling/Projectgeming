@@ -1,0 +1,278 @@
+{
+ "title": "How Does a Watch Tick Without a Battery?",
+ "areas": [
+  {
+   "id": "desk",
+   "setting": "table"
+  }
+ ],
+ "objects": [
+  {
+   "id": "w1",
+   "asset": "mechanical_watch",
+   "area": "desk",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "w1.second_hand"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "w1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "NO BATTERY",
+     "kind": "info",
+     "at": "swing"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "w1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "w1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "w1.mainspring"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "w1.mainspring",
+     "text": "mainspring",
+     "kind": "part",
+     "at": "mainspring"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "w1.centre_wheel"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "w1",
+     "path": "power",
+     "at": "pushes"
+    }
+   ],
+   "labels": [
+    {
+     "target": "w1.third_wheel",
+     "text": "gear train",
+     "kind": "part",
+     "at": "gears"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "top_down",
+    "target": "w1.third_wheel"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "w1.escape_wheel"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "w1.escape_wheel",
+     "text": "escape wheel",
+     "kind": "part",
+     "at": "escape"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "ONE TOOTH",
+     "kind": "info",
+     "at": "tooth"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "w1.pallet_fork"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "w1.pallet_fork",
+     "text": "pallet fork",
+     "kind": "part",
+     "at": "fork"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "w1.balance_wheel"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "w1.balance_wheel",
+     "text": "balance wheel",
+     "kind": "part",
+     "at": "balance"
+    },
+    {
+     "target": "w1.hairspring",
+     "text": "hairspring",
+     "kind": "part",
+     "at": "hairspring"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "w1.pallet_stones"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "TICK",
+     "kind": "info",
+     "at": "tick"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "w1.second_hand"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "HALF A MILLION TICKS",
+     "kind": "wow",
+     "at": "half"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "w1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "w1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

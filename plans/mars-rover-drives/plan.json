@@ -1,0 +1,326 @@
+{
+ "title": "How Does a Mars Rover Drive on Another Planet?",
+ "format": "long",
+ "preset": "planet_surface",
+ "areas": [
+  {
+   "id": "mars",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "r1",
+   "asset": "mars_rover",
+   "area": "mars",
+   "pos": [
+    0,
+    -6
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "move",
+     "target": "r1",
+     "to": [
+      0,
+      -2
+     ],
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "IT DRIVES ITSELF",
+     "kind": "info",
+     "at": "itself"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.wheels"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.wheels",
+     "text": "wheels",
+     "kind": "part",
+     "at": "wheels"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.rocker"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.rocker",
+     "text": "rocker bogie",
+     "kind": "part",
+     "at": "rocker"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "r1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.nuclear_battery"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "r1.nuclear_battery",
+     "at": "heat"
+    },
+    {
+     "do": "flow",
+     "target": "r1",
+     "path": "power",
+     "at": "electricity",
+     "style": "arc"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.nuclear_battery",
+     "text": "nuclear battery",
+     "kind": "part",
+     "at": "battery"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.camera_head"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "r1",
+     "path": "view",
+     "at": "map",
+     "style": "waves"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.camera_head",
+     "text": "cameras",
+     "kind": "part",
+     "at": "cameras"
+    },
+    {
+     "target": "r1.computer",
+     "text": "computer",
+     "kind": "part",
+     "at": "computer"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "r1",
+     "path": "signal",
+     "at": "radio",
+     "style": "waves"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "20 MINUTES",
+     "kind": "info",
+     "at": "twenty"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "move",
+     "target": "r1",
+     "to": [
+      0,
+      4
+     ],
+     "at": "picks"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "LIKE A CAREFUL HIKER",
+     "kind": "info",
+     "at": "hiker"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.drill"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.drill",
+     "text": "drill",
+     "kind": "part",
+     "at": "drills"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "r1.antenna"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "r1",
+     "path": "signal",
+     "at": "beams",
+     "style": "waves"
+    }
+   ],
+   "labels": [
+    {
+     "target": "r1.antenna",
+     "text": "dish antenna",
+     "kind": "part",
+     "at": "dish"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "r1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "r1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

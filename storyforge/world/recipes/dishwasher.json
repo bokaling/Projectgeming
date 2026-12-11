@@ -565,7 +565,7 @@
     0
    ],
    "fillet": 0.008,
-   "color": "#9aa2a9",
+   "color": "#5d666f",
    "material": "plastic",
    "holes": [
     {
@@ -608,7 +608,7 @@
     -0.02
    ],
    "fillet": 0.007,
-   "color": "#9aa2a9",
+   "color": "#5d666f",
    "material": "plastic",
    "holes": [
     {

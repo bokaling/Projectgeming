@@ -1,0 +1,1017 @@
+{
+ "name": "zipper",
+ "about": "a big metal zipper on a jacket: two rows of teeth and a slider that locks them together",
+ "tags": [
+  "home",
+  "tool"
+ ],
+ "aliases": [
+  "zip",
+  "zippers",
+  "zip_fastener",
+  "slide_fastener",
+  "zipper_teeth",
+  "fly_zipper"
+ ],
+ "key_part": "slider",
+ "blueprint": {
+  "what": "A zipper: two cloth tapes each carry a row of metal teeth, offset by half a tooth. The slider has a Y-shaped channel inside: pulled up, it squeezes the two rows together so every tooth's bump drops into the hollow of the tooth above it on the other side and they lock; pulled down, a wedge in the slider prises them apart again.",
+  "size_m": [
+   0.27,
+   0.02,
+   0.27
+  ],
+  "sits_on": "table",
+  "front": "+z: the chain runs from the back (bottom stop) to the front (top stops)",
+  "casing": "none",
+  "parts": [
+   {
+    "name": "slider",
+    "shape": "a metal wedge-shaped slider round both rows",
+    "moves": "slides along the chain",
+    "importance": "key"
+   },
+   {
+    "name": "left_teeth",
+    "shape": "a row of small metal teeth",
+    "moves": "lock shut behind the slider"
+   },
+   {
+    "name": "right_teeth",
+    "shape": "a row of small metal teeth, half a tooth on",
+    "moves": "lock shut behind the slider"
+   },
+   {
+    "name": "pull_tab",
+    "shape": "a flat metal tab"
+   }
+  ]
+ },
+ "tour": [
+  [
+   "left_teeth",
+   "Each side has a row of metal teeth."
+  ],
+  [
+   "right_teeth",
+   "The rows are offset by half a tooth."
+  ],
+  [
+   "slider",
+   "The slider squeezes them together."
+  ],
+  [
+   "pull_tab",
+   "You pull the tab to move the slider."
+  ]
+ ],
+ "label": [
+  0,
+  0.05,
+  0
+ ],
+ "parts": [
+  {
+   "name": "jacket_left",
+   "shape": "box",
+   "size": [
+    0.1,
+    0.006,
+    0.27
+   ],
+   "pos": [
+    -0.084,
+    0.003,
+    0.0
+   ],
+   "color": "#b8332e",
+   "material": "rubber"
+  },
+  {
+   "name": "jacket_right",
+   "shape": "box",
+   "size": [
+    0.1,
+    0.006,
+    0.27
+   ],
+   "pos": [
+    0.084,
+    0.003,
+    0.0
+   ],
+   "color": "#b8332e",
+   "material": "rubber"
+  },
+  {
+   "name": "left_tape",
+   "shape": "box",
+   "size": [
+    0.025,
+    0.003,
+    0.25
+   ],
+   "pos": [
+    -0.0215,
+    0.0075,
+    0.0
+   ],
+   "color": "#1f2229",
+   "material": "rubber"
+  },
+  {
+   "name": "right_tape",
+   "shape": "box",
+   "size": [
+    0.025,
+    0.003,
+    0.25
+   ],
+   "pos": [
+    0.0215,
+    0.0075,
+    0.0
+   ],
+   "color": "#1f2229",
+   "material": "rubber"
+  },
+  {
+   "name": "bottom_stop",
+   "shape": "box",
+   "size": [
+    0.026,
+    0.006,
+    0.008
+   ],
+   "pos": [
+    0.0,
+    0.01,
+    -0.122
+   ],
+   "color": "#c9a24a",
+   "material": "metal"
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.1
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.0
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.088
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.06
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.076
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.12
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.064
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.18
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.052
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.24
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.04
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.3
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.028
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.36
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.016
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.42
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    -0.004
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.48
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.008
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.54
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.02
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.6
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.032
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.66
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.044
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.72
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.056
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.78
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.068
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.84
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.08
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.9
+   }
+  },
+  {
+   "name": "left_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    -0.0025,
+    0.01,
+    0.092
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": -0.009,
+    "top": 0.96
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.094
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.03
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.082
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.09
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.07
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.15
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.058
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.21
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.046
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.27
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.034
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.33
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.022
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.39
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    -0.01
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.45
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.002
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.51
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.014
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.57
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.026
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.63
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.038
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.69
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.05
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.75
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.062
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.81
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.074
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.87
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.086
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.93
+   }
+  },
+  {
+   "name": "right_teeth",
+   "shape": "capsule",
+   "size": [
+    0.0036000000000000003,
+    0.012
+   ],
+   "pos": [
+    0.0025,
+    0.01,
+    0.098
+   ],
+   "color": "#c9a24a",
+   "material": "metal",
+   "motion": {
+    "type": "zip",
+    "axis": "x",
+    "amp": 0.009,
+    "top": 0.99
+   }
+  },
+  {
+   "name": "slider",
+   "cad": "box",
+   "size": [
+    0.032,
+    0.012,
+    0.03
+   ],
+   "pos": [
+    0.0,
+    0.013000000000000001,
+    -0.1
+   ],
+   "fillet": 0.003,
+   "color": "#b9bec5",
+   "material": "metal",
+   "motion": {
+    "type": "lift",
+    "axis": "z",
+    "amp": 0.2
+   }
+  },
+  {
+   "name": "slider",
+   "shape": "wedge",
+   "size": [
+    0.032,
+    0.008,
+    0.014
+   ],
+   "pos": [
+    0.0,
+    0.011,
+    -0.07800000000000001
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "color": "#b9bec5",
+   "material": "metal",
+   "motion": {
+    "type": "lift",
+    "axis": "z",
+    "amp": 0.2
+   }
+  },
+  {
+   "name": "slider_bridge",
+   "shape": "box",
+   "size": [
+    0.008,
+    0.006,
+    0.022
+   ],
+   "pos": [
+    0.0,
+    0.019,
+    -0.1
+   ],
+   "color": "#b9bec5",
+   "material": "metal",
+   "motion": {
+    "type": "lift",
+    "axis": "z",
+    "amp": 0.2
+   }
+  },
+  {
+   "name": "pull_ring",
+   "shape": "torus",
+   "size": [
+    0.005,
+    0.0012
+   ],
+   "pos": [
+    0.0,
+    0.023,
+    -0.094
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#9aa0a8",
+   "material": "metal",
+   "motion": {
+    "type": "lift",
+    "axis": "z",
+    "amp": 0.2
+   }
+  },
+  {
+   "name": "pull_tab",
+   "shape": "box",
+   "size": [
+    0.014,
+    0.003,
+    0.036
+   ],
+   "pos": [
+    0.0,
+    0.022,
+    -0.07200000000000001
+   ],
+   "fillet": 0.002,
+   "color": "#b9bec5",
+   "material": "metal",
+   "motion": {
+    "type": "lift",
+    "axis": "z",
+    "amp": 0.2
+   }
+  },
+  {
+   "name": "top_stop",
+   "shape": "box",
+   "size": [
+    0.006,
+    0.006,
+    0.006
+   ],
+   "pos": [
+    -0.004,
+    0.01,
+    0.114
+   ],
+   "color": "#c9a24a",
+   "material": "metal"
+  },
+  {
+   "name": "top_stop",
+   "shape": "box",
+   "size": [
+    0.006,
+    0.006,
+    0.006
+   ],
+   "pos": [
+    0.004,
+    0.01,
+    0.114
+   ],
+   "color": "#c9a24a",
+   "material": "metal"
+  }
+ ]
+}

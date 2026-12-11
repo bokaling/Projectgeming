@@ -1,0 +1,286 @@
+{
+ "title": "How Does a Dishwasher Clean Without Scrubbing?",
+ "preset": "house_interior",
+ "areas": [
+  {
+   "id": "kit",
+   "setting": "kitchen"
+  }
+ ],
+ "objects": [
+  {
+   "id": "dw1",
+   "asset": "dishwasher",
+   "area": "kit",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "dw1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "dw1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "dw1",
+     "at": "open",
+     "keep": true
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "dw1.inlet_valve"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "dw1",
+     "at": "valve",
+     "path": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.inlet_valve",
+     "text": "inlet valve",
+     "kind": "part",
+     "at": "valve"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "12 LITRES",
+     "kind": "number",
+     "at": "12"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "dw1.heater"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "dw1.heater",
+     "at": "heater"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.heater",
+     "text": "heater",
+     "kind": "part",
+     "at": "heater"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "65 \u00b0C",
+     "kind": "number",
+     "at": "65"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "dw1.wash_pump"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "dw1",
+     "at": "shoves",
+     "path": "spray"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.wash_pump",
+     "text": "wash pump",
+     "kind": "part",
+     "at": "pump"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "dw1.lower_spray_arm"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "dw1",
+     "at": "jets",
+     "path": "spray"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.lower_spray_arm",
+     "text": "spray arm",
+     "kind": "part",
+     "at": "arms"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "NO MOTOR",
+     "kind": "wow",
+     "at": "motor"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "dw1.detergent_dispenser"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "dw1.detergent_dispenser",
+     "at": "pops"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.detergent_dispenser",
+     "text": "soap dispenser",
+     "kind": "part",
+     "at": "dispenser"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "dw1.filter"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "dw1",
+     "at": "falls",
+     "path": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.filter",
+     "text": "filter",
+     "kind": "part",
+     "at": "filter"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "dw1.drain_pump"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "dw1",
+     "at": "flushes",
+     "path": "drain"
+    }
+   ],
+   "labels": [
+    {
+     "target": "dw1.drain_pump",
+     "text": "drain pump",
+     "kind": "part",
+     "at": "drain"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "dw1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "dw1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

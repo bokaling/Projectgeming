@@ -1,0 +1,1377 @@
+{
+ "name": "honeybee",
+ "about": "a honeybee (shown 10x life size): four wings that flap 230 times a second, flight muscles in the thorax, a striped abdomen",
+ "tags": [
+  "animal",
+  "nature",
+  "insect",
+  "sky"
+ ],
+ "aliases": [
+  "bee",
+  "bees",
+  "honey_bee",
+  "honeybees",
+  "bumblebee",
+  "insect",
+  "wasp"
+ ],
+ "key_part": "wings",
+ "blueprint": {
+  "what": "A worker honeybee: the thorax holds the flight muscles that shake it 230 times a second; the forewings and hindwings hook together and sweep forward and back, twisting, to make lift; six legs, the hind ones carry pollen.",
+  "size_m": [
+   0.13,
+   0.09,
+   0.18
+  ],
+  "sits_on": "air",
+  "front": "+z: the head",
+  "casing": "the thorax (a shell: a cutaway shows the flight muscles)",
+  "parts": [
+   {
+    "name": "wings",
+    "shape": "two big clear forewings",
+    "moves": "flap (shown slowed)",
+    "importance": "key"
+   },
+   {
+    "name": "hind_wings",
+    "shape": "two small hindwings hooked to the forewings",
+    "moves": "flap with them"
+   },
+   {
+    "name": "thorax",
+    "shape": "a fuzzy golden ball",
+    "importance": "key"
+   },
+   {
+    "name": "flight_muscles",
+    "shape": "two muscle blocks inside the thorax",
+    "importance": "key"
+   },
+   {
+    "name": "abdomen",
+    "shape": "a yellow body with black stripes and a stinger"
+   },
+   {
+    "name": "head",
+    "shape": "dark, with two big compound eyes and elbowed antennae"
+   }
+  ]
+ },
+ "ports": {},
+ "paths": {
+  "air": [
+   [
+    0,
+    0.07,
+    0.012
+   ],
+   [
+    0,
+    0.02,
+    0.012
+   ],
+   [
+    0,
+    -0.05,
+    0.008
+   ],
+   [
+    0,
+    -0.12,
+    0.0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "wings",
+   "Four thin wings, hooked together into two big ones."
+  ],
+  [
+   "flight_muscles",
+   "Muscles in the thorax squeeze it so the wings flap 230 times a second."
+  ],
+  [
+   "thorax",
+   "The thorax is the engine: the wings are its levers."
+  ],
+  [
+   "abdomen",
+   "The striped abdomen holds the honey stomach and the stinger."
+  ],
+  [
+   "pollen_baskets",
+   "The hind legs carry pollen home in little baskets."
+  ]
+ ],
+ "label": [
+  0,
+  0.07,
+  0
+ ],
+ "parts": [
+  {
+   "name": "thorax",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.026
+    ],
+    [
+     0.00742,
+     -0.02473
+    ],
+    [
+     0.01411,
+     -0.02103
+    ],
+    [
+     0.01942,
+     -0.01528
+    ],
+    [
+     0.02283,
+     -0.00803
+    ],
+    [
+     0.024,
+     -0.0
+    ],
+    [
+     0.02283,
+     0.00803
+    ],
+    [
+     0.01942,
+     0.01528
+    ],
+    [
+     0.01411,
+     0.02103
+    ],
+    [
+     0.00742,
+     0.02473
+    ],
+    [
+     0.0,
+     0.026
+    ]
+   ],
+   "pos": [
+    0,
+    0,
+    0.012
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b8862f",
+   "material": "rubber",
+   "shell": true
+  },
+  {
+   "name": "thorax_fuzz",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.029
+    ],
+    [
+     0.0085,
+     -0.02758
+    ],
+    [
+     0.01616,
+     -0.02346
+    ],
+    [
+     0.02225,
+     -0.01705
+    ],
+    [
+     0.02615,
+     -0.00896
+    ],
+    [
+     0.0275,
+     -0.0
+    ],
+    [
+     0.02615,
+     0.00896
+    ],
+    [
+     0.02225,
+     0.01705
+    ],
+    [
+     0.01616,
+     0.02346
+    ],
+    [
+     0.0085,
+     0.02758
+    ],
+    [
+     0.0,
+     0.029
+    ]
+   ],
+   "pos": [
+    0,
+    0.001,
+    0.012
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#e0b060",
+   "material": "rubber",
+   "opacity": 0.35,
+   "shell": true
+  },
+  {
+   "name": "flight_muscles",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.019
+    ],
+    [
+     0.0034,
+     -0.01807
+    ],
+    [
+     0.00647,
+     -0.01537
+    ],
+    [
+     0.0089,
+     -0.01117
+    ],
+    [
+     0.01046,
+     -0.00587
+    ],
+    [
+     0.011,
+     -0.0
+    ],
+    [
+     0.01046,
+     0.00587
+    ],
+    [
+     0.0089,
+     0.01117
+    ],
+    [
+     0.00647,
+     0.01537
+    ],
+    [
+     0.0034,
+     0.01807
+    ],
+    [
+     0.0,
+     0.019
+    ]
+   ],
+   "pos": [
+    0.009,
+    0,
+    0.012
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c2525c",
+   "material": "rubber"
+  },
+  {
+   "name": "flight_muscles",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.019
+    ],
+    [
+     0.0034,
+     -0.01807
+    ],
+    [
+     0.00647,
+     -0.01537
+    ],
+    [
+     0.0089,
+     -0.01117
+    ],
+    [
+     0.01046,
+     -0.00587
+    ],
+    [
+     0.011,
+     -0.0
+    ],
+    [
+     0.01046,
+     0.00587
+    ],
+    [
+     0.0089,
+     0.01117
+    ],
+    [
+     0.00647,
+     0.01537
+    ],
+    [
+     0.0034,
+     0.01807
+    ],
+    [
+     0.0,
+     0.019
+    ]
+   ],
+   "pos": [
+    -0.009,
+    0,
+    0.012
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#c2525c",
+   "material": "rubber"
+  },
+  {
+   "name": "head",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.014
+    ],
+    [
+     0.00587,
+     -0.01331
+    ],
+    [
+     0.01117,
+     -0.01133
+    ],
+    [
+     0.01537,
+     -0.00823
+    ],
+    [
+     0.01807,
+     -0.00433
+    ],
+    [
+     0.019,
+     -0.0
+    ],
+    [
+     0.01807,
+     0.00433
+    ],
+    [
+     0.01537,
+     0.00823
+    ],
+    [
+     0.01117,
+     0.01133
+    ],
+    [
+     0.00587,
+     0.01331
+    ],
+    [
+     0.0,
+     0.014
+    ]
+   ],
+   "pos": [
+    0,
+    0.003,
+    0.048
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "eyes",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.012
+    ],
+    [
+     0.00247,
+     -0.01141
+    ],
+    [
+     0.0047,
+     -0.00971
+    ],
+    [
+     0.00647,
+     -0.00705
+    ],
+    [
+     0.00761,
+     -0.00371
+    ],
+    [
+     0.008,
+     -0.0
+    ],
+    [
+     0.00761,
+     0.00371
+    ],
+    [
+     0.00647,
+     0.00705
+    ],
+    [
+     0.0047,
+     0.00971
+    ],
+    [
+     0.00247,
+     0.01141
+    ],
+    [
+     0.0,
+     0.012
+    ]
+   ],
+   "pos": [
+    0.015,
+    0.006,
+    0.049
+   ],
+   "rot": [
+    90,
+    0,
+    15
+   ],
+   "color": "#141414",
+   "material": "glass"
+  },
+  {
+   "name": "eyes",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.012
+    ],
+    [
+     0.00247,
+     -0.01141
+    ],
+    [
+     0.0047,
+     -0.00971
+    ],
+    [
+     0.00647,
+     -0.00705
+    ],
+    [
+     0.00761,
+     -0.00371
+    ],
+    [
+     0.008,
+     -0.0
+    ],
+    [
+     0.00761,
+     0.00371
+    ],
+    [
+     0.00647,
+     0.00705
+    ],
+    [
+     0.0047,
+     0.00971
+    ],
+    [
+     0.00247,
+     0.01141
+    ],
+    [
+     0.0,
+     0.012
+    ]
+   ],
+   "pos": [
+    -0.015,
+    0.006,
+    0.049
+   ],
+   "rot": [
+    90,
+    0,
+    -15
+   ],
+   "color": "#141414",
+   "material": "glass"
+  },
+  {
+   "name": "proboscis",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     -0.008,
+     0.058
+    ],
+    [
+     0,
+     -0.02,
+     0.062
+    ],
+    [
+     0,
+     -0.028,
+     0.06
+    ]
+   ],
+   "size": [
+    0.0018
+   ],
+   "color": "#5a3a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "abdomen",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     -0.04
+    ],
+    [
+     0.00803,
+     -0.03804
+    ],
+    [
+     0.01528,
+     -0.03236
+    ],
+    [
+     0.02103,
+     -0.02351
+    ],
+    [
+     0.02473,
+     -0.01236
+    ],
+    [
+     0.026,
+     -0.0
+    ],
+    [
+     0.02473,
+     0.01236
+    ],
+    [
+     0.02103,
+     0.02351
+    ],
+    [
+     0.01528,
+     0.03236
+    ],
+    [
+     0.00803,
+     0.03804
+    ],
+    [
+     0.0,
+     0.04
+    ]
+   ],
+   "pos": [
+    0,
+    -0.006,
+    -0.045
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#e3b22d",
+   "material": "rubber"
+  },
+  {
+   "name": "abdomen_stripes",
+   "shape": "torus",
+   "size": [
+    0.0244,
+    0.0045
+   ],
+   "pos": [
+    0,
+    -0.006,
+    -0.029
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "abdomen_stripes",
+   "shape": "torus",
+   "size": [
+    0.0266,
+    0.0045
+   ],
+   "pos": [
+    0,
+    -0.006,
+    -0.045
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "abdomen_stripes",
+   "shape": "torus",
+   "size": [
+    0.0244,
+    0.0045
+   ],
+   "pos": [
+    0,
+    -0.006,
+    -0.061
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "stinger",
+   "shape": "cone",
+   "size": [
+    0.0032,
+    0.012
+   ],
+   "pos": [
+    0,
+    -0.008,
+    -0.089
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "antennae",
+   "shape": "tube",
+   "points": [
+    [
+     0.006,
+     0.012,
+     0.058
+    ],
+    [
+     0.011,
+     0.03,
+     0.064
+    ],
+    [
+     0.016,
+     0.034,
+     0.086
+    ]
+   ],
+   "size": [
+    0.0016
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "wings",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     0.0186,
+     0.0095
+    ],
+    [
+     0.0446,
+     0.0105
+    ],
+    [
+     0.062,
+     0.0032
+    ],
+    [
+     0.0589,
+     -0.0053
+    ],
+    [
+     0.0372,
+     -0.0095
+    ],
+    [
+     0.0155,
+     -0.0073
+    ]
+   ],
+   "size": [
+    0.0008
+   ],
+   "pos": [
+    0.012,
+    0.022,
+    0.022
+   ],
+   "rot": [
+    90,
+    12,
+    0
+   ],
+   "color": "#bcd3e6",
+   "opacity": 0.5,
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 52,
+    "speed": 5.0,
+    "pivot": [
+     0.012,
+     0.022,
+     0.022
+    ]
+   }
+  },
+  {
+   "name": "wings_veins",
+   "shape": "tube",
+   "points": [
+    [
+     0.012,
+     0.022,
+     0.022
+    ],
+    [
+     0.0306,
+     0.022,
+     0.0277
+    ],
+    [
+     0.0566,
+     0.022,
+     0.0283
+    ],
+    [
+     0.074,
+     0.022,
+     0.0239
+    ]
+   ],
+   "size": [
+    0.0011
+   ],
+   "color": "#4a3a2a",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 52,
+    "speed": 5.0,
+    "pivot": [
+     0.012,
+     0.022,
+     0.022
+    ]
+   }
+  },
+  {
+   "name": "hind_wings",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     0.0126,
+     0.0063
+    ],
+    [
+     0.0302,
+     0.007
+    ],
+    [
+     0.042,
+     0.0021
+    ],
+    [
+     0.0399,
+     -0.0035
+    ],
+    [
+     0.0252,
+     -0.0063
+    ],
+    [
+     0.0105,
+     -0.0049
+    ]
+   ],
+   "size": [
+    0.0008
+   ],
+   "pos": [
+    0.012,
+    0.022,
+    0.006
+   ],
+   "rot": [
+    90,
+    12,
+    0
+   ],
+   "color": "#bcd3e6",
+   "opacity": 0.5,
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 52,
+    "speed": 5.0,
+    "pivot": [
+     0.012,
+     0.022,
+     0.006
+    ]
+   }
+  },
+  {
+   "name": "hind_wings_veins",
+   "shape": "tube",
+   "points": [
+    [
+     0.012,
+     0.022,
+     0.006
+    ],
+    [
+     0.0246,
+     0.022,
+     0.0098
+    ],
+    [
+     0.0422,
+     0.022,
+     0.0102
+    ],
+    [
+     0.054,
+     0.022,
+     0.0073
+    ]
+   ],
+   "size": [
+    0.0011
+   ],
+   "color": "#4a3a2a",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 52,
+    "speed": 5.0,
+    "pivot": [
+     0.012,
+     0.022,
+     0.006
+    ]
+   }
+  },
+  {
+   "name": "legs",
+   "shape": "tube",
+   "points": [
+    [
+     0.012,
+     -0.014,
+     0.024
+    ],
+    [
+     0.032,
+     -0.012,
+     0.03
+    ],
+    [
+     0.038,
+     -0.045,
+     0.036000000000000004
+    ]
+   ],
+   "size": [
+    0.0024
+   ],
+   "color": "#3a2a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "legs",
+   "shape": "tube",
+   "points": [
+    [
+     0.012,
+     -0.014,
+     0.012
+    ],
+    [
+     0.032,
+     -0.012,
+     0.012
+    ],
+    [
+     0.038,
+     -0.045,
+     0.012
+    ]
+   ],
+   "size": [
+    0.0024
+   ],
+   "color": "#3a2a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "legs",
+   "shape": "tube",
+   "points": [
+    [
+     0.012,
+     -0.014,
+     -0.002
+    ],
+    [
+     0.032,
+     -0.012,
+     -0.012
+    ],
+    [
+     0.038,
+     -0.045,
+     -0.024
+    ]
+   ],
+   "size": [
+    0.0024
+   ],
+   "color": "#3a2a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "pollen_baskets",
+   "shape": "sphere",
+   "size": [
+    0.0062
+   ],
+   "pos": [
+    0.035,
+    -0.03,
+    -0.018
+   ],
+   "color": "#f0a020",
+   "material": "rubber"
+  },
+  {
+   "name": "antennae",
+   "shape": "tube",
+   "points": [
+    [
+     -0.006,
+     0.012,
+     0.058
+    ],
+    [
+     -0.011,
+     0.03,
+     0.064
+    ],
+    [
+     -0.016,
+     0.034,
+     0.086
+    ]
+   ],
+   "size": [
+    0.0016
+   ],
+   "color": "#2a2118",
+   "material": "rubber"
+  },
+  {
+   "name": "wings",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     -0.0186,
+     0.0095
+    ],
+    [
+     -0.0446,
+     0.0105
+    ],
+    [
+     -0.062,
+     0.0032
+    ],
+    [
+     -0.0589,
+     -0.0053
+    ],
+    [
+     -0.0372,
+     -0.0095
+    ],
+    [
+     -0.0155,
+     -0.0073
+    ]
+   ],
+   "size": [
+    0.0008
+   ],
+   "pos": [
+    -0.012,
+    0.022,
+    0.022
+   ],
+   "rot": [
+    90,
+    -12,
+    0
+   ],
+   "color": "#bcd3e6",
+   "opacity": 0.5,
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": -52,
+    "speed": 5.0,
+    "pivot": [
+     -0.012,
+     0.022,
+     0.022
+    ]
+   }
+  },
+  {
+   "name": "wings_veins",
+   "shape": "tube",
+   "points": [
+    [
+     -0.012,
+     0.022,
+     0.022
+    ],
+    [
+     -0.0306,
+     0.022,
+     0.0277
+    ],
+    [
+     -0.0566,
+     0.022,
+     0.0283
+    ],
+    [
+     -0.074,
+     0.022,
+     0.0239
+    ]
+   ],
+   "size": [
+    0.0011
+   ],
+   "color": "#4a3a2a",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": -52,
+    "speed": 5.0,
+    "pivot": [
+     -0.012,
+     0.022,
+     0.022
+    ]
+   }
+  },
+  {
+   "name": "hind_wings",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     -0.0126,
+     0.0063
+    ],
+    [
+     -0.0302,
+     0.007
+    ],
+    [
+     -0.042,
+     0.0021
+    ],
+    [
+     -0.0399,
+     -0.0035
+    ],
+    [
+     -0.0252,
+     -0.0063
+    ],
+    [
+     -0.0105,
+     -0.0049
+    ]
+   ],
+   "size": [
+    0.0008
+   ],
+   "pos": [
+    -0.012,
+    0.022,
+    0.006
+   ],
+   "rot": [
+    90,
+    -12,
+    0
+   ],
+   "color": "#bcd3e6",
+   "opacity": 0.5,
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": -52,
+    "speed": 5.0,
+    "pivot": [
+     -0.012,
+     0.022,
+     0.006
+    ]
+   }
+  },
+  {
+   "name": "hind_wings_veins",
+   "shape": "tube",
+   "points": [
+    [
+     -0.012,
+     0.022,
+     0.006
+    ],
+    [
+     -0.0246,
+     0.022,
+     0.0098
+    ],
+    [
+     -0.0422,
+     0.022,
+     0.0102
+    ],
+    [
+     -0.054,
+     0.022,
+     0.0073
+    ]
+   ],
+   "size": [
+    0.0011
+   ],
+   "color": "#4a3a2a",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": -52,
+    "speed": 5.0,
+    "pivot": [
+     -0.012,
+     0.022,
+     0.006
+    ]
+   }
+  },
+  {
+   "name": "legs",
+   "shape": "tube",
+   "points": [
+    [
+     -0.012,
+     -0.014,
+     0.024
+    ],
+    [
+     -0.032,
+     -0.012,
+     0.03
+    ],
+    [
+     -0.038,
+     -0.045,
+     0.036000000000000004
+    ]
+   ],
+   "size": [
+    0.0024
+   ],
+   "color": "#3a2a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "legs",
+   "shape": "tube",
+   "points": [
+    [
+     -0.012,
+     -0.014,
+     0.012
+    ],
+    [
+     -0.032,
+     -0.012,
+     0.012
+    ],
+    [
+     -0.038,
+     -0.045,
+     0.012
+    ]
+   ],
+   "size": [
+    0.0024
+   ],
+   "color": "#3a2a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "legs",
+   "shape": "tube",
+   "points": [
+    [
+     -0.012,
+     -0.014,
+     -0.002
+    ],
+    [
+     -0.032,
+     -0.012,
+     -0.012
+    ],
+    [
+     -0.038,
+     -0.045,
+     -0.024
+    ]
+   ],
+   "size": [
+    0.0024
+   ],
+   "color": "#3a2a1a",
+   "material": "rubber"
+  },
+  {
+   "name": "pollen_baskets",
+   "shape": "sphere",
+   "size": [
+    0.0062
+   ],
+   "pos": [
+    -0.035,
+    -0.03,
+    -0.018
+   ],
+   "color": "#f0a020",
+   "material": "rubber"
+  }
+ ]
+}

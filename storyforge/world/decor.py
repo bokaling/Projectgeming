@@ -226,14 +226,26 @@ def dress(world) -> list[dict]:
             )
         themed = getattr(world, "preset", "studio") not in ("studio", "farm")
         people = look["people"] if themed and "people" in look else PEOPLE[kind]
+        if float(np.max(hi - lo)) < 0.8:  # beside a bee on a flower, a person is a pair of giant legs in every close-up
+            people = []
         for k, (x, z) in enumerate(spots[5 : 5 + len(people)]):
             yaw = math.degrees(math.atan2(-(cz - z), cx - x))  # look toward the middle of the area
             out.append(
                 {"asset": "person", "area": aid, "at": (x, 0.0, z), "rot": yaw, "params": {**people[k], "seed": k + 1}}
             )
+        wild = look.get("natural") and max(w, d) > 30  # a dam, a bridge in open nature: a wood around it, to scale
+        for k in range(int(min(36, max(w, d) / 4)) * 3 if wild else 0):
+            a, gap = rng.uniform(0, 2 * math.pi), rng.uniform(2.0, 0.4 * max(w, d))
+            x, z = cx + math.cos(a) * (w / 2 + gap), cz + math.sin(a) * (d / 2 + gap)
+            if free(x, z, 3.0) and all(math.hypot(x - p[0], z - p[2]) > 5.0 for p in (o["at"] for o in out[-40:])):
+                h = round(float(np.clip(max(w, d) * rng.uniform(0.05, 0.1), 4.0, 14.0)), 1)
+                out.append({"asset": "tree", "area": aid, "at": (x, 0.0, z), "rot": float(rng.uniform(0, 360)),
+                            "params": {"h": h, "kind": "pine" if k % 3 else "round", "seed": k + 1}})  # fmt: skip
         fence = "fence" if kind == "farm" else "railing"
         if themed and "fence" in look:
             fence = look["fence"]
+        if look.get("natural") and not (themed and "fence" in look):
+            fence = ""  # open nature: no railing across a valley or behind a bee
         if kind != "town" and fence:  # a fence or railing along the back, lamps at the back corners
             n = max(1, int(w // 6))
             for k in range(n):

@@ -146,10 +146,11 @@ def orient_out(g: Geo, mode: str = "center") -> Geo:
     if mode == "axis":
         ref = np.stack([np.zeros(len(c)), np.full(len(c), mid[1]), np.zeros(len(c))], 1)
     elif mode == "ring":
-        ang = np.arctan2(c[:, 2], c[:, 0])
         rr = (hi[0] - lo[0]) / 2
         R = rr - (hi[1] - lo[1]) / 2
-        ref = np.stack([R * np.cos(ang), np.zeros(len(c)), R * np.sin(ang)], 1)
+        av = np.arctan2(t[..., 2], t[..., 0])  # each corner's own tube centre (the ring's flat segments sit inside
+        ref = (R * np.stack([np.cos(av), np.zeros_like(av), np.sin(av)], -1)).mean(1)  # the circle: a thin, wide ring
+        # measured from the circle came out inside-out)
     else:
         ref = np.broadcast_to(mid, c.shape)
     flip = (n * (c - ref)).sum(1) < 0
@@ -178,6 +179,9 @@ def box(sx: float = 1, sy: float = 1, sz: float = 1, base: bool = False) -> Geo:
     return xf(g, (0, y, 0)) if base else g
 
 
+SEG_SCALE = [1.0]  # assets.build: a tiny object (an eye, a bee) fills the screen as a hero, so it counts as 1 m big
+
+
 def round_seg(r: float, seg: int) -> int:
     """Enough sides for a ROUND thing to look round (Part 15): a request of 8+ sides means "round", and gets at least
     the count its size needs (a tank more than a bolt). 7 or fewer = deliberate facets (a pyramid pylon, a hex
@@ -185,7 +189,7 @@ def round_seg(r: float, seg: int) -> int:
     seg = int(seg)
     if seg < 8:
         return max(3, seg)
-    r = abs(float(r))
+    r = abs(float(r)) * SEG_SCALE[0]
     need = 10 if r < 0.03 else 14 if r < 0.12 else 18 if r < 0.5 else 24 if r < 2.0 else 32
     return min(64, max(seg, need))
 
@@ -380,6 +384,59 @@ def sphere(r: float = 0.5, detail: int = 1) -> Geo:
         faces = new
     vv = np.array(verts) * r
     return orient_out(geo([vv[i] for tri in faces for i in tri]))
+
+
+def globe(r: float, keep=None, detail: int = 0) -> Geo:
+    """A smooth sphere, or only its triangles whose direction passes keep(unit dirs) -> bool (continents, clouds,
+    craters laid on a planet as flat patches that follow its curve)."""
+    u = sphere(1.0, detail or (4 if keep is not None else 3))  # patches get finer triangles: smooth coastlines
+    p = u.pos
+    if keep is not None:
+        c = p.reshape(-1, 3, 3).mean(axis=1)
+        p = p[np.repeat(keep(c / np.linalg.norm(c, axis=1, keepdims=True)), 3)]
+    return Geo(p * r, p / np.linalg.norm(p, axis=1, keepdims=True))
+
+
+def blotches(d: np.ndarray, seed: int, n: int = 9, size: float = 0.25) -> np.ndarray:
+    """A smooth random field over unit directions d (0..~1): soft spots of about `size` radians, for patchy masks."""
+    rng = np.random.default_rng(seed)
+    cs = rng.normal(0, 1, (n, 3))
+    cs /= np.linalg.norm(cs, axis=1, keepdims=True)
+    return np.max(np.exp((d @ cs.T - 1.0) / (size * size * rng.uniform(0.5, 1.5, n))), axis=1)
+
+
+def puffs(w: float, h: float, d: float, n: int = 9, seed: int = 0) -> Geo:
+    """A billowing cluster in a w x h x d box (a cloud, smoke, foam): a squat core with round bulges on top, smooth
+    (jittered discs read as stacked rocks)."""
+    rng = np.random.default_rng(seed)
+    u = sphere(1.0, 2)
+    u = Geo(u.pos, u.pos / np.linalg.norm(u.pos, axis=1, keepdims=True))
+    blobs = [((0.0, -0.1 * h, 0.0), (0.5 * w, 0.4 * h, 0.5 * d))]
+    for k in range(n):
+        a = 2 * math.pi * k / n + rng.uniform(-0.25, 0.25)
+        r = rng.uniform(0.22, 0.34) * min(w, d, 1.6 * h)
+        f = rng.uniform(0.35, 0.75)
+        y = (0.5 * h - r) * rng.uniform(0.3, 1.0)  # bulges rise (a cloud's base stays flat)
+        blobs.append(((f * (0.5 * w - r) * math.cos(a), y, f * (0.5 * d - r) * math.sin(a)), (r, r, r)))
+    rr = 0.42 * min(h, 0.5 * min(w, d))  # rim bulges: a wide cloud's smooth oval edge read as a flying saucer
+    m = min(24, int(math.pi * (w + d) / (2.2 * rr))) if max(w, d) > 2.2 * h else 0
+    rr = max(rr, math.pi * (w + d) / (2.2 * max(m, 1)))  # few bulges on a long rim stay touching (not dotted)
+    for k in range(m):
+        a = 2 * math.pi * (k + rng.uniform(-0.2, 0.2)) / m
+        q = rr * rng.uniform(0.8, 1.1)
+        blobs.append((((0.5 * w - q) * math.cos(a), rng.uniform(-0.15, 0.15) * h, (0.5 * d - q) * math.sin(a)),
+                      (q, min(0.85 * q, 0.5 * h), q)))
+    out = []
+    for k, (c, rad) in enumerate(blobs):
+        g = xf(u, c, s=rad)
+        t = g.pos.reshape(-1, 3, 3)
+        hid = np.zeros(len(t), bool)
+        for j, (c2, r2) in enumerate(blobs):  # a triangle inside another blob is never seen (a cut showed rings)
+            if j != k:
+                hid |= np.all(np.sum(((t - np.asarray(c2)) / np.asarray(r2)) ** 2, axis=2) < 0.94, axis=1)
+        keep = np.repeat(~hid, 3)
+        out.append(Geo(g.pos[keep], g.nrm[keep]))
+    return merge(*out)
 
 
 def torus(R: float = 1, r: float = 0.25, seg: int = 16, side: int = 6) -> Geo:
@@ -588,18 +645,28 @@ def blades(
 
 
 def extrude(poly2d, depth: float = 1.0, axis: str = "z") -> Geo:
-    """Extrude a CONVEX-ish 2D polygon [(x, y), …] (counter-clockwise). axis z: polygon in XY, depth along Z."""
+    """Extrude a 2D polygon [(x, y), …] that is convex or star-shaped (a gear, hooked teeth). axis z: polygon in XY,
+    depth along Z."""
     p = [tuple(map(float, q)) for q in poly2d]
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])) < 0:
+        p = p[::-1]  # drawn clockwise: turned round (counter-clockwise)
     n = len(p)
     d = depth / 2
     tris = []
-    for i in range(1, n - 1):  # fan (front and back)
-        tris += [(p[0][0], p[0][1], d), (p[i][0], p[i][1], d), (p[i + 1][0], p[i + 1][1], d)]
-        tris += [(p[0][0], p[0][1], -d), (p[i + 1][0], p[i + 1][1], -d), (p[i][0], p[i][1], -d)]
+    c = (sum(q[0] for q in p) / n, sum(q[1] for q in p) / n)
+    star = all((a[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (a[1] - c[1]) > 0 for a, b in zip(p, p[1:] + p[:1]))
+    o, fan = (c, list(zip(p, p[1:] + p[:1]))) if star else (p[0], list(zip(p[1:-1], p[2:])))  # a gear, a star: from
+    for a, b in fan:  # its middle (a fan from a corner crossed itself); front and back
+        tris += [(o[0], o[1], d), (a[0], a[1], d), (b[0], b[1], d)]
+        tris += [(o[0], o[1], -d), (b[0], b[1], -d), (a[0], a[1], -d)]
     for i in range(n):
         a, b = p[i], p[(i + 1) % n]
         tris += _quad((a[0], a[1], -d), (b[0], b[1], -d), (b[0], b[1], d), (a[0], a[1], d))
-    g = orient_out(geo(tris))
+    g = geo(tris)
+    t = g.pos.reshape(-1, 3, 3).astype(np.float64)
+    if float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum()) < 0:  # the whole shape at once: a
+        g = Geo(g.pos.reshape(-1, 3, 3)[:, ::-1].reshape(-1, 3).copy(), None, g.seg, g.seg_r)  # per-face guess from
+        # its middle turned a thin sail's faces inward
     if axis == "y":  # polygon in XZ, depth up
         g = xf(g, r=(90, 0, 0))
     return g
@@ -610,9 +677,32 @@ def prism_roof(w: float, d: float, h: float) -> Geo:
     return extrude([(-w / 2, 0), (w / 2, 0), (0, h)], d)
 
 
-def gear(r: float = 1.0, teeth: int = 10, depth: float = 0.3, tooth: float = 0.18, hole: float = 0.0) -> Geo:
-    """A flat gear in the XY plane (spins around Z)."""
-    parts = [cylinder(r - tooth * 0.5, depth, max(12, teeth * 2), base=False)]
+def gear(
+    r: float = 1.0, teeth: int = 10, depth: float = 0.3, tooth: float = 0.18, hole: float = 0.0, spokes: int = 0
+) -> Geo:
+    """A flat gear in the XY plane (spins around Z). spokes > 0: a big wheel's open rim, hub and spokes (a clock
+    wheel; a solid disc read as a slice of cheese)."""
+    ro, seg, h = r - tooth * 0.5, max(12, teeth * 2), depth / 2
+    parts = [cylinder(ro, depth, seg, base=False)]
+    if spokes:
+        ri, ang = ro * 0.74, np.linspace(0, 2 * math.pi, seg + 1)
+        faces = []
+        for i in range(seg):
+            c0, s0, c1, s1 = math.cos(ang[i]), math.sin(ang[i]), math.cos(ang[i + 1]), math.sin(ang[i + 1])
+            for y in (-h, h):
+                a, b, c, d = (ri * c0, y, ri * s0), (ro * c0, y, ro * s0), (ro * c1, y, ro * s1), (ri * c1, y, ri * s1)
+                faces += [a, c, b, a, d, c]
+        t = geo(faces).pos.reshape(-1, 3, 3).copy()
+        n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        bad = n[:, 1] * t[:, 0, 1] < 0  # each face looks out of its own side
+        t[bad] = t[bad][:, ::-1]
+        parts = [
+            lathe([(ro, -h), (ro, h)], seg, False, False),
+            _flip(lathe([(ri, -h), (ri, h)], seg, False, False)),
+            Geo(t.reshape(-1, 3)),
+            cylinder(ro * 0.2, depth * 1.3, 16, base=False),
+        ]
+        parts += [xf(box(ro * 0.1, depth * 0.8, ri), (0, 0, ri / 2), r=(0, 360 * k / spokes, 0)) for k in range(spokes)]
     for k in range(teeth):  # teeth around the rim, in the same plane as the disc (XZ before the swap)
         a = 360 * k / teeth
         parts.append(xf(xf(box(tooth * 1.1, depth, tooth * 1.4), (0, 0, r - tooth * 0.2)), r=(0, a, 0)))
@@ -708,6 +798,8 @@ def scale_model(model: Model, f: float) -> Model:
                 k: (
                     v * f
                     if k in ("len", "travel", "dist", "throw", "stroke", "lift", "drop") and isinstance(v, (int, float))
+                    else [float(x) * f for x in v]
+                    if k == "pivot" and isinstance(v, (list, tuple))  # (its own pivot is a point: it scales too)
                     else v
                 )
                 for k, v in m.items()
@@ -888,9 +980,19 @@ def _coplanar_pass(model: Model, total: dict | None = None) -> list[str]:
             total[id(p)] = total.get(id(p), np.zeros(3)) + v
         p.geo = Geo((p.geo.pos.astype(np.float64) + v).astype(np.float32), p.geo.nrm, p.geo.seg, p.geo.seg_r)
         p.pivot = tuple(float(a + b) for a, b in zip(p.pivot, v))
+        shift_motion(p, v)
         if p.boxes:
             p.boxes = [(np.asarray(b0) + v, np.asarray(b1) + v) for b0, b1 in p.boxes]
     return notes
+
+
+def shift_motion(p, v) -> None:
+    """A part moved by v: its motions' own pivots go with it (a shaft nudged out of its gearbox wobbled about the
+    axis it left). New dicts: one motion can be shared by several parts."""
+    mos = p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []
+    moved = [dict(mo, pivot=[float(a + b) for a, b in zip(mo["pivot"], v)]) if mo.get("pivot") is not None else mo
+             for mo in mos]  # fmt: skip
+    p.motion = moved if isinstance(p.motion, list) else (moved[0] if moved else p.motion)
 
 
 def smooth_normals(pos: np.ndarray, crease_deg: float = 35.0) -> np.ndarray:

@@ -1,0 +1,258 @@
+{
+ "title": "How Does a Solar Eclipse Happen?",
+ "preset": "space",
+ "areas": [
+  {
+   "id": "sky",
+   "setting": "studio"
+  }
+ ],
+ "objects": [
+  {
+   "id": "ec1",
+   "asset": "solar_eclipse",
+   "area": "sky",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ec1.moon",
+    "angle": 90,
+    "height": 8
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "ec1.corona",
+     "at": "switch"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "ec1.sun"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "ec1.sun",
+     "at": "size"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ec1.sun",
+     "text": "Sun",
+     "kind": "part",
+     "at": "Sun"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ec1.moon"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "ec1.moon",
+     "text": "Moon",
+     "kind": "part",
+     "at": "Moon"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "400x",
+     "kind": "number",
+     "at": "400"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "static",
+    "target": "ec1.moon",
+    "angle": 90,
+    "height": 0
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "SAME SIZE",
+     "kind": "wow",
+     "at": "same"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "ec1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ec1"
+    },
+    {
+     "do": "show_part",
+     "target": "ec1.umbra",
+     "at": "shadow"
+    },
+    {
+     "do": "show_part",
+     "target": "ec1.penumbra",
+     "at": "shadow"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ec1.umbra",
+     "text": "shadow",
+     "kind": "part",
+     "at": "shadow"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "ec1.umbra"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ec1"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "150 KM",
+     "kind": "number",
+     "at": "150"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "ec1.earth"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ec1",
+     "speed": 1.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "ec1.earth",
+     "text": "Earth",
+     "kind": "part",
+     "at": "Earth"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "1,700 KM/H",
+     "kind": "number",
+     "at": "1,700"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "fly_over",
+    "target": "ec1.moon_orbit"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ec1"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ec1.moon_orbit",
+     "text": "orbit",
+     "kind": "part",
+     "at": "orbit"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "TILTED 5\u00b0",
+     "kind": "wow",
+     "at": "tilted"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ec1.moon",
+    "angle": 90,
+    "height": 0
+   },
+   "actions": [
+    {
+     "do": "hide_part",
+     "target": "ec1.umbra",
+     "at": 0.0
+    },
+    {
+     "do": "hide_part",
+     "target": "ec1.penumbra",
+     "at": 0.0
+    },
+    {
+     "do": "glow",
+     "target": "ec1.corona",
+     "at": "crown"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "ec1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ec1"
+    },
+    {
+     "do": "show_part",
+     "target": "ec1.umbra",
+     "at": 0.0
+    },
+    {
+     "do": "show_part",
+     "target": "ec1.penumbra",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

@@ -44,7 +44,7 @@ def test_unknown_mounts_snap_to_real_parts_not_the_ground():
     ids = {o["id"]: o for o in p["objects"]}
     assert "doors" not in ids  # the elevator already HAS doors: the stand-in object is folded into its real part
     assert p["scenes"][0]["camera"] == {"move": "close_up", "target": "elevator1", "part": "car_door"}
-    assert p["scenes"][0]["actions"][0]["target"] == "elevator1.car_door"
+    assert next(a for a in p["scenes"][0]["actions"] if a["do"] == "open")["target"] == "elevator1.car_door"
     assert ids["box1"]["mount"] == "elevator1.safety_brakes"  # snapped, never on the ground
     assert p["scenes"][1]["camera"]["part"] == "ropes"
 
@@ -225,9 +225,10 @@ def test_new_renderer_effects_draw(needs_gl):
     try:
         w.upload(r)
         fr = w.frame(2.5)
-        assert fr.dof > 0 and fr.style["grade"] == "dark"
+        opened = w.state(w.groups["e"][0], 2.5)["cut"] > 0.5  # inside a cut-open engine it keeps the room's light
+        assert fr.dof > 0 and fr.style["grade"] == ("bright" if opened else "dark")
         img = r.render(fr)
-        assert img.shape == (160, 90, 3) and img.mean() < 120  # a dark macro shot
+        assert img.shape == (160, 90, 3) and (opened or img.mean() < 120)  # else a dark macro shot
     finally:
         r.release()
 

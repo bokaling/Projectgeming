@@ -1,0 +1,252 @@
+{
+ "title": "How Does a Tree Drink Water Without a Pump?",
+ "preset": "forest",
+ "areas": [
+  {
+   "id": "park",
+   "setting": "outdoors",
+   "look": "outdoor_day"
+  }
+ ],
+ "objects": [
+  {
+   "id": "t1",
+   "asset": "oak_tree",
+   "area": "park",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "t1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "vapour",
+     "at": "lift",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "t1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "vapour",
+     "at": "sun",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "THE SUN PULLS",
+     "kind": "info",
+     "at": "sun"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "t1.roots"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "water",
+     "at": "soak",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "t1.roots",
+     "text": "roots",
+     "kind": "part",
+     "at": "roots"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "t1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "t1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "t1.xylem"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "water",
+     "at": "pipes",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "t1.xylem",
+     "text": "xylem",
+     "kind": "part",
+     "at": "xylem"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "t1.leaves"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "vapour",
+     "at": "escapes",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "t1.stomata",
+     "text": "pores",
+     "kind": "part",
+     "at": "pores"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "t1.xylem"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "water",
+     "at": 0.0,
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "CHAIN OF BEADS",
+     "kind": "info",
+     "at": "chain"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "t1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "water",
+     "at": 0.0,
+     "style": "water"
+    },
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "vapour",
+     "at": 0.0,
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "HUNDREDS OF LITRES",
+     "kind": "info",
+     "at": "hundreds"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "t1.crown"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "sugar",
+     "at": "sugar",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "t1.crown",
+     "text": "leaves",
+     "kind": "part",
+     "at": "leaves"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "t1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "water",
+     "at": 0.0,
+     "style": "water"
+    },
+    {
+     "do": "flow",
+     "target": "t1",
+     "path": "vapour",
+     "at": 0.0,
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

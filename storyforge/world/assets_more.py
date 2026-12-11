@@ -274,30 +274,6 @@ def solar_panel(w=2.4, d=1.4, color="#1d3f72"):
     return m
 
 
-@asset(
-    "dam",
-    "a concrete dam holding back a lake (water flows through the turbines below)",
-    ["energy", "water"],
-    aliases=["hydro_dam", "hydroelectric_dam", "hydro", "reservoir"],
-)
-def dam(w=16.0, h=8.0, color="#c4c0b6", water="#3aa6d9"):
-    m = Model()
-    wall = M.extrude([(-1.5, 0), (1.5, 0), (0.6, h), (-0.6, h)], w)
-    m.add("wall", M.xf(wall, r=(0, 90, 0)), col(color, "#c4c0b6"), shell=True)
-    m.add(
-        "lake",
-        M.xf(M.box(w, h * 0.85, w * 0.8, base=True), (0, 0, -w * 0.4 - 1.4)),
-        col(water, C["water"]),
-        opacity=0.75,
-        kind="liquid",
-    )
-    m.add("outlet_pipe", M.xf(M.cylinder(0.6, 2.5, 10, base=False), (0, 1.0, 2.2), (90, 0, 0)), C["dark_steel"])
-    m.anchors["inlet"] = (0.0, h * 0.6, -1.6)
-    m.anchors["outlet"] = (0.0, 1.0, 3.5)
-    m.anchors["label"] = (0.0, h + 1.2, 0.0)
-    return m
-
-
 @asset("bridge", "a simple bridge with towers and cables", ["city", "transport"], aliases=["overpass", "viaduct"])
 def bridge(length=20.0, color="#d9534f"):
     c = col(color, C["red"])
@@ -884,15 +860,17 @@ def cloud(size=1.0, color="white", seed=1):
 
 @asset(
     "sun",
-    "the sun / a star (glowing ball with rays, use y for height)",
+    "the sun / a star (glowing ball with a soft halo of light, use y for height)",
     ["space", "sky", "energy"],
     aliases=["star", "sunlight"],
 )
 def sun(r=2.0, color="#ffd76b"):
     c = (0.0, r * 1.8, 0.0)
-    m = Model().add("sun", M.xf(M.sphere(r, 2), c), col(color, C["lamp"]), emissive=1.0)
-    rays = [M.xf(M.xf(M.cone(0.2 * r, 0.6 * r, 5), (0, r * 1.08, 0)), c, (0, 0, a)) for a in range(0, 360, 30)]
-    m.add("rays", M.merge(*rays), C["lamp"], emissive=0.8, kind="blade", axis="z", pivot=c)
+    m = Model().add("sun", M.xf(M.globe(r), c), col(color, C["lamp"]), emissive=1.0, kind="blade", pivot=c)
+    m.add("flares", M.xf(M.globe(r * 1.01, lambda d: M.blotches(d, 7, 18, 0.18) > 0.5), c), "#fff3c4", emissive=1.0,
+          kind="blade", pivot=c)
+    # a soft glowing halo (the corona), never cartoon cone rays
+    m.add("rays", M.xf(M.globe(r * 1.35, None, 2), c), "#ffe7a0", emissive=0.9, opacity=0.3, kind="light")
     return m
 
 
@@ -926,7 +904,8 @@ def water(w=12.0, d=8.0, depth=1.0, color="#3aa6d9", bank="#8d8a78"):
         return [q for i in range(n) for q in (c, rg[(i + 1) % n], rg[i])]
 
     top, edge, floor = ring(1.0, depth), ring(1.0, 0.04), ring(1.0, 0.03)
-    m = Model().add("water", M.geo(disk(top) + band(top, edge)), col(color, C["water"]), opacity=0.72, kind="liquid")
+    under = [q for i in range(n) for q in ((0.0, 0.04, 0.0), edge[i], edge[(i + 1) % n])]  # closed: cut, it is all water
+    m = Model().add("water", M.geo(disk(top) + band(edge, top) + under), col(color, C["water"]), opacity=0.72, kind="liquid")
     m.add("bed", M.geo(disk(floor)), "#2f5566")  # dark bed: the water reads deep
     m.add("bank", M.geo(band(ring(kb, 0.0), ring(1.0, depth + 0.06))), bank)
     return m
@@ -1292,33 +1271,25 @@ def crystal(size=1.0, color="#8fd3e8"):
 )
 def planet(r=3.0, color="#3d8fd6", ring=False, land="#4aa564"):
     c = (0.0, r + 0.5, 0.0)
-    m = Model().add("planet", M.xf(M.sphere(r, 2), c), col(color, C["blue"]))
-    if land:
-        rng = np.random.default_rng(3)
-        patches = []
-        for _ in range(6):
-            d = rng.normal(0, 1, 3)
-            d /= np.linalg.norm(d)
-            patches.append(M.xf(M.sphere(r * 0.28, 1), tuple(np.asarray(c) + d * r * 0.86), s=(1.0, 0.6, 1.0)))
-        m.add("land", M.merge(*patches), col(land, C["green"]))
+    spin = dict(kind="blade", pivot=c)  # land and clouds turn with the planet
+    m = Model().add("planet", M.xf(M.globe(r), c), col(color, C["blue"]), **spin)
+    if land:  # continents and clouds lie ON the ball (flat patches that follow its curve), never lumps
+        m.add("land", M.xf(M.globe(r * 1.004, lambda d: M.blotches(d, 3, 11, 0.4) > 0.55), c), col(land, C["green"]), **spin)
+        m.add("clouds", M.xf(M.globe(r * 1.03, lambda d: M.blotches(d, 17, 22, 0.18) > 0.6), c), "#f4f6f8",
+              opacity=0.8, **spin)
     if ring:
         m.add("ring", M.xf(M.torus(r * 1.7, r * 0.12, 32, 4), c, (20, 0, 10), s=(1, 0.2, 1)), C["sand"])
-    m.parts[0].kind = "blade"
-    m.parts[0].pivot = c
     return m
 
 
 @asset("moon", "a gray moon with craters", ["space"], aliases=["moons", "asteroid", "meteor", "comet"])
 def moon(r=1.5, color="#b8b5ae", seed=5):
     c = (0.0, r + 0.3, 0.0)
-    m = Model().add("moon", M.xf(M.jitter(M.sphere(r, 1), 0.06 * r, int(seed)), c), col(color, "#b8b5ae"))
-    rng = np.random.default_rng(int(seed))
-    craters = []
-    for _ in range(5):
-        d = rng.normal(0, 1, 3)
-        d /= np.linalg.norm(d)
-        craters.append(M.xf(M.sphere(r * 0.18, 0), tuple(np.asarray(c) + d * r * 0.95), s=(1, 0.4, 1)))
-    m.add("crater", M.merge(*craters), "#8e8b85")
+    m = Model().add("moon", M.xf(M.globe(r), c), col(color, "#b8b5ae"))
+    dark = lambda d: M.blotches(d, int(seed), 5, 0.45) > 0.6  # the dark "seas" (maria)
+    m.add("seas", M.xf(M.globe(r * 1.003, dark), c), "#8a8781")
+    m.add("crater", M.xf(M.globe(r * 1.006, lambda d: (M.blotches(d, int(seed) + 1, 16, 0.09) > 0.45) & ~dark(d)), c),
+          "#9c9992")
     return m
 
 

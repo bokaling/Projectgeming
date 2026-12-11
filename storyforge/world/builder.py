@@ -37,8 +37,9 @@ SHAPES = {
     "spring",
     "blades",
     "taper",
+    "puffs",
 }
-KINDS = {"", "blade", "wheel", "piston", "rocker", "flame", "liquid", "light", "lamp", "load", "heater"}
+KINDS = {"", "blade", "wheel", "piston", "rocker", "flame", "liquid", "light", "lamp", "load", "heater", "puff"}
 MATERIALS = {"metal", "paint", "plastic", "glass", "rubber", "ceramic", "water", "facade"}
 RECIPES_DIR = Path(__file__).parent / "recipes"
 _loaded: set = set()
@@ -89,6 +90,8 @@ def model_from_recipe(recipe: dict) -> Model:
             continue
         name = p.get("name") or "?"
         shape = str(p.get("shape", "box")).lower()
+        if not p.get("cad") and shape in ("box", "cylinder") and (p.get("fillet") or p.get("chamfer")):
+            p = {**p, "cad": shape}  # round edges asked for on a plain shape: only the CAD box makes them (ignored, no)
         if shape not in SHAPES:
             dropped.append(f"{name}: unknown shape '{shape}' (drawn as a box)")
             shape = "box"
@@ -115,12 +118,17 @@ def model_from_recipe(recipe: dict) -> Model:
             g = M.cylinder(s[0], s[1], 14, base=False)
         elif shape == "cone":
             g = M.cone(s[0], s[1], 12)
-        elif shape == "sphere":
-            g = M.sphere(s[0], 1)
+        elif shape == "sphere":  # smooth; "patches" {cover 0-1, count, spot}: only soft random patches of it (land, craters)
+            pt, seed = p.get("patches"), zlib.crc32(name.encode())
+            if isinstance(pt, dict):
+                n, spot, cover = int(_num(pt.get("count"), 9, 1, 40)), _num(pt.get("spot"), 0.3, 0.05, 1.5), _num(pt.get("cover"), 0.35, 0.02, 0.98)
+                g = M.globe(s[0], lambda d: (v := M.blotches(d, seed, n, spot)) >= np.quantile(v, 1.0 - cover))
+            else:
+                g = M.globe(s[0], None, 2)
         elif shape == "capsule":
             g = M.capsule(s[0], s[1], 12)
         elif shape == "torus":
-            g = M.torus(s[0], min(s[1], s[0] * 0.9), 18, 6)
+            g = M.torus(s[0], min(s[1], s[0] * 0.9), 32, 8)  # (a balance wheel's rim close up: round)
         elif shape == "wedge":
             g = M.xf(M.prism_roof(s[0], s[2], s[1]), (0, -s[1] / 2, 0))
         elif shape == "lathe":  # a curved, round shape: a profile [[radius, height], ...] spun around (bowls, domes)
@@ -140,7 +148,7 @@ def model_from_recipe(recipe: dict) -> Model:
             g = M.lathe([(r * math.cos(a), h * math.sin(a)) for a in np.linspace(0, math.pi / 2, 7)], 16)
         elif shape == "gear":  # a toothed gear in the XY plane (it spins about z): size [radius, thickness]
             n = int(_num(p.get("teeth"), 12, 5, 60))
-            g = M.gear(s[0], n, s[1], tooth=max(0.004, s[0] * 0.16))
+            g = M.gear(s[0], n, s[1], tooth=max(0.004, s[0] * 0.16), spokes=5 if n >= 30 else 0)  # a big wheel
         elif shape == "spring":  # a coil spring / heating coil along y: size [radius, length, wire]
             n = int(_num(p.get("turns"), 6, 1, 40))
             r, ln, w = s[0], s[1], min(s[2], s[0] * 0.5)
@@ -162,6 +170,8 @@ def model_from_recipe(recipe: dict) -> Model:
                 pitch_tip=_num(p.get("pitch_tip"), 36.0 if dense else 24.0, 0.0, 80.0),
                 taper=_num(p.get("taper"), 1.0, 0.1, 1.0) if p.get("taper") is not None else None,
             )
+        elif shape == "puffs":  # a billowing cluster (a cloud, smoke, foam): size [width, height, depth]
+            g = M.puffs(s[0], s[1], s[2], int(_num(p.get("count"), 9, 3, 24)), zlib.crc32(name.encode()))
         elif shape == "taper":  # a cylinder that narrows: size [bottom radius, height, top radius]
             g = M.cylinder(
                 s[0], s[1], 14, r_top=_num(size[2] if len(size) > 2 else s[0] * 0.5, s[0] * 0.5, 0.0, 60.0), base=False
@@ -182,11 +192,11 @@ def model_from_recipe(recipe: dict) -> Model:
             else:
                 g = M.tube(pts, s[0], 8)  # right-angle pipe runs keep their elbow joints
         elif shape != "cad":  # extrude
-            poly = [_vec(q, 2) for q in (p.get("poly") or [])][:24]
+            poly = [_vec(q, 2) for q in (p.get("poly") or [])][:64]  # (an escape wheel's 15 hooked teeth: 45)
             if len(poly) < 3:
                 dropped.append(f"{name}: an extrude needs 3+ poly points (left out)")
                 continue
-            g = M.extrude(poly, s[0])
+            g = M.extrude(poly, s[0], "y" if p.get("axis") == "y" else "z")  # axis y: a plan outline, built upward (a hull)
         if p.get("jitter") and shape != "cad":  # rugged rock, a mountain, a volcano: corners nudged, no cracks
             g = M.jitter(g, _num(p.get("jitter"), 0.0, 0.0, 5.0), zlib.crc32(name.encode()))
         if shape != "tube":
@@ -199,7 +209,7 @@ def model_from_recipe(recipe: dict) -> Model:
             else:
                 g = M.xf(g, _vec(p.get("pos")), _vec(p.get("rot"), 3, 0.0, -360, 360))
         kind = str(p.get("kind") or "")
-        kind = kind if kind in KINDS else ""
+        kind = kind if kind in KINDS and kind else "puff" if shape == "puffs" else ""
         mo = p.get("motion")
         mo = [x for x in (motion_mod.check(q) for q in (mo if isinstance(mo, list) else [mo])) if x]
         mat = str(p.get("material") or "").lower()
@@ -265,6 +275,9 @@ def model_from_recipe(recipe: dict) -> Model:
             m.anchors["key"] = tuple(float(x) for x in mid)
     if recipe.get("label"):
         m.anchors["label"] = up(recipe["label"])
+    wl = (recipe.get("blueprint") or {}).get("waterline")
+    if isinstance(wl, (int, float)) and not isinstance(wl, bool):
+        m.anchors["waterline"] = up([0.0, float(wl), 0.0])  # a boat floats with this height at the water's surface
     for item in (recipe.get("tour") or [])[:10]:  # the key parts in working order, one plain sentence each
         if isinstance(item, (list, tuple)) and len(item) == 2:
             m.tour.append((re.sub(r"[^a-z0-9_]+", "_", str(item[0]).lower())[:24], str(item[1])[:120]))

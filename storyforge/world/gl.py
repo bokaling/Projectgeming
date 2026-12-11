@@ -507,6 +507,9 @@ in vec3 v_world; in vec3 v_n; out vec4 f_color;
     + LIT
     + """
 float line(float c, float w){ float d = abs(fract(c - 0.5) - 0.5) / fwidth(c); return 1.0 - min(d / w, 1.0); }
+float ghash(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+float gnoise(vec2 q){ vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(ghash(i), ghash(i + vec2(1, 0)), f.x), mix(ghash(i + vec2(0, 1)), ghash(i + vec2(1, 1)), f.x), f.y); }
 void main(){
   vec2 p = v_world.xz;
   float minor = max(line(p.x, 0.9), line(p.y, 0.9));
@@ -516,8 +519,15 @@ void main(){
   float nz = fract(sin(dot(floor(p * 1.7), vec2(127.1, 311.7))) * 43758.5453);
   float nz2 = fract(sin(dot(floor(p * 0.35), vec2(269.5, 183.3))) * 43758.5453);
   vec3 col = u_floor * (0.97 + 0.03 * nz + 0.04 * nz2 - 0.02) * (0.58 + 0.42 * sh);
+  // grass, sand or soil is never one flat colour: soft lighter and darker patches (a grey studio floor stays plain)
+  float sat = max(max(u_floor.r, u_floor.g), u_floor.b) - min(min(u_floor.r, u_floor.g), u_floor.b);
+  float pv = 0.6 * gnoise(p * 0.11) + 0.4 * gnoise(p * 0.47 + 17.0) - 0.5;
+  col *= 1.0 + 0.22 * smoothstep(0.08, 0.25, sat) * pv * vec3(1.0, 1.0, 0.8);
   col += u_grid * (minor * 0.06 + major * 0.24) * fade;  // faint: the places are the stars
-  f_color = vec4(fogged(col, v_world), 1.0);
+  // seen at a grazing angle the floor melts into the backdrop: a lens a few cm up (a real-size eye) sees its
+  // horizon a few metres away, long before the fog, and it was a hard line across the picture
+  float graze = 1.0 - smoothstep(0.0, 0.12, abs(normalize(u_eye - v_world).y));
+  f_color = vec4(mix(fogged(col, v_world), bg_at(), graze), 1.0);
 }"""
 )
 
@@ -580,6 +590,7 @@ void main(){
       vec2 q = d.xz / (d.y + 0.08) * 0.9 + vec2(u_time * 0.012, u_time * 0.004);
       float c = smoothstep(0.52, 0.8, fbm(q * 1.3)) * smoothstep(0.01, 0.12, d.y);
       vec3 cloud = mix(vec3(0.82, 0.86, 0.92), vec3(1.0, 0.99, 0.97), smoothstep(0.5, 0.9, fbm(q * 1.3 + 0.3)));
+      cloud *= mix(0.5, 1.0, smoothstep(0.15, 0.45, dot(u_bg_top, vec3(0.3, 0.59, 0.11))));  // storm clouds are grey
       col = mix(col, cloud * 1.08, c * 0.9);
     }
     f_color = vec4(col, 1.0); return;

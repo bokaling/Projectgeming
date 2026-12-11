@@ -31,3 +31,13 @@ def test_good_plan_passes_and_bad_names_and_words_fail(tmp_path):
     assert validate_plan.main([str(tmp_path / "plan.json")]) == 1
     (tmp_path / "plan.json").write_text(json.dumps(good))
     assert validate_plan.main([str(tmp_path / "plan.json")]) == 0
+
+
+def test_a_wheel_with_cleats_counts_as_one_wheel():
+    import numpy as np
+
+    wheel = np.array([[0, 0, 0], [0.4, 0.52, 0.52]], float)
+    cleat = np.array([[0, 0.5, 0.2], [0.41, 0.58, 0.26]], float)  # a tread bar standing proud on the rim
+    blade = np.array([[0, 0, 0], [1.0, 0.05, 0.2]], float)
+    assert len(validate_plan._whole([("w", wheel), ("c", cleat), ("w2", wheel + 2)])) == 2
+    assert len(validate_plan._whole([("b", blade), ("b2", blade[:, [2, 1, 0]])])) == 2  # two fan blades stay two

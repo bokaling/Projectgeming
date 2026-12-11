@@ -1,0 +1,206 @@
+{
+ "title": "How Does a Zipper Actually Work?",
+ "areas": [
+  {
+   "id": "desk",
+   "setting": "table"
+  }
+ ],
+ "objects": [
+  {
+   "id": "z1",
+   "asset": "zipper",
+   "area": "desk",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "z1.slider"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "z1",
+     "to": 0.55,
+     "at": "lock"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "z1.left_teeth"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "z1.slider",
+     "text": "slider",
+     "kind": "part",
+     "at": "slider"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "z1.left_teeth"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "z1.left_teeth",
+     "text": "teeth",
+     "kind": "part",
+     "at": "teeth"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "top_down",
+    "target": "z1.right_teeth"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "HALF A TOOTH",
+     "kind": "info",
+     "at": "half"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "z1.slider"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "z1.slider",
+     "text": "slider",
+     "kind": "part",
+     "at": "slider"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "z1.slider"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "z1",
+     "to": 1.0,
+     "at": "pull"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "z1.right_teeth"
+   },
+   "actions": [
+    {
+     "do": "shake",
+     "target": "z1",
+     "at": "tugging"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "TIGHTER",
+     "kind": "wow",
+     "at": "tighter"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "z1.slider"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "z1",
+     "to": 0.2,
+     "at": "down"
+    }
+   ],
+   "labels": [
+    {
+     "target": "z1.slider",
+     "text": "wedge",
+     "kind": "part",
+     "at": "wedge"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "z1.pull_tab"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "z1",
+     "to": 1.0,
+     "at": "close"
+    }
+   ],
+   "labels": [
+    {
+     "target": "z1.pull_tab",
+     "text": "pull tab",
+     "kind": "part",
+     "at": "tab"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "HUNDREDS",
+     "kind": "wow",
+     "at": "hundreds"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "z1"
+   },
+   "actions": [
+    {
+     "do": "lift",
+     "target": "z1",
+     "to": 0.4,
+     "at": 0.1
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

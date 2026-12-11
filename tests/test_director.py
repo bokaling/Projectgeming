@@ -579,8 +579,8 @@ def test_flow_dots_stay_inside_their_pipes():
     assert 0.004 < r < 0.03  # the refrigerant tube, not the cabinet
     path = np.asarray(w._flow_path(e, 5.0))
     eye = w.camera(0, 1.0)[0]
-    blobs = [d.model for d in w.fx(0, 5.0, eye) if d.key == "__streak"]  # (tail, tail + length along the flow)
-    blobs = [m for m in blobs if _seg_dist(m[:3, 3], path) < 1e-3 and _seg_dist(m[:3, 3] + m[:3, 1], path) < 1e-3]
+    blobs = [d.model for d in w.fx(0, 5.0, eye) if d.key in ("__streak", "__bubble")]  # soft round blobs (loop 2)
+    blobs = [m for m in blobs if _seg_dist(m[:3, 3], path) < 1e-3]  # centred on the flow's path
     assert len(blobs) > 5 and max(np.linalg.norm(m[:3, 0]) for m in blobs) <= 1.3 * r  # in the tube, not around it
     for name, path_name, lo in (("valve", "flow", 0.05), ("kit_turbine", "turbine_flow", 0.02)):
         probe = World.__new__(World)  # a cap's centre vertex on the path, a kit lifted onto the floor: never 0

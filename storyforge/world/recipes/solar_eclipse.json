@@ -1,0 +1,351 @@
+{
+ "name": "solar_eclipse",
+ "about": "a total solar eclipse: the sun, the moon and the earth in a line, the moon's dark shadow cone falling on the earth",
+ "tags": [
+  "space",
+  "sky",
+  "nature"
+ ],
+ "aliases": [
+  "eclipse",
+  "solar_eclipses",
+  "total_eclipse",
+  "sun_moon_earth",
+  "eclipses",
+  "totality"
+ ],
+ "key_part": "umbra",
+ "blueprint": {
+  "what": "A total solar eclipse: the moon passes exactly between the sun and the earth, its shadow cone (umbra) touches the earth in a small dark spot that sweeps across it as the earth turns; inside it the sun is fully covered and only its glowing corona shows. The moon's orbit is tilted about 5 degrees, so most months the shadow misses.",
+  "size_m": [
+   60.0,
+   18.5,
+   36.0
+  ],
+  "sits_on": "air",
+  "front": "+z: the sun on the left, the earth on the right, the moon between",
+  "casing": "none",
+  "parts": [
+   {
+    "name": "sun",
+    "shape": "a glowing ball",
+    "moves": "glow"
+   },
+   {
+    "name": "moon",
+    "shape": "a grey ball between them"
+   },
+   {
+    "name": "umbra",
+    "shape": "a dark cone from the moon to the earth",
+    "importance": "key"
+   },
+   {
+    "name": "earth",
+    "shape": "a blue ball with land and clouds",
+    "moves": "spin"
+   }
+  ]
+ },
+ "paths": {
+  "sunlight": [
+   [
+    -18.0,
+    11.0,
+    0.0
+   ],
+   [
+    -8.0,
+    10.6,
+    0.0
+   ],
+   [
+    2.0,
+    10.2,
+    0.0
+   ],
+   [
+    12.0,
+    9.8,
+    0.0
+   ]
+  ],
+  "shadow": [
+   [
+    -0.3999999999999999,
+    8.0,
+    0.0
+   ],
+   [
+    5.0,
+    8.0,
+    0.0
+   ],
+   [
+    10.8,
+    8.0,
+    0.0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "sun",
+   "The sun is 400 times wider than the moon."
+  ],
+  [
+   "moon",
+   "But it is also 400 times farther away."
+  ],
+  [
+   "umbra",
+   "So the moon's shadow just reaches the earth."
+  ],
+  [
+   "earth",
+   "As the earth turns, the shadow sweeps across it."
+  ]
+ ],
+ "label": [
+  0,
+  18.0,
+  0
+ ],
+ "parts": [
+  {
+   "name": "sun",
+   "shape": "sphere",
+   "size": [
+    7.0
+   ],
+   "pos": [
+    -26.0,
+    8.0,
+    0.0
+   ],
+   "color": "#ffc94d",
+   "material": "paint",
+   "emissive": 1.0,
+   "kind": "light"
+  },
+  {
+   "name": "corona",
+   "shape": "sphere",
+   "size": [
+    9.2
+   ],
+   "pos": [
+    -26.0,
+    8.0,
+    0.0
+   ],
+   "color": "#fff0c2",
+   "material": "glass",
+   "emissive": 0.9,
+   "opacity": 0.22,
+   "kind": "light"
+  },
+  {
+   "name": "earth",
+   "shape": "sphere",
+   "size": [
+    5.0
+   ],
+   "pos": [
+    16.0,
+    8.0,
+    0.0
+   ],
+   "color": "#2a6fc0",
+   "material": "water",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.12,
+    "pivot": [
+     16.0,
+     8.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "land",
+   "shape": "sphere",
+   "size": [
+    5.03
+   ],
+   "pos": [
+    16.0,
+    8.0,
+    0.0
+   ],
+   "color": "#3f9a4e",
+   "material": "rubber",
+   "patches": {
+    "cover": 0.3,
+    "count": 11,
+    "spot": 0.42
+   },
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.12,
+    "pivot": [
+     16.0,
+     8.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "clouds",
+   "shape": "sphere",
+   "size": [
+    5.16
+   ],
+   "pos": [
+    16.0,
+    8.0,
+    0.0
+   ],
+   "color": "#f4f6f8",
+   "material": "rubber",
+   "opacity": 0.8,
+   "patches": {
+    "cover": 0.18,
+    "count": 24,
+    "spot": 0.18
+   },
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.12,
+    "pivot": [
+     16.0,
+     8.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "moon",
+   "shape": "sphere",
+   "size": [
+    1.4
+   ],
+   "pos": [
+    -2.0,
+    8.0,
+    0.0
+   ],
+   "color": "#bdbab3",
+   "material": "rubber"
+  },
+  {
+   "name": "moon_seas",
+   "shape": "sphere",
+   "size": [
+    1.41
+   ],
+   "pos": [
+    -2.0,
+    8.0,
+    0.0
+   ],
+   "color": "#8a8781",
+   "material": "rubber",
+   "patches": {
+    "cover": 0.22,
+    "count": 6,
+    "spot": 0.45
+   }
+  },
+  {
+   "name": "moon_orbit",
+   "shape": "torus",
+   "size": [
+    18.0,
+    0.06
+   ],
+   "pos": [
+    16.0,
+    8.0,
+    0.0
+   ],
+   "rot": [
+    5,
+    0,
+    0
+   ],
+   "color": "#9fb3c8",
+   "material": "plastic",
+   "emissive": 0.3,
+   "opacity": 0.7
+  },
+  {
+   "name": "umbra",
+   "shape": "taper",
+   "size": [
+    1.38,
+    13.0,
+    0.32
+   ],
+   "pos": [
+    4.5,
+    8.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ],
+   "color": "#4a5670",
+   "material": "glass",
+   "opacity": 0.6
+  },
+  {
+   "name": "penumbra",
+   "shape": "taper",
+   "size": [
+    1.42,
+    13.0,
+    3.2
+   ],
+   "pos": [
+    4.5,
+    8.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    -90
+   ],
+   "color": "#34405a",
+   "material": "glass",
+   "opacity": 0.25
+  },
+  {
+   "name": "shadow_spot",
+   "shape": "cylinder",
+   "size": [
+    0.55,
+    0.04
+   ],
+   "pos": [
+    10.879999999999999,
+    8.0,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#06070a",
+   "material": "rubber"
+  }
+ ]
+}

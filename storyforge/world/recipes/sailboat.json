@@ -1,0 +1,912 @@
+{
+ "name": "sailboat",
+ "about": "an 8 m sailboat sailing close to the wind: hull, deep keel with a lead bulb, rudder, mast, boom, mainsail and jib",
+ "tags": [
+  "vehicle",
+  "water",
+  "transport"
+ ],
+ "aliases": [
+  "sail_boat",
+  "sailing_boat",
+  "yacht",
+  "sailing_yacht",
+  "dinghy",
+  "sloop",
+  "sailboats"
+ ],
+ "key_part": "mainsail",
+ "blueprint": {
+  "what": "A sailboat sailing into the wind: the curved sail works like an aircraft wing standing on end, the wind flowing round it makes low pressure on its outside that pulls the boat sideways and forwards; the deep keel under the water resists the sideways part, so what is left drives the boat forward, even at about 45 degrees to the wind; the lead bulb keeps it upright, the rudder steers.",
+  "size_m": [
+   8.4,
+   12.3,
+   2.6
+  ],
+  "sits_on": "water",
+  "waterline": 0.6,
+  "front": "+z: the boat seen side-on, its bow to the right (+x)",
+  "casing": "none",
+  "parts": [
+   {
+    "name": "mainsail",
+    "shape": "a tall triangle behind the mast",
+    "importance": "key"
+   },
+   {
+    "name": "jib",
+    "shape": "a triangle in front of the mast"
+   },
+   {
+    "name": "keel",
+    "shape": "a deep fin under the hull",
+    "importance": "key"
+   },
+   {
+    "name": "keel_bulb",
+    "shape": "a heavy lead bulb at the bottom of the keel"
+   },
+   {
+    "name": "rudder",
+    "shape": "a small fin at the back"
+   }
+  ]
+ },
+ "paths": {
+  "wind": [
+   [
+    9.0,
+    6.0,
+    7.0
+   ],
+   [
+    4.5,
+    6.0,
+    3.2
+   ],
+   [
+    1.2,
+    6.0,
+    0.9
+   ],
+   [
+    -1.8,
+    5.6,
+    -0.3
+   ],
+   [
+    -6.0,
+    5.0,
+    -2.2
+   ]
+  ],
+  "lift": [
+   [
+    -0.6,
+    5.2,
+    -0.3
+   ],
+   [
+    0.2,
+    5.2,
+    -1.3
+   ],
+   [
+    1.2,
+    5.2,
+    -2.2
+   ],
+   [
+    2.4,
+    5.2,
+    -2.8
+   ]
+  ],
+  "keel_water": [
+   [
+    6.0,
+    -0.7,
+    0.5
+   ],
+   [
+    2.0,
+    -0.7,
+    0.2
+   ],
+   [
+    0.0,
+    -0.7,
+    0.1
+   ],
+   [
+    -6.0,
+    -0.7,
+    -0.2
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "mainsail",
+   "The sail is curved like a wing."
+  ],
+  [
+   "jib",
+   "The jib in front speeds up the wind over it."
+  ],
+  [
+   "keel",
+   "The keel stops the boat sliding sideways."
+  ],
+  [
+   "rudder",
+   "The rudder steers."
+  ]
+ ],
+ "label": [
+  0,
+  11.4,
+  0
+ ],
+ "parts": [
+  {
+   "name": "hull",
+   "shape": "extrude",
+   "axis": "y",
+   "poly": [
+    [
+     -4.0,
+     -1.2
+    ],
+    [
+     1.2,
+     -1.27
+    ],
+    [
+     3.2,
+     -0.8
+    ],
+    [
+     4.25,
+     0.0
+    ],
+    [
+     3.2,
+     0.8
+    ],
+    [
+     1.2,
+     1.27
+    ],
+    [
+     -4.0,
+     1.2
+    ]
+   ],
+   "size": [
+    0.85
+   ],
+   "pos": [
+    0,
+    1.05,
+    0
+   ],
+   "color": "#f4f5f2",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "hull_bottom",
+   "shape": "extrude",
+   "axis": "y",
+   "poly": [
+    [
+     -3.72,
+     -0.744
+    ],
+    [
+     1.116,
+     -0.7874
+    ],
+    [
+     2.9760000000000004,
+     -0.496
+    ],
+    [
+     3.9525,
+     0.0
+    ],
+    [
+     2.9760000000000004,
+     0.496
+    ],
+    [
+     1.116,
+     0.7874
+    ],
+    [
+     -3.72,
+     0.744
+    ]
+   ],
+   "size": [
+    0.42
+   ],
+   "pos": [
+    -0.1,
+    0.42,
+    0
+   ],
+   "color": "#f4f5f2",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "boot_stripe",
+   "shape": "extrude",
+   "axis": "y",
+   "poly": [
+    [
+     -4.024,
+     -1.2144
+    ],
+    [
+     1.2072,
+     -1.28524
+    ],
+    [
+     3.2192000000000003,
+     -0.8096000000000001
+    ],
+    [
+     4.2755,
+     0.0
+    ],
+    [
+     3.2192000000000003,
+     0.8096000000000001
+    ],
+    [
+     1.2072,
+     1.28524
+    ],
+    [
+     -4.024,
+     1.2144
+    ]
+   ],
+   "size": [
+    0.14
+   ],
+   "pos": [
+    0,
+    0.8,
+    0
+   ],
+   "color": "#1f3b5c",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "deck",
+   "shape": "extrude",
+   "axis": "y",
+   "poly": [
+    [
+     -3.96,
+     -1.164
+    ],
+    [
+     1.188,
+     -1.2319
+    ],
+    [
+     3.168,
+     -0.776
+    ],
+    [
+     4.2075,
+     0.0
+    ],
+    [
+     3.168,
+     0.776
+    ],
+    [
+     1.188,
+     1.2319
+    ],
+    [
+     -3.96,
+     1.164
+    ]
+   ],
+   "size": [
+    0.06
+   ],
+   "pos": [
+    0,
+    1.5,
+    0
+   ],
+   "color": "#b98d5c",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "cabin",
+   "cad": "box",
+   "size": [
+    2.3,
+    0.62,
+    1.7
+   ],
+   "pos": [
+    -0.4,
+    1.84,
+    0
+   ],
+   "fillet": 0.12,
+   "color": "#f4f5f2",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "cabin_windows",
+   "shape": "box",
+   "size": [
+    1.5,
+    0.16,
+    1.72
+   ],
+   "pos": [
+    -0.4,
+    1.9,
+    0
+   ],
+   "color": "#24313d",
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "keel",
+   "shape": "extrude",
+   "poly": [
+    [
+     -0.65,
+     0.3
+    ],
+    [
+     0.65,
+     0.3
+    ],
+    [
+     0.35,
+     -1.45
+    ],
+    [
+     -0.6,
+     -1.45
+    ]
+   ],
+   "size": [
+    0.14
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "color": "#33404c",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "keel_bulb",
+   "shape": "capsule",
+   "size": [
+    0.24,
+    1.2
+   ],
+   "pos": [
+    -0.15,
+    -1.5,
+    0
+   ],
+   "color": "#4a5560",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "rudder",
+   "shape": "extrude",
+   "poly": [
+    [
+     -3.95,
+     0.35
+    ],
+    [
+     -3.45,
+     0.35
+    ],
+    [
+     -3.5,
+     -0.95
+    ],
+    [
+     -3.9,
+     -0.85
+    ]
+   ],
+   "size": [
+    0.07
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "color": "#33404c",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "tiller",
+   "shape": "tube",
+   "points": [
+    [
+     -3.75,
+     1.55,
+     0
+    ],
+    [
+     -3.4,
+     1.75,
+     0
+    ],
+    [
+     -2.2,
+     1.85,
+     0
+    ]
+   ],
+   "size": [
+    0.035
+   ],
+   "color": "#b98d5c",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "mast",
+   "shape": "cylinder",
+   "size": [
+    0.075,
+    9.2
+   ],
+   "pos": [
+    0.9,
+    6.1,
+    0
+   ],
+   "color": "#c3c9ce",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "boom",
+   "shape": "capsule",
+   "size": [
+    0.06,
+    3.5
+   ],
+   "pos": [
+    -0.85,
+    2.35,
+    0
+   ],
+   "color": "#c3c9ce",
+   "material": "metal",
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "mainsail",
+   "shape": "extrude",
+   "poly": [
+    [
+     -0.08,
+     2.45
+    ],
+    [
+     -3.45,
+     2.45
+    ],
+    [
+     -0.08,
+     10.3
+    ]
+   ],
+   "size": [
+    0.03
+   ],
+   "pos": [
+    0.9,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    12,
+    0
+   ],
+   "color": "#f3efe4",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "jib",
+   "shape": "extrude",
+   "poly": [
+    [
+     4.05,
+     1.6
+    ],
+    [
+     1.35,
+     1.8
+    ],
+    [
+     1.0,
+     8.4
+    ]
+   ],
+   "size": [
+    0.03
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    6,
+    0
+   ],
+   "color": "#f3efe4",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "forestay",
+   "shape": "tube",
+   "points": [
+    [
+     4.12,
+     1.5,
+     0
+    ],
+    [
+     0.95,
+     8.6,
+     0
+    ]
+   ],
+   "size": [
+    0.012
+   ],
+   "color": "#8d959c",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "backstay",
+   "shape": "tube",
+   "points": [
+    [
+     -4.05,
+     1.5,
+     0
+    ],
+    [
+     0.88,
+     10.6,
+     0
+    ]
+   ],
+   "size": [
+    0.012
+   ],
+   "color": "#8d959c",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "shrouds",
+   "shape": "tube",
+   "points": [
+    [
+     0.6,
+     1.5,
+     1.12
+    ],
+    [
+     0.9,
+     8.2,
+     0.06
+    ]
+   ],
+   "size": [
+    0.012
+   ],
+   "color": "#8d959c",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "shrouds",
+   "shape": "tube",
+   "points": [
+    [
+     0.6,
+     1.5,
+     -1.12
+    ],
+    [
+     0.9,
+     8.2,
+     -0.06
+    ]
+   ],
+   "size": [
+    0.012
+   ],
+   "color": "#8d959c",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  },
+  {
+   "name": "masthead_flag",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.9,
+     10.62
+    ],
+    [
+     0.35,
+     10.55
+    ],
+    [
+     0.9,
+     10.45
+    ]
+   ],
+   "size": [
+    0.02
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "color": "#d9534f",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "deg": 3.0,
+    "speed": 0.22,
+    "axis": "x",
+    "pivot": [
+     0,
+     0.9,
+     0
+    ]
+   }
+  }
+ ]
+}

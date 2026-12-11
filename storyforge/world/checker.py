@@ -16,6 +16,7 @@ from .gl import project_points
 from .scene import min_eye, safe_band
 
 MIN_FILL = 0.30  # the main object must fill at least 30 % of the frame (width or height)
+MIN_PART = 0.10  # the part a shot films fills at least a tenth of the frame (under it: unreadable on a phone)
 MIN_COVERAGE = 0.30  # at least 30 % of the picture shows things (not just floor and sky)
 
 
@@ -35,6 +36,8 @@ def coverage(world, i: int, T: float, eye, tgt, fov, grid=(18, 32)) -> float:
         lo, hi = inst_box(inst, st["pos"], st["yaw"], st["scale"])
         c = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
         p = project_points(eye, tgt, fov, (W, H), c)
+        if np.all(np.asarray(eye) >= lo) and np.all(np.asarray(eye) <= hi):
+            return 1.0  # the lens is inside it (a close-up on a dam's gate): it is all around the picture
         if (p[:, 2] <= 0.05).any():
             continue
         x0, x1 = int(np.clip(p[:, 0].min() / W * gx, 0, gx)), int(np.clip(np.ceil(p[:, 0].max() / W * gx), 0, gx))
@@ -59,6 +62,9 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
     iso = world.isolated(i) if hasattr(world, "isolated") else ""
     if iso in ("hero", "macro"):  # ONE part alone (one piston of four): judge the box this shot really frames
         lo, hi = spec["lo"], spec["hi"]
+        if spec.get("track"):  # (a macro following a sliding part: its box goes with it)
+            off = world._track(i, t)
+            lo, hi = lo + off, hi + off
     else:
         lo, hi = world.focus_box(i, T)  # what the line talks about (the same box the camera frames)
         if spec.get("then") and T >= spec["then"][0] + 0.5:  # after a glide: judge the part the camera went to
@@ -93,9 +99,26 @@ def local_problems(world, i: int, at: float = 0.6, label_tex=None) -> list[str]:
             out.append("cut_off")  # not fully visible, or under the captions / the app buttons
         if (x1 - x0) > W * 2.6 and (y1 - y0) > H * 2.6 and spec["move"] not in ("zoom_into", "close_up"):
             out.append("target_too_big")
+        glided = spec.get("then") and T >= spec["then"][0] + 0.5  # (after a glide the camera is on the next part)
+        close = spec["move"] in ("close_up", "push_in", "orbit", "static") and not glided  # (wide by design: no)
+        own = world.part_box(world._target(i), world._cam_part(i), T, margin=False) if close and world._cam_part(i) else None
+        least = MIN_PART
+        if own is not None:  # a part framed with its whole sweep (a swinging gripper: the motion is the subject) may
+            bs = [world.part_box(world._target(i), world._cam_part(i), sc["start"] + sc["dur"] * f, margin=False)
+                  for f in (0.15, 0.45, 0.75, 1.0)]  # be half as big, never a speck (a nozzle over its whole bed)
+            sw = np.max([b[1] for b in bs if b is not None] + [own[1]], 0) - np.min([b[0] for b in bs if b is not None] + [own[0]], 0)
+            least *= 0.5 if float(np.max(sw)) > 1.5 * float(np.max(own[1] - own[0])) else 1.0
+        if own is not None and not iso and size >= MIN_FILL:  # the part itself, not the room framed round it (an
+            op = project_points(eye, tgt, fov, (W, H), np.array(  # ear's cochlea in a box 4 times its size scored 10)
+                [[x, y, z] for x in (own[0][0], own[1][0]) for y in (own[0][1], own[1][1]) for z in (own[0][2], own[1][2])]))  # fmt: skip
+            op = op[op[:, 2] > 0.05]
+            if len(op) == 8 and max(float(np.ptp(op[:, 0])) / W, float(np.ptp(op[:, 1])) / H) < least:
+                out.append("part_too_small")
         # (a hero part is alone on purpose; a tall thin subject filling the height is framed as well as it can be)
         if not iso and size < 0.75 and coverage(world, i, T, eye, tgt, fov) < MIN_COVERAGE:
             out.append("mostly_empty")
+    if world._cam_part(i) and not iso and world._own_in_front(i, T, eye, lo, hi):
+        out.append("part_in_front")  # the Earth between the camera and the Moon: a see-through ball over the shot
     for inst in world.insts:  # the camera inside something solid
         if iso in ("hero", "macro", "subject"):
             break  # only the subject is drawn in these shots: nothing else can be in the way
@@ -228,7 +251,14 @@ def fix_local(plan: dict, i: int, problems: list[str]) -> list[str]:
         elif p == "target_too_big":
             cam["zoom"] = round(max(0.2, float(cam.get("zoom", 1.0)) / 1.5), 2)
             done.append("camera further away")
-        elif p.startswith("camera_inside") or p == "under_floor":
+        elif p == "part_too_small":  # framed with its machine (or its whole sweep), the part is a speck: go right in
+            cam["move"] = "macro"  # on it (a macro frames that part alone and follows it as it slides)
+            cam.pop("zoom", None)
+            done.append("camera right in on the part")
+        elif p == "part_in_front":  # the engine could not come in front of it: go round it (back went deeper behind)
+            cam["angle"] = float(cam.get("angle", 25.0)) + 55.0
+            done.append("camera moved round the part in the way")
+        elif (p.startswith("camera_inside") and "part_in_front" not in problems) or p == "under_floor":
             cam["zoom"] = round(max(0.2, float(cam.get("zoom", 1.0)) / 1.6), 2)
             cam["height"] = min(70.0, float(cam.get("height", 24.0)) + 12)
             cam.pop("distance", None)
@@ -327,7 +357,7 @@ def sync_problems(world, i: int) -> list[str]:
     mine = P.named_at(text, own) if own else None
     out = []
     for q in quality.key_parts(model):
-        hit = P.named_at(text, q)
+        hit = P.named_at(text, q, not P.shared_tail(model, q))
         if hit is None or hit[0] >= len(sc["words"]) or (mine and mine[0] == hit[0]):
             continue  # (one word, "engine", names the filmed upper engine too: the shot is in sync)
         t = min(sc["words"][hit[0]]["s"] - sc["start"] + SYNC_LAG, sc["dur"] * 0.98)

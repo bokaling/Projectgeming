@@ -1,0 +1,325 @@
+{
+ "title": "How Do Your Ears Turn Sound Into Signals?",
+ "preset": "body",
+ "areas": [
+  {
+   "id": "head",
+   "setting": "studio",
+   "look": "micro_body"
+  }
+ ],
+ "objects": [
+  {
+   "id": "ear1",
+   "asset": "human_ear",
+   "area": "head",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "ear1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "sound",
+     "at": "sound",
+     "style": "waves"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "ear1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "sound",
+     "at": 0.0,
+     "style": "waves"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "LIKE DOMINOES",
+     "kind": "info",
+     "at": "dominoes"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ear1.pinna"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "sound",
+     "at": "funnels",
+     "style": "waves"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ear1.pinna",
+     "text": "outer ear",
+     "kind": "part",
+     "at": "outer"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "ear1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "ear1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ear1.eardrum"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "sound",
+     "at": "waves",
+     "style": "waves"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ear1.eardrum",
+     "text": "eardrum",
+     "kind": "part",
+     "at": "eardrum"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ear1.incus"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "vibration",
+     "at": "pass"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ear1.malleus",
+     "text": "hammer",
+     "kind": "part",
+     "at": "hammer"
+    },
+    {
+     "target": "ear1.incus",
+     "text": "anvil",
+     "kind": "part",
+     "at": "anvil"
+    },
+    {
+     "target": "ear1.stapes",
+     "text": "stirrup",
+     "kind": "part",
+     "at": "stirrup"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "ear1.stapes"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "SMALLEST BONE",
+     "kind": "wow",
+     "at": "smallest"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "ear1.cochlea"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "vibration",
+     "at": "pushes"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ear1.cochlea",
+     "text": "cochlea",
+     "kind": "part",
+     "at": "cochlea"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "ear1.hair_cells"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "ear1.hair_cells",
+     "text": "hair cells",
+     "kind": "part",
+     "at": "hair"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "ear1.auditory_nerve"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "signal",
+     "at": "fires"
+    }
+   ],
+   "labels": [
+    {
+     "target": "ear1.auditory_nerve",
+     "text": "nerve",
+     "kind": "part",
+     "at": "nerve"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "ear1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "ear1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "sound",
+     "at": 0.0,
+     "style": "waves"
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "vibration",
+     "at": "shake"
+    },
+    {
+     "do": "flow",
+     "target": "ear1",
+     "path": "signal",
+     "at": "signal"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

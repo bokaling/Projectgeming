@@ -517,3 +517,472 @@ def test_a_flight_between_two_close_ups_backs_off_and_laundry_tumbles():
     k = w.part_names(inst.model, "clothes")[0]
     a = [w.part_local(inst.model.parts[k], k, w.state(inst, T), T)[0] for T in (sc["start"] + 1.0, sc["start"] + 2.0)]
     assert not np.allclose(a[0], a[1], atol=1e-4)
+
+
+def test_a_cut_dam_shows_its_lake_as_water_and_films_it_from_above():
+    """Loop 3: a dam cut open keeps its lake as a solid face of water (it was see-through from the shot's first
+    sample, before the cut opened, then a hollow box); a lake between taller hills counts as sunk (from the side
+    only the hills showed); a close-up with the lens inside a big object is never 'mostly empty' (it raised the
+    camera to 52 degrees); a cut normal snaps to the model's own sides (no slanted section)."""
+    from storyforge.world import checker
+    from storyforge.world.scene import _snap_cut
+
+    w, _ = _world({"preset": "forest", "areas": [{"id": "a", "setting": "studio", "look": "forest"}],
+                   "objects": [{"id": "d", "asset": "dam", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "cutaway", "target": "d.penstock"},
+                               "actions": [{"do": "cutaway", "target": "d", "at": 0.0, "keep": True}]}]})  # fmt: skip
+    lake = _part_draws(w, "d", "lake", 3.5)
+    assert lake and all(d.clip is not None and d.cap == 1 and d.opacity > 0.6 for d in lake)
+    assert w._sunk("d", "lake") and not w._sunk("d", "turbine")
+    inst = w.groups["d"][0]
+    inside = inst.pos + (inst.lo + inst.hi) / 2 * inst.scale
+    assert checker.coverage(w, 0, 2.0, inside, inside + np.array([1.0, 0, 0]), 40.0) == 1.0
+    n = np.array([1.0, 0.0, 0.2]) / math.hypot(1.0, 0.2)
+    assert np.allclose(_snap_cut(n, np.eye(4)), [1, 0, 0], atol=1e-3)
+
+
+def test_a_storm_cloud_stays_cut_open_for_its_charges_and_new_worlds_are_found():
+    """Loop 3: a kept cut stays open in a shot about the cloud's outside when the shot labels a part inside it
+    (labels keep their part apart after the plan check: the rule never fired); storm words pick the storm world;
+    'flower' is a flower (it was a skyscraper at a loose spelling match); living things need no casing."""
+    from storyforge.world import assets, presets, quality
+    from storyforge.world import plan as P
+
+    for labels, cut in (([{"target": "c.positive_charges", "text": "plus"}], True), ([], False)):
+        w, _ = _world({"preset": "storm", "areas": [{"id": "a", "setting": "studio", "look": "storm"}],
+                       "objects": [{"id": "c", "asset": "thundercloud", "area": "a", "pos": [0, 0]}],
+                       "scenes": [{"camera": {"move": "cutaway", "target": "c.positive_charges"},
+                                   "actions": [{"do": "cutaway", "target": "c", "at": 0.0, "keep": True}]},
+                                  {"camera": {"move": "orbit", "target": "c.cloud_tower"}, "labels": labels}]})  # fmt: skip
+        tower = _part_draws(w, "c", "cloud_tower", 6.5)
+        assert tower and all((d.clip is not None) == cut for d in tower)
+    m = assets.build("thundercloud")  # "charge" alone never sends the camera to the ground's charges (3 kinds)
+    assert P.shared_tail(m, "ground_charges") and not P.shared_tail(m, "lightning_rod")
+    sc = {"text": "Each crash rubs off a little charge.", "labels": [], "actions": [], "keywords": [],
+          "camera": {"move": "close_up", "target": "c", "part": "graupel"}}  # fmt: skip
+    P.sync_words(sc, m, 0)
+    assert "then" not in sc["camera"]
+    assert presets.guess(["lightning flashes inside a thunderstorm cloud and thunder follows"]) == "storm"
+    assert assets.resolve("flower") == "flower" and assets.resolve("flowr") == "flower"
+    assert quality.housing(assets.build("flower"), "flower", ["plant", "machine"]) == []
+
+
+def test_a_long_body_is_cut_lengthwise_and_light_draws_as_bright_rays():
+    """Loop 4 prep: a helicopter cut open from its nose lost its whole cabin (a cut across, through the engine) →
+    a long casing is cut lengthwise and its cutaway is filmed from the 3/4 side; a path named 'light' draws thin
+    glowing rays without arrows (they were brown liquid blobs in an eye)."""
+    from storyforge.world import plan as P
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "studio"}],
+                   "objects": [{"id": "h", "asset": "helicopter", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "cutaway", "target": "h.engine"},
+                               "actions": [{"do": "cutaway", "target": "h", "at": 0.0, "keep": True}]}]})  # fmt: skip
+    body = _part_draws(w, "h", "fuselage", 3.5)
+    assert body and all(d.clip is not None and abs(float(d.clip[0])) > 0.99 for d in body)  # normal along x
+    assert P.flow_style({"path": "light"}) == "light" and P.flow_style({"path": "light_low"}) == "light"
+    w, _ = _world({"preset": "body", "areas": [{"id": "a", "setting": "studio", "look": "micro_body"}],
+                   "objects": [{"id": "e", "asset": "human_eye", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "e"},
+                               "actions": [{"do": "flow", "target": "e", "at": 0.0, "path": "light"}]}]})  # fmt: skip
+    fx = w.fx(0, 2.0, None)
+    assert any(d.key == "__streak" and d.additive for d in fx) and not any(d.key == "__bubble" for d in fx)
+
+
+def test_wheels_on_rails_touch_their_ground_and_lifted_wheels_are_caught():
+    """Loop 4 prep: a locomotive's wheels on their rails were 'above the ground' (the check looked between the
+    rails, at y = 0) → each tyre's own tread is tested against what is right under it."""
+    from storyforge.world import builder, quality
+
+    def cart(lift):
+        rails = [{"name": "rails", "shape": "box", "size": [0.08, 0.1, 6], "pos": [s * 0.72, 0.05, 0]} for s in (-1, 1)]
+        wheels = [{"name": "wheels", "shape": "torus", "size": [0.4, 0.06], "rot": [0, 0, 90],
+                   "pos": [s * 0.72, 0.56 + lift, z]} for s in (-1, 1) for z in (-1.5, 1.5)]  # fmt: skip
+        body = {"name": "body", "shape": "box", "size": [1.6, 0.6, 4.0], "pos": [0, 1.0 + lift, 0]}
+        return builder.model_from_recipe({"parts": [*rails, *wheels, body]})
+
+    assert not [x for x in quality.orientation(cart(0.0), "train") if "above the ground" in x]
+    assert [x for x in quality.orientation(cart(0.3), "train") if "wheels: a wheel" in x]
+
+
+def test_a_macro_follows_a_sliding_part_and_heat_haze_fits_its_hot_spot():
+    """Loop 3: a macro on a 3D printer's hot end lost it (the print head slid out of the frame) → a macro follows
+    a part that moves slowly; the nozzle's heat was a haze as big as the whole printer → sized by its own path."""
+    from storyforge.world.gl import project_points
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "desk"}],
+                   "objects": [{"id": "p", "asset": "printer_3d", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "macro", "target": "p.heater_block"}, "actions": [{"do": "spin", "target": "p", "at": 0.0}]},
+                              {"camera": {"move": "close_up", "target": "p.nozzle"},
+                               "actions": [{"do": "flow", "target": "p", "at": 0.0, "path": "heat", "style": "heat"}]}]})  # fmt: skip
+    sc = w.scenes[0]
+    assert w._cams[0]["track"] == "heater_block"
+    for f in (0.2, 0.5, 0.8, 0.95):
+        T = sc["start"] + sc["dur"] * f
+        eye, tgt, fov, _ = w.camera(0, T - sc["start"])
+        lo, hi = w.part_box("p", "heater_block", T, margin=False)
+        x, y, _z = project_points(eye, tgt, fov, w.size, np.array([(lo + hi) / 2]))[0]
+        assert 0 < x < w.size[0] and 0 < y < w.size[1], f
+    T = w.scenes[1]["start"] + 2.0
+    puffs = [d for d in w.fx(1, T, None) if d.key == "__puff"]
+    assert puffs and max(float(np.abs(d.model[:3, :3]).max()) for d in puffs) < 0.1  # (was ~0.3 m: the printer's size)
+    w, _ = _world({"preset": "forest", "areas": [{"id": "g", "setting": "outdoors"}],
+                   "objects": [{"id": "b", "asset": "honeybee", "area": "g", "pos": [0, 0], "y": 0.4}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "b"}}]})  # fmt: skip
+    assert not [x for x in w.insts if x.asset == "person"]  # (a bee's close-ups showed a passer-by's giant legs)
+
+
+def test_a_nudged_part_turns_about_its_own_axis_and_a_plain_shaft_sets_no_speed_limit():
+    """Loop 4 prep: a helicopter's drive shaft pushed 5 cm out of its gearbox kept its old spin pivot (it wobbled),
+    and that smooth shaft's speed 6 slowed the whole helicopter to one rotor turn in 7 s → moved parts take their
+    motion pivots along; a plain shaft turning on its own axis sets no speed limit."""
+    from storyforge.world import mesh
+    from storyforge.world.scene import _plain_shaft
+
+    w, _ = _world({"areas": [{"id": "a", "setting": "studio"}],
+                   "objects": [{"id": "h", "asset": "helicopter", "area": "a", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "h"}, "actions": [{"do": "spin", "target": "h", "at": 0.0}]}]})  # fmt: skip
+    inst = w.groups["h"][0]
+    shaft = next(p for p in inst.model.parts if p.name == "drive_shaft")
+    assert _plain_shaft(shaft, shaft.motion)  # its pivot is on its axis again
+    turns = (w.state(inst, 2.02)["spin"] - w.state(inst, 2.0)["spin"]) / 0.02 / (2 * math.pi)
+    assert turns > 0.3  # (was 0.14 turns a second)
+    p = mesh.Part("x", mesh.cylinder(0.05, 1.0), motion={"type": "spin", "axis": "y", "pivot": [0, 0.5, 0]})
+    m = mesh.scale_model(mesh.Model([p]), 2.0)
+    assert m.parts[0].motion["pivot"] == [0.0, 1.0, 0.0]
+
+
+def test_a_tiny_hero_gets_round_sides_and_soft_tissue_is_smooth():
+    """Loop 4 prep: the 2.4 cm eye had 10 flat sides (sides were picked by its real size, yet it fills the screen)
+    → a tiny object counts its round sides as a big one; body tissue gets smooth shading (rocks stay faceted)."""
+    from storyforge.world import assets, builder, mesh
+
+    builder.load_all()
+    retina = next(p for p in assets.build("human_eye").parts if p.name == "retina")
+    assert retina.geo.seg >= 16 and retina.geo.nrm is not None
+    assert mesh.SEG_SCALE == [1.0]  # set back after the build
+    assert mesh.round_seg(0.012, 12) == 12  # a real bolt keeps its few sides
+
+
+def test_a_cloud_is_soft_puffs_and_cut_open_it_is_cloud_all_through():
+    """Loop 4 prep: the storm cloud was jittered discs (stacked rocks) and cut open it showed hollow bowls
+    → a "puffs" shape: smooth bulges with the hidden insides removed; a cut shows a flat face of cloud."""
+    from storyforge.world import builder, mesh
+
+    g = mesh.puffs(4.0, 1.5, 3.0, 9, 1)
+    assert g.nrm is not None  # smooth, never faceted rock
+    lo, hi = g.bounds()
+    assert np.all(hi - lo <= np.array([4.0, 1.6, 3.0]) + 0.05)
+    full = 10 * mesh.sphere(1.0, 2).tris
+    assert g.tris < 0.9 * full  # the faces inside other bulges are gone (a cut showed rings)
+    m = builder.model_from_recipe({"name": "c", "parts": [{"name": "cloud", "shape": "puffs", "size": [4, 1.5, 3], "shell": True}]})  # fmt: skip
+    assert m.parts[0].kind == "puff"
+
+
+def test_a_tall_frame_keeps_a_helicopter_big_and_a_hook_that_promises_flight_moves_it():
+    """Loop 4: the 11 m rotor disc set the frame (the helicopter tiny in a lawn), its cut-open body was filmed
+    side-on (small across a tall frame), and "how does it lift straight up?" never showed it leave the ground
+    → in a tall frame a rotor's tips may leave the picture, a long body is cut and filmed nearer its length,
+    and the plan check asks for a move when the hook promises flight."""
+    from storyforge import validate_plan
+
+    plan = {"areas": [{"id": "a", "setting": "outdoors"}],
+            "objects": [{"id": "h", "asset": "helicopter", "area": "a", "pos": [0, 0]}],
+            "scenes": [{"camera": {"move": "cutaway", "target": "h"}},
+                       {"camera": {"move": "orbit", "target": "h.main_rotor"}}]}  # fmt: skip
+    w, p = _world(plan)
+    whole = w.part_box("h", "main_rotor", w.scenes[1]["start"] + 2.0)
+    lo, hi = w.focus_box(1, w.scenes[1]["start"] + 2.0)
+    assert float(np.max(hi - lo)) < 0.6 * float(np.max(whole[1] - whole[0]))
+    assert abs((w._cams[0]["az"] - w.groups["h"][0].rot) % 360 - 40.0) < 1e-6
+    hook = ["How does a helicopter lift a ton straight up?", "The rotor spins."]
+    assert any("never moves" in m for m in validate_plan.world_problems(p, hook))
+    p["scenes"][1]["actions"] = [{"do": "move", "target": "h", "to": [0, 5, 0]}]
+    assert not any("never moves" in m for m in validate_plan.world_problems(p, hook))
+
+
+def test_jets_turn_with_a_spray_arm_signals_show_inside_a_nerve_and_a_plain_set_steps_back():
+    """Loop 4: "hot jets do the scrubbing" showed no jets (the spray path ran inside the wash tube), signals in the
+    optic nerve were drawn inside a solid nerve, and a beige dishwasher melted into a beige kitchen → jets shoot
+    from a spinning spray part and turn with it; a solid part a running flow goes through turns see-through; a
+    plain set of the subject's lightness steps darker."""
+    from storyforge.world.scene import World, apart, clash
+
+    w, _ = _world({"areas": [{"id": "k", "setting": "kitchen"}],
+                   "objects": [{"id": "d", "asset": "dishwasher", "area": "k", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "orbit", "target": "d.lower_spray_arm"},
+                               "actions": [{"do": "spin", "target": "d"},
+                                           {"do": "flow", "target": "d", "path": "spray"}]}]})  # fmt: skip
+    jets = [d for d in w.fx(0, 2.0, (0, 1, 2)) if d.key == "__streak"]
+    later = [d for d in w.fx(0, 2.4, (0, 1, 2)) if d.key == "__streak"]
+    assert len(jets) >= 20 and len(later) >= 20
+    assert not np.allclose(jets[0].model[:3, 3], later[0].model[:3, 3])  # they move (and turn with the arm)
+    e, _ = _world({"areas": [{"id": "b", "setting": "studio"}],
+                   "objects": [{"id": "eye", "asset": "human_eye", "area": "b", "pos": [0, 0]}],
+                   "scenes": [{"camera": {"move": "follow", "target": "eye.optic_nerve"},
+                               "actions": [{"do": "flow", "target": "eye", "path": "impulse"}]}]})  # fmt: skip
+    inst = e.groups["eye"][0]
+    names = {inst.model.parts[k].name for k in e._carriers(inst, 2.0)}
+    assert "optic_nerve" in names and "retina" not in names  # (inside its solid, not just inside its box)
+    assert clash((0.85, 0.8, 0.72), (0.9, 0.86, 0.78)) and not clash((0.3, 0.3, 0.3), (0.9, 0.9, 0.9))
+    assert sum(apart((0.85, 0.8, 0.72))) < 0.75 * 2.37
+    assert World._path_parts(World.__new__(World), inst.model, "light") == []
+
+
+def test_clouds_have_a_bumpy_rim_and_planets_wear_land_and_clouds_that_turn_with_them():
+    """Loop 5: a wide flat cloud read as a flying saucer (a smooth oval rim), and the planet / moon / sun were lumpy
+    faceted balls with stuck-on bumps and cartoon cone rays → wide puffs get rim bulges; a smooth `globe` carries
+    flat patches (land, clouds, seas) that turn with the planet; recipes get smooth spheres and "patches"."""
+    from storyforge.world import assets, builder
+    from storyforge.world import mesh as M
+
+    wide, small = M.puffs(40.0, 6.0, 30.0, 9, 1), M.puffs(6.0, 6.0, 6.0, 9, 1)
+    lo, hi = wide.bounds()
+    assert wide.tris > 2 * small.tris and hi[0] - lo[0] <= 41.0 and hi[1] - lo[1] <= 8.0
+    cap = M.globe(1.0, lambda d: d[:, 1] > 0.5)
+    assert 0 < cap.tris < M.globe(1.0).tris and np.allclose(np.linalg.norm(cap.nrm, axis=1), 1.0, atol=1e-4)
+    assert float(cap.pos[:, 1].min()) > 0.3
+    planet = assets.build("planet")
+    parts = {p.name: p for p in planet.parts}
+    assert {"land", "clouds"} <= set(parts) and all(parts[n].kind == "blade" and parts[n].pivot == parts["planet"].pivot for n in ("land", "clouds"))
+    assert "rays" in {p.name for p in assets.build("sun").parts}
+    m = builder.model_from_recipe({"name": "t", "parts": [
+        {"name": "ball", "shape": "sphere", "size": [1.0], "pos": [0, 1, 0]},
+        {"name": "spots", "shape": "sphere", "size": [1.01], "pos": [0, 1, 0], "patches": {"cover": 0.3}}]})  # fmt: skip
+    ball, spots = m.parts[0].geo.tris, m.parts[1].geo.tris
+    assert ball >= 320 and 0.2 < spots / M.globe(1.0, lambda d: d[:, 0] < 9).tris < 0.4
+
+
+def test_zipper_teeth_lock_behind_the_slider_and_natural_space_things_get_no_bolts():
+    """Loop 5: a zipper needs teeth that lock as the slider passes (none of the motions could), and a sun-moon-earth
+    diorama got machine collars, bolts and a strut under the earth → motion "zip" (shut once the lift level passed
+    its place, apart before, a V ahead of the slider); natural things (tag nature) keep their plain shapes."""
+    from storyforge.world import assets, builder, motion, quality
+
+    tooth = {"type": "zip", "axis": "x", "amp": -0.01, "top": 0.5}
+    assert motion.check(tooth) == tooth
+    part = type("P", (), {"motion": tooth, "pivot": (0, 0, 0), "geo": None})()
+    shut, _, _ = motion.evaluate(part, {"lift": 0.6}, 0.0, tooth)
+    apart, _, _ = motion.evaluate(part, {"lift": 0.2}, 0.0, tooth)
+    assert shut is None and abs(float(apart[0, 3]) + 0.01) < 1e-6
+    builder.load_all()
+    zipper = assets.build("zipper")
+    assert quality.check("zipper") == [] and any(p.name == "slider" for p in zipper.parts)
+    eclipse = assets.build("solar_eclipse")
+    names = {p.name for p in eclipse.parts}
+    assert not any(n.endswith(("_mount", "_bolts", "_collar")) for n in names) and {"umbra", "sun", "earth"} <= names
+    assert quality.check("solar_eclipse") == []
+
+
+def test_a_pair_of_rods_is_filmed_from_one_side_and_a_piston_from_the_side_of_its_travel():
+    """Loop 4: the coupling rods (one on each side) always counted their far half as hidden, so the camera fled to
+    a high angle and ended behind the tender; the pistons were filmed head-on (sliding straight at the lens) → a pair
+    is seen when one side is seen whole, and a sliding part is filmed from the side of its travel."""
+    plan = {"areas": [{"id": "a", "setting": "outdoors"}],
+            "objects": [{"id": "l", "asset": "steam_locomotive", "area": "a", "pos": [0, 0]}],
+            "scenes": [{"camera": {"move": "orbit", "target": "l.coupling_rods"}},
+                       {"camera": {"move": "close_up", "target": "l.pistons"}}]}  # fmt: skip
+    w, _ = _world(plan)
+    assert w._cams[0]["el"] < 30.0
+    assert abs((w._cams[1]["az"] - w.groups["l"][0].rot) % 360 - 70.0) < 26.0
+
+
+def test_a_keel_boat_floats_at_its_waterline_in_water_deeper_than_its_keel_and_a_keel_shot_cuts_the_sea():
+    """Loop 5: the sailboat sank 1.6 m (its float used the box without the keel), its lead bulb was buried in the
+    ground under a 3 m sea, the sea was left out of the keel shots (a dark camera sunk under the surface) and the
+    sunny sky was full of bubbles → the waterline sits at the surface, the water is made deep enough, and the
+    sea is kept and cut in section through the filmed part."""
+    plan = {"preset": "ocean", "areas": [{"id": "a", "setting": "outdoors", "look": "outdoor_day"}],
+            "objects": [{"id": "s", "asset": "water", "area": "a", "pos": [0, 0], "params": {"w": 40, "d": 30, "depth": 1.5}},
+                        {"id": "b", "asset": "sailboat", "area": "a", "pos": [0, 0]}],
+            "scenes": [{"camera": {"move": "close_up", "target": "b.keel_bulb"}},
+                       {"camera": {"move": "orbit", "target": "b"}}]}  # fmt: skip
+    w, _ = _world(plan)
+    sea, boat = w.groups["s"][0], w.groups["b"][0]
+    top = w.afloat["b"][1]
+    assert abs(float(boat.pos[1]) + float(boat.model.anchors["waterline"][1]) - top) < 1e-3
+    assert float(boat.pos[1]) > 0.2  # the keel's bottom is above the bed
+    T = w.scenes[0]["start"] + 0.5 * w.scenes[0]["dur"]
+    st = w.state(sea, T)
+    eye, tgt = w.camera(0, T - w.scenes[0]["start"])[:2]
+    assert not w._vis_of(0, sea, st, eye, tgt, w.fov)[0] and w._sea_cut(0, sea, T) is not None
+    T1 = w.scenes[1]["start"] + 0.5 * w.scenes[1]["dur"]
+    assert w._sea_cut(1, sea, T1) is None and w._air(1, T1) == []
+
+
+def test_a_line_that_says_a_filmed_part_opens_opens_it():
+    """Loop 4: "a little dispenser pops open" and it stayed shut (only a glow) → the filmed part that can open
+    opens on that word; "cut it open" stays a cutaway."""
+    from storyforge.world import plan as P
+
+    plan = {"objects": [{"id": "f", "asset": "fridge"}],
+            "scenes": [{"camera": {"move": "close_up", "target": "f.door"}},
+                       {"camera": {"move": "close_up", "target": "f.door"}}]}  # fmt: skip
+    q, _ = P.validate(plan, ["Then the door swings open.", "Let's cut it open."])
+    assert [a for a in q["scenes"][0]["actions"] if a["do"] == "open"][0]["at"] == "open"
+    assert not [a for a in q["scenes"][1]["actions"] if a["do"] == "open"]
+
+
+def test_an_escape_wheel_jumps_then_rests_and_a_pallet_fork_flicks_between_its_stops():
+    """Loop 6: a watch's escape wheel turned smoothly like a fan → "step" jumps a tooth and rests, "snap" sits at
+    its two stops most of the time (a smooth sway is not a tick)."""
+    from types import SimpleNamespace
+
+    from storyforge.world import motion
+
+    part = SimpleNamespace(pivot=(0, 0, 0), motion=None)
+    q = math.pi / 4  # one step of 8 a turn
+
+    def spin(th):
+        r = motion.evaluate(part, {"spin_on": True, "spin": th}, 0.0, {"type": "spin", "axis": "y", "step": 8})[0]
+        return abs(math.atan2(r[0, 2], r[0, 0]))
+
+    assert 0.05 * q < spin(0.15 * q) < 0.95 * q  # the jump
+    assert abs(spin(0.4 * q) - q) < 1e-4 and abs(spin(0.95 * q) - q) < 1e-4  # then still until the next one
+    snap = {"type": "swing", "axis": "z", "drive": "snap", "deg": 10}
+
+    def fork(th):
+        r = motion.evaluate(part, {"spin_on": True, "spin": th}, 0.0, snap)[0]
+        return abs(math.degrees(math.atan2(r[1, 0], r[0, 0])))
+
+    at_stop = [abs(fork(2 * math.pi * k / 100) - 10) < 1e-3 for k in range(100)]
+    assert sum(at_stop) > 75
+
+
+def test_the_moon_is_filmed_from_in_front_of_the_earth_and_a_flat_watch_from_above():
+    """Loop 5: the eclipse opened on an empty navy frame: the lens sat inside the Earth, filming the Moon through
+    it → the framing comes in front of a big part of the same thing (or goes round it); a flat watch is never
+    filmed edge-on, and its plan keeps it shut until its own "cut it open" shot, then open for the inner shots."""
+    from storyforge.world import plan as P
+
+    w, _ = _world({"objects": [{"id": "e", "asset": "solar_eclipse"}],
+                   "scenes": [{"camera": {"move": "close_up", "target": "e.moon", "angle": 90, "height": 8}}]})  # fmt: skip
+    sp = w._cams[0]
+    for u in (0.1, 0.5, 0.9):
+        eye = w.camera(0, w.scenes[0]["dur"] * u)[0]
+        assert not w._own_in_front(0, w.scenes[0]["start"] + w.scenes[0]["dur"] * u, eye, sp["lo"], sp["hi"])
+    plan = {"objects": [{"id": "w", "asset": "mechanical_watch"}],
+            "scenes": [{"camera": {"move": "close_up", "target": "w.mainspring"}},
+                       {"camera": {"move": "orbit", "target": "w"}, "actions": [{"do": "cutaway", "target": "w"}]},
+                       {"camera": {"move": "macro", "target": "w.escape_wheel"}}]}  # fmt: skip
+    q, _ = P.validate(plan, ["word " * 8] * 3)
+    assert not [a for a in q["scenes"][0]["actions"] if a["do"] == "cutaway"]  # not before "let's cut it open"
+    assert [a for a in q["scenes"][1]["actions"] if a["do"] == "cutaway"][0].get("keep")
+    w2, _ = _world(plan)
+    assert w2._flat(w2.groups["w"][0].model) and all(w2._cams[i]["el"] >= 30 for i in (0, 1))
+
+
+def test_a_hooked_tooth_wheel_extrudes_without_spikes():
+    """A star-shaped outline (an escape wheel's hooked teeth) fans from its middle: a fan from its first corner
+    crossed the teeth and drew spikes over the wheel."""
+    from storyforge.world import mesh as M
+
+    n, pts = 15, []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        pts += [(math.cos(a), math.sin(a)), (0.6 * math.cos(a + 0.2), 0.6 * math.sin(a + 0.2))]
+    g = M.extrude(pts, 0.1)
+    tri = g.pos.reshape(-1, 3, 3)
+    assert np.abs(g.pos[:, :2]).max() <= 1.0 + 1e-5
+    flat = tri[np.abs(tri[:, :, 2] - tri[:, :1, 2]).max(1) < 1e-6]  # the two caps
+    d1, d2 = flat[:, 1, :2] - flat[:, 0, :2], flat[:, 2, :2] - flat[:, 0, :2]
+    area = 0.5 * np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]).sum() / 2
+    poly = 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])))
+    assert abs(area - poly) < 1e-3 * poly  # each cap covers the outline once: no triangle outside it
+
+
+def test_a_big_gear_has_open_spokes_and_a_small_one_stays_solid():
+    """Loop 6: a watch's wheels were solid discs (a slice of cheese) → a gear with 30+ teeth is a rim, hub and
+    spokes with open gaps between them; a pinion stays a solid disc."""
+    from storyforge.world import mesh as M
+
+    def covered(g, r):  # is the point at radius r (in the gear's own plane) covered, at each of 40 angles?
+        t = g.pos.reshape(-1, 3, 3)[:, :, :2].astype(np.float64)
+        out = []
+        for a in np.linspace(0, 2 * math.pi, 40, endpoint=False):
+            p = np.array([r * math.cos(a), r * math.sin(a)])
+            e = [t[:, (k + 1) % 3] - t[:, k] for k in range(3)]
+            d = [e[k][:, 0] * (p[1] - t[:, k, 1]) - e[k][:, 1] * (p[0] - t[:, k, 0]) for k in range(3)]
+            inside = ((d[0] >= 0) & (d[1] >= 0) & (d[2] >= 0)) | ((d[0] <= 0) & (d[1] <= 0) & (d[2] <= 0))
+            out.append(bool(inside.any()))
+        return out
+
+    big = covered(M.gear(1.0, 60, 0.1, 0.16, spokes=5), 0.5)
+    assert 0 < sum(big) < 30  # spokes cross the circle, open gaps between them
+    assert all(covered(M.gear(1.0, 12, 0.1, 0.16), 0.5))  # a pinion: solid
+
+
+def test_a_small_part_fills_its_shot_and_a_speck_of_a_part_goes_macro():
+    """Loop 6: an ear's 13 mm cochlea was framed in a 48 mm box (half the ear) and the self review scored it 10 →
+    a filmed part is padded to a fifth of a small thing at most; the check judges the part itself, and a part
+    that stays a speck (a printer's nozzle framed with its whole sweep) is filmed with a macro."""
+    from storyforge.world import checker
+
+    w, _ = _world({"objects": [{"id": "e", "asset": "human_ear"}],
+                   "scenes": [{"camera": {"move": "close_up", "target": "e.cochlea"}}]})  # fmt: skip
+    lo, hi = w.part_box("e", "cochlea", w.scenes[0]["start"])
+    assert float(np.max(hi - lo)) < 0.03
+    assert "part_too_small" not in checker.local_problems(w, 0)
+    plan = {"objects": [{"id": "p", "asset": "printer_3d"}],
+            "scenes": [{"camera": {"move": "close_up", "target": "p.nozzle"},
+                        "actions": [{"do": "spin", "target": "p", "at": 0.0, "speed": 0.8}]}]}  # fmt: skip
+    w, _ = _world(plan)
+    probs = checker.local_problems(w, 0)
+    assert "part_too_small" in probs
+    checker.fix_local(plan, 0, probs)
+    assert plan["scenes"][0]["camera"]["move"] == "macro"
+    w, _ = _world(plan)
+    assert "part_too_small" not in checker.local_problems(w, 0)
+
+
+def test_a_plume_billows_from_its_base_and_a_filleted_box_gets_round_edges():
+    """Loop 6: a geyser's eruption was a frozen white statue → a plume part churns all the time, about its base
+    (where it comes out); "fillet" on a plain box was silently ignored (the ear's head was a sharp box)."""
+    from storyforge.world import builder
+
+    w, _ = _world({"objects": [{"id": "g", "asset": "geyser"}], "scenes": [{"camera": {"move": "orbit", "target": "g"}}]})
+    inst = w.groups["g"][0]
+    k = next(k for k, p in enumerate(inst.model.parts) if p.kind == "puff")
+    p = inst.model.parts[k]
+    lo, hi = p.geo.bounds()
+    base = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2, 1.0])
+    m1, m2 = (w.part_local(p, k, w.state(inst, T), T)[0] for T in (1.0, 2.0))
+    assert not np.allclose(m1, m2)  # it churns
+    assert np.allclose(m1 @ base, base, atol=1e-5) and np.allclose(m2 @ base, base, atol=1e-5)  # about its base
+    m = builder.model_from_recipe({"name": "slab", "parts": [{"name": "s", "shape": "box", "size": [0.2, 0.1, 0.3],
+                                                              "fillet": 0.03}]})  # fmt: skip
+    assert len(m.parts[0].geo.pos) > 3 * 12  # more than a box's 12 triangles: the edges are rounded
+
+
+def test_a_key_part_that_melts_into_its_casing_colour_is_flagged():
+    """Loop 6: an ear's pale pink cochlea in a beige skull (and brown roots in brown soil) passed a plain RGB
+    distance → colours are compared as the eye sees them (CIELAB); a lilac cochlea reads."""
+    from storyforge.world import builder, quality
+
+    def model(color):
+        return builder.model_from_recipe({"name": "t", "key_part": "core", "parts": [
+            {"name": "case", "shape": "box", "size": [1, 1, 1], "pos": [0, 0.5, 0], "color": "#b8a688", "shell": True},
+            {"name": "core", "shape": "sphere", "size": [0.2], "pos": [0, 0.5, 0], "color": color}]})  # fmt: skip
+
+    assert quality.lost_inside(model("#e8b3a0")) and not quality.lost_inside(model("#a678c9"))
+
+
+def test_a_moving_boat_leaves_a_wake_on_a_wide_sea_and_a_lone_small_thing_sits_on_a_desk():
+    """Loop 5: a sailing boat the camera followed looked parked (nothing on the calm sea moved), pulled out the sea
+    was a raised pond, a fish hung in the sunny sky, and a zipper alone on the bare comparison table sat in a grey
+    void → a moving boat leaves a foam V, its sea is 25 boat lengths wide and the ending frames the boat, no fish
+    above a sunny sea, and one thing alone on a "table" gets a desk top."""
+    from storyforge.world import plan as P
+
+    plan = {"preset": "ocean", "areas": [{"id": "a", "setting": "outdoors", "look": "outdoor_day"}],
+            "objects": [{"id": "s", "asset": "water", "area": "a", "pos": [0, 0], "params": {"w": 40, "d": 30}},
+                        {"id": "b", "asset": "sailboat", "area": "a", "pos": [0, 0]}],
+            "scenes": [{"camera": {"move": "follow", "target": "b"},
+                        "actions": [{"do": "move", "target": "b", "to": [0, 12], "at": 0.5}]},
+                       {"camera": {"move": "orbit", "target": "b"}}]}  # fmt: skip
+    w, _ = _world(plan)
+    assert next(o for o in w.plan["objects"] if o["id"] == "s")["params"]["w"] > 100
+    assert w._wake(0.2) == [] and len(w._wake(2.5)) > 20  # still: no foam; under way: a wake
+    assert w._overview_ids() == ["b"] and not any(i.asset == "fish" for i in w.insts)
+    q, fixes = P.validate({"areas": [{"id": "d", "setting": "table"}], "objects": [{"id": "z", "asset": "zipper", "area": "d"}],
+                           "scenes": [{"camera": {"move": "orbit", "target": "z"}}]}, ["word " * 8])  # fmt: skip
+    assert q["areas"][0]["setting"] == "desk" and any("desk top" in f for f in fixes)

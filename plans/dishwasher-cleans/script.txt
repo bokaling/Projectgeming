@@ -1,0 +1,21 @@
+[TITLE] How Does a Dishwasher Clean Without Scrubbing?
+[SCENE] the dishwasher
+NARRATOR: How does a dishwasher scrub plates without a single brush?
+[SCENE] cut open
+NARRATOR: Let's cut one open and switch it on.
+[SCENE] the inlet valve
+NARRATOR: First, a valve lets in about 12 litres of water.
+[SCENE] the heater
+NARRATOR: A heater warms it to 65 degrees, hotter than your hands could take.
+[SCENE] the wash pump
+NARRATOR: Then the wash pump shoves that water up into the spray arms.
+[SCENE] the spray arms
+NARRATOR: Wait, what? No motor turns the arms. The jets push them round, like a garden sprinkler.
+[SCENE] the soap
+NARRATOR: Midway, a little dispenser on the door pops open and drops in the soap.
+[SCENE] the filter
+NARRATOR: Dirty water falls through a filter, so the same water sprays again and again.
+[SCENE] the drain
+NARRATOR: At the end, the drain pump flushes it all down the hose.
+[SCENE] the whole dishwasher
+NARRATOR: So hot jets do the scrubbing, with less water than one full sink. Do you still wash by hand?

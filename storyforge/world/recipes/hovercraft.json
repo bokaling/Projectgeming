@@ -1,0 +1,898 @@
+{
+ "name": "hovercraft",
+ "about": "a small hovercraft: a lift fan blows an air cushion under a rubber skirt, two ducted fans push it along",
+ "tags": [
+  "vehicle",
+  "water",
+  "transport"
+ ],
+ "aliases": [
+  "hover_craft",
+  "air_cushion_vehicle",
+  "hovercrafts",
+  "hover_boat"
+ ],
+ "key_part": "lift_fan",
+ "blueprint": {
+  "what": "The lift fan blows air down under the hull. The flexible skirt round the edge traps it, so the pressure builds into a cushion that lifts the whole craft a few centimetres off the water or ground: almost no friction. Two big fans in ducts at the back push it forward, and the rudders behind them turn the air to steer.",
+  "size_m": [
+   2.7,
+   2.3,
+   5.2
+  ],
+  "sits_on": "water",
+  "waterline": 0.06,
+  "front": "+z: the headlights and the lift fan at the front; the thrust fans and rudders at the back",
+  "casing": "the hull, the skirt and the glass cabin (shells: a cutaway shows the air cushion)",
+  "parts": [
+   {
+    "name": "lift_fan",
+    "shape": "a 7-blade fan in a round duct on the deck",
+    "moves": "spins about y",
+    "importance": "key"
+   },
+   {
+    "name": "skirt",
+    "shape": "a black rubber tube round the hull",
+    "moves": "no",
+    "importance": "key"
+   },
+   {
+    "name": "air_cushion",
+    "shape": "the trapped air under the hull",
+    "moves": "no"
+   },
+   {
+    "name": "thrust_fans",
+    "shape": "two 5-blade fans in ducts at the back",
+    "moves": "spin about z"
+   },
+   {
+    "name": "rudders",
+    "shape": "two upright flaps behind the fans",
+    "moves": "swing to steer"
+   }
+  ]
+ },
+ "tour": [
+  [
+   "lift_fan",
+   "The lift fan blows air down under the hull."
+  ],
+  [
+   "skirt",
+   "The rubber skirt traps it."
+  ],
+  [
+   "air_cushion",
+   "The trapped air becomes a cushion that lifts the craft."
+  ],
+  [
+   "thrust_fans",
+   "Two big fans at the back push it forward."
+  ],
+  [
+   "rudders",
+   "Rudders behind them turn the air to steer."
+  ]
+ ],
+ "paths": {
+  "air": [
+   [
+    0,
+    1.6,
+    1.35
+   ],
+   [
+    0,
+    1.0,
+    1.35
+   ],
+   [
+    0,
+    0.35,
+    1.2
+   ],
+   [
+    0.6,
+    0.2,
+    0.2
+   ],
+   [
+    1.1,
+    0.12,
+    -0.6
+   ],
+   [
+    1.5,
+    0.05,
+    -1.0
+   ]
+  ],
+  "thrust": [
+   [
+    0.62,
+    1.62,
+    -1.2
+   ],
+   [
+    0.62,
+    1.62,
+    -2.2
+   ],
+   [
+    0.62,
+    1.62,
+    -3.4
+   ],
+   [
+    0.62,
+    1.62,
+    -4.6
+   ]
+  ]
+ },
+ "ports": {
+  "inlet": [
+   0,
+   1.6,
+   1.35
+  ],
+  "exhaust": [
+   0.62,
+   1.62,
+   -2.6
+  ]
+ },
+ "label": [
+  0,
+  2.6,
+  0
+ ],
+ "parts": [
+  {
+   "name": "hull",
+   "shape": "box",
+   "size": [
+    2.4,
+    0.45,
+    4.6
+   ],
+   "pos": [
+    0,
+    0.72,
+    0
+   ],
+   "fillet": 0.12,
+   "color": "#d64b3a",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "deck",
+   "shape": "box",
+   "size": [
+    2.1999999999999997,
+    0.05,
+    4.199999999999999
+   ],
+   "pos": [
+    0,
+    0.97,
+    0
+   ],
+   "color": "#ece8df",
+   "material": "plastic"
+  },
+  {
+   "name": "skirt",
+   "shape": "tube",
+   "points": [
+    [
+     1.25,
+     0.36,
+     1.75
+    ],
+    [
+     1.2043,
+     0.36,
+     1.9796
+    ],
+    [
+     1.0743,
+     0.36,
+     2.1743
+    ],
+    [
+     0.8796,
+     0.36,
+     2.3043
+    ],
+    [
+     0.65,
+     0.36,
+     2.35
+    ],
+    [
+     -0.65,
+     0.36,
+     2.35
+    ],
+    [
+     -0.8796,
+     0.36,
+     2.3043
+    ],
+    [
+     -1.0743,
+     0.36,
+     2.1743
+    ],
+    [
+     -1.2043,
+     0.36,
+     1.9796
+    ],
+    [
+     -1.25,
+     0.36,
+     1.75
+    ],
+    [
+     -1.25,
+     0.36,
+     -1.75
+    ],
+    [
+     -1.2043,
+     0.36,
+     -1.9796
+    ],
+    [
+     -1.0743,
+     0.36,
+     -2.1743
+    ],
+    [
+     -0.8796,
+     0.36,
+     -2.3043
+    ],
+    [
+     -0.65,
+     0.36,
+     -2.35
+    ],
+    [
+     0.65,
+     0.36,
+     -2.35
+    ],
+    [
+     0.8796,
+     0.36,
+     -2.3043
+    ],
+    [
+     1.0743,
+     0.36,
+     -2.1743
+    ],
+    [
+     1.2043,
+     0.36,
+     -1.9796
+    ],
+    [
+     1.25,
+     0.36,
+     -1.75
+    ],
+    [
+     1.25,
+     0.36,
+     1.75
+    ]
+   ],
+   "size": [
+    0.3
+   ],
+   "color": "#25282d",
+   "material": "rubber",
+   "shell": true
+  },
+  {
+   "name": "air_cushion",
+   "shape": "box",
+   "size": [
+    2.1,
+    0.5,
+    4.3
+   ],
+   "pos": [
+    0,
+    0.27,
+    0
+   ],
+   "color": "#5fbff0",
+   "opacity": 0.45
+  },
+  {
+   "name": "lift_fan_duct",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.52,
+     0.0
+    ],
+    [
+     0.6,
+     0.0
+    ],
+    [
+     0.6,
+     0.32
+    ],
+    [
+     0.52,
+     0.32
+    ]
+   ],
+   "pos": [
+    0,
+    0.98,
+    1.35
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "lift_fan",
+   "shape": "blades",
+   "size": [
+    0.48,
+    0.16,
+    0.03
+   ],
+   "count": 7,
+   "pos": [
+    0,
+    1.12,
+    1.35
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#9aa3ad",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 3.0,
+    "pivot": [
+     0,
+     1.12,
+     1.35
+    ]
+   }
+  },
+  {
+   "name": "lift_fan_guard",
+   "shape": "cylinder",
+   "size": [
+    0.06,
+    0.06
+   ],
+   "pos": [
+    0,
+    1.32,
+    1.35
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "engine",
+   "shape": "box",
+   "size": [
+    0.7,
+    0.5,
+    0.8
+   ],
+   "pos": [
+    0,
+    1.25,
+    -1.0
+   ],
+   "fillet": 0.06,
+   "color": "#9aa3ad",
+   "material": "metal"
+  },
+  {
+   "name": "engine",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.5
+   ],
+   "pos": [
+    0,
+    1.55,
+    -1.0
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "drive_shaft",
+   "shape": "cylinder",
+   "size": [
+    0.04,
+    1.3
+   ],
+   "pos": [
+    0,
+    1.3,
+    -1.75
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "cabin",
+   "shape": "box",
+   "size": [
+    1.7,
+    0.8,
+    1.5
+   ],
+   "pos": [
+    0,
+    1.4,
+    0.15
+   ],
+   "fillet": 0.22,
+   "color": "#cfe8f5",
+   "material": "glass",
+   "opacity": 0.35,
+   "shell": true
+  },
+  {
+   "name": "cabin_frame",
+   "shape": "box",
+   "size": [
+    1.75,
+    0.06,
+    1.55
+   ],
+   "pos": [
+    0,
+    1.02,
+    0.15
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "seats",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.12,
+    0.5
+   ],
+   "pos": [
+    -0.4,
+    1.1,
+    0.1
+   ],
+   "fillet": 0.04,
+   "color": "#33465c",
+   "material": "fabric"
+  },
+  {
+   "name": "seats",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.55,
+    0.1
+   ],
+   "pos": [
+    -0.4,
+    1.35,
+    -0.18
+   ],
+   "fillet": 0.04,
+   "color": "#33465c",
+   "material": "fabric"
+  },
+  {
+   "name": "seats",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.12,
+    0.5
+   ],
+   "pos": [
+    0.4,
+    1.1,
+    0.1
+   ],
+   "fillet": 0.04,
+   "color": "#33465c",
+   "material": "fabric"
+  },
+  {
+   "name": "seats",
+   "shape": "box",
+   "size": [
+    0.5,
+    0.55,
+    0.1
+   ],
+   "pos": [
+    0.4,
+    1.35,
+    -0.18
+   ],
+   "fillet": 0.04,
+   "color": "#33465c",
+   "material": "fabric"
+  },
+  {
+   "name": "steering",
+   "shape": "torus",
+   "size": [
+    0.16,
+    0.025
+   ],
+   "pos": [
+    -0.4,
+    1.45,
+    0.55
+   ],
+   "rot": [
+    70,
+    0,
+    0
+   ],
+   "color": "#3a4048",
+   "material": "rubber"
+  },
+  {
+   "name": "thrust_ducts",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.56,
+     0.0
+    ],
+    [
+     0.64,
+     0.0
+    ],
+    [
+     0.64,
+     0.5
+    ],
+    [
+     0.56,
+     0.5
+    ]
+   ],
+   "pos": [
+    -0.62,
+    1.62,
+    -1.7
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "thrust_fans",
+   "shape": "blades",
+   "size": [
+    0.53,
+    0.18,
+    0.04
+   ],
+   "count": 5,
+   "pos": [
+    -0.62,
+    1.62,
+    -1.95
+   ],
+   "color": "#9aa3ad",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 2.0,
+    "pivot": [
+     -0.62,
+     1.62,
+     -1.95
+    ]
+   }
+  },
+  {
+   "name": "thrust_fans",
+   "shape": "cylinder",
+   "size": [
+    0.09,
+    0.2
+   ],
+   "pos": [
+    -0.62,
+    1.62,
+    -1.95
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d64b3a",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 2.0,
+    "pivot": [
+     -0.62,
+     1.62,
+     -1.95
+    ]
+   }
+  },
+  {
+   "name": "duct_struts",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.66,
+    0.08
+   ],
+   "pos": [
+    -0.62,
+    1.33,
+    -1.95
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "rudders",
+   "shape": "box",
+   "size": [
+    0.05,
+    1.2,
+    0.4
+   ],
+   "pos": [
+    -0.62,
+    1.55,
+    -2.42
+   ],
+   "fillet": 0.02,
+   "color": "#d64b3a",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 18,
+    "speed": 0.4,
+    "pivot": [
+     -0.62,
+     1.55,
+     -2.24
+    ]
+   }
+  },
+  {
+   "name": "thrust_ducts",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.56,
+     0.0
+    ],
+    [
+     0.64,
+     0.0
+    ],
+    [
+     0.64,
+     0.5
+    ],
+    [
+     0.56,
+     0.5
+    ]
+   ],
+   "pos": [
+    0.62,
+    1.62,
+    -1.7
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "thrust_fans",
+   "shape": "blades",
+   "size": [
+    0.53,
+    0.18,
+    0.04
+   ],
+   "count": 5,
+   "pos": [
+    0.62,
+    1.62,
+    -1.95
+   ],
+   "color": "#9aa3ad",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 2.0,
+    "pivot": [
+     0.62,
+     1.62,
+     -1.95
+    ]
+   }
+  },
+  {
+   "name": "thrust_fans",
+   "shape": "cylinder",
+   "size": [
+    0.09,
+    0.2
+   ],
+   "pos": [
+    0.62,
+    1.62,
+    -1.95
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d64b3a",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 2.0,
+    "pivot": [
+     0.62,
+     1.62,
+     -1.95
+    ]
+   }
+  },
+  {
+   "name": "duct_struts",
+   "shape": "box",
+   "size": [
+    0.08,
+    0.66,
+    0.08
+   ],
+   "pos": [
+    0.62,
+    1.33,
+    -1.95
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "rudders",
+   "shape": "box",
+   "size": [
+    0.05,
+    1.2,
+    0.4
+   ],
+   "pos": [
+    0.62,
+    1.55,
+    -2.42
+   ],
+   "fillet": 0.02,
+   "color": "#d64b3a",
+   "material": "paint",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 18,
+    "speed": 0.4,
+    "pivot": [
+     0.62,
+     1.55,
+     -2.24
+    ]
+   }
+  },
+  {
+   "name": "rudder_bar",
+   "shape": "box",
+   "size": [
+    1.4,
+    0.05,
+    0.05
+   ],
+   "pos": [
+    0,
+    2.12,
+    -2.3
+   ],
+   "color": "#3a4048",
+   "material": "metal"
+  },
+  {
+   "name": "headlights",
+   "shape": "cylinder",
+   "size": [
+    0.08,
+    0.05
+   ],
+   "pos": [
+    -0.75,
+    0.85,
+    2.3099999999999996
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#fff6d8",
+   "emissive": 0.8
+  },
+  {
+   "name": "headlights",
+   "shape": "cylinder",
+   "size": [
+    0.08,
+    0.05
+   ],
+   "pos": [
+    0.75,
+    0.85,
+    2.3099999999999996
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#fff6d8",
+   "emissive": 0.8
+  }
+ ]
+}

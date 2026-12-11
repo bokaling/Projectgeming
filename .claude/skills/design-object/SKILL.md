@@ -13,16 +13,22 @@ description: Design a NEW 3D object (machine, appliance, part) for StoryForge as
    ports, paths, tour, label}`. 12-45 parts, real names (the camera aims at them), real proportions, believable
    colours and materials (metal, paint, plastic, glass, rubber, ceramic, water). Shapes, CAD shapes and kit pieces:
    `docs/PLAN_CHEATSHEET.md` (end) and `docs/CATALOG.md`.
+   * Tags: natural things (weather, planets, moons, rocks, plants) include `nature`: no struts, bolts or casing.
    * Moving mechanisms: kit pieces `{"kit": "turbine", "name": "compressor", "pos", "size", "axis"}` (they move right).
    * Joints (robot arms, cranes, hinges): a list of motions, each with its own `"pivot"` (the joint centre),
      child joint first: `[{"type":"swing","pivot":[elbow]}, {"type":"swing","pivot":[shoulder]}]`.
    * Speeds are turns per machine turn and keep real ratios (a gear half the size turns twice as fast). Pedals and
      seats that circle an axle but stay level: `{"type":"spin", ..., "upright": true}`.
    * `sits_on: "water"` = it floats (ice, boats): placed on the water it is in. Fish (tags animal + water) swim mid-water.
+     A boat also gives `"waterline": y` in its blueprint (the height where the water comes to): keel under, mast up.
    * Organs and pumps that beat: `{"type": "beat", "amp": 0.07, "phase": 0, "pivot": [chamber centre]}`;
      one-way valve leaflets: `{"type": "swing", "drive": "beat", "deg": 55, "phase": 180}`.
    * Casings: `"shell": true` (a cutaway cuts only shells), rounded edges (`"fillet"`), hollow things `"hollow"`.
    * Round things are revolve/cylinder/lathe, never boxes. Every part touches what holds it.
+   * Clouds, smoke, foam: `"shape": "puffs"` (soft bulges; a cut shows cloud all through), never jittered discs.
+     No ground disc or lawn under the object: the world gives the ground.
+   * Land on a planet, seas and craters on a moon, spots on a ball: a second `"sphere"` 0.5% bigger with
+     `"patches": {"cover": 0.3, "count": 9, "spot": 0.3}` (flat patches on the curve), never stuck-on lumps.
    * Key parts are never one primitive: build the features people know (a magnetron = round anode body + cooling
      fins + antenna dome + magnets; a transformer = laminated core + copper coils; a valve = stem + head). Use
      kit pieces `magnetron`, `transformer`, `poppet_valve` where they fit.

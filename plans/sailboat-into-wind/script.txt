@@ -1,0 +1,23 @@
+[TITLE] How Can a Sailboat Sail Into the Wind?
+[SCENE] the boat sails upwind
+NARRATOR: How does a sailboat sail against the wind?
+[SCENE] the mainsail
+NARRATOR: The answer's in the shape of the sail, and in a fin you never see.
+[SCENE] the wind
+NARRATOR: The wind meets the sail at an angle and splits around both sides of it.
+[SCENE] the curve
+NARRATOR: The sail is curved, like an aircraft wing standing on its end.
+[SCENE] the pull
+NARRATOR: Air racing around the outside of the curve drops in pressure. That pulls the sail sideways and a little forward.
+[SCENE] the jib
+NARRATOR: The small front sail, the jib, funnels the wind and speeds it up even more.
+[SCENE] the keel
+NARRATOR: Wait, what? Under the water, a deep fin called the keel stops the boat sliding sideways.
+[SCENE] the keel bulb
+NARRATOR: Its heavy lead bulb keeps the boat from tipping over, however hard the wind leans on it.
+[SCENE] forward
+NARRATOR: With sideways blocked, the only way left is forward, like soap squeezed from wet fingers.
+[SCENE] the rudder
+NARRATOR: The rudder steers, and the boat zigzags upwind at about 45 degrees.
+[SCENE] the whole boat
+NARRATOR: A curved sail and a hidden fin let a boat sail into the wind. Where would you sail first?

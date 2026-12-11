@@ -69,6 +69,13 @@ def build(name: str, **params) -> Model:
     info = REGISTRY[resolve(name)]
     ok = {k: v for k, v in params.items() if k in info.params}
     model = info.fn(**ok)
+    ext = float(np.max(model.bounds()[1] - model.bounds()[0]))
+    if 0 < ext < 0.3:  # an eye or a bee fills the screen as a hero: round parts get the sides of a 1 m object
+        M.SEG_SCALE[0] = 1.0 / ext
+        try:
+            model = info.fn(**ok)
+        finally:
+            M.SEG_SCALE[0] = 1.0
     for p in model.parts:  # the old library's steel, gold and copper parts look like metal
         if not p.material and str(p.color).lower() in METALS:
             p.material = "metal"
@@ -78,6 +85,8 @@ def build(name: str, **params) -> Model:
     ):
         M.bevel_boxes(model)  # made things: bevelled edges and smooth round parts (Part 14); nature stays faceted
         M.smooth_round(model)
+    elif "body" in info.tags:
+        M.smooth_round(model)  # wet, soft tissue (an eye, a heart) is smooth; rocks and trees stay faceted
     M.resolve_coplanar(model)  # faces of two parts in the same plane would flicker (z-fighting): nudge them apart
     if {"machine", "cutaway"} & set(info.tags) and "built" not in info.tags and not ORGANIC & set(info.tags):
         from . import sense  # noqa: PLC0415
@@ -155,7 +164,8 @@ def resolve(name: str) -> str:
                 return ALIASES[cand]
     import difflib  # noqa: PLC0415
 
-    close = difflib.get_close_matches(n, list(REGISTRY) + list(ALIASES), n=5, cutoff=0.6)
+    close = difflib.get_close_matches(n, list(REGISTRY) + list(ALIASES), n=5, cutoff=0.8)  # a typo, not a rhyme:
+    # a "flower" is not a "tower" (it became a skyscraper)
     if "_" in n:  # several words: the match must also be the same KIND of thing (its last word, the main noun):
         # "space laser 3000" is not a "space base" or a "space truck" just because both start with "space"
         def head(s: str) -> str:

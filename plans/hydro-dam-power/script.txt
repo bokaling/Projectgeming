@@ -1,0 +1,29 @@
+[TITLE] How Does a Dam Turn a River Into Electricity?
+[SCENE] a huge concrete dam in a valley
+NARRATOR: How does a concrete wall turn a river into power?
+[SCENE] the lake behind the wall
+NARRATOR: The answer's hidden inside it. It starts with the lake: millions of tons of water, high above the valley.
+[SCENE] the dam cut open
+NARRATOR: And inside the wall, a giant machine is hiding.
+[SCENE] the intake gate
+NARRATOR: When the city needs power, a steel gate lifts, and water rushes in.
+[SCENE] the penstock
+NARRATOR: It falls through a huge steel pipe called a penstock, faster and faster.
+[SCENE] the turbine
+NARRATOR: At the bottom, it slams into a turbine and spins its curved blades, like a giant water wheel.
+[SCENE] the shaft
+NARRATOR: A thick steel shaft carries that spin straight up.
+[SCENE] the generator
+NARRATOR: Into the generator, where a ring of magnets whirls past coils of copper wire.
+[SCENE] the twist
+NARRATOR: Wait, what? Just moving a magnet past copper pushes electricity through the wire.
+[SCENE] the draft tube and the river
+NARRATOR: The water, its job done, flows out into the river below.
+[SCENE] the transformer
+NARRATOR: Next door, a transformer raises the voltage, so the power can travel far.
+[SCENE] the power lines
+NARRATOR: Then power lines carry it hundreds of kilometres to the city.
+[SCENE] the spillway
+NARRATOR: And in a flood, the spillway gates open to let the extra water pass safely.
+[SCENE] the whole dam
+NARRATOR: So falling water, a spinning turbine and a magnet light up your home. Which river near you could power a city?

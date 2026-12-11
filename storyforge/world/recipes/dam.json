@@ -1,0 +1,1968 @@
+{
+ "name": "dam",
+ "about": "a hydroelectric dam: a concrete wall holds back a lake; water falls through a penstock and spins a turbine and generator",
+ "tags": [
+  "energy",
+  "water",
+  "machine",
+  "building"
+ ],
+ "aliases": [
+  "hydro_dam",
+  "hydroelectric_dam",
+  "hydro",
+  "reservoir",
+  "hydropower",
+  "hydroelectric",
+  "hydroelectric_plant",
+  "hydro_power",
+  "dams"
+ ],
+ "key_part": "turbine",
+ "blueprint": {
+  "what": "A concrete gravity dam 32 m tall across a valley. The lake behind it presses water through an intake and a steel penstock down to a Francis turbine in the powerhouse at the dam's foot; the turbine's shaft spins a generator; the water leaves through the draft tube into the river; a transformer and power lines send the electricity out.",
+  "size_m": [
+   100.0,
+   38.0,
+   114.0
+  ],
+  "sits_on": "floor",
+  "front": "+z: the downstream face, the powerhouse and the river; the lake is behind (-z)",
+  "casing": "the concrete wall, the hills and the powerhouse (cut open to show the penstock, turbine and generator)",
+  "parts": [
+   {
+    "name": "lake",
+    "shape": "the reservoir behind the wall",
+    "moves": "its level falls and rises",
+    "importance": "key"
+   },
+   {
+    "name": "intake_gate",
+    "shape": "a yellow steel gate on the upstream face",
+    "moves": "lifts to let water in"
+   },
+   {
+    "name": "penstock",
+    "shape": "a big steel pipe through the concrete, sloping down",
+    "importance": "key"
+   },
+   {
+    "name": "turbine",
+    "shape": "a Francis runner with 13 curved gold blades in a spiral case",
+    "moves": "spins",
+    "importance": "key"
+   },
+   {
+    "name": "shaft",
+    "shape": "a vertical steel shaft",
+    "moves": "spins"
+   },
+   {
+    "name": "generator",
+    "shape": "a red ring (stator) around a spinning rotor with copper poles",
+    "moves": "rotor spins",
+    "importance": "key"
+   },
+   {
+    "name": "transformer",
+    "shape": "a grey box with white bushings"
+   },
+   {
+    "name": "pylon",
+    "shape": "a steel tower carrying the power lines"
+   },
+   {
+    "name": "spillway",
+    "shape": "a chute down the face with two blue gates on top",
+    "moves": "gates lift in a flood"
+   }
+  ]
+ },
+ "paths": {
+  "water": [
+   [
+    0.0,
+    14.0,
+    -12.0
+   ],
+   [
+    0.0,
+    11.0,
+    -5.5
+   ],
+   [
+    0.0,
+    11.0,
+    0.0
+   ],
+   [
+    0.0,
+    6.0,
+    9.0
+   ],
+   [
+    0.0,
+    3.0,
+    15.0
+   ],
+   [
+    0.0,
+    3.0,
+    21.5
+   ],
+   [
+    0.0,
+    3.0,
+    26.0
+   ],
+   [
+    0.0,
+    0.6,
+    27.5
+   ],
+   [
+    0.0,
+    0.5,
+    31.0
+   ],
+   [
+    0.0,
+    0.8,
+    36.0
+   ],
+   [
+    0.0,
+    1.0,
+    46.0
+   ]
+  ],
+  "power": [
+   [
+    0.0,
+    10.6,
+    26.0
+   ],
+   [
+    8.0,
+    9.0,
+    28.0
+   ],
+   [
+    14.5,
+    5.6,
+    29.0
+   ],
+   [
+    16.0,
+    12.0,
+    34.0
+   ],
+   [
+    13.5,
+    16.8,
+    40.0
+   ],
+   [
+    13.0,
+    14.5,
+    52.0
+   ]
+  ],
+  "spill": [
+   [
+    -15.2,
+    30.5,
+    -6.0
+   ],
+   [
+    -15.2,
+    30.0,
+    2.0
+   ],
+   [
+    -15.2,
+    16.0,
+    13.0
+   ],
+   [
+    -15.2,
+    1.0,
+    25.0
+   ],
+   [
+    -15.2,
+    1.0,
+    40.0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "lake",
+   "The wall holds back a deep lake: tons of water, high up."
+  ],
+  [
+   "intake_gate",
+   "A gate lifts, and water rushes into a giant steel pipe."
+  ],
+  [
+   "penstock",
+   "It falls through the dam and speeds up."
+  ],
+  [
+   "turbine",
+   "It spins a turbine's curved blades."
+  ],
+  [
+   "generator",
+   "The shaft turns a generator: magnets spinning past copper make electricity."
+  ],
+  [
+   "transformer",
+   "A transformer boosts the voltage, and power lines carry it to cities."
+  ]
+ ],
+ "label": [
+  0,
+  37.0,
+  0
+ ],
+ "parts": [
+  {
+   "name": "wall",
+   "shape": "extrude",
+   "poly": [
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     32.0
+    ],
+    [
+     -3,
+     32.0
+    ],
+    [
+     -3,
+     29.0
+    ],
+    [
+     -24,
+     0
+    ]
+   ],
+   "size": [
+    46.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "color": "#c9c4b8",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "crest_road",
+   "shape": "box",
+   "size": [
+    46.0,
+    0.5,
+    6.6
+   ],
+   "pos": [
+    0,
+    32.25,
+    -0.5
+   ],
+   "color": "#4a4d52",
+   "material": "rubber"
+  },
+  {
+   "name": "railing",
+   "shape": "box",
+   "size": [
+    46.0,
+    1.1,
+    0.25
+   ],
+   "pos": [
+    0,
+    33.05,
+    -3.7
+   ],
+   "color": "#e8e8e8",
+   "material": "paint"
+  },
+  {
+   "name": "railing",
+   "shape": "box",
+   "size": [
+    46.0,
+    1.1,
+    0.25
+   ],
+   "pos": [
+    0,
+    33.05,
+    2.7
+   ],
+   "color": "#e8e8e8",
+   "material": "paint"
+  },
+  {
+   "name": "wall_ribs",
+   "shape": "extrude",
+   "poly": [
+    [
+     -2.6,
+     29.4
+    ],
+    [
+     -3.3,
+     29.4
+    ],
+    [
+     -24.6,
+     0
+    ],
+    [
+     -23.6,
+     0
+    ]
+   ],
+   "size": [
+    0.8
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "pos": [
+    -15.0,
+    0,
+    0
+   ],
+   "color": "#b3ad9f",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "wall_ribs",
+   "shape": "extrude",
+   "poly": [
+    [
+     -2.6,
+     29.4
+    ],
+    [
+     -3.3,
+     29.4
+    ],
+    [
+     -24.6,
+     0
+    ],
+    [
+     -23.6,
+     0
+    ]
+   ],
+   "size": [
+    0.8
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "pos": [
+    -7.5,
+    0,
+    0
+   ],
+   "color": "#b3ad9f",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "wall_ribs",
+   "shape": "extrude",
+   "poly": [
+    [
+     -2.6,
+     29.4
+    ],
+    [
+     -3.3,
+     29.4
+    ],
+    [
+     -24.6,
+     0
+    ],
+    [
+     -23.6,
+     0
+    ]
+   ],
+   "size": [
+    0.8
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "pos": [
+    7.5,
+    0,
+    0
+   ],
+   "color": "#b3ad9f",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "wall_ribs",
+   "shape": "extrude",
+   "poly": [
+    [
+     -2.6,
+     29.4
+    ],
+    [
+     -3.3,
+     29.4
+    ],
+    [
+     -24.6,
+     0
+    ],
+    [
+     -23.6,
+     0
+    ]
+   ],
+   "size": [
+    0.8
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "pos": [
+    15.0,
+    0,
+    0
+   ],
+   "color": "#b3ad9f",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "spillway_gates",
+   "shape": "box",
+   "size": [
+    3.2,
+    3.0,
+    0.6
+   ],
+   "pos": [
+    -17.0,
+    30.8,
+    -4.2
+   ],
+   "color": "#3d6f9e",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": 3.0
+   }
+  },
+  {
+   "name": "spillway_gates",
+   "shape": "box",
+   "size": [
+    3.2,
+    3.0,
+    0.6
+   ],
+   "pos": [
+    -13.4,
+    30.8,
+    -4.2
+   ],
+   "color": "#3d6f9e",
+   "material": "metal",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": 3.0
+   }
+  },
+  {
+   "name": "spillway",
+   "shape": "extrude",
+   "poly": [
+    [
+     4.2,
+     29.4
+    ],
+    [
+     -3.0,
+     29.4
+    ],
+    [
+     -24.2,
+     -0.1
+    ],
+    [
+     -24.2,
+     0.5
+    ],
+    [
+     -3.0,
+     29.9
+    ],
+    [
+     4.2,
+     29.9
+    ]
+   ],
+   "size": [
+    7.4
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "pos": [
+    -15.2,
+    0,
+    0
+   ],
+   "color": "#a7a193",
+   "material": "ceramic"
+  },
+  {
+   "name": "intake",
+   "shape": "box",
+   "size": [
+    6.0,
+    7.0,
+    1.2
+   ],
+   "pos": [
+    0.0,
+    11.0,
+    -4.6
+   ],
+   "color": "#b3ad9f",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    -2.4,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    -1.5999999999999999,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    -0.7999999999999998,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    4.440892098500626e-16,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    0.8000000000000003,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    1.6,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "trash_rack",
+   "shape": "box",
+   "size": [
+    0.25,
+    5.4,
+    0.25
+   ],
+   "pos": [
+    2.400000000000001,
+    11.0,
+    -5.35
+   ],
+   "color": "#3b4148",
+   "material": "metal"
+  },
+  {
+   "name": "intake_gate",
+   "shape": "box",
+   "size": [
+    4.2,
+    4.6,
+    0.5
+   ],
+   "pos": [
+    0.0,
+    11.0,
+    -3.6
+   ],
+   "color": "#d9a62e",
+   "material": "paint",
+   "motion": {
+    "type": "open",
+    "axis": "y",
+    "amp": 5.5
+   }
+  },
+  {
+   "name": "gate_hoist",
+   "shape": "box",
+   "size": [
+    4.8,
+    2.2,
+    3.0
+   ],
+   "pos": [
+    0.0,
+    33.6,
+    -2.6
+   ],
+   "color": "#d9a62e",
+   "material": "paint"
+  },
+  {
+   "name": "penstock",
+   "shape": "tube",
+   "points": [
+    [
+     0.0,
+     11.0,
+     -3.3
+    ],
+    [
+     0.0,
+     11.0,
+     0.0
+    ],
+    [
+     0.0,
+     6.0,
+     9.0
+    ],
+    [
+     0.0,
+     3.0,
+     15.0
+    ],
+    [
+     0.0,
+     3.0,
+     21.0
+    ]
+   ],
+   "size": [
+    1.6
+   ],
+   "color": "#6f7c88",
+   "material": "metal"
+  },
+  {
+   "name": "powerhouse",
+   "cad": "box",
+   "size": [
+    22.0,
+    14.0,
+    13.0
+   ],
+   "pos": [
+    0,
+    7.0,
+    27.5
+   ],
+   "fillet": 0.3,
+   "color": "#d8d2c4",
+   "material": "facade",
+   "shell": true
+  },
+  {
+   "name": "powerhouse",
+   "shape": "box",
+   "size": [
+    22.6,
+    0.8,
+    13.6
+   ],
+   "pos": [
+    0,
+    14.3,
+    27.5
+   ],
+   "color": "#8b3a2e",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "powerhouse_windows",
+   "shape": "box",
+   "size": [
+    18.0,
+    2.0,
+    0.2
+   ],
+   "pos": [
+    0,
+    10.5,
+    34.05
+   ],
+   "color": "#8fc6ea",
+   "material": "glass",
+   "emissive": 0.25
+  },
+  {
+   "name": "spiral_case",
+   "shape": "torus",
+   "size": [
+    4.0,
+    1.5
+   ],
+   "pos": [
+    0.0,
+    3.0,
+    26.0
+   ],
+   "color": "#6f7c88",
+   "material": "metal"
+  },
+  {
+   "name": "turbine",
+   "shape": "blades",
+   "size": [
+    2.6,
+    1.0,
+    0.18
+   ],
+   "count": 13,
+   "hub": 0.35,
+   "pitch_root": 40,
+   "pitch_tip": 30,
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "pos": [
+    0.0,
+    3.0,
+    26.0
+   ],
+   "color": "#c9a227",
+   "material": "metal",
+   "axis": "y",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "turbine",
+   "shape": "cylinder",
+   "size": [
+    2.7,
+    0.35
+   ],
+   "pos": [
+    0.0,
+    3.6,
+    26.0
+   ],
+   "color": "#b08d22",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "turbine",
+   "shape": "torus",
+   "size": [
+    2.45,
+    0.22
+   ],
+   "pos": [
+    0.0,
+    2.5,
+    26.0
+   ],
+   "color": "#b08d22",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "turbine_hub",
+   "shape": "cone",
+   "size": [
+    1.2,
+    1.6
+   ],
+   "pos": [
+    0.0,
+    2.5,
+    26.0
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#b08d22",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "draft_tube",
+   "shape": "tube",
+   "points": [
+    [
+     0.0,
+     2.4,
+     26.0
+    ],
+    [
+     0.0,
+     0.6,
+     27.5
+    ],
+    [
+     0.0,
+     0.4,
+     31.0
+    ],
+    [
+     0.0,
+     0.7,
+     35.5
+    ]
+   ],
+   "size": [
+    1.9
+   ],
+   "color": "#5d6872",
+   "material": "metal"
+  },
+  {
+   "name": "shaft",
+   "shape": "cylinder",
+   "size": [
+    0.45,
+    5.0
+   ],
+   "pos": [
+    0.0,
+    6.0,
+    26.0
+   ],
+   "color": "#9aa4ad",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator",
+   "shape": "lathe",
+   "profile": [
+    [
+     3.4,
+     0.0
+    ],
+    [
+     4.4,
+     0.0
+    ],
+    [
+     4.4,
+     3.2
+    ],
+    [
+     3.4,
+     3.2
+    ]
+   ],
+   "caps": false,
+   "pos": [
+    0.0,
+    7.6,
+    26.0
+   ],
+   "color": "#c0392b",
+   "material": "paint"
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "cylinder",
+   "size": [
+    3.2,
+    2.8
+   ],
+   "pos": [
+    0.0,
+    9.2,
+    26.0
+   ],
+   "color": "#7b858f",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    3.0,
+    9.2,
+    26.0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    2.598,
+    9.2,
+    27.5
+   ],
+   "rot": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    1.5,
+    9.2,
+    28.598
+   ],
+   "rot": [
+    0,
+    -60,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    0.0,
+    9.2,
+    29.0
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    -1.5,
+    9.2,
+    28.598
+   ],
+   "rot": [
+    0,
+    -120,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    -2.598,
+    9.2,
+    27.5
+   ],
+   "rot": [
+    0,
+    -150,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    -3.0,
+    9.2,
+    26.0
+   ],
+   "rot": [
+    0,
+    -180,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    -2.598,
+    9.2,
+    24.5
+   ],
+   "rot": [
+    0,
+    -210,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    -1.5,
+    9.2,
+    23.402
+   ],
+   "rot": [
+    0,
+    -240,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    -0.0,
+    9.2,
+    23.0
+   ],
+   "rot": [
+    0,
+    -270,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    1.5,
+    9.2,
+    23.402
+   ],
+   "rot": [
+    0,
+    -300,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_rotor",
+   "shape": "box",
+   "size": [
+    0.7,
+    2.9,
+    0.5
+   ],
+   "pos": [
+    2.598,
+    9.2,
+    24.5
+   ],
+   "rot": [
+    0,
+    -330,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "generator_cap",
+   "shape": "cylinder",
+   "size": [
+    1.4,
+    0.6
+   ],
+   "pos": [
+    0.0,
+    10.9,
+    26.0
+   ],
+   "color": "#2b2d31",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.6,
+    "pivot": [
+     0.0,
+     3.0,
+     26.0
+    ]
+   }
+  },
+  {
+   "name": "transformer",
+   "cad": "box",
+   "size": [
+    4.0,
+    4.0,
+    3.0
+   ],
+   "pos": [
+    14.5,
+    2.0,
+    29.0
+   ],
+   "fillet": 0.15,
+   "color": "#5f6b76",
+   "material": "metal"
+  },
+  {
+   "name": "transformer",
+   "shape": "cylinder",
+   "size": [
+    0.25,
+    1.6
+   ],
+   "pos": [
+    13.5,
+    4.8,
+    29.0
+   ],
+   "color": "#e8e2d0",
+   "material": "ceramic"
+  },
+  {
+   "name": "transformer",
+   "shape": "cylinder",
+   "size": [
+    0.25,
+    1.6
+   ],
+   "pos": [
+    14.5,
+    4.8,
+    29.0
+   ],
+   "color": "#e8e2d0",
+   "material": "ceramic"
+  },
+  {
+   "name": "transformer",
+   "shape": "cylinder",
+   "size": [
+    0.25,
+    1.6
+   ],
+   "pos": [
+    15.5,
+    4.8,
+    29.0
+   ],
+   "color": "#e8e2d0",
+   "material": "ceramic"
+  },
+  {
+   "name": "pylon",
+   "shape": "tube",
+   "points": [
+    [
+     15.8,
+     0,
+     37.8
+    ],
+    [
+     17.56,
+     20.0,
+     39.56
+    ]
+   ],
+   "size": [
+    0.22
+   ],
+   "color": "#9aa4ad",
+   "material": "metal"
+  },
+  {
+   "name": "pylon",
+   "shape": "tube",
+   "points": [
+    [
+     20.2,
+     0,
+     37.8
+    ],
+    [
+     18.44,
+     20.0,
+     39.56
+    ]
+   ],
+   "size": [
+    0.22
+   ],
+   "color": "#9aa4ad",
+   "material": "metal"
+  },
+  {
+   "name": "pylon",
+   "shape": "tube",
+   "points": [
+    [
+     15.8,
+     0,
+     42.2
+    ],
+    [
+     17.56,
+     20.0,
+     40.44
+    ]
+   ],
+   "size": [
+    0.22
+   ],
+   "color": "#9aa4ad",
+   "material": "metal"
+  },
+  {
+   "name": "pylon",
+   "shape": "tube",
+   "points": [
+    [
+     20.2,
+     0,
+     42.2
+    ],
+    [
+     18.44,
+     20.0,
+     40.44
+    ]
+   ],
+   "size": [
+    0.22
+   ],
+   "color": "#9aa4ad",
+   "material": "metal"
+  },
+  {
+   "name": "pylon",
+   "shape": "box",
+   "size": [
+    9.0,
+    0.35,
+    0.35
+   ],
+   "pos": [
+    18.0,
+    17.0,
+    40.0
+   ],
+   "color": "#9aa4ad",
+   "material": "metal"
+  },
+  {
+   "name": "pylon",
+   "shape": "box",
+   "size": [
+    6.0,
+    0.35,
+    0.35
+   ],
+   "pos": [
+    18.0,
+    19.5,
+    40.0
+   ],
+   "color": "#9aa4ad",
+   "material": "metal"
+  },
+  {
+   "name": "power_lines",
+   "shape": "tube",
+   "points": [
+    [
+     14.5,
+     5.6,
+     29.0
+    ],
+    [
+     16.0,
+     12.0,
+     34.0
+    ],
+    [
+     13.5,
+     16.8,
+     40.0
+    ]
+   ],
+   "size": [
+    0.07
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "power_lines",
+   "shape": "tube",
+   "points": [
+    [
+     13.5,
+     16.8,
+     40.0
+    ],
+    [
+     13.0,
+     14.5,
+     49.0
+    ],
+    [
+     12.5,
+     16.0,
+     57.0
+    ]
+   ],
+   "size": [
+    0.07
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "power_lines",
+   "shape": "tube",
+   "points": [
+    [
+     22.5,
+     16.8,
+     40.0
+    ],
+    [
+     23.0,
+     14.5,
+     49.0
+    ],
+    [
+     23.5,
+     16.0,
+     57.0
+    ]
+   ],
+   "size": [
+    0.07
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "lake",
+   "shape": "box",
+   "size": [
+    60.0,
+    28.0,
+    38.0
+   ],
+   "pos": [
+    0,
+    14.0,
+    -23.0
+   ],
+   "color": "#3a8fc4",
+   "material": "water",
+   "opacity": 0.8,
+   "kind": "liquid"
+  },
+  {
+   "name": "river",
+   "shape": "box",
+   "size": [
+    20.0,
+    1.2,
+    24.0
+   ],
+   "pos": [
+    0,
+    0.6,
+    46.0
+   ],
+   "color": "#3a8fc4",
+   "material": "water",
+   "opacity": 0.85
+  },
+  {
+   "name": "tailrace",
+   "shape": "box",
+   "size": [
+    12.0,
+    1.0,
+    4.0
+   ],
+   "pos": [
+    0,
+    0.5,
+    35.5
+   ],
+   "color": "#3a8fc4",
+   "material": "water",
+   "opacity": 0.85
+  },
+  {
+   "name": "hills",
+   "shape": "extrude",
+   "poly": [
+    [
+     -21.0,
+     0
+    ],
+    [
+     -50.0,
+     0
+    ],
+    [
+     -50.0,
+     20.900000000000002
+    ],
+    [
+     -41.0,
+     38.0
+    ],
+    [
+     -27.0,
+     36.48
+    ],
+    [
+     -22.5,
+     30.400000000000002
+    ]
+   ],
+   "size": [
+    50.0
+   ],
+   "pos": [
+    0,
+    0,
+    -19.0
+   ],
+   "color": "#8c8273",
+   "material": "rubber",
+   "shell": true,
+   "jitter": 0.9
+  },
+  {
+   "name": "hills",
+   "shape": "extrude",
+   "poly": [
+    [
+     21.0,
+     0
+    ],
+    [
+     50.0,
+     0
+    ],
+    [
+     50.0,
+     20.900000000000002
+    ],
+    [
+     41.0,
+     38.0
+    ],
+    [
+     27.0,
+     36.48
+    ],
+    [
+     22.5,
+     30.400000000000002
+    ]
+   ],
+   "size": [
+    50.0
+   ],
+   "pos": [
+    0,
+    0,
+    -19.0
+   ],
+   "color": "#8c8273",
+   "material": "rubber",
+   "shell": true,
+   "jitter": 0.9
+  },
+  {
+   "name": "banks",
+   "shape": "extrude",
+   "poly": [
+    [
+     -11.0,
+     0
+    ],
+    [
+     -46.0,
+     0
+    ],
+    [
+     -46.0,
+     4.95
+    ],
+    [
+     -30.0,
+     9.0
+    ],
+    [
+     -16.0,
+     8.64
+    ],
+    [
+     -12.5,
+     7.2
+    ]
+   ],
+   "size": [
+    52.0
+   ],
+   "pos": [
+    0,
+    0,
+    32.0
+   ],
+   "color": "#7a9a5a",
+   "material": "rubber",
+   "shell": true,
+   "jitter": 0.9
+  },
+  {
+   "name": "banks",
+   "shape": "extrude",
+   "poly": [
+    [
+     11.0,
+     0
+    ],
+    [
+     46.0,
+     0
+    ],
+    [
+     46.0,
+     4.95
+    ],
+    [
+     30.0,
+     9.0
+    ],
+    [
+     16.0,
+     8.64
+    ],
+    [
+     12.5,
+     7.2
+    ]
+   ],
+   "size": [
+    52.0
+   ],
+   "pos": [
+    0,
+    0,
+    32.0
+   ],
+   "color": "#7a9a5a",
+   "material": "rubber",
+   "shell": true,
+   "jitter": 0.9
+  },
+  {
+   "name": "far_shore",
+   "shape": "extrude",
+   "poly": [
+    [
+     54,
+     0
+    ],
+    [
+     40,
+     0
+    ],
+    [
+     42,
+     29.0
+    ],
+    [
+     47,
+     34.0
+    ],
+    [
+     54,
+     36.0
+    ]
+   ],
+   "size": [
+    100.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#7a9a5a",
+   "material": "rubber",
+   "shell": true,
+   "jitter": 0.9
+  }
+ ]
+}

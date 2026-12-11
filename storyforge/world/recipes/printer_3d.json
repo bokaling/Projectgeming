@@ -1,0 +1,1211 @@
+{
+ "name": "printer_3d",
+ "about": "a desktop 3D printer: a hot nozzle that moves left-right over a bed that moves front-back, laying plastic layer by layer",
+ "tags": [
+  "machine",
+  "home",
+  "technology"
+ ],
+ "aliases": [
+  "3d_printer",
+  "3d_printers",
+  "fdm_printer",
+  "three_d_printer"
+ ],
+ "key_part": "nozzle",
+ "blueprint": {
+  "what": "An FDM 3D printer: a stepper-driven extruder pushes 1.75 mm plastic filament through a tube into a 200 C hot end; the brass nozzle draws each layer while the head moves left-right (X) and the bed front-back (Y); the gantry steps up one layer (Z) at a time.",
+  "size_m": [
+   0.44,
+   0.63,
+   0.44
+  ],
+  "sits_on": "table",
+  "front": "+z: the bed, the screen and knob at the front right; the spool on top",
+  "casing": "none: an open frame (every part is in view)",
+  "parts": [
+   {
+    "name": "heated_bed",
+    "shape": "a flat heated plate with a gold build sheet",
+    "moves": "slides front-back",
+    "importance": "key"
+   },
+   {
+    "name": "print_head",
+    "shape": "a carriage with a heat sink, fans, heater block and brass nozzle",
+    "moves": "slides left-right",
+    "importance": "key"
+   },
+   {
+    "name": "nozzle",
+    "shape": "a small brass cone, 0.4 mm hole",
+    "importance": "key"
+   },
+   {
+    "name": "print",
+    "shape": "the printed vase",
+    "moves": "grows layer by layer"
+   },
+   {
+    "name": "spool",
+    "shape": "a reel of orange filament",
+    "moves": "turns slowly"
+   },
+   {
+    "name": "extruder",
+    "shape": "a red box with a toothed gear that grips the filament"
+   },
+   {
+    "name": "lead_screw",
+    "shape": "a threaded rod that lifts the gantry",
+    "moves": "spins"
+   }
+  ]
+ },
+ "ports": {
+  "power": [
+   0.2,
+   0.03,
+   -0.22
+  ]
+ },
+ "paths": {
+  "filament": [
+   [
+    0,
+    0.56,
+    0.02
+   ],
+   [
+    -0.12,
+    0.52,
+    0.03
+   ],
+   [
+    -0.245,
+    0.46,
+    0.0
+   ],
+   [
+    -0.245,
+    0.42,
+    0.0
+   ],
+   [
+    -0.2,
+    0.36,
+    0.04
+   ],
+   [
+    -0.05,
+    0.36,
+    0.05
+   ],
+   [
+    0.04,
+    0.34,
+    0.02
+   ],
+   [
+    0.0,
+    0.295,
+    0.015
+   ],
+   [
+    0.0,
+    0.22,
+    0.015
+   ]
+  ],
+  "heat": [
+   [
+    0.0,
+    0.22,
+    0.015
+   ],
+   [
+    0.0,
+    0.305,
+    0.015
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "spool",
+   "Plastic filament comes off a spool."
+  ],
+  [
+   "extruder",
+   "A motor-driven gear grips it and pushes it down a tube."
+  ],
+  [
+   "heater_block",
+   "The hot end melts it at about 200 degrees."
+  ],
+  [
+   "nozzle",
+   "A tiny brass nozzle squeezes out a thread thinner than a hair."
+  ],
+  [
+   "heated_bed",
+   "The head moves left and right, the bed front and back: one layer is drawn."
+  ],
+  [
+   "lead_screw",
+   "Then the gantry climbs a fraction of a millimetre, and the next layer goes on top."
+  ]
+ ],
+ "label": [
+  0,
+  0.7,
+  0
+ ],
+ "parts": [
+  {
+   "name": "base",
+   "cad": "box",
+   "size": [
+    0.44,
+    0.06,
+    0.44
+   ],
+   "pos": [
+    0,
+    0.03,
+    0
+   ],
+   "fillet": 0.004,
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "frame",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.44,
+    0.02
+   ],
+   "pos": [
+    -0.2,
+    0.28,
+    -0.02
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "frame",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.44,
+    0.02
+   ],
+   "pos": [
+    0.2,
+    0.28,
+    -0.02
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "frame",
+   "shape": "box",
+   "size": [
+    0.44,
+    0.03,
+    0.02
+   ],
+   "pos": [
+    0,
+    0.515,
+    -0.02
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "feet",
+   "shape": "cylinder",
+   "size": [
+    0.018,
+    0.01
+   ],
+   "pos": [
+    -0.19,
+    0.005,
+    0.19
+   ],
+   "color": "#1d1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "feet",
+   "shape": "cylinder",
+   "size": [
+    0.018,
+    0.01
+   ],
+   "pos": [
+    0.19,
+    0.005,
+    0.19
+   ],
+   "color": "#1d1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "feet",
+   "shape": "cylinder",
+   "size": [
+    0.018,
+    0.01
+   ],
+   "pos": [
+    -0.19,
+    0.005,
+    -0.19
+   ],
+   "color": "#1d1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "feet",
+   "shape": "cylinder",
+   "size": [
+    0.018,
+    0.01
+   ],
+   "pos": [
+    0.19,
+    0.005,
+    -0.19
+   ],
+   "color": "#1d1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "screen",
+   "shape": "box",
+   "size": [
+    0.1,
+    0.05,
+    0.006
+   ],
+   "pos": [
+    0.13,
+    0.035,
+    0.223
+   ],
+   "color": "#3a7bd5",
+   "emissive": 0.6,
+   "material": "glass"
+  },
+  {
+   "name": "control_knob",
+   "shape": "cylinder",
+   "size": [
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0.205,
+    0.035,
+    0.226
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#1d1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "y_rail",
+   "shape": "box",
+   "size": [
+    0.04,
+    0.02,
+    0.42
+   ],
+   "pos": [
+    0,
+    0.07,
+    0
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "bed_carriage",
+   "shape": "box",
+   "size": [
+    0.16,
+    0.008,
+    0.16
+   ],
+   "pos": [
+    0,
+    0.084,
+    0.045
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_springs",
+   "shape": "spring",
+   "size": [
+    0.006,
+    0.016,
+    0.0012
+   ],
+   "turns": 5,
+   "pos": [
+    -0.1,
+    0.096,
+    -0.05500000000000001
+   ],
+   "color": "#d9c34a",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_springs",
+   "shape": "spring",
+   "size": [
+    0.006,
+    0.016,
+    0.0012
+   ],
+   "turns": 5,
+   "pos": [
+    0.1,
+    0.096,
+    -0.05500000000000001
+   ],
+   "color": "#d9c34a",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_springs",
+   "shape": "spring",
+   "size": [
+    0.006,
+    0.016,
+    0.0012
+   ],
+   "turns": 5,
+   "pos": [
+    -0.1,
+    0.096,
+    0.14500000000000002
+   ],
+   "color": "#d9c34a",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_springs",
+   "shape": "spring",
+   "size": [
+    0.006,
+    0.016,
+    0.0012
+   ],
+   "turns": 5,
+   "pos": [
+    0.1,
+    0.096,
+    0.14500000000000002
+   ],
+   "color": "#d9c34a",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "heated_bed",
+   "shape": "box",
+   "size": [
+    0.235,
+    0.006,
+    0.235
+   ],
+   "pos": [
+    0,
+    0.107,
+    0.045
+   ],
+   "color": "#3b4046",
+   "material": "metal",
+   "kind": "heater",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "build_sheet",
+   "shape": "box",
+   "size": [
+    0.235,
+    0.0015,
+    0.235
+   ],
+   "pos": [
+    0,
+    0.1108,
+    0.045
+   ],
+   "color": "#c9a227",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_knobs",
+   "shape": "cylinder",
+   "size": [
+    0.012,
+    0.008
+   ],
+   "pos": [
+    -0.1,
+    0.078,
+    -0.05500000000000001
+   ],
+   "color": "#e8c547",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_knobs",
+   "shape": "cylinder",
+   "size": [
+    0.012,
+    0.008
+   ],
+   "pos": [
+    0.1,
+    0.078,
+    -0.05500000000000001
+   ],
+   "color": "#e8c547",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_knobs",
+   "shape": "cylinder",
+   "size": [
+    0.012,
+    0.008
+   ],
+   "pos": [
+    -0.1,
+    0.078,
+    0.14500000000000002
+   ],
+   "color": "#e8c547",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "bed_knobs",
+   "shape": "cylinder",
+   "size": [
+    0.012,
+    0.008
+   ],
+   "pos": [
+    0.1,
+    0.078,
+    0.14500000000000002
+   ],
+   "color": "#e8c547",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "print",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.03,
+     0.0
+    ],
+    [
+     0.036,
+     0.02
+    ],
+    [
+     0.03,
+     0.05
+    ],
+    [
+     0.022,
+     0.075
+    ],
+    [
+     0.026,
+     0.095
+    ],
+    [
+     0.0,
+     0.095
+    ]
+   ],
+   "pos": [
+    0,
+    0.1116,
+    0.045
+   ],
+   "color": "#ff7f2a",
+   "material": "plastic",
+   "kind": "liquid",
+   "motion": {
+    "type": "slide",
+    "axis": "z",
+    "amp": 0.045,
+    "speed": 0.55
+   }
+  },
+  {
+   "name": "x_gantry",
+   "shape": "box",
+   "size": [
+    0.4,
+    0.03,
+    0.02
+   ],
+   "pos": [
+    0,
+    0.325,
+    -0.02
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "x_belt",
+   "shape": "box",
+   "size": [
+    0.38,
+    0.006,
+    0.002
+   ],
+   "pos": [
+    0,
+    0.325,
+    -0.009
+   ],
+   "color": "#1d1f22",
+   "material": "rubber"
+  },
+  {
+   "name": "x_motor",
+   "cad": "box",
+   "size": [
+    0.042,
+    0.042,
+    0.042
+   ],
+   "pos": [
+    -0.245,
+    0.325,
+    -0.02
+   ],
+   "fillet": 0.003,
+   "color": "#1d1f22",
+   "material": "metal"
+  },
+  {
+   "name": "y_motor",
+   "cad": "box",
+   "size": [
+    0.042,
+    0.042,
+    0.042
+   ],
+   "pos": [
+    0,
+    0.06,
+    -0.24
+   ],
+   "fillet": 0.003,
+   "color": "#1d1f22",
+   "material": "metal"
+  },
+  {
+   "name": "z_motor",
+   "cad": "box",
+   "size": [
+    0.042,
+    0.042,
+    0.042
+   ],
+   "pos": [
+    -0.2,
+    0.08,
+    -0.06
+   ],
+   "fillet": 0.003,
+   "color": "#1d1f22",
+   "material": "metal"
+  },
+  {
+   "name": "lead_screw",
+   "shape": "cylinder",
+   "size": [
+    0.004,
+    0.4
+   ],
+   "pos": [
+    -0.2,
+    0.3,
+    -0.06
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "axis": "y",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 2.0,
+    "pivot": [
+     -0.2,
+     0.3,
+     -0.06
+    ]
+   }
+  },
+  {
+   "name": "print_head",
+   "cad": "box",
+   "size": [
+    0.06,
+    0.07,
+    0.05
+   ],
+   "pos": [
+    0.055,
+    0.305,
+    0.015
+   ],
+   "fillet": 0.005,
+   "color": "#1d1f22",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "print_head_fan",
+   "shape": "cylinder",
+   "size": [
+    0.018,
+    0.008
+   ],
+   "pos": [
+    0.055,
+    0.3,
+    0.043
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#4a4f56",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "print_head_fan",
+   "shape": "torus",
+   "size": [
+    0.016,
+    0.0025
+   ],
+   "pos": [
+    0.055,
+    0.3,
+    0.048
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "print_head_duct",
+   "shape": "box",
+   "size": [
+    0.05,
+    0.012,
+    0.014
+   ],
+   "pos": [
+    0.055,
+    0.261,
+    0.036
+   ],
+   "color": "#1d1f22",
+   "material": "plastic",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "heat_sink",
+   "shape": "cylinder",
+   "size": [
+    0.011,
+    0.025
+   ],
+   "pos": [
+    0.055,
+    0.255,
+    0.015
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "heat_sink",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.0015
+   ],
+   "pos": [
+    0.055,
+    0.246,
+    0.015
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "heat_sink",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.0015
+   ],
+   "pos": [
+    0.055,
+    0.251,
+    0.015
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "heat_sink",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.0015
+   ],
+   "pos": [
+    0.055,
+    0.256,
+    0.015
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "heat_sink",
+   "shape": "cylinder",
+   "size": [
+    0.014,
+    0.0015
+   ],
+   "pos": [
+    0.055,
+    0.261,
+    0.015
+   ],
+   "color": "#b8bec4",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "heater_block",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.012,
+    0.018
+   ],
+   "pos": [
+    0.055,
+    0.23500000000000001,
+    0.015
+   ],
+   "color": "#c6ccd2",
+   "material": "metal",
+   "kind": "heater",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "nozzle",
+   "shape": "cone",
+   "size": [
+    0.006,
+    0.01
+   ],
+   "pos": [
+    0.055,
+    0.224,
+    0.015
+   ],
+   "rot": [
+    180,
+    0,
+    0
+   ],
+   "color": "#c9a227",
+   "material": "metal",
+   "motion": {
+    "type": "slide",
+    "axis": "x",
+    "amp": 0.055,
+    "speed": 0.9
+   }
+  },
+  {
+   "name": "spool_holder",
+   "shape": "box",
+   "size": [
+    0.02,
+    0.05,
+    0.02
+   ],
+   "pos": [
+    0,
+    0.555,
+    -0.02
+   ],
+   "color": "#2b2d31",
+   "material": "metal"
+  },
+  {
+   "name": "spool",
+   "shape": "cylinder",
+   "size": [
+    0.075,
+    0.055
+   ],
+   "pos": [
+    0,
+    0.6,
+    -0.02
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#ff7f2a",
+   "material": "plastic",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.15,
+    "pivot": [
+     0,
+     0.6,
+     -0.02
+    ]
+   }
+  },
+  {
+   "name": "spool",
+   "shape": "cylinder",
+   "size": [
+    0.1,
+    0.006
+   ],
+   "pos": [
+    -0.031,
+    0.6,
+    -0.02
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#1d1f22",
+   "material": "plastic",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.15,
+    "pivot": [
+     0,
+     0.6,
+     -0.02
+    ]
+   }
+  },
+  {
+   "name": "spool",
+   "shape": "cylinder",
+   "size": [
+    0.1,
+    0.006
+   ],
+   "pos": [
+    0.031,
+    0.6,
+    -0.02
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#1d1f22",
+   "material": "plastic",
+   "axis": "x",
+   "motion": {
+    "type": "spin",
+    "axis": "x",
+    "speed": 0.15,
+    "pivot": [
+     0,
+     0.6,
+     -0.02
+    ]
+   }
+  },
+  {
+   "name": "extruder",
+   "cad": "box",
+   "size": [
+    0.045,
+    0.045,
+    0.045
+   ],
+   "pos": [
+    -0.245,
+    0.44,
+    -0.02
+   ],
+   "fillet": 0.004,
+   "color": "#c0392b",
+   "material": "metal"
+  },
+  {
+   "name": "extruder_gear",
+   "shape": "gear",
+   "size": [
+    0.012,
+    0.008
+   ],
+   "teeth": 14,
+   "pos": [
+    -0.245,
+    0.44,
+    0.006
+   ],
+   "color": "#c9a227",
+   "material": "metal",
+   "axis": "z",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 3.0,
+    "pivot": [
+     -0.245,
+     0.44,
+     0.006
+    ]
+   }
+  },
+  {
+   "name": "filament",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     0.56,
+     0.02
+    ],
+    [
+     -0.12,
+     0.52,
+     0.03
+    ],
+    [
+     -0.22,
+     0.47,
+     0.01
+    ],
+    [
+     -0.245,
+     0.462,
+     -0.0
+    ]
+   ],
+   "size": [
+    0.0022
+   ],
+   "color": "#ff7f2a",
+   "material": "plastic"
+  },
+  {
+   "name": "bowden_tube",
+   "shape": "tube",
+   "points": [
+    [
+     -0.245,
+     0.418,
+     0.0
+    ],
+    [
+     -0.2,
+     0.36,
+     0.04
+    ],
+    [
+     -0.05,
+     0.36,
+     0.05
+    ],
+    [
+     0.04,
+     0.34,
+     0.02
+    ]
+   ],
+   "size": [
+    0.0045
+   ],
+   "color": "#eef2f4",
+   "material": "plastic",
+   "opacity": 0.85
+  }
+ ]
+}

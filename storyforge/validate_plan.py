@@ -122,7 +122,8 @@ assert spoken_numbers("two and a half million people and twenty five cars") == {
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8,
             "ninth": 9, "tenth": 10, "twelfth": 12, "twentieth": 20, "thirtieth": 30, "fortieth": 40}  # fmt: skip
 PEOPLE = {"person", "people", "passenger", "passengers", "worker", "workers", "man", "men", "woman", "women",
-          "rider", "riders", "engineer", "engineers", "inventor", "kid", "kids", "child", "children", "driver"}  # fmt: skip
+          "rider", "riders", "engineer", "engineers", "inventor", "kid", "kids", "child", "children", "driver",
+          "drivers", "fireman", "firemen", "pilot", "pilots", "crew", "astronaut", "astronauts"}  # fmt: skip
 FLOOR_WORDS = {"floor", "floors", "story", "stories", "storey", "storeys"}
 STARTERS = {"The", "A", "An", "In", "On", "At", "Why", "How", "What", "When", "But", "So", "And", "Your", "This", "That",
             "It", "Its", "Then", "Now", "Inside", "Here", "There", "Every", "One", "Our"}  # fmt: skip
@@ -146,6 +147,7 @@ LOOKS = {  # a word that describes a part → (does the part look like that?, wh
     "glass": (lambda p, c: p.material == "glass" or p.opacity < 0.9, "glass (see-through)"),
     "rubber": (lambda p, c: p.material == "rubber" or _lum(c) < 0.3, "rubber (dark, matte)"),
     "black": (lambda p, c: _lum(c) < 0.25, "black"),
+    "dark": (lambda p, c: _lum(c) < 0.3, "dark"),
     "white": (lambda p, c: _lum(c) > 0.7 and max(c) - min(c) < 0.2, "white"),
     "red": (lambda p, c: c[0] > 0.45 and c[0] > 1.4 * c[1] and c[0] > 1.4 * c[2], "red"),
     "blue": (lambda p, c: c[2] > c[0] + 0.08 and c[2] >= c[1], "blue"),
@@ -164,13 +166,43 @@ def _members(model, part_names) -> list:
     from .world.quality import components  # noqa: PLC0415
 
     if len(part_names) > 1:
-        return [(model.parts[k], model.parts[k].geo.bounds()) for k in part_names]
-    p = model.parts[part_names[0]]
-    boxes = p.boxes or [(c.min(0), c.max(0)) for c in components(p.geo)] or [p.geo.bounds()]
-    if p.kind == "blade" and len(boxes) > 2:  # the hub in the middle of a rotor is not one of its blades
-        piv = np.asarray(p.pivot, np.float64)
-        boxes = [b for b in boxes if not np.all((np.asarray(b[0]) <= piv + 1e-6) & (piv <= np.asarray(b[1]) + 1e-6))] or boxes
-    return [(p, b) for b in boxes]
+        pieces = [(model.parts[k], model.parts[k].geo.pos) for k in part_names]
+    else:
+        p = model.parts[part_names[0]]
+        if p.boxes:  # merged pieces keep their world boxes (to count them); measure the points in each one
+            pos = p.geo.pos
+            inside = [np.all((pos >= np.asarray(a) - 1e-4) & (pos <= np.asarray(b) + 1e-4), axis=1) for a, b in p.boxes]
+            pieces = [(p, pos[k] if k.sum() >= 3 else np.array([a, b], np.float64)) for k, (a, b) in zip(inside, p.boxes)]
+        else:
+            cs = components(p.geo) or [p.geo.pos]
+            if p.kind == "blade" and len(cs) > 2:  # the hub in the middle of a rotor is not one of its blades
+                piv = np.asarray(p.pivot, np.float64)
+                cs = [c for c in cs if not np.all((c.min(0) <= piv + 1e-6) & (piv <= c.max(0) + 1e-6))] or cs
+            pieces = [(p, c) for c in cs]
+    return [(p, _own_box(c)) for p, c in _whole(pieces)]
+
+
+def _whole(pieces):
+    """Drop the small pieces that sit on a bigger one: a wheel's tread cleats and hub cap are that one wheel."""
+    import numpy as np  # noqa: PLC0415
+
+    box = [(np.min(c, 0), np.max(c, 0)) for _, c in pieces]
+    vol = [float(np.prod(np.maximum(b - a, 1e-6))) for a, b in box]
+    pad = [0.15 * float(np.max(b - a)) for a, b in box]
+    return [pc for i, pc in enumerate(pieces) if not any(
+        vol[j] >= 2 * vol[i] and np.all(box[i][0] >= box[j][0] - pad[j]) and np.all(box[i][1] <= box[j][1] + pad[j])
+        for j in range(len(box)))] or pieces
+
+
+def _own_box(pts):
+    """A piece's box along its own axes (a slanted pipe is long, though its world box is a block)."""
+    import numpy as np  # noqa: PLC0415
+
+    if len(pts) < 3:
+        return np.zeros(3), np.zeros(3)
+    c = pts - pts.mean(0)
+    q = c @ np.linalg.svd(c, full_matrices=False)[2].T
+    return q.min(0), q.max(0)
 
 
 def look_problems(model, part: str, words: list[str]) -> list[str]:
@@ -245,6 +277,15 @@ def _measure(toks: list[str], x: int) -> bool:
     return nxt in UNITS or nxt.rstrip("s") in UNITS or nxt.removesuffix("es") in UNITS
 
 
+TRAVEL = {"fly", "flies", "flying", "lift", "lifts", "rise", "rises", "climb", "climbs", "drive", "drives", "roll",
+          "rolls", "sail", "sails", "dive", "dives", "launch", "launches", "float", "floats", "takeoff", "move", "moves",
+          "travel", "travels", "race", "races", "chug", "chugs"}
+
+
+def shown_ids(scenes: list) -> set:
+    return {str((s.get("camera") or {}).get("target", "")).split(".")[0] for s in scenes}
+
+
 def world_problems(plan: dict, texts: list[str]) -> list[str]:
     """The script and the world must agree: description words (copper, four, tubes) match the part they describe,
     numbers match the world (floors, ropes, people, objects), people who are mentioned are there, names on cards
@@ -282,6 +323,9 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
                     for x, t in enumerate(toks[j:k], j)
                     if t not in ("the", "its", "of", "and", "this", "that") and not _measure(toks, x)
                 ]
+                if re.search(r",$", raw[k]):  # "the pupil, the dark hole": the words after the comma describe it too
+                    clause = re.split(r"(?<=[,.;:!?…])\s", " ".join(raw[k + 1 : k + 6]))[0].split()
+                    before += [w for w in (word_norm(t) for t in clause) if w in LOOKS]
                 # one word can name several parts ("blood": the blue and the red): fine if one of them fits it
                 for msg in min((look_problems(models[oid], st, before + [toks[k]]) for st in stems), key=len):
                     out.append(f"scene {i + 1}: {msg}")
@@ -323,6 +367,22 @@ def world_problems(plan: dict, texts: list[str]) -> list[str]:
             ang = (scenes[0].get("camera") or {}).get("angle")
             if not isinstance(ang, (int, float)) or not 110 <= ang % 360 <= 250:
                 out.append("scene 1: the hook is about the back: film it from behind (camera angle 180)")
+    if scenes and texts:  # 8. a hook that asks how a vehicle flies, rises or drives: some shot really moves it
+        from .world import assets  # noqa: PLC0415
+
+        said_go = [w for w in (word_norm(t) for t in texts[0].split()) if w in TRAVEL]
+        for oid, o in objects.items():
+            info = assets.REGISTRY.get(assets.resolve(o.get("asset", "")) or "")
+            moved = any(
+                a.get("do") in ("move", "lift", "drop", "float") and str(a.get("target", "")).split(".")[0] == oid
+                for s in scenes
+                for a in s.get("actions") or []
+            )
+            if said_go and info and "vehicle" in info.tags and oid in shown_ids(scenes) and not moved:
+                out.append(
+                    f"scene 1 says '{said_go[0]}' but '{oid}' never moves: add a 'move' action on it in a late "
+                    "scene ('to': [x, height m, z] for a climb), so the picture shows it"
+                )
     for i, (sc, text) in enumerate(zip(scenes, texts, strict=False)):  # 7. a history beat: a short illustrated scene
         year = beats.history_year(text)
         if not year:

@@ -1,0 +1,21 @@
+[TITLE] How Does a 3D Printer Build Things?
+[SCENE] a 3D printer at work
+NARRATOR: How does a printer build a solid thing from nothing?
+[SCENE] the spool
+NARRATOR: The secret is a thread of plastic, wound on this spool.
+[SCENE] the extruder
+NARRATOR: A motor-driven gear grips the filament and pushes it down a tube.
+[SCENE] the hot end
+NARRATOR: The hot end heats it to two hundred degrees, until it melts, like a hot glue gun.
+[SCENE] the nozzle
+NARRATOR: Then a tiny brass nozzle squeezes out a thread thinner than a hair.
+[SCENE] the head moves
+NARRATOR: The head slides left and right, while the bed slides back and forth.
+[SCENE] one layer
+NARRATOR: Together they draw one flat layer, line by line.
+[SCENE] the lead screw
+NARRATOR: Wait, what? Then a lead screw lifts the whole head by 0.1 millimetres.
+[SCENE] the layers stack
+NARRATOR: And the next layer goes on top, hundreds of times, until a vase grows.
+[SCENE] the whole printer
+NARRATOR: So melting, moving and stacking turn a spool of plastic into almost anything. What would you print first?

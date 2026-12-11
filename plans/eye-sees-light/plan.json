@@ -1,0 +1,340 @@
+{
+ "title": "How Do Your Eyes Actually See?",
+ "preset": "body",
+ "areas": [
+  {
+   "id": "head",
+   "setting": "studio",
+   "look": "micro_body"
+  }
+ ],
+ "objects": [
+  {
+   "id": "eye1",
+   "asset": "human_eye",
+   "area": "head",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "eye1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "GRAPE SIZE",
+     "kind": "info",
+     "at": "grape"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "eye1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "eye1",
+     "at": "open",
+     "keep": true
+    },
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "light",
+     "path": "light"
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "light",
+     "path": "light_low"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "eye1.cornea"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "light",
+     "path": "light"
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "light",
+     "path": "light_low"
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.cornea",
+     "text": "cornea",
+     "kind": "part",
+     "at": "cornea"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "eye1.iris"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.iris",
+     "text": "iris",
+     "kind": "part",
+     "at": "iris"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "eye1.lens"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "bends",
+     "path": "light"
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "bends",
+     "path": "light_low"
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.lens",
+     "text": "lens",
+     "kind": "part",
+     "at": "lens"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "eye1.ciliary_muscle"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.ciliary_muscle",
+     "text": "ciliary muscle",
+     "kind": "part",
+     "at": "muscle"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "eye1.vitreous_humor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "rays",
+     "path": "light"
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "rays",
+     "path": "light_low"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "UPSIDE DOWN",
+     "kind": "wow",
+     "at": "upside"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "eye1.retina"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "falls",
+     "path": "light"
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "falls",
+     "path": "light_low"
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.retina",
+     "text": "retina",
+     "kind": "part",
+     "at": "retina"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "120 MILLION",
+     "kind": "number",
+     "at": "120"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "eye1.fovea"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.fovea",
+     "text": "fovea",
+     "kind": "part",
+     "at": "fovea"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "eye1.optic_nerve"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": "signals",
+     "path": "impulse"
+    }
+   ],
+   "labels": [
+    {
+     "target": "eye1.optic_nerve",
+     "text": "optic nerve",
+     "kind": "part",
+     "at": "optic"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "eye1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "eye1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": 0.0,
+     "path": "light"
+    },
+    {
+     "do": "flow",
+     "target": "eye1",
+     "at": 0.0,
+     "path": "light_low"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

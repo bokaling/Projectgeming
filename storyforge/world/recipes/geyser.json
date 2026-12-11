@@ -1,0 +1,864 @@
+{
+ "name": "geyser",
+ "about": "a geyser cut open like a geology model: groundwater, hot rock, an underground water chamber, the narrow vent and the eruption",
+ "tags": [
+  "nature",
+  "terrain",
+  "cross_section",
+  "water"
+ ],
+ "aliases": [
+  "geysers",
+  "hot_spring",
+  "geothermal_spring",
+  "geyser_eruption",
+  "steam_vent"
+ ],
+ "key_part": "water_chamber",
+ "blueprint": {
+  "what": "Rain and snow melt seep down cracks into a chamber of rock. Hot rock below heats the water far past 100 C, but the weight of the water in the narrow vent above keeps it from boiling. When a little spills out at the top, the pressure drops, the hot water flashes into steam at once and blasts the column out of the vent. Then the chamber slowly refills and it starts again.",
+  "size_m": [
+   30.0,
+   26.0,
+   20.0
+  ],
+  "sits_on": "floor",
+  "front": "+z: the block is cut open on the front to show the chamber, the vent and the hot rock",
+  "casing": "the rock layers and the sinter mound (shells: a cutaway shows the plumbing)",
+  "parts": [
+   {
+    "name": "water_chamber",
+    "shape": "a wide pocket of water in the rock",
+    "moves": "fills, boils",
+    "importance": "key"
+   },
+   {
+    "name": "vent",
+    "shape": "a narrow water-filled pipe with a tight neck",
+    "moves": "water rises",
+    "importance": "key"
+   },
+   {
+    "name": "hot_rock",
+    "shape": "glowing hot rock under the chamber",
+    "moves": "glows"
+   },
+   {
+    "name": "groundwater",
+    "shape": "cold water trickling down cracks",
+    "moves": "flows in"
+   },
+   {
+    "name": "eruption",
+    "shape": "a column of water and steam",
+    "moves": "shown when it blasts"
+   }
+  ]
+ },
+ "ports": {
+  "exhaust": [
+   0,
+   11.0,
+   0
+  ],
+  "top": [
+   0,
+   10.7,
+   0
+  ],
+  "inlet": [
+   -13.5,
+   9.2,
+   3.0
+  ]
+ },
+ "paths": {
+  "groundwater": [
+   [
+    -13.5,
+    9.2,
+    3.0
+   ],
+   [
+    -10.1,
+    8.0,
+    2.1
+   ],
+   [
+    -6.1,
+    6.4,
+    1.2
+   ],
+   [
+    -2.4,
+    4.9,
+    0.2
+   ]
+  ],
+  "heat": [
+   [
+    0.0,
+    2.2,
+    0.0
+   ],
+   [
+    0.4,
+    3.0,
+    0.0
+   ],
+   [
+    0.8,
+    3.7,
+    0.0
+   ]
+  ],
+  "steam": [
+   [
+    0.8,
+    4.8,
+    0.0
+   ],
+   [
+    0.6,
+    5.9,
+    0.0
+   ],
+   [
+    0.2,
+    7.0,
+    0.1
+   ],
+   [
+    -0.35,
+    8.2,
+    0.0
+   ],
+   [
+    0.0,
+    9.3,
+    0.0
+   ],
+   [
+    0.0,
+    10.45,
+    0.0
+   ],
+   [
+    0,
+    14.0,
+    0
+   ],
+   [
+    0,
+    19.0,
+    0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "groundwater",
+   "Cold water seeps down through cracks in the ground."
+  ],
+  [
+   "water_chamber",
+   "It collects in a chamber of rock deep below."
+  ],
+  [
+   "hot_rock",
+   "Hot rock heats it far past boiling."
+  ],
+  [
+   "vent",
+   "The narrow vent above holds the pressure in."
+  ],
+  [
+   "eruption",
+   "When it flashes into steam, it blasts out of the vent."
+  ]
+ ],
+ "label": [
+  0,
+  27.0,
+  0
+ ],
+ "parts": [
+  {
+   "name": "bedrock",
+   "shape": "box",
+   "size": [
+    30.0,
+    2.6,
+    20.0
+   ],
+   "pos": [
+    0,
+    1.3,
+    0
+   ],
+   "color": "#3e3836",
+   "material": "rock",
+   "shell": true
+  },
+  {
+   "name": "volcanic_rock",
+   "shape": "box",
+   "size": [
+    30.0,
+    3.6,
+    20.0
+   ],
+   "pos": [
+    0,
+    4.4,
+    0
+   ],
+   "color": "#5a4c45",
+   "material": "rock",
+   "shell": true
+  },
+  {
+   "name": "gravel",
+   "shape": "box",
+   "size": [
+    30.0,
+    2.999999999999999,
+    20.0
+   ],
+   "pos": [
+    0,
+    7.699999999999999,
+    0
+   ],
+   "color": "#867055",
+   "material": "rock",
+   "shell": true
+  },
+  {
+   "name": "ground",
+   "shape": "box",
+   "size": [
+    30.0,
+    0.8000000000000007,
+    20.0
+   ],
+   "pos": [
+    0,
+    9.6,
+    0
+   ],
+   "color": "#a59878",
+   "material": "rock",
+   "shell": true
+  },
+  {
+   "name": "hot_rock",
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -0.9
+    ],
+    [
+     3.0,
+     -0.7
+    ],
+    [
+     5.2,
+     -0.2
+    ],
+    [
+     5.4,
+     0.3
+    ],
+    [
+     3.6,
+     0.7
+    ],
+    [
+     0,
+     0.85
+    ]
+   ],
+   "jitter": 0.15,
+   "pos": [
+    0,
+    1.5,
+    0
+   ],
+   "color": "#ff6a26",
+   "emissive": 0.8,
+   "kind": "liquid",
+   "motion": {
+    "type": "pulse",
+    "speed": 0.3
+   }
+  },
+  {
+   "name": "water_chamber",
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -1.1
+    ],
+    [
+     2.2,
+     -1.0
+    ],
+    [
+     3.6,
+     -0.5
+    ],
+    [
+     3.9,
+     0.2
+    ],
+    [
+     3.0,
+     0.9
+    ],
+    [
+     1.4,
+     1.2
+    ],
+    [
+     0,
+     1.25
+    ]
+   ],
+   "jitter": 0.12,
+   "pos": [
+    0.8,
+    4.6,
+    0
+   ],
+   "color": "#62b9dc",
+   "kind": "liquid",
+   "opacity": 0.9
+  },
+  {
+   "name": "side_chamber",
+   "shape": "lathe",
+   "profile": [
+    [
+     0,
+     -0.6
+    ],
+    [
+     1.5,
+     -0.45
+    ],
+    [
+     1.7,
+     0.1
+    ],
+    [
+     1.0,
+     0.55
+    ],
+    [
+     0,
+     0.6
+    ]
+   ],
+   "jitter": 0.1,
+   "pos": [
+    -4.4,
+    6.0,
+    0.6
+   ],
+   "color": "#62b9dc",
+   "kind": "liquid",
+   "opacity": 0.9
+  },
+  {
+   "name": "side_chamber",
+   "shape": "tube",
+   "path": [
+    [
+     -3.0,
+     6.0,
+     0.5
+    ],
+    [
+     -1.8,
+     5.5,
+     0.3
+    ],
+    [
+     -0.6,
+     5.2,
+     0.1
+    ]
+   ],
+   "size": [
+    0.28
+   ],
+   "color": "#62b9dc",
+   "kind": "liquid"
+  },
+  {
+   "name": "vent",
+   "shape": "tube",
+   "path": [
+    [
+     0.6,
+     5.9,
+     0.0
+    ],
+    [
+     0.2,
+     7.0,
+     0.1
+    ],
+    [
+     -0.35,
+     8.2,
+     0.0
+    ],
+    [
+     0.0,
+     9.3,
+     0.0
+    ],
+    [
+     0.0,
+     10.45,
+     0.0
+    ]
+   ],
+   "radii": [
+    0.55,
+    0.45,
+    0.22,
+    0.4,
+    0.5
+   ],
+   "size": [
+    0.45
+   ],
+   "color": "#62b9dc",
+   "kind": "liquid",
+   "opacity": 0.92
+  },
+  {
+   "name": "sinter_mound",
+   "shape": "lathe",
+   "profile": [
+    [
+     4.2,
+     10.0
+    ],
+    [
+     3.0,
+     10.35
+    ],
+    [
+     1.6,
+     10.6
+    ],
+    [
+     0.75,
+     10.62
+    ],
+    [
+     0.55,
+     10.4
+    ],
+    [
+     0.55,
+     10.0
+    ]
+   ],
+   "jitter": 0.06,
+   "color": "#ddd3bd",
+   "material": "rock",
+   "shell": true
+  },
+  {
+   "name": "hot_pool",
+   "shape": "cylinder",
+   "size": [
+    1.6,
+    0.06
+   ],
+   "pos": [
+    3.4,
+    10.06,
+    2.6
+   ],
+   "color": "#5cc8cf",
+   "kind": "liquid",
+   "opacity": 0.9
+  },
+  {
+   "name": "groundwater",
+   "shape": "tube",
+   "path": [
+    [
+     -13.5,
+     9.2,
+     3.0
+    ],
+    [
+     -10.125,
+     8.0,
+     2.0999999999999996
+    ],
+    [
+     -6.075,
+     6.4,
+     1.2000000000000002
+    ],
+    [
+     -2.4000000000000004,
+     4.9,
+     0.2
+    ]
+   ],
+   "size": [
+    0.18
+   ],
+   "color": "#2f6fae",
+   "kind": "liquid",
+   "opacity": 0.95
+  },
+  {
+   "name": "groundwater",
+   "shape": "tube",
+   "path": [
+    [
+     13.0,
+     9.2,
+     -2.5
+    ],
+    [
+     9.75,
+     8.0,
+     -1.75
+    ],
+    [
+     5.8500000000000005,
+     6.4,
+     -1.0
+    ],
+    [
+     4.2,
+     4.9,
+     0.2
+    ]
+   ],
+   "size": [
+    0.18
+   ],
+   "color": "#2f6fae",
+   "kind": "liquid",
+   "opacity": 0.95
+  },
+  {
+   "name": "groundwater",
+   "shape": "tube",
+   "path": [
+    [
+     -11.0,
+     9.2,
+     -5.0
+    ],
+    [
+     -8.25,
+     8.0,
+     -3.5
+    ],
+    [
+     -4.95,
+     6.4,
+     -2.0
+    ],
+    [
+     -2.4000000000000004,
+     4.9,
+     0.2
+    ]
+   ],
+   "size": [
+    0.18
+   ],
+   "color": "#2f6fae",
+   "kind": "liquid",
+   "opacity": 0.95
+  },
+  {
+   "name": "eruption",
+   "shape": "taper",
+   "size": [
+    0.9,
+    12.0,
+    1.9
+   ],
+   "pos": [
+    0,
+    16.4,
+    0
+   ],
+   "color": "#e9f6fb",
+   "kind": "liquid",
+   "opacity": 0.85,
+   "motion": {
+    "type": "flicker",
+    "speed": 1.4
+   }
+  },
+  {
+   "name": "eruption",
+   "shape": "puffs",
+   "size": [
+    5.4,
+    4.0,
+    5.0
+   ],
+   "pos": [
+    0,
+    23.4,
+    0
+   ],
+   "color": "#f4f7f8",
+   "opacity": 0.85,
+   "count": 10,
+   "motion": {
+    "type": "pulse",
+    "speed": 0.6
+   }
+  },
+  {
+   "name": "eruption",
+   "shape": "puffs",
+   "size": [
+    3.6,
+    11.0,
+    3.4
+   ],
+   "pos": [
+    0.2,
+    17.0,
+    0.1
+   ],
+   "color": "#f4f7f8",
+   "opacity": 0.8,
+   "count": 16,
+   "motion": {
+    "type": "pulse",
+    "speed": 0.7,
+    "phase": 120
+   }
+  },
+  {
+   "name": "eruption",
+   "shape": "puffs",
+   "size": [
+    6.0,
+    1.8,
+    5.5
+   ],
+   "pos": [
+    0,
+    11.1,
+    0
+   ],
+   "color": "#f4f7f8",
+   "opacity": 0.8,
+   "count": 10,
+   "motion": {
+    "type": "pulse",
+    "speed": 0.8,
+    "phase": 240
+   }
+  },
+  {
+   "name": "tree_trunk",
+   "shape": "cylinder",
+   "size": [
+    0.16,
+    0.9
+   ],
+   "pos": [
+    -12.6,
+    10.45,
+    7.0
+   ],
+   "color": "#6b4a2f",
+   "material": "wood"
+  },
+  {
+   "name": "tree",
+   "shape": "cone",
+   "size": [
+    0.95,
+    2.6
+   ],
+   "pos": [
+    -12.6,
+    10.55,
+    7.0
+   ],
+   "jitter": 0.05,
+   "color": "#3a7a3e",
+   "material": "plant"
+  },
+  {
+   "name": "tree_trunk",
+   "shape": "cylinder",
+   "size": [
+    0.17600000000000002,
+    0.9900000000000001
+   ],
+   "pos": [
+    12.2,
+    10.495,
+    -7.1
+   ],
+   "color": "#6b4a2f",
+   "material": "wood"
+  },
+  {
+   "name": "tree",
+   "shape": "cone",
+   "size": [
+    1.045,
+    2.8600000000000003
+   ],
+   "pos": [
+    12.2,
+    10.605,
+    -7.1
+   ],
+   "jitter": 0.05,
+   "color": "#2f6b3a",
+   "material": "plant"
+  },
+  {
+   "name": "tree_trunk",
+   "shape": "cylinder",
+   "size": [
+    0.14400000000000002,
+    0.81
+   ],
+   "pos": [
+    -13.4,
+    10.405,
+    -6.2
+   ],
+   "color": "#6b4a2f",
+   "material": "wood"
+  },
+  {
+   "name": "tree",
+   "shape": "cone",
+   "size": [
+    0.855,
+    2.3400000000000003
+   ],
+   "pos": [
+    -13.4,
+    10.495,
+    -6.2
+   ],
+   "jitter": 0.05,
+   "color": "#3a7a3e",
+   "material": "plant"
+  },
+  {
+   "name": "tree_trunk",
+   "shape": "cylinder",
+   "size": [
+    0.128,
+    0.7200000000000001
+   ],
+   "pos": [
+    11.8,
+    10.36,
+    6.4
+   ],
+   "color": "#6b4a2f",
+   "material": "wood"
+  },
+  {
+   "name": "tree",
+   "shape": "cone",
+   "size": [
+    0.76,
+    2.08
+   ],
+   "pos": [
+    11.8,
+    10.44,
+    6.4
+   ],
+   "jitter": 0.05,
+   "color": "#2f6b3a",
+   "material": "plant"
+  },
+  {
+   "name": "tree_trunk",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    0.675
+   ],
+   "pos": [
+    -9.5,
+    10.3375,
+    8.3
+   ],
+   "color": "#6b4a2f",
+   "material": "wood"
+  },
+  {
+   "name": "tree",
+   "shape": "cone",
+   "size": [
+    0.7124999999999999,
+    1.9500000000000002
+   ],
+   "pos": [
+    -9.5,
+    10.4125,
+    8.3
+   ],
+   "jitter": 0.05,
+   "color": "#3a7a3e",
+   "material": "plant"
+  },
+  {
+   "name": "tree_trunk",
+   "shape": "cylinder",
+   "size": [
+    0.14400000000000002,
+    0.81
+   ],
+   "pos": [
+    13.6,
+    10.405,
+    1.4
+   ],
+   "color": "#6b4a2f",
+   "material": "wood"
+  },
+  {
+   "name": "tree",
+   "shape": "cone",
+   "size": [
+    0.855,
+    2.3400000000000003
+   ],
+   "pos": [
+    13.6,
+    10.495,
+    1.4
+   ],
+   "jitter": 0.05,
+   "color": "#2f6b3a",
+   "material": "plant"
+  }
+ ]
+}

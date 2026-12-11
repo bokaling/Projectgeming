@@ -1,0 +1,1265 @@
+{
+ "name": "vacuum_cleaner",
+ "about": "a canister vacuum cleaner: a motor spins a fan that throws air out, so room air rushes in at the nozzle carrying the dirt into a filter bag",
+ "tags": [
+  "machine",
+  "home",
+  "appliance",
+  "cleaning"
+ ],
+ "aliases": [
+  "vacuum",
+  "hoover",
+  "canister_vacuum",
+  "vacuum_cleaners",
+  "hoover_vacuum"
+ ],
+ "key_part": "fan",
+ "blueprint": {
+  "what": "A canister vacuum: an electric motor spins a fan that flings air out through the exhaust filter at the back. That leaves low pressure inside, so the room's air pushes in through the floor nozzle, up the wand and hose and through the dust bag, which keeps the dirt and lets the air through.",
+  "size_m": [
+   0.34,
+   0.75,
+   1.75
+  ],
+  "sits_on": "floor",
+  "front": "+z: the hose and wand run forward to the floor nozzle; the exhaust grille is at the back",
+  "casing": "the red body (shell: a cutaway shows the dust bag, the fan and the motor)",
+  "parts": [
+   {
+    "name": "fan",
+    "shape": "a 9-blade fan in a round housing",
+    "moves": "spins about z",
+    "importance": "key"
+   },
+   {
+    "name": "motor",
+    "shape": "a copper motor behind the fan",
+    "moves": "turns the fan",
+    "importance": "key"
+   },
+   {
+    "name": "dust_bag",
+    "shape": "a paper bag in front",
+    "moves": "no"
+   },
+   {
+    "name": "exhaust_filter",
+    "shape": "pleated white filter at the back",
+    "moves": "no"
+   },
+   {
+    "name": "floor_nozzle",
+    "shape": "a wide flat head with a brush strip",
+    "moves": "no"
+   }
+  ]
+ },
+ "tour": [
+  [
+   "motor",
+   "The motor spins the fan very fast."
+  ],
+  [
+   "fan",
+   "The fan throws air out of the back."
+  ],
+  [
+   "floor_nozzle",
+   "Room air rushes in at the floor nozzle, carrying the dust."
+  ],
+  [
+   "dust_bag",
+   "The dust bag traps the dirt and lets the air through."
+  ],
+  [
+   "exhaust_filter",
+   "Clean air leaves through the exhaust filter."
+  ]
+ ],
+ "paths": {
+  "air": [
+   [
+    0,
+    0.02,
+    1.33
+   ],
+   [
+    0,
+    0.06,
+    1.26
+   ],
+   [
+    0,
+    0.38,
+    0.95
+   ],
+   [
+    0,
+    0.69,
+    0.66
+   ],
+   [
+    0,
+    0.66,
+    0.52
+   ],
+   [
+    0.02,
+    0.48,
+    0.38
+   ],
+   [
+    0,
+    0.23,
+    0.32
+   ],
+   [
+    0,
+    0.19,
+    0.2
+   ],
+   [
+    0,
+    0.17,
+    0.1
+   ],
+   [
+    0,
+    0.17,
+    0.0
+   ],
+   [
+    0,
+    0.17,
+    -0.09
+   ],
+   [
+    0,
+    0.17,
+    -0.19
+   ],
+   [
+    0,
+    0.17,
+    -0.32
+   ]
+  ],
+  "exhaust": [
+   [
+    0,
+    0.17,
+    -0.1
+   ],
+   [
+    0,
+    0.17,
+    -0.2
+   ],
+   [
+    0,
+    0.19,
+    -0.34
+   ],
+   [
+    0,
+    0.22000000000000003,
+    -0.5
+   ]
+  ],
+  "dirt": [
+   [
+    0,
+    0.01,
+    1.4
+   ],
+   [
+    0,
+    0.03,
+    1.31
+   ],
+   [
+    0,
+    0.38,
+    0.95
+   ],
+   [
+    0,
+    0.69,
+    0.66
+   ],
+   [
+    0.02,
+    0.48,
+    0.38
+   ],
+   [
+    0,
+    0.19,
+    0.22
+   ],
+   [
+    0,
+    0.14,
+    0.12
+   ]
+  ]
+ },
+ "ports": {
+  "inlet": [
+   0,
+   0.02,
+   1.33
+  ],
+  "exhaust": [
+   0,
+   0.17,
+   -0.24
+  ],
+  "power": [
+   0.22,
+   0.01,
+   -0.5
+  ]
+ },
+ "label": [
+  0,
+  0.85,
+  0.4
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "shape": "box",
+   "size": [
+    0.3,
+    0.24,
+    0.44
+   ],
+   "pos": [
+    0,
+    0.17,
+    0
+   ],
+   "fillet": 0.07,
+   "color": "#d8432f",
+   "material": "plastic",
+   "shell": true
+  },
+  {
+   "name": "lid_handle",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     0.29000000000000004,
+     0.12
+    ],
+    [
+     0,
+     0.37,
+     0.06
+    ],
+    [
+     0,
+     0.37,
+     -0.06
+    ],
+    [
+     0,
+     0.29000000000000004,
+     -0.12
+    ]
+   ],
+   "size": [
+    0.016
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "bumper",
+   "shape": "box",
+   "size": [
+    0.32,
+    0.05,
+    0.46
+   ],
+   "pos": [
+    0,
+    0.07,
+    0
+   ],
+   "fillet": 0.02,
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "front_caster",
+   "shape": "sphere",
+   "size": [
+    0.025
+   ],
+   "pos": [
+    0,
+    0.025,
+    0.16
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "motor",
+   "shape": "cylinder",
+   "size": [
+    0.062,
+    0.12
+   ],
+   "pos": [
+    0,
+    0.17,
+    -0.09
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#b87333",
+   "material": "metal"
+  },
+  {
+   "name": "motor",
+   "shape": "cylinder",
+   "size": [
+    0.066,
+    0.02
+   ],
+   "pos": [
+    0,
+    0.17,
+    -0.155
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "metal"
+  },
+  {
+   "name": "fan_housing",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.07,
+     0.0
+    ],
+    [
+     0.082,
+     0.0
+    ],
+    [
+     0.082,
+     0.05
+    ],
+    [
+     0.07,
+     0.05
+    ]
+   ],
+   "pos": [
+    0,
+    0.17,
+    -0.03
+   ],
+   "rot": [
+    -90,
+    0,
+    0
+   ],
+   "color": "#6b7079",
+   "material": "metal"
+  },
+  {
+   "name": "fan",
+   "shape": "blades",
+   "size": [
+    0.068,
+    0.03,
+    0.006
+   ],
+   "count": 9,
+   "pos": [
+    0,
+    0.17,
+    -0.005
+   ],
+   "color": "#b9c0c7",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 4.0,
+    "pivot": [
+     0,
+     0.17,
+     -0.005
+    ]
+   }
+  },
+  {
+   "name": "fan",
+   "shape": "cylinder",
+   "size": [
+    0.02,
+    0.03
+   ],
+   "pos": [
+    0,
+    0.17,
+    -0.005
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "z",
+    "speed": 4.0,
+    "pivot": [
+     0,
+     0.17,
+     -0.005
+    ]
+   }
+  },
+  {
+   "name": "power_cord",
+   "shape": "tube",
+   "points": [
+    [
+     0.08,
+     0.11000000000000001,
+     -0.22
+    ],
+    [
+     0.1,
+     0.03,
+     -0.3
+    ],
+    [
+     0.14,
+     0.01,
+     -0.42
+    ],
+    [
+     0.22,
+     0.01,
+     -0.5
+    ]
+   ],
+   "size": [
+    0.007
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "inlet",
+   "shape": "cylinder",
+   "size": [
+    0.032,
+    0.04
+   ],
+   "pos": [
+    0,
+    0.19,
+    0.225
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "dust_bag",
+   "shape": "box",
+   "size": [
+    0.22,
+    0.17,
+    0.17
+   ],
+   "pos": [
+    0,
+    0.17500000000000002,
+    0.1
+   ],
+   "fillet": 0.04,
+   "color": "#efe3c4",
+   "material": "fabric"
+  },
+  {
+   "name": "dust",
+   "shape": "puffs",
+   "size": [
+    0.16,
+    0.06,
+    0.12
+   ],
+   "pos": [
+    0,
+    0.12000000000000001,
+    0.1
+   ],
+   "count": 7,
+   "color": "#8b7b63"
+  },
+  {
+   "name": "bag_collar",
+   "shape": "box",
+   "size": [
+    0.12,
+    0.1,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.19,
+    0.19
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    -0.1,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    -0.067,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    -0.034,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    -0.0010000000000000009,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    0.032,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    0.065,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_filter",
+   "shape": "box",
+   "size": [
+    0.022,
+    0.13,
+    0.03
+   ],
+   "pos": [
+    0.098,
+    0.17,
+    -0.185
+   ],
+   "rot": [
+    0,
+    -30,
+    0
+   ],
+   "color": "#f2f2ee",
+   "material": "fabric"
+  },
+  {
+   "name": "exhaust_grille",
+   "shape": "box",
+   "size": [
+    0.18,
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.11000000000000001,
+    -0.222
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "exhaust_grille",
+   "shape": "box",
+   "size": [
+    0.18,
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.14,
+    -0.222
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "exhaust_grille",
+   "shape": "box",
+   "size": [
+    0.18,
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.17,
+    -0.222
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "exhaust_grille",
+   "shape": "box",
+   "size": [
+    0.18,
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.2,
+    -0.222
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "exhaust_grille",
+   "shape": "box",
+   "size": [
+    0.18,
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.23,
+    -0.222
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.075,
+    0.035
+   ],
+   "pos": [
+    -0.16,
+    0.075,
+    -0.12
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2c3036",
+   "material": "rubber",
+   "kind": "wheel",
+   "pivot": [
+    -0.16,
+    0.075,
+    -0.12
+   ],
+   "axis": "x"
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.035,
+    0.04
+   ],
+   "pos": [
+    -0.16,
+    0.075,
+    -0.12
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#6b7079",
+   "material": "plastic",
+   "kind": "wheel",
+   "pivot": [
+    -0.16,
+    0.075,
+    -0.12
+   ],
+   "axis": "x"
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.075,
+    0.035
+   ],
+   "pos": [
+    0.16,
+    0.075,
+    -0.12
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#2c3036",
+   "material": "rubber",
+   "kind": "wheel",
+   "pivot": [
+    0.16,
+    0.075,
+    -0.12
+   ],
+   "axis": "x"
+  },
+  {
+   "name": "wheels",
+   "shape": "cylinder",
+   "size": [
+    0.035,
+    0.04
+   ],
+   "pos": [
+    0.16,
+    0.075,
+    -0.12
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#6b7079",
+   "material": "plastic",
+   "kind": "wheel",
+   "pivot": [
+    0.16,
+    0.075,
+    -0.12
+   ],
+   "axis": "x"
+  },
+  {
+   "name": "hose",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     0.19,
+     0.25
+    ],
+    [
+     0,
+     0.23,
+     0.32
+    ],
+    [
+     0.02,
+     0.34,
+     0.36
+    ],
+    [
+     0.03,
+     0.48,
+     0.38
+    ],
+    [
+     0.02,
+     0.6,
+     0.44
+    ],
+    [
+     0,
+     0.66,
+     0.52
+    ]
+   ],
+   "size": [
+    0.024
+   ],
+   "color": "#6b7079",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0,
+    0.2067,
+    0.2792
+   ],
+   "rot": [
+    60.255118703057775,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0,
+    0.2233,
+    0.3083
+   ],
+   "rot": [
+    60.255118703057775,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.005,
+    0.2575,
+    0.33
+   ],
+   "rot": [
+    19.983106521899956,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0133,
+    0.3033,
+    0.3467
+   ],
+   "rot": [
+    19.983106521899956,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0208,
+    0.3517,
+    0.3617
+   ],
+   "rot": [
+    8.13010235415598,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.025,
+    0.41,
+    0.37
+   ],
+   "rot": [
+    8.13010235415598,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0292,
+    0.4683,
+    0.3783
+   ],
+   "rot": [
+    8.13010235415598,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0267,
+    0.52,
+    0.4
+   ],
+   "rot": [
+    26.56505117707799,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0225,
+    0.57,
+    0.425
+   ],
+   "rot": [
+    26.56505117707799,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0167,
+    0.61,
+    0.4533
+   ],
+   "rot": [
+    53.13010235415596,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "hose",
+   "shape": "torus",
+   "size": [
+    0.026,
+    0.005
+   ],
+   "pos": [
+    0.0083,
+    0.635,
+    0.4867
+   ],
+   "rot": [
+    53.13010235415596,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "rubber"
+  },
+  {
+   "name": "handle",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     0.66,
+     0.52
+    ],
+    [
+     0,
+     0.7,
+     0.58
+    ],
+    [
+     0,
+     0.69,
+     0.66
+    ]
+   ],
+   "size": [
+    0.028
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "power_switch",
+   "shape": "box",
+   "size": [
+    0.03,
+    0.012,
+    0.04
+   ],
+   "pos": [
+    0,
+    0.725,
+    0.58
+   ],
+   "rot": [
+    20,
+    0,
+    0
+   ],
+   "color": "#d8432f",
+   "material": "plastic"
+  },
+  {
+   "name": "wand",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     0.69,
+     0.66
+    ],
+    [
+     0,
+     0.38,
+     0.95
+    ],
+    [
+     0,
+     0.06,
+     1.26
+    ]
+   ],
+   "size": [
+    0.018
+   ],
+   "color": "#b9c0c7",
+   "material": "metal"
+  },
+  {
+   "name": "floor_nozzle",
+   "shape": "box",
+   "size": [
+    0.3,
+    0.045,
+    0.09
+   ],
+   "pos": [
+    0,
+    0.026,
+    1.3
+   ],
+   "fillet": 0.015,
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "floor_nozzle",
+   "shape": "cylinder",
+   "size": [
+    0.026,
+    0.06
+   ],
+   "pos": [
+    0,
+    0.055,
+    1.27
+   ],
+   "rot": [
+    -45,
+    0,
+    0
+   ],
+   "color": "#2c3036",
+   "material": "plastic"
+  },
+  {
+   "name": "brush_strip",
+   "shape": "box",
+   "size": [
+    0.27,
+    0.012,
+    0.012
+   ],
+   "pos": [
+    0,
+    0.006,
+    1.3
+   ],
+   "color": "#c9a227",
+   "material": "fabric"
+  }
+ ]
+}

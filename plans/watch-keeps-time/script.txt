@@ -1,0 +1,25 @@
+[TITLE] How Does a Watch Tick Without a Battery?
+[SCENE] the watch
+NARRATOR: How does a watch with no battery keep perfect time?
+[SCENE] the secret
+NARRATOR: The secret's a tiny wheel that swings to and fro, like a playground swing.
+[SCENE] cut open
+NARRATOR: Let's cut the dial open and look inside.
+[SCENE] the mainspring
+NARRATOR: It starts with the mainspring, a coil of steel you wind up tight.
+[SCENE] the gear train
+NARRATOR: As it unwinds, it pushes a chain of gears towards the hands.
+[SCENE] too fast
+NARRATOR: Wait, what? On their own, those gears would race round in seconds.
+[SCENE] the escape wheel
+NARRATOR: So the escape wheel may only move one tooth at a time.
+[SCENE] the pallet fork
+NARRATOR: The pallet fork rocks left and right, locking and unlocking its teeth.
+[SCENE] the balance wheel
+NARRATOR: The balance wheel rocks the fork, swinging on a tiny hairspring.
+[SCENE] the tick
+NARRATOR: Every swing lets one tooth slip past: that's the tick you hear.
+[SCENE] the hands
+NARRATOR: Half a million ticks a day: that steady beat keeps perfect time.
+[SCENE] the whole watch
+NARRATOR: No battery, just a spring and a swinging wheel. Would you wear one?

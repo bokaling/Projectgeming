@@ -1,0 +1,1135 @@
+{
+ "name": "kidney",
+ "about": "a human kidney cut open: about a million nephrons filter the blood; the clean blood goes back, the waste drains to the bladder as urine",
+ "tags": [
+  "body",
+  "organ",
+  "science"
+ ],
+ "aliases": [
+  "kidneys",
+  "human_kidney",
+  "renal",
+  "kidney_organ"
+ ],
+ "key_part": "glomerulus",
+ "blueprint": {
+  "what": "Blood comes in by the renal artery and is pushed into about a million nephrons. In each, a tangle of capillaries (the glomerulus) squeezes water and waste out into a cup (Bowman's capsule); long tubules take the useful water, sugar and salts back; what is left (urine) runs down collecting ducts to the pelvis and the ureter. The clean blood leaves by the renal vein.",
+  "size_m": [
+   0.12,
+   0.155,
+   0.06
+  ],
+  "sits_on": "table",
+  "front": "+z: the cut face; the hilum (artery, vein, ureter) faces -x",
+  "casing": "the capsule and the cortex (shells: a cutaway shows the pyramids, the nephrons and the pelvis)",
+  "parts": [
+   {
+    "name": "glomerulus",
+    "shape": "a tiny ball of tangled capillaries (drawn enlarged)",
+    "moves": "no",
+    "importance": "key"
+   },
+   {
+    "name": "tubules",
+    "shape": "a twisting tube with a loop down into the medulla",
+    "moves": "no",
+    "importance": "key"
+   },
+   {
+    "name": "renal_artery",
+    "shape": "a red vessel into the hilum, branching to the cortex",
+    "moves": "no"
+   },
+   {
+    "name": "renal_vein",
+    "shape": "a blue vessel out of the hilum",
+    "moves": "no"
+   },
+   {
+    "name": "ureter",
+    "shape": "a yellow tube down to the bladder",
+    "moves": "no"
+   }
+  ]
+ },
+ "tour": [
+  [
+   "renal_artery",
+   "Blood comes in through the renal artery."
+  ],
+  [
+   "glomerulus",
+   "A tangle of capillaries squeezes water and waste out of it."
+  ],
+  [
+   "tubules",
+   "Twisting tubules take the good stuff back."
+  ],
+  [
+   "ureter",
+   "What is left, urine, drains down the ureter."
+  ],
+  [
+   "renal_vein",
+   "The clean blood leaves by the renal vein."
+  ]
+ ],
+ "paths": {
+  "blood": [
+   [
+    -0.075,
+    0.108,
+    0.006
+   ],
+   [
+    -0.045,
+    0.106,
+    0.006
+   ],
+   [
+    -0.022,
+    0.1,
+    0.004
+   ],
+   [
+    0.0,
+    0.098,
+    0.004
+   ],
+   [
+    0.025,
+    0.11,
+    0.004
+   ],
+   [
+    0.031,
+    0.095,
+    0.004
+   ]
+  ],
+  "filtrate": [
+   [
+    0.031,
+    0.095,
+    0.004
+   ],
+   [
+    0.022,
+    0.093,
+    0.004
+   ],
+   [
+    0.012,
+    0.095,
+    0.004
+   ],
+   [
+    0.02,
+    0.1,
+    0.004
+   ],
+   [
+    0.008,
+    0.095,
+    0.004
+   ],
+   [
+    -0.018,
+    0.095,
+    0.0
+   ],
+   [
+    -0.03,
+    0.087,
+    0.0
+   ],
+   [
+    -0.034,
+    0.06,
+    0.003
+   ],
+   [
+    -0.026,
+    0.01,
+    0.008
+   ]
+  ],
+  "clean_blood": [
+   [
+    0.0,
+    0.09,
+    0.008
+   ],
+   [
+    -0.022,
+    0.093,
+    0.008
+   ],
+   [
+    -0.045,
+    0.097,
+    0.011
+   ],
+   [
+    -0.08,
+    0.098,
+    0.011
+   ]
+  ]
+ },
+ "ports": {
+  "inlet": [
+   -0.075,
+   0.108,
+   0.006
+  ],
+  "outlet": [
+   -0.075,
+   0.098,
+   0.011
+  ],
+  "drain": [
+   -0.024,
+   0.004,
+   0.008
+  ]
+ },
+ "label": [
+  0,
+  0.17,
+  0
+ ],
+ "parts": [
+  {
+   "name": "capsule",
+   "shape": "tube",
+   "points": [
+    [
+     -0.01721,
+     0.07043,
+     0.0
+    ],
+    [
+     -0.00196,
+     0.06506,
+     0.0
+    ],
+    [
+     0.01385,
+     0.06839,
+     0.0
+    ],
+    [
+     0.02565,
+     0.07944,
+     0.0
+    ],
+    [
+     0.03,
+     0.095,
+     0.0
+    ],
+    [
+     0.02565,
+     0.11056,
+     0.0
+    ],
+    [
+     0.01385,
+     0.12161,
+     0.0
+    ],
+    [
+     -0.00196,
+     0.12494,
+     0.0
+    ],
+    [
+     -0.01721,
+     0.11957,
+     0.0
+    ]
+   ],
+   "size": [
+    0.031
+   ],
+   "radii": [
+    0.01922,
+    0.02373,
+    0.02755,
+    0.0301,
+    0.031,
+    0.0301,
+    0.02755,
+    0.02373,
+    0.01922
+   ],
+   "color": "#8e3b36",
+   "shell": true
+  },
+  {
+   "name": "cortex",
+   "shape": "tube",
+   "points": [
+    [
+     -0.01721,
+     0.07043,
+     0.0
+    ],
+    [
+     -0.00196,
+     0.06506,
+     0.0
+    ],
+    [
+     0.01385,
+     0.06839,
+     0.0
+    ],
+    [
+     0.02565,
+     0.07944,
+     0.0
+    ],
+    [
+     0.03,
+     0.095,
+     0.0
+    ],
+    [
+     0.02565,
+     0.11056,
+     0.0
+    ],
+    [
+     0.01385,
+     0.12161,
+     0.0
+    ],
+    [
+     -0.00196,
+     0.12494,
+     0.0
+    ],
+    [
+     -0.01721,
+     0.11957,
+     0.0
+    ]
+   ],
+   "size": [
+    0.028
+   ],
+   "radii": [
+    0.01736,
+    0.02143,
+    0.02488,
+    0.02719,
+    0.028,
+    0.02719,
+    0.02488,
+    0.02143,
+    0.01736
+   ],
+   "color": "#c0605a",
+   "shell": true
+  },
+  {
+   "name": "adrenal_gland",
+   "shape": "cone",
+   "size": [
+    0.018,
+    0.022
+   ],
+   "pos": [
+    -0.006,
+    0.152,
+    0
+   ],
+   "color": "#d9a84a"
+  },
+  {
+   "name": "renal_pelvis",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.002,
+     0.0
+    ],
+    [
+     0.012,
+     0.012
+    ],
+    [
+     0.016,
+     0.026
+    ],
+    [
+     0.0,
+     0.03
+    ]
+   ],
+   "pos": [
+    -0.028,
+    0.095,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "pyramids",
+   "shape": "tube",
+   "points": [
+    [
+     -0.00261,
+     0.06511,
+     0
+    ],
+    [
+     -0.00105,
+     0.08305,
+     0
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "radii": [
+    0.009,
+    0.0025
+   ],
+   "color": "#6e2434"
+  },
+  {
+   "name": "calyces",
+   "shape": "tube",
+   "points": [
+    [
+     -0.00105,
+     0.08305,
+     0
+    ],
+    [
+     -0.018,
+     0.08902,
+     0
+    ]
+   ],
+   "size": [
+    0.0028
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "pyramids",
+   "shape": "tube",
+   "points": [
+    [
+     0.015,
+     0.06902,
+     0
+    ],
+    [
+     0.006,
+     0.08461,
+     0
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "radii": [
+    0.009,
+    0.0025
+   ],
+   "color": "#6e2434"
+  },
+  {
+   "name": "calyces",
+   "shape": "tube",
+   "points": [
+    [
+     0.006,
+     0.08461,
+     0
+    ],
+    [
+     -0.018,
+     0.0898,
+     0
+    ]
+   ],
+   "size": [
+    0.0028
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "pyramids",
+   "shape": "tube",
+   "points": [
+    [
+     0.02719,
+     0.08232,
+     0
+    ],
+    [
+     0.01088,
+     0.08993,
+     0
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "radii": [
+    0.009,
+    0.0025
+   ],
+   "color": "#6e2434"
+  },
+  {
+   "name": "calyces",
+   "shape": "tube",
+   "points": [
+    [
+     0.01088,
+     0.08993,
+     0
+    ],
+    [
+     -0.018,
+     0.09246,
+     0
+    ]
+   ],
+   "size": [
+    0.0028
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "pyramids",
+   "shape": "tube",
+   "points": [
+    [
+     0.02954,
+     0.10021,
+     0
+    ],
+    [
+     0.01182,
+     0.09708,
+     0
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "radii": [
+    0.009,
+    0.0025
+   ],
+   "color": "#6e2434"
+  },
+  {
+   "name": "calyces",
+   "shape": "tube",
+   "points": [
+    [
+     0.01182,
+     0.09708,
+     0
+    ],
+    [
+     -0.018,
+     0.09604,
+     0
+    ]
+   ],
+   "size": [
+    0.0028
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "pyramids",
+   "shape": "tube",
+   "points": [
+    [
+     0.02121,
+     0.11621,
+     0
+    ],
+    [
+     0.00849,
+     0.10349,
+     0
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "radii": [
+    0.009,
+    0.0025
+   ],
+   "color": "#6e2434"
+  },
+  {
+   "name": "calyces",
+   "shape": "tube",
+   "points": [
+    [
+     0.00849,
+     0.10349,
+     0
+    ],
+    [
+     -0.018,
+     0.09924,
+     0
+    ]
+   ],
+   "size": [
+    0.0028
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "pyramids",
+   "shape": "tube",
+   "points": [
+    [
+     0.00521,
+     0.12454,
+     0
+    ],
+    [
+     0.00208,
+     0.10682,
+     0
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "radii": [
+    0.009,
+    0.0025
+   ],
+   "color": "#6e2434"
+  },
+  {
+   "name": "calyces",
+   "shape": "tube",
+   "points": [
+    [
+     0.00208,
+     0.10682,
+     0
+    ],
+    [
+     -0.018,
+     0.10091,
+     0
+    ]
+   ],
+   "size": [
+    0.0028
+   ],
+   "color": "#f0d9a8"
+  },
+  {
+   "name": "ureter",
+   "shape": "tube",
+   "points": [
+    [
+     -0.03,
+     0.087,
+     0
+    ],
+    [
+     -0.034,
+     0.07,
+     0.003
+    ],
+    [
+     -0.03,
+     0.03,
+     0.006
+    ],
+    [
+     -0.024,
+     0.004,
+     0.008
+    ]
+   ],
+   "size": [
+    0.0032
+   ],
+   "color": "#e8c44a"
+  },
+  {
+   "name": "renal_artery",
+   "shape": "tube",
+   "points": [
+    [
+     -0.075,
+     0.108,
+     0.006
+    ],
+    [
+     -0.045,
+     0.106,
+     0.006
+    ],
+    [
+     -0.022,
+     0.1,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0035
+   ],
+   "color": "#e23b3b"
+  },
+  {
+   "name": "renal_vein",
+   "shape": "tube",
+   "points": [
+    [
+     -0.075,
+     0.098,
+     0.011
+    ],
+    [
+     -0.045,
+     0.097,
+     0.011
+    ],
+    [
+     -0.022,
+     0.093,
+     0.008
+    ]
+   ],
+   "size": [
+    0.0042
+   ],
+   "color": "#3f63d8"
+  },
+  {
+   "name": "renal_artery",
+   "shape": "tube",
+   "points": [
+    [
+     -0.022,
+     0.1,
+     0.004
+    ],
+    [
+     0.00843,
+     0.08382,
+     0.003
+    ],
+    [
+     0.01625,
+     0.07344,
+     0.003
+    ]
+   ],
+   "size": [
+    0.0013
+   ],
+   "color": "#e23b3b"
+  },
+  {
+   "name": "renal_artery",
+   "shape": "tube",
+   "points": [
+    [
+     -0.022,
+     0.1,
+     0.004
+    ],
+    [
+     0.01118,
+     0.10343,
+     0.003
+    ],
+    [
+     0.02156,
+     0.11125,
+     0.003
+    ]
+   ],
+   "size": [
+    0.0013
+   ],
+   "color": "#e23b3b"
+  },
+  {
+   "name": "renal_artery",
+   "shape": "tube",
+   "points": [
+    [
+     -0.022,
+     0.1,
+     0.004
+    ],
+    [
+     0.00073,
+     0.10898,
+     0.003
+    ],
+    [
+     0.00141,
+     0.12196,
+     0.003
+    ]
+   ],
+   "size": [
+    0.0013
+   ],
+   "color": "#e23b3b"
+  },
+  {
+   "name": "glomerulus",
+   "shape": "puffs",
+   "size": [
+    0.007,
+    0.007,
+    0.007
+   ],
+   "pos": [
+    0.02528,
+    0.07379,
+    0.004
+   ],
+   "count": 9,
+   "color": "#ff5a4e"
+  },
+  {
+   "name": "bowmans_capsule",
+   "shape": "sphere",
+   "size": [
+    0.0055
+   ],
+   "pos": [
+    0.02528,
+    0.07379,
+    0.004
+   ],
+   "color": "#f6d7a8",
+   "opacity": 0.5
+  },
+  {
+   "name": "tubules",
+   "shape": "tube",
+   "points": [
+    [
+     0.02528,
+     0.07379,
+     0.004
+    ],
+    [
+     0.02329,
+     0.07997,
+     0.004
+    ],
+    [
+     0.01768,
+     0.07562,
+     0.004
+    ],
+    [
+     0.01881,
+     0.07931,
+     0.004
+    ],
+    [
+     0.01982,
+     0.08284,
+     0.004
+    ],
+    [
+     0.01421,
+     0.07849,
+     0.004
+    ],
+    [
+     0.01541,
+     0.08225,
+     0.004
+    ],
+    [
+     0.00818,
+     0.09075,
+     0.004
+    ],
+    [
+     0.00561,
+     0.08768,
+     0.004
+    ],
+    [
+     0.01683,
+     0.07305,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0012
+   ],
+   "color": "#f2c26b"
+  },
+  {
+   "name": "collecting_duct",
+   "shape": "tube",
+   "points": [
+    [
+     0.01683,
+     0.07305,
+     0.004
+    ],
+    [
+     0.00534,
+     0.08269,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0014
+   ],
+   "color": "#e8c44a"
+  },
+  {
+   "name": "glomerulus",
+   "shape": "puffs",
+   "size": [
+    0.007,
+    0.007,
+    0.007
+   ],
+   "pos": [
+    0.033,
+    0.095,
+    0.004
+   ],
+   "count": 9,
+   "color": "#ff5a4e"
+  },
+  {
+   "name": "bowmans_capsule",
+   "shape": "sphere",
+   "size": [
+    0.0055
+   ],
+   "pos": [
+    0.033,
+    0.095,
+    0.004
+   ],
+   "color": "#f6d7a8",
+   "opacity": 0.5
+  },
+  {
+   "name": "tubules",
+   "shape": "tube",
+   "points": [
+    [
+     0.033,
+     0.095,
+     0.004
+    ],
+    [
+     0.0275,
+     0.09845,
+     0.004
+    ],
+    [
+     0.026,
+     0.09151,
+     0.004
+    ],
+    [
+     0.0245,
+     0.09507,
+     0.004
+    ],
+    [
+     0.023,
+     0.09842,
+     0.004
+    ],
+    [
+     0.0215,
+     0.09148,
+     0.004
+    ],
+    [
+     0.02,
+     0.09513,
+     0.004
+    ],
+    [
+     0.009,
+     0.097,
+     0.004
+    ],
+    [
+     0.009,
+     0.093,
+     0.004
+    ],
+    [
+     0.027,
+     0.089,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0012
+   ],
+   "color": "#f2c26b"
+  },
+  {
+   "name": "collecting_duct",
+   "shape": "tube",
+   "points": [
+    [
+     0.027,
+     0.089,
+     0.004
+    ],
+    [
+     0.012,
+     0.089,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0014
+   ],
+   "color": "#e8c44a"
+  },
+  {
+   "name": "glomerulus",
+   "shape": "puffs",
+   "size": [
+    0.007,
+    0.007,
+    0.007
+   ],
+   "pos": [
+    0.02528,
+    0.11621,
+    0.004
+   ],
+   "count": 9,
+   "color": "#ff5a4e"
+  },
+  {
+   "name": "bowmans_capsule",
+   "shape": "sphere",
+   "size": [
+    0.0055
+   ],
+   "pos": [
+    0.02528,
+    0.11621,
+    0.004
+   ],
+   "color": "#f6d7a8",
+   "opacity": 0.5
+  },
+  {
+   "name": "tubules",
+   "shape": "tube",
+   "points": [
+    [
+     0.02528,
+     0.11621,
+     0.004
+    ],
+    [
+     0.01885,
+     0.11532,
+     0.004
+    ],
+    [
+     0.02216,
+     0.10904,
+     0.004
+    ],
+    [
+     0.01873,
+     0.1108,
+     0.004
+    ],
+    [
+     0.01542,
+     0.1124,
+     0.004
+    ],
+    [
+     0.01873,
+     0.10612,
+     0.004
+    ],
+    [
+     0.01523,
+     0.10796,
+     0.004
+    ],
+    [
+     0.00561,
+     0.10232,
+     0.004
+    ],
+    [
+     0.00818,
+     0.09925,
+     0.004
+    ],
+    [
+     0.02454,
+     0.10776,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0012
+   ],
+   "color": "#f2c26b"
+  },
+  {
+   "name": "collecting_duct",
+   "shape": "tube",
+   "points": [
+    [
+     0.02454,
+     0.10776,
+     0.004
+    ],
+    [
+     0.01305,
+     0.09812,
+     0.004
+    ]
+   ],
+   "size": [
+    0.0014
+   ],
+   "color": "#e8c44a"
+  }
+ ]
+}

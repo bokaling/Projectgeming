@@ -481,7 +481,7 @@
     1.25,
     0.9
    ],
-   "color": "#aeb6bd",
+   "color": "#5b7fa8",
    "material": "metal",
    "motion": {
     "type": "spin",
@@ -508,7 +508,7 @@
     1.25,
     0.81
    ],
-   "color": "#aeb6bd",
+   "color": "#5b7fa8",
    "material": "metal",
    "motion": {
     "type": "spin",
@@ -535,7 +535,7 @@
     1.25,
     0.72
    ],
-   "color": "#aeb6bd",
+   "color": "#5b7fa8",
    "material": "metal",
    "motion": {
     "type": "spin",
@@ -1091,7 +1091,7 @@
     1.25,
     0.05
    ],
-   "color": "#6c747c",
+   "color": "#3a3f45",
    "material": "metal",
    "motion": {
     "type": "spin",

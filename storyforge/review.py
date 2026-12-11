@@ -21,6 +21,7 @@ COST = {  # problem (before the first ':') → (criterion, points off); anything
     "person_unseen": ("words", 4),
     "prop_unseen": ("words", 4),
     "target_too_small": ("subject", 4),
+    "part_too_small": ("subject", 4),
     "cut_off": ("subject", 3),
     "target_off_screen": ("subject", 6),
     "target_behind": ("subject", 6),

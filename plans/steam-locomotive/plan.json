@@ -1,0 +1,435 @@
+{
+ "title": "How Does a Steam Train Actually Move?",
+ "preset": "farm",
+ "areas": [
+  {
+   "id": "line",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "loco1",
+   "asset": "steam_locomotive",
+   "area": "line",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "crew1",
+   "asset": "person",
+   "area": "line",
+   "pos": [
+    0.55,
+    -3.3
+   ],
+   "y": 1.91,
+   "rot": 90
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "loco1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "smoke",
+     "target": "loco1.chimney",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "100 TONS",
+     "kind": "number",
+     "at": "hundred"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "loco1.tender"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "smoke",
+     "target": "loco1.chimney",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.tender",
+     "text": "tender",
+     "kind": "part",
+     "at": "tender"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "loco1.firebox"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "glow",
+     "target": "loco1.fire",
+     "at": "burns"
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.firebox",
+     "text": "firebox",
+     "kind": "part",
+     "at": "firebox"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "1,000 \u00b0C",
+     "kind": "number",
+     "at": "1,000"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "loco1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "cutaway",
+     "target": "loco1",
+     "at": "open",
+     "keep": true
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "loco1.fire_tubes"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "flow",
+     "target": "loco1",
+     "at": "gas",
+     "path": "heat"
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.fire_tubes",
+     "text": "fire tubes",
+     "kind": "part",
+     "at": "tubes"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "loco1.boiler_water"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "bubbles",
+     "target": "loco1.boiler_water",
+     "at": "boils"
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.boiler",
+     "text": "boiler",
+     "kind": "part",
+     "at": "boils"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "15\u00d7 PRESSURE",
+     "kind": "number",
+     "at": "15"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "loco1.steam_dome"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "flow",
+     "target": "loco1",
+     "at": "gathers",
+     "path": "steam"
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.steam_dome",
+     "text": "steam dome",
+     "kind": "part",
+     "at": "dome"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "loco1.regulator"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "flow",
+     "target": "loco1",
+     "at": "shoots",
+     "path": "steam"
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.regulator",
+     "text": "regulator",
+     "kind": "part",
+     "at": "regulator"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "hero",
+    "target": "loco1.pistons"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.pistons",
+     "text": "piston",
+     "kind": "part",
+     "at": "piston"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "loco1.connecting_rods"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.connecting_rods",
+     "text": "connecting rod",
+     "kind": "part",
+     "at": "connecting"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "loco1.coupling_rods"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.coupling_rods",
+     "text": "coupling rods",
+     "kind": "part",
+     "at": "coupling"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "6 WHEELS",
+     "kind": "number",
+     "at": "six"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "loco1.chimney"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "smoke",
+     "target": "loco1.chimney",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "loco1",
+     "at": "blasts",
+     "path": "exhaust"
+    }
+   ],
+   "labels": [
+    {
+     "target": "loco1.chimney",
+     "text": "chimney",
+     "kind": "part",
+     "at": "chimney"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "WAIT, WHAT?",
+     "kind": "wow",
+     "at": "wait"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "loco1.fire"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "glow",
+     "target": "loco1.fire",
+     "at": "hotter"
+    },
+    {
+     "do": "flow",
+     "target": "loco1",
+     "at": "fire",
+     "path": "heat"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "CHUFF!",
+     "kind": "wow",
+     "at": "chuff"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "loco1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "loco1",
+     "at": 0.0,
+     "speed": 0.6
+    },
+    {
+     "do": "smoke",
+     "target": "loco1.chimney",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

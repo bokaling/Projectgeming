@@ -9,13 +9,16 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
                                                                   a piston (with "len": the exact crank + rod motion)
     {"type": "rod", "axis": "x", "r": 0.045, "len": 0.145, "phase": 0}
                                                                   a connecting rod (bottom on the crank pin, top on
-                                                                  the piston pin; pivot = the crank centre)
+                                                                  the piston pin; pivot = the crank centre); "line":
+                                                                  "z" = the cylinder lies in front (a locomotive)
     {"type": "valve", "axis": "y", "amp": -0.01, "speed": 0.5, "phase": 135}
                                                                   opens once per 2 turns (a cam pushes it)
     {"type": "swing", "axis": "z", "deg": 18, "phase": 0}        rocker arms, pumpjack heads, wipers
     {"type": "swing", "drive": "walk", "deg": 26, "phase": 180, "pivot": hip}   legs and arms swing with the stride
     {"type": "swing", "drive": "life", "deg": 20, "speed": 1.5}  always moving: a fish tail, flapping wings (Hz)
     {"type": "swing", "drive": "beat", "deg": 40, "phase": 0}    a heart / check valve: opens one way, shuts, stays shut
+    {"type": "spin", "axis": "y", "speed": 0.067, "step": 30}    an escape wheel, a ratchet: jumps, rests (30 jumps a turn)
+    {"type": "swing", "drive": "snap", "deg": 10, "speed": 1}   a pallet fork, a toggle: flicks between two stops
     {"type": "swing", "drive": "tumble", "deg": 110, "pivot": axle}  laundry in a drum: carried up, then drops back
     {"type": "pulse", "speed": 0.5, "phase": 0}                   a spark / flash once per cycle (glows)
     {"type": "beat", "amp": 0.12, "phase": 0}                    a heart chamber, a pump bulb: a quick squeeze about
@@ -29,6 +32,9 @@ A part can carry `motion` (a small dict). The world evaluates it at time T from 
 * lift (the `lift` action, 0..1): {"type": "lift", "axis": "y", "amp": 9.0}   elevator car (negative = counterweight)
     {"type": "stretch", "axis": "y", "amp": 9.0}   a rope/cable: its pivot end stays, the other end follows the lift
     {"type": "spin", "drive": "lift", "ratio": 6}   a pulley that turns while the lift moves
+    {"type": "zip", "axis": "x", "amp": -0.008, "top": 0.4}   a zipper tooth / a DNA strand: shut once the slider (the
+                                                                  lift level) has passed "top" (0-1 along the chain),
+                                                                  apart before, the gap opening like a V above it
 * level: {"type": "level", "of": "tank_water", "axis": "y", "amp": 0.2}   a float that rides on a liquid part's level
 * a joint chain (a robot arm): a list of motions, each with its own "pivot", the nearest joint first:
     forearm: [{"type": "swing", "axis": "z", "deg": 25, "pivot": elbow}, {"type": "swing", ..., "pivot": shoulder}]
@@ -64,6 +70,7 @@ TYPES = {
     "flicker",
     "squash",
     "pump",
+    "zip",
 }
 
 
@@ -99,6 +106,8 @@ def check(m) -> dict | None:
     out = {"type": str(m["type"])}
     if m.get("axis") in AXES:
         out["axis"] = m["axis"]
+    if m.get("line") in AXES:  # a rod's cylinder line: "y" (an engine, the default) or "z" (a steam locomotive)
+        out["line"] = m["line"]
     for k, lo, hi in (
         ("amp", -60.0, 60.0),
         ("phase", -720.0, 720.0),
@@ -109,6 +118,7 @@ def check(m) -> dict | None:
         ("ratio", -40.0, 40.0),
         ("cycle", -720.0, 720.0),
         ("top", -60.0, 120.0),
+        ("step", 0.0, 360.0),
     ):
         if isinstance(m.get(k), (int, float)) and not isinstance(m.get(k), bool):
             v = float(m[k])
@@ -139,6 +149,11 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
             ang = float(st.get("lift", 0.0)) * float(m.get("ratio", 4.0)) * 2 * math.pi
         elif run:
             ang = theta * float(m.get("speed", 1.0))
+            if m.get("step"):  # an escape wheel, a ratchet: a quick jump, then a rest ("step" jumps a turn)
+                n = float(m["step"])
+                k, f = divmod(ang * n / (2 * math.pi), 1.0)
+                f = min(1.0, f / 0.3)
+                ang = (k + f * f * (3 - 2 * f)) * 2 * math.pi / n
         else:
             return None, 0.0, None
         rot = rot_matrix(*(ax * math.degrees(ang)))
@@ -181,7 +196,7 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
         a = theta + math.radians(float(m.get("phase", 0.0)))
         r, ln = float(m.get("r", 0.05)), float(m.get("len", 0.15))
         # in the plane across the crank axis: "up" is +y; "side" is the other axis (z for a crank along x)
-        up = np.array([0.0, 1.0, 0.0])
+        up = np.asarray(AXES[str(m.get("line", "y"))], np.float64)
         side = np.cross(ax, up)
         pin_rest = pv + up * r
         pin = pv + up * (r * math.cos(a)) + side * (r * math.sin(a))
@@ -213,6 +228,8 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
         elif run and m.get("drive") == "tumble":  # laundry: carried up the drum wall, then drops back (sawtooth)
             u = ((theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0)))) / (2 * math.pi)) % 1.0
             ang = deg * (u / 0.7 if u < 0.7 else 1.0 - ((u - 0.7) / 0.3) ** 2)
+        elif run and m.get("drive") == "snap":  # a pallet fork, a toggle: flicks from one stop to the other
+            ang = deg * max(-1.0, min(1.0, 4 * math.sin(theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0))))))
         elif run and m.get("drive") == "beat":  # a heart valve, a check valve: opens one way, shuts, stays shut
             s_ = math.sin(theta * float(m.get("speed", 1.0)) + math.radians(float(m.get("phase", 0.0))))
             ang = deg * max(0.0, s_) ** 0.6
@@ -283,6 +300,9 @@ def evaluate(part, st: dict, T: float, m: dict | None = None) -> tuple[np.ndarra
         sm[i, i] = k
         sm[i, 3] = float(pv[i]) * (1 - k)  # the pivot end stays where it is
         return sm, 0.0, None
+    if kind == "zip":
+        gap = min(1.0, max(0.0, (float(m.get("top", 0.0)) - float(st.get("lift", 0.0))) * 6.0))
+        return (_move(ax * float(m.get("amp", 0.01)) * gap) if gap else None), 0.0, None
     if kind == "level":
         f = st.get("fills", {}).get(m.get("of", ""), st.get("fill", 1.0))
         return _move(ax * float(m.get("amp", 0.2)) * (float(f) - 1.0)), 0.0, None

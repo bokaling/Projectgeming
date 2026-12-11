@@ -1,0 +1,264 @@
+{
+ "title": "Why Does a Geyser Erupt on a Schedule?",
+ "areas": [
+  {
+   "id": "park",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "g1",
+   "asset": "geyser",
+   "area": "park",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "g1"
+   },
+   "actions": [
+    {
+     "do": "show_part",
+     "target": "g1.eruption",
+     "at": "blast"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "g1"
+   },
+   "actions": [
+    {
+     "do": "hide_part",
+     "target": "g1.eruption",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "PRESSURE COOKER",
+     "kind": "info",
+     "at": "pressure"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "g1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "g1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "g1.groundwater"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "g1",
+     "path": "groundwater",
+     "at": "seep",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "g1.groundwater",
+     "text": "groundwater",
+     "kind": "part",
+     "at": "rain"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "g1.water_chamber"
+   },
+   "actions": [
+    {
+     "do": "fill",
+     "target": "g1.water_chamber",
+     "at": "collect"
+    }
+   ],
+   "labels": [
+    {
+     "target": "g1.water_chamber",
+     "text": "water chamber",
+     "kind": "part",
+     "at": "chamber"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "g1.hot_rock"
+   },
+   "actions": [
+    {
+     "do": "glow",
+     "target": "g1.hot_rock",
+     "at": "hot"
+    },
+    {
+     "do": "flow",
+     "target": "g1",
+     "path": "heat",
+     "at": "heats",
+     "style": "heat"
+    }
+   ],
+   "labels": [
+    {
+     "target": "g1.hot_rock",
+     "text": "hot rock",
+     "kind": "part",
+     "at": "hot"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "g1.water_chamber"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "CAN'T BOIL",
+     "kind": "wow",
+     "at": "boil"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "g1.vent"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "g1.vent",
+     "text": "vent",
+     "kind": "part",
+     "at": "vent"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "THUMB ON A HOSE",
+     "kind": "info",
+     "at": "thumb"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "g1.sinter_mound"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "g1",
+     "path": "steam",
+     "at": "spills",
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "g1"
+   },
+   "actions": [
+    {
+     "do": "bubbles",
+     "target": "g1.water_chamber",
+     "at": "flashes"
+    },
+    {
+     "do": "show_part",
+     "target": "g1.eruption",
+     "at": "blasts"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "g1.water_chamber"
+   },
+   "actions": [
+    {
+     "do": "hide_part",
+     "target": "g1.eruption",
+     "at": 0.1
+    },
+    {
+     "do": "fill",
+     "target": "g1.water_chamber",
+     "at": "refills"
+    },
+    {
+     "do": "flow",
+     "target": "g1",
+     "path": "groundwater",
+     "at": "refills",
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "g1"
+   },
+   "actions": [
+    {
+     "do": "show_part",
+     "target": "g1.eruption",
+     "at": "blasts"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

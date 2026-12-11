@@ -1,0 +1,373 @@
+{
+ "title": "How Does a Hovercraft Float on Air?",
+ "format": "long",
+ "preset": "ocean",
+ "areas": [
+  {
+   "id": "sea",
+   "setting": "outdoors",
+   "look": "outdoor_day"
+  }
+ ],
+ "objects": [
+  {
+   "id": "sea1",
+   "asset": "water",
+   "area": "sea",
+   "pos": [
+    0,
+    0
+   ],
+   "params": {
+    "w": 90,
+    "d": 70,
+    "depth": 1.0,
+    "color": "#2a86b8",
+    "bank": "#1c6d8f"
+   }
+  },
+  {
+   "id": "h1",
+   "asset": "hovercraft",
+   "area": "sea",
+   "pos": [
+    0,
+    -10
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": "air",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "AIR CUSHION",
+     "kind": "info",
+     "at": "cushion"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "h1.lift_fan"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": "blows",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "h1.lift_fan",
+     "text": "lift fan",
+     "kind": "part",
+     "at": "lift"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "h1",
+     "at": "open"
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": "air",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "h1.skirt"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": "traps",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "h1.skirt",
+     "text": "rubber skirt",
+     "kind": "part",
+     "at": "skirt"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "h1.air_cushion"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": 0.0,
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "h1.air_cushion",
+     "text": "air cushion",
+     "kind": "part",
+     "at": "trapped"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "LIKE A BALLOON",
+     "kind": "info",
+     "at": "balloon"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": "pushes",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "h1.air_cushion"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "A FEW CENTIMETRES",
+     "kind": "wow",
+     "at": "few"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "move",
+     "target": "h1",
+     "to": [
+      0,
+      14
+     ],
+     "at": "glides"
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "thrust",
+     "at": "push",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "h1.thrust_fans",
+     "text": "thrust fans",
+     "kind": "part",
+     "at": "fans"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "h1.rudders"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "thrust",
+     "at": "turn",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "h1.rudders",
+     "text": "rudders",
+     "kind": "part",
+     "at": "rudders"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "move",
+     "target": "h1",
+     "to": [
+      0,
+      36
+     ],
+     "at": "cross"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "NO WHEELS",
+     "kind": "info",
+     "at": "wheels"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "h1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "h1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "air",
+     "at": 0.0,
+     "style": "air"
+    },
+    {
+     "do": "flow",
+     "target": "h1",
+     "path": "thrust",
+     "at": 0.0,
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

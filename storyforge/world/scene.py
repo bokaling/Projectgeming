@@ -39,7 +39,7 @@ FLOORS = {
 }  # never "in front of" the subject: they are under it  # a room's walls don't throw big shadows over the machine
 SHINE = {"metal": 0.85, "paint": 0.55, "glass": 0.9, "plastic": 0.3, "water": 0.7, "rubber": 0.05, "ceramic": 0.45}
 
-OWN_LOOK = ("waves", "arc", "heat")  # flow effects drawn instead of dots and arrows (air and water keep both)
+OWN_LOOK = ("waves", "arc", "heat", "light")  # flow effects drawn without arrows (air and water keep them)
 SAFE_TOP, SAFE_BOTTOM = 0.15, 0.20  # keep the top 15 % for keywords and the bottom 20 % clear for app buttons
 LABEL_MARGIN = 0.12  # labels stay 12 % away from every edge of the frame
 CARD_SECONDS = 3.0  # a stat or date card stays this long (the captions hide under it)
@@ -185,6 +185,19 @@ def soft_ramp(t: float, T: float, end: float, rise: float = 0.4) -> float:
     return k
 
 
+def _snap_cut(n: np.ndarray, m0: np.ndarray) -> np.ndarray:
+    """A cutaway's plane pulled toward the object's own x or z axis (whichever faces the camera most), smoothly:
+    near an axis it is that axis, at 45° it stays diagonal, so an orbit eases from one clean section to the next."""
+    s = np.zeros(3)
+    for a in (m0[:3, 0], m0[:3, 2]):
+        a = np.array([a[0], 0.0, a[2]], dtype=float)
+        a /= max(float(np.linalg.norm(a)), 1e-6)
+        d = float(np.dot(a, n))
+        s += a * math.copysign(abs(d) ** 6, d)
+    k = float(np.linalg.norm(s))
+    return (s / k).astype(n.dtype) if k > 1e-6 else n
+
+
 def arc_eye(e0, t0, e1, t1, w: float, lift: float = 0.08, clear: float = 0.0) -> np.ndarray:
     """The camera between two views, flown AROUND what it looks at: the direction from the look-at point turns
     (slerp) and the distance changes smoothly, so the lens never passes through the machine between them (a
@@ -286,6 +299,8 @@ def clash(a, b) -> bool:
     ha, la, sa = colorsys.rgb_to_hls(*a)
     hb, lb, sb = colorsys.rgb_to_hls(*b)
     d = min(abs(ha - hb), 1.0 - abs(ha - hb)) * 360.0
+    if sa < 0.35 and sb < 0.35:  # plain colours: the same lightness melts too (a beige dishwasher in a beige kitchen)
+        return abs(la - lb) < 0.15 and lb > 0.45
     return d < 35.0 and sa > 0.3 and sb > 0.3
 
 
@@ -293,7 +308,8 @@ def apart(c) -> tuple:
     """The same brightness with less colour, a touch darker: the set steps back (still the body's pink, the farm's
     green), the subject pops."""
     g = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
-    return tuple(max(0.0, min(1.0, (g + (x - g) * 0.45) * 0.9)) for x in c)
+    dim = 0.9 if max(c) - min(c) > 0.25 else 0.7  # (a plain set steps clearly darker: lightness is all it has)
+    return tuple(max(0.0, min(1.0, (g + (x - g) * 0.45) * dim)) for x in c)
 
 
 def spring_kernel(tau: np.ndarray, hz: float, zeta: float) -> np.ndarray:
@@ -319,6 +335,31 @@ def wheel_radius(part) -> float:
     return r
 
 
+def _inside(geo, q) -> bool:
+    """Is the point inside the closed mesh? (an odd number of surfaces straight above it)"""
+    x, y, z = float(q[0]) + 1.3e-6, float(q[1]), float(q[2]) + 0.7e-6  # (off the shared edges)
+    t = geo.pos.reshape(-1, 3, 3).astype(np.float64)
+    a, b, c = t[:, 0], t[:, 1], t[:, 2]
+    d = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
+    ok = np.abs(d) > 1e-15
+    d = np.where(ok, d, 1.0)
+    l1 = ((b[:, 2] - c[:, 2]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (z - c[:, 2])) / d
+    l2 = ((c[:, 2] - a[:, 2]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (z - c[:, 2])) / d
+    hit = ok & (l1 >= 0) & (l2 >= 0) & (1 - l1 - l2 >= 0) & (l1 * a[:, 1] + l2 * b[:, 1] + (1 - l1 - l2) * c[:, 1] > y)
+    return bool(int(hit.sum()) % 2)
+
+
+def _plain_shaft(part, mo) -> bool:
+    """A long thin round part spinning about its own long axis (a drive shaft): its turning cannot be seen."""
+    if not len(part.geo.pos):
+        return False
+    a = np.asarray({"x": (1, 0, 0), "z": (0, 0, 1)}.get(str(mo.get("axis", "y")), (0, 1, 0)), np.float64)
+    d = part.geo.pos.astype(np.float64) - np.asarray(mo.get("pivot", part.pivot), np.float64)
+    along = d @ a
+    r = np.linalg.norm(d - along[:, None] * a, axis=1)
+    return float(r.max()) < 0.25 * float(along.max() - along.min()) and float(np.median(r)) > 0.6 * float(r.max())
+
+
 def _extent_along(part, m, n) -> tuple[float, float, float]:
     """(from, to) of a part's box along direction n in the world, and its biggest world size (m = its matrix)."""
     lo, hi = part.geo.bounds()
@@ -334,6 +375,7 @@ EFFECT_COLORS = {
     "heat": (1.0, 0.5, 0.18),
     "air": (0.86, 0.94, 1.0),
     "water": (0.3, 0.66, 0.98),
+    "light": (1.0, 0.96, 0.78),
 }
 
 
@@ -432,8 +474,9 @@ class World:
         self.groups: dict[str, list[Inst]] = {}
         self.obj = {o["id"]: o for o in plan["objects"]}
         self._areas()
+        notes = logic.deep_enough(self)  # (before building: the water's depth is a parameter)
         self._build()
-        self.notes = logic.place_on_surfaces(self)  # a microwave on the counter, a ceiling fan on the ceiling
+        self.notes = notes + logic.place_on_surfaces(self)  # a microwave on the counter, a ceiling fan on the ceiling
         self.notes += logic.ground_everything(self)  # nothing floats without support
         self.notes += logic.on_water(self)  # ice and boats on the water, fish in it
         self.notes += logic.separate(self)  # nothing cuts into anything else
@@ -506,7 +549,10 @@ class World:
             ),
             {},
         )
-        if not name and cam["move"] == "macro" and not area.get("micro"):  # the micro world keeps its own water
+        sc_ = self.scenes[i]
+        opened = self.groups.get(self._target(i)) and self.state(  # inside a cut-open machine its own walls are the
+            self.groups[self._target(i)][0], sc_["start"] + 0.5 * sc_["dur"])["cut"] > 0.5  # fmt: skip (backdrop: a black void under its tub otherwise)
+        if not name and cam["move"] == "macro" and not area.get("micro") and not opened:  # (micro keeps its water)
             name = "studio_light" if self._dark_subject(i) else "macro_dark"  # a dark part on black: a silhouette
         if not name:
             name = presets.look(area.get("look"))
@@ -527,7 +573,8 @@ class World:
             and not area.get("micro")
             and self.preset not in ("ocean", "space", "body", "planet_surface")
         ):
-            name = "outdoor_day"
+            own = presets.look((presets.PRESETS.get(self.preset) or {}).get("look"))
+            name = own if own and own != "studio_light" else "outdoor_day"  # a storm keeps its slate sky
         if not name:
             return self.preset, presets.at_time(dict(self.style), time)
         if name in ("outdoor_day", "documentary"):  # a place follows the time of day (a studio never does)
@@ -878,7 +925,9 @@ class World:
                          1.0, it["area"], 0.0, lo, hi)  # fmt: skip
             return decor.inst_box(probe)
 
-        self._add_env(decor.clear_of(decor.dress(self), keep, box))
+        sunny = {a["id"] for a in self.plan["areas"] if self.look.get("surface") and a.get("look") in ("outdoor_day", "documentary")}
+        items = [o for o in decor.dress(self) if not (o["area"] in sunny and o["asset"] in decor.FLOATERS)]  # (above the
+        self._add_env(decor.clear_of(items, keep, box))  # sea, a fish hung in the sky like a lemon)
         # props hanging in the water / air (blood cells around a stomach): their shadows on the far floor are dark clouds
         self.env_floaters = {o for o in self.env_ids if self.groups[o][0].asset in decor.FLOATERS}
 
@@ -1340,6 +1389,8 @@ class World:
             for p in inst.model.parts:
                 for mo in p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []:
                     if mo.get("drive") is None and mo.get("type") not in ("open", "lift", "stretch", "level", "flicker"):
+                        if mo.get("type") == "spin" and _plain_shaft(p, mo):
+                            continue  # a smooth shaft on its own axis looks the same at any speed: it sets no limit
                         sp.append(abs(float(mo.get("speed", 1.0))))
             got = self._fast[id(inst.model)] = max(sp + [0.5])
         return got
@@ -1426,6 +1477,17 @@ class World:
             sm[1, 1] = f  # it flickers from its wide end, where it is attached (a wick, a rocket's nozzle above it)
             sm[1, 3] = self._flame_base(part) * (1 - f)
             local = local @ sm
+        mos = part.motion if isinstance(part.motion, list) else [part.motion] if part.motion else []
+        if part.kind == "puff" and all(mo.get("type") == "pulse" for mo in mos):  # a plume, a cloud: it billows
+            # (a frozen white statue, no; a pulse only glows)
+            lo, hi = part.geo.bounds()
+            w = 2.4 / (1.0 + 0.15 * float(hi[1] - lo[1]))  # a tall plume churns slowly, a wisp of steam quickly
+            a, b = math.sin(T * w + k * 1.3), math.sin(T * w * 0.77 + k * 0.7)
+            sm = np.eye(4, dtype=np.float32)
+            sm[:3, :3] = rot_matrix(0, 5.0 * b, 0) @ np.diag([1 + 0.06 * a, 1 + 0.04 * b, 1 - 0.05 * a])
+            base = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], np.float32)
+            sm[:3, 3] = base - sm[:3, :3] @ base  # from its base, where it comes out
+            local = local @ sm
         level = st["fills"].get(part.name, st["fill"])
         if part.kind == "liquid" and level != 1.0 and not self._curved(part):  # the level drops inside its tank
             lo, hi = part.geo.bounds()
@@ -1455,6 +1517,13 @@ class World:
                 acts = self.scenes[j]["plan"]["actions"]  # a shot that asks for the cut itself keeps it open
                 outside = outside and cam["move"] != e.do and not any(
                     a.get("do") == e.do and str(a.get("target", "")).split(".")[0] == e.oid for a in acts
+                )
+                named = [(str(x.get("target", "")).partition("."), x.get("part")) for x in acts + self.scenes[j]["plan"]["labels"]]
+                outside = outside and not any(  # it labels or works a part inside (the charges in a storm cloud)
+                    o == e.oid and (pn or lp) and quality.inner_part(model, pn or lp) for (o, _, pn), lp in named
+                ) and not any(  # or something flows inside it (the updraft through the cloud)
+                    a.get("do") in ("flow", "fill", "drain", "bubbles") and str(a.get("target", "")).split(".")[0] == e.oid
+                    for a in acts
                 )
                 if outside and shut is None:
                     e.end = shut = self.scenes[j]["start"]  # closes softly while the camera flies over
@@ -1537,7 +1606,8 @@ class World:
             inst.radius * 0.22, 0.35 + 0.6 * float(np.max(half))
         )  # thin parts get some context, not a whole wall
         whole = (inst.hi - inst.lo) / 2 * inst.scale  # a part as big as its object (a diaphragm): no extra room
-        half = np.maximum(np.minimum(half * 1.6, np.maximum(half, whole)), max(min(0.06, inst.radius * 0.5), floor))
+        # (a fifth of a small object, not half: an ear's 13 mm cochlea was framed as a 48 mm cube, tiny in the shot)
+        half = np.maximum(np.minimum(half * 1.6, np.maximum(half, whole)), max(min(0.06, inst.radius * 0.2), floor))
         return c - half, c + half
 
     def label_point(self, i: int, lb: dict, T: float) -> np.ndarray:
@@ -1693,6 +1763,12 @@ class World:
         part = self._cam_part(i)
         if part:  # the camera looks at one part of the machine (the car of an elevator, a piston, the sheave)
             box = self.part_box(self._target(i), part, T)
+            model = self.groups[self._target(i)][0].model
+            ks = self.part_names(model, part)
+            if box is not None and ks and model.parts[ks[0]].kind == "blade" and self.size[1] > self.size[0]:
+                c, half = (box[0] + box[1]) / 2, (box[1] - box[0]) / 2  # a tall frame: a rotor's tips sweep out of
+                half[np.argsort(half)[1:]] *= 0.55  # the picture (an 11 m disc framed whole left the helicopter tiny)
+                return c - half, c + half
             if box is not None:
                 return box
         boxes = [self._sub_box(oid, T) for oid in self._focus[i]]
@@ -1762,6 +1838,37 @@ class World:
         a = np.asarray(inst.model.anchors.get(name, inst.model.anchors.get("center", (0, 1, 0))), np.float32)
         return (self.inst_matrix(inst, {**st, "vis": 1.0}) @ np.append(a, 1.0))[:3]
 
+    def _carriers(self, inst, T: float) -> dict:
+        """{part index: 0-1}: solid parts a running flow goes through turn see-through while it runs (signals drawn
+        inside a solid optic nerve were never seen)."""
+        out = {}
+        for e in self.events_of.get(inst.oid, ()):
+            if e.do != "flow" or not e.params.get("path") or not (e.start <= T < e.end):
+                continue
+            f = smoother(min(1.0, (T - e.start) / 0.6))
+            f *= min(1.0, max(0.0, (e.end - T) / 0.35)) if e.end != math.inf else 1.0
+            for k in self._path_parts(inst.model, e.params["path"]):
+                out[k] = max(out.get(k, 0.0), f)
+        return out
+
+    def _path_parts(self, model, name: str) -> list:
+        """The solid parts that hold most of a path (a nerve around its signals, a wall around its pipe)."""
+        cache = self.__dict__.setdefault("_path_parts_cache", {})
+        if (id(model), name) not in cache:
+            pts = np.asarray(model.paths.get(name) or [], np.float64)
+            out = []
+            if len(pts) >= 2:
+                s = np.concatenate([a + (b - a) * np.linspace(0, 1, 8, endpoint=False)[:, None] for a, b in zip(pts[:-1], pts[1:])])
+                for k, p in enumerate(model.parts):
+                    if p.shell or not p.geo.tris or p.opacity < 0.6 or p.kind in ("light", "flame", "liquid", "beam"):
+                        continue
+                    lo, hi = p.geo.bounds()
+                    near = s[np.all((s > lo) & (s < hi), axis=1)]
+                    if len(near) > 0.3 * len(s) and p.geo.closed() and np.mean([_inside(p.geo, q) for q in near]) * len(near) > 0.3 * len(s):
+                        out.append(k)  # (inside its solid, not just its box: an eyeball's wall holds no signal)
+            cache[(id(model), name)] = out
+        return cache[(id(model), name)]
+
     def path_world(self, oid: str, T: float, name: str = "flow") -> list | None:
         inst = self.groups[oid][0]
         path = inst.model.paths.get(name)
@@ -1782,6 +1889,7 @@ class World:
             for f in (0.15, 0.3, 0.45, 0.75, 0.9, 1.0):
                 b = self.focus_box(i, sc["start"] + sc["dur"] * f)
                 lo, hi = np.minimum(lo, b[0]), np.maximum(hi, b[1])
+        track = ""
         if cam["move"] == "hero":
             hp = self.hero_parts(i, sc["start"] + sc["dur"] * 0.6)
             if hp is not None:
@@ -1793,7 +1901,8 @@ class World:
             b = self.part_box(tgt, model.parts[ks[0]].name, sc["start"] + sc["dur"] * 0.1, margin=False) if ks else None
             if b is not None:
                 mlo, mhi = model.bounds()
-                g = max(0.05, 0.12 * float(np.max(mhi - mlo)) * self.groups[tgt][0].scale)
+                big = float(np.max(mhi - mlo)) * self.groups[tgt][0].scale  # (5 cm at least, a third of a small
+                g = max(min(0.05, 0.3 * big), 0.12 * big)  # thing at most: an ear's hair cells were lost in a 5 cm view)
                 ext = b[1] - b[0]
                 if float(np.max(ext)) > 6 * max(float(np.sort(ext)[1]), 1e-3):  # a rope (long one way only, not a
                     # flat disc): its lower (load) end only
@@ -1803,27 +1912,39 @@ class World:
                 c = (b[0] + b[1]) / 2
                 half = np.maximum((b[1] - b[0]) / 2, min(g / 2, 0.04 + 0.25 * float(np.max(b[1] - b[0]))))
                 lo, hi = c - half, c + half
+                track = self._slow_part(tgt, model.parts[ks[0]].name, i, float(np.max(half))) if ks else ""
         az = cam.get("angle", 25.0 + 15 * ((i * 7) % 5 - 2))
         el = cam.get("height", 22.0)
         ext = hi - lo
         tags = set(getattr(assets.REGISTRY.get(self.groups[tgt][0].asset), "tags", []))
         if "cutaway" in tags and "angle" not in cam:  # a machine is designed to be seen (and cut) from its front
             az += self.groups[tgt][0].rot
+        la = self._long_axis(self.groups[tgt][0].model)
+        tall = self.size[1] > self.size[0]
+        if cam["move"] == "cutaway" and "angle" not in cam and la is not None:  # a long body is cut lengthwise:
+            az = self.groups[tgt][0].rot + (70.0 if la == 2 else 20.0)  # filmed from its 3/4 side, not its nose
+            if tall:  # (a tall frame: nearer its length and higher, so it runs up the picture instead of shrinking)
+                az, el = self.groups[tgt][0].rot + (40.0 if la == 2 else 50.0), max(el, 30.0)
         if "symbol" in tags and not self._cam_part(i):  # counters, signs, scales, charts: read them face-on
             az = cam.get("angle", 8.0 + 6 * ((i % 3) - 1)) + self.groups[tgt][0].rot
             el = min(cam.get("height", 12.0), 16.0)
+        if self._cam_part(i) and "height" not in cam and self._sunk(tgt, self._cam_part(i)):
+            el = max(el, 50.0)  # a lake between hills, a river between banks: from above, not through the hills
         if tags & {"animal", "people"}:
             el = min(max(el, 6.0), 20.0)  # animals and people: from the side or 3/4, never from above
         elif "vehicle" in tags:
             el = min(el, 30.0)
         elif self.size[1] > self.size[0] and max(ext[0], ext[2]) > 2.2 * max(ext[1], 0.5):
             el = max(el, 36.0)  # a wide, low subject in a tall frame: look down more, so the place fills the picture
+        flat = "height" not in cam and self._flat(self.groups[tgt][0].model)
+        if flat:  # a flat thing (a zipper on a table, a board, a phone): from above, never edge-on
+            el = max(el, 40.0)
         keys = [sc["start"] + self.at_time(i, k.get("at"), 0.2) for k in sc["plan"]["keywords"]]
         area = self.groups[tgt][0].area
         area_of = next((a for a in self.plan["areas"] if a["id"] == area), {})
         micro = any(a.get("micro") and a["id"] == area for a in self.plan["areas"])
         fill = FILL_MOVES.get(cam["move"], FILL) * min(1.25, max(0.8, cam.get("zoom", 1.0) ** 0.5))
-        if cam["move"] in ("hero", "macro"):
+        if cam["move"] in ("hero", "macro") and not flat:
             el = min(el, 18.0)
         part = self._cam_part(i)
         if part and "angle" not in cam:  # a wheel / pulley / governor: look at its face, not its edge
@@ -1846,13 +1967,27 @@ class World:
                     az = self.groups[tgt][0].rot + 58.0
                 elif axis == "z":
                     az = self.groups[tgt][0].rot + 18.0
+            elif any(mo.get("type") in ("slide", "lift", "zip") and mo.get("axis") in ("x", "z") for mo in mos):
+                axis = next(mo["axis"] for mo in mos if mo.get("type") in ("slide", "lift", "zip") and mo.get("axis") in ("x", "z"))
+                az = self.groups[tgt][0].rot + (70.0 if axis == "z" else 20.0)  # a piston, a zipper's slider: from the side
+                # of its travel (seen end-on, it slid straight at the lens and looked still)
+            elif ks:  # a still flat part (a cochlea's spiral, a dial, a coin): its face (edge-on it read as a sliver)
+                ext = np.max([model.parts[k].geo.bounds()[1] for k in ks], 0) - np.min(
+                    [model.parts[k].geo.bounds()[0] for k in ks], 0)
+                o = np.sort(ext)
+                if o[0] < 0.6 * o[1] and o[1] > 0.75 * o[2]:
+                    thin = int(np.argmin(ext))
+                    if thin == 1:
+                        el = max(el, 50.0)
+                    else:
+                        az = self.groups[tgt][0].rot + (58.0 if thin == 0 else 18.0)
         room = area_of.get("setting") in ("kitchen", "bathroom", "garage", "living_room", "office", "lab", "laundry")
         if part and "angle" not in cam and cam["move"] != "hero":  # film the part from its clear side
-            az = self._clear_side(i, tgt, part, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
+            az, el = self._clear_side(i, tgt, part, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
         elif not part and "angle" not in cam and cam["move"] not in ("hero", "macro", "top_down"):
             named = self._label_part(i, tgt) or self._flow_part(i, tgt)  # a label or a flow: the side where it shows
             if named:
-                az = self._clear_side(i, tgt, named, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
+                az, el = self._clear_side(i, tgt, named, lo, hi, az, el, cam.get("fov", self.fov), min(1.0, fill), room)
         prev_look = self._looks[i - 1][0] if i > 0 else self._looks[i][0]
         cut = bool(sc["plan"].get("cut")) or (
             i > 0 and (prev_look != self._looks[i][0] or self.isolated(i) or self.isolated(i - 1))
@@ -1871,6 +2006,7 @@ class World:
             "hi": hi,
             "c": (lo + hi) / 2,
             "cut": cut,
+            "flat": flat,
             "room": room,
             "r": max(1.2, float(np.linalg.norm(hi - lo)) / 2),
             "az": az,
@@ -1880,6 +2016,7 @@ class World:
             "keys": keys,
             "micro": micro,
             "fill": min(1.0, fill),
+            "track": track,  # a macro on a part that slides slowly (a print head) follows it from where it was framed
         }
 
     def _label_part(self, i: int, tgt: str) -> str:
@@ -1916,7 +2053,7 @@ class World:
 
     def _clear_side(
         self, i: int, tgt: str, part: str, lo, hi, az0: float, el: float, fov: float, fill: float, room: bool
-    ) -> float:
+    ) -> tuple[float, float]:
         """The camera angle near az0 from which the fewest of the machine's own solid parts stand in front of the
         part this shot is about. It moves only when that clearly shows more of the part: a motor under a washer's
         tub is filmed from the side, not through the drum and the drain pump."""
@@ -1927,7 +2064,7 @@ class World:
         try:
             inv = np.linalg.inv(self.inst_matrix(inst, {**st, "vis": 1.0}).astype(np.float64))
         except np.linalg.LinAlgError:
-            return az0
+            return az0, el
         keep = set(self.part_names(inst.model, part))
         if st["cut"] > 0.5:  # cut open now: the outside pieces in front are cut away with the casing, not in the way
             keep |= self._outer(inst.model) - self._attached(inst.model, part)
@@ -1941,7 +2078,15 @@ class World:
         pts = [c] + [c + half * np.array([sx, sy, sz]) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
         pts = [(inv @ np.append(q, 1.0))[:3] for q in pts]
         if not solid:
-            return az0
+            return az0, el
+        own = np.concatenate([inst.model.parts[k].geo.pos for k in self.part_names(inst.model, part)] or [np.zeros((1, 3))])
+        olo, ohi = own.min(0), own.max(0)
+        oc, oh = (olo + ohi) / 2, (ohi - olo) / 2
+        twin = next((a for a in range(3) if oh[a] > 0.1 and not np.any(np.abs(own[:, a] - oc[a]) < 0.25 * oh[a])), None)
+        groups = [pts]
+        if twin is not None:  # a pair on both sides (coupling rods, cylinders): one side seen whole is enough (aimed
+            on = own[np.linspace(0, len(own) - 1, 24).astype(int)]  # at its own vertices: box corners fell in the wheels)
+            groups = [[q for q in on if (q[twin] - oc[twin]) * sg > 0] for sg in (-1, 1)]
 
         def spins(p) -> bool:
             return any(m.get("type") == "spin" for m in (p.motion if isinstance(p.motion, list) else [p.motion] if p.motion else []))
@@ -1952,10 +2097,11 @@ class World:
             np.concatenate([p.geo.pos.reshape(-1, 3, 3) for p in still]).astype(np.float64) if still else np.zeros((0, 3, 3))
         )
 
-        def blocked(a: float) -> float:
-            eye, _ = self.fit(lo, hi, a, el, fov, fill)
+        def blocked(a: float, e: float = el) -> float:
+            eye, _ = self.fit(lo, hi, a, e, fov, fill)
             e = (inv @ np.append(eye, 1.0))[:3]
-            return sum(_seg_hits(e, q, tris) or any(_seg_box(e, q, *b) for b in sweeps) for q in pts) / len(pts)
+            return min(sum(_seg_hits(e, q, tris) or any(_seg_box(e, q, *b) for b in sweeps) for q in g) / max(len(g), 1)
+                       for g in groups if g)
 
         from .decor import inst_box  # noqa: PLC0415
 
@@ -1975,7 +2121,7 @@ class World:
         start = norm(az0)
         here = blocked(start)
         if here < 0.3:
-            return az0
+            return az0, el
         best, best_s = start, here
         for d in (25, -25, 50, -50, 75, -75, 100, -100, 130, -130, 180):
             a = (az0 + d + 180.0) % 360.0 - 180.0
@@ -1984,7 +2130,15 @@ class World:
             s = blocked(a)
             if s < best_s - 0.05:
                 best, best_s = a, s
-        return best if here - best_s >= 0.25 else az0
+        best = best if here - best_s >= 0.25 else az0
+        best_s = blocked(best)
+        best_e = el
+        if best_s >= 0.3:  # hidden from every side at this height (a hot end under its fan duct): lower, or higher
+            for e in (45.0, 70.0) if self._flat(inst.model) else (4.0, 45.0):  # (a flat watch edge-on: a sliver)
+                s = blocked(best, e)
+                if s < best_s - 0.25:
+                    best_e, best_s = e, s
+        return best, best_e
 
     def _cam_path(self, i: int, t: float) -> tuple[np.ndarray, np.ndarray, float]:
         """Every move is framed from the subject's box (fit), then moves a little: every shot has motion."""
@@ -2008,23 +2162,23 @@ class World:
         elif mv == "fly_over":
             span = 40 if self.calm else 70
             az = az - span / 2 + span * ease(u)
-            el = 40
+            el = max(40.0, min(el, 60.0))  # (a lake between hills: higher, it looks down into the valley)
         elif mv == "top_down":
             el = 66
             az += 22 * u
         elif mv == "close_up":
             k = 1.05 - 0.12 * ease_out(u)
-            el = min(el, 16)
+            el = el if sp.get("flat") else min(el, 16)
             az += 14 * u
         elif mv == "low_angle":
-            el = 7
+            el = 30 if sp.get("flat") else 7  # (a flat watch from 7° up: a thin edge)
             k = 1.0 - 0.1 * u
         elif mv == "follow":
             lo, hi = self.focus_box(i, self.scenes[i]["start"] + t)
             az += 10 * u
         elif mv == "cutaway":
             az += 24 * u
-            el = 24
+            el = el if sp.get("flat") else 24
         elif mv == "static":
             k = 1.0 - 0.06 * u
             az += 5 * u
@@ -2075,8 +2229,11 @@ class World:
         out = []
         for kk in (k0, k0 + 1):
             if (i, kk) not in cache:  # (a fall is not followed: we watch it land)
-                insts = self.groups[self._cams[i]["target"]][:3]
-                cache[i, kk] = np.mean([np.asarray(self.state(x, kk / 20.0)["pos"], np.float64) for x in insts], 0)
+                sp = self._cams[i]
+                b = self.part_box(sp["target"], sp["track"], kk / 20.0, margin=False) if sp.get("track") else None
+                insts = self.groups[sp["target"]][:3]
+                cache[i, kk] = (b[0] + b[1]) / 2 if b is not None else np.mean(
+                    [np.asarray(self.state(x, kk / 20.0)["pos"], np.float64) for x in insts], 0)  # fmt: skip
             out.append(cache[i, kk])
         return out[0] + (out[1] - out[0]) * (k - k0)
 
@@ -2087,14 +2244,33 @@ class World:
         cache = self.__dict__.setdefault("_tracks", {})
         sc = self.scenes[i]
         if i not in cache:
+            f = 0.1 if self._cams[i].get("track") else 0.6  # (a macro is framed as its shot starts)
             a, b = self._where(i, sc["start"]), self._where(i, sc["start"] + sc["dur"])
-            ref = self._where(i, sc["start"] + sc["dur"] * 0.6)
-            moves = float(np.linalg.norm(b - a)) > 0.02 or float(np.linalg.norm(ref - a)) > 0.02
-            cache[i] = self._smooth_where(i, sc["start"] + sc["dur"] * 0.6) if moves else None
+            ref = self._where(i, sc["start"] + sc["dur"] * f)
+            moves = bool(self._cams[i].get("track")) or float(np.linalg.norm(b - a)) > 0.02 or float(
+                np.linalg.norm(ref - a)) > 0.02  # fmt: skip (a print head can slide away and back by the end)
+            cache[i] = self._smooth_where(i, sc["start"] + sc["dur"] * f) if moves else None
         ref = cache[i]
         if ref is None:
             return np.zeros(3)
         return self._smooth_where(i, sc["start"] + t) - ref
+
+    def _slow_part(self, oid: str, name: str, i: int, half: float) -> str:
+        """`name` when the part wanders out of a macro's frame but slowly enough to follow without shaking (moves
+        under 30 % of the frame in 0.2 s); '' for a still part or a fast one (a piston: the frame stays put)."""
+        sc = self.scenes[i]
+        if any(e.do == "snap" and e.scene == i for e in self.events):
+            return ""  # a snapped rope whips away: we watch it go
+        cs = []
+        for T in np.arange(sc["start"], sc["start"] + sc["dur"], 0.1):
+            b = self.part_box(oid, name, float(T), margin=False)
+            if b is None:
+                return ""
+            cs.append((b[0] + b[1]) / 2)
+        cs = np.asarray(cs)
+        far = float(np.max(np.linalg.norm(cs - cs[0], axis=1)))
+        quick = float(np.max(np.linalg.norm(cs[2:] - cs[:-2], axis=1))) if len(cs) > 2 else 0.0
+        return name if far > 0.5 * half and quick < 0.6 * half else ""
 
     def _smooth_where(self, i: int, T: float) -> np.ndarray:
         lags = np.linspace(0.0, 0.3, 4)
@@ -2117,7 +2293,8 @@ class World:
         """How shot i frames what its line talks about, measured on the camera path itself (no picture needed), at
         the start, middle and end of the shot: 'behind' (not in front of the camera), 'cut_off' (outside the safe
         area: under the captions or the app buttons), 'small' (under 30 % of the frame), 'low' (camera under the
-        floor), 'blocked' (another solid object between the camera and the subject)."""
+        floor), 'blocked' (another solid object between the camera and the subject), 'own_front' (a big part of the
+        filmed object itself in front of the filmed part)."""
         from .gl import project_points  # noqa: PLC0415
         from .logic import ROUTED  # noqa: PLC0415
 
@@ -2156,6 +2333,8 @@ class World:
                 out.add("cut_off")
             if u == 0.55 and self._blocked(i, eye, tgt, sc["start"] + t, ROUTED, fov):
                 out.add("blocked")
+            if self._cam_part(i) and self._own_in_front(i, sc["start"] + t, eye, lo, hi):
+                out.add("own_front")
         return sorted(out)
 
     def _blocked(self, i: int, eye, tgt, T: float, connectors=(), fov: float | None = None) -> bool:
@@ -2181,6 +2360,39 @@ class World:
                 return True
         return False
 
+    def _own_in_front(self, i: int, T: float, eye, lo, hi) -> bool:
+        """A solid part of the filmed object, bigger than the filmed part, on the line from the lens to it (or around
+        the lens): the shot would look through a see-through planet or wall at a small subject."""
+        oid = self._cams[i]["target"]
+        inst = self.groups[oid][0]
+        st = self.state(inst, T)
+        if st["cut"] > 0 or st["xray"]:
+            return False
+        m = self.inst_matrix(inst, {**st, "vis": 1.0})
+        a = np.linalg.solve(m, np.append(np.asarray(eye, np.float64), 1.0))[:3]
+        b = np.linalg.solve(m, np.append((np.asarray(lo, np.float64) + np.asarray(hi, np.float64)) / 2, 1.0))[:3]
+        own = set(self.part_names(inst.model, self._cam_part(i)))
+        size = float(np.prod(np.maximum(np.asarray(hi) - np.asarray(lo), 1e-3)))
+        for k, p in enumerate(inst.model.parts):
+            if k in own or p.shell or p.opacity < 0.9 or not p.geo.tris:
+                continue
+            plo, phi = p.geo.bounds()
+            if float(np.prod(np.maximum(phi - plo, 1e-3))) * float(inst.scale) ** 3 < 2.0 * size:
+                continue
+            d = b - a  # does the segment lens → subject cross this part's box (slab test, last 10 % left out)?
+            t0, t1 = 0.0, 0.9
+            for ax in range(3):
+                if abs(d[ax]) < 1e-9:
+                    if not plo[ax] <= a[ax] <= phi[ax]:
+                        break
+                    continue
+                u, v = (plo[ax] - a[ax]) / d[ax], (phi[ax] - a[ax]) / d[ax]
+                t0, t1 = max(t0, min(u, v)), min(t1, max(u, v))
+            else:
+                if t0 <= t1:
+                    return True
+        return False
+
     def _auto_frame(self) -> list[str]:
         """Fix every shot's framing on its own camera (Part 15): further out when the subject is cut off, closer
         when it is small, higher when the camera dips under the floor, round to a clear side when something
@@ -2194,11 +2406,16 @@ class World:
                 probs = self.framing_problems(i)
                 if not probs:
                     break
-                if "blocked" in probs:
+                if "own_front" in probs and sp["kfix"] > 0.62:  # the Earth before the Moon: in front of it first
+                    sp["kfix"] = max(0.62, sp["kfix"] / 1.12)
+                    did.append("closer, in front of the part in the way")
+                    continue
+                if "blocked" in probs or "own_front" in probs:
                     az0, best = sp["az"], None
+                    sp["kfix"] = 1.0 if "own_front" in probs else sp["kfix"]
                     for d in (35.0, -35.0, 70.0, -70.0, 110.0):
                         sp["az"] = az0 + d
-                        if "blocked" not in self.framing_problems(i):
+                        if not {"blocked", "own_front"} & set(self.framing_problems(i)):
                             best = sp["az"]
                             break
                     sp["az"] = best if best is not None else az0
@@ -2253,6 +2470,8 @@ class World:
         ids = ids or [o["id"] for o in self.plan["objects"] if o["id"] in self.groups]  # a lock alone on a table
         real = [o for o in ids if "symbol" not in getattr(assets.REGISTRY.get(self.groups[o][0].asset), "tags", [])]
         ids = real or ids  # counters, scales and arrows are not "the system"
+        sea = {w for w, _ in getattr(self, "afloat", {}).values()}
+        ids = [o for o in ids if o not in sea] or ids  # the boat, not the whole sea it floats on
         shots = [self._target(k) for k in range(len(self.scenes))]
         main = [o for o in ids if shots.count(o) >= max(2, len(shots) // 4)]
         if main and all(o in self.mounts for o in main):
@@ -2472,10 +2691,30 @@ class World:
         return cur
 
     def sun(self, eye, tgt) -> tuple:
+        star = self._star()
+        if star is not None:  # in space a sun in the world lights it from where it is (night sides, a dark moon in
+            d = star - np.asarray(tgt, np.float64)  # front of it), never a key light from beside the camera
+            if float(np.linalg.norm(d)) > 1e-3:
+                d = d / np.linalg.norm(d)
+                d[1] = max(float(d[1]), 0.12)  # (a little from above: the shadow map keeps working)
+                return tuple(float(x) for x in d / np.linalg.norm(d))
         d = np.asarray(eye) - np.asarray(tgt)
         az = math.atan2(d[0], d[2]) - math.radians(40)
         el = math.radians(52)
         return (math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el))
+
+    def _star(self):
+        """The centre of a glowing sun in a space world (or None): it is where the light comes from."""
+        if not hasattr(self, "_star_c"):
+            self._star_c = None
+            if self.preset == "space":
+                for inst in self.insts:
+                    if any(p.name == "sun" and p.emissive >= 0.9 for p in inst.model.parts):
+                        box = self.part_box(inst.oid, "sun", 0.0)
+                        if box is not None:
+                            self._star_c = (np.asarray(box[0], np.float64) + box[1]) / 2
+                            break
+        return self._star_c
 
     # ------------------------------------------------------------------ one frame
     def scene_at(self, T: float) -> int:
@@ -2609,11 +2848,15 @@ class World:
                 else:
                     fade_k[k] = fk
             m0 = self.inst_matrix(inst, st)
-            clip = None
+            clip, lid = None, False
             if st["cut"] > 0:
                 n = cam_dir.copy()
                 n[1] = 0
                 n /= max(np.linalg.norm(n), 1e-6)
+                n = _snap_cut(n, m0)  # a clean section along the machine's own sides, not a random diagonal slice
+                la = self._long_axis(inst.model)
+                if la is not None:  # a long body (a helicopter, a bus) is cut lengthwise: cut across, its cabin went
+                    n = self._long_cut(i, m0, la).astype(n.dtype)
                 c = st["pos"]  # remove the half that faces the camera
                 if "key" in inst.model.anchors:  # a designed machine: cut right through its most important part
                     c = (m0 @ np.append(np.asarray(inst.model.anchors["key"], np.float32), 1.0))[:3]
@@ -2621,8 +2864,22 @@ class World:
                     pb = self.part_box(inst.oid, self._cam_part(i), T, margin=False)
                     if pb is not None:
                         c = (pb[0] + pb[1]) / 2
+                ky = float(np.linalg.solve(m0, np.append(c, 1.0))[1])
+                lids = [p.geo.bounds()[0][1] for p in inst.model.parts if p.shell and p.geo.bounds()[0][1] > ky]
+                lid = bool(lids) and self._flat(inst.model)
+                if not lids and self._flat(inst.model):  # the hands on the dial: nothing above them to cut away
+                    st = {**st, "cut": 0.0}  # (a vertical half cut sliced the watch face in two)
+                elif lid:  # a watch, a board: its lid (and the hands on it) comes off with a level cut just
+                    n = np.asarray(m0[:3, 1], n.dtype)  # under the lowest shell above the works (sliced in half, no)
+                    n /= max(float(np.linalg.norm(n)), 1e-6)
+                    c = (m0 @ np.array([0.0, float(min(lids)), 0.0, 1.0], np.float32))[:3]
                 # sweeps in gently; just past the centre (a fixed 2 cm took a whole food pipe off a small stomach)
-                clip = (*n, float(np.dot(n, c) + inst.radius * (1 - st["cut"]) * 1.2 - 0.01 * inst.radius))
+                clip = (*n, float(np.dot(n, c) + inst.radius * (1 - st["cut"]) * 1.2 - 0.01 * inst.radius)) if st["cut"] > 0 else None
+            if clip is None and (sea := self._sea_cut(i, inst, T)) is not None:  # a keel under the sea: the
+                n = cam_dir.copy()  # near half of the water is cut away (a dark camera sunk under the surface, no)
+                n[1] = 0
+                n = _snap_cut(n / max(np.linalg.norm(n), 1e-6), m0)
+                clip = (*n, float(np.dot(n, sea)))
             has_shell = clip is not None and any(p.shell for p in inst.model.parts)
             own_cut = {}  # a shell part the camera films (a compressor's dome): cut through ITS centre, not removed
             if clip is not None and inst.oid == focus_id and self._cam_part(i):
@@ -2637,9 +2894,9 @@ class World:
                             float(np.dot(clip[:3], pc)) + inst.radius * (1 - st["cut"]) * 1.2,
                         )
             base = None  # an open cutaway: a casing cut that sweeps out eases into it (never shuts the casing)
-            if clip is not None:
+            if st["cut"] > 0:
                 base = (n, c + n * (inst.radius * (1 - st["cut"]) * 1.2 - 0.01 * inst.radius))
-            own_cut.update(self._own_cut_planes(inst, own_w, T, base))
+            own_cut.update({} if lid else self._own_cut_planes(inst, own_w, T, base))  # (the lid is off: none in the way)
             hero_clip = None
             if hero is not None:  # cut the hero part through its middle, turned 55° so we see the cut AND the outside
                 n = self._hero_normal(i)  # fixed for the shot (the cut doesn't turn with the camera)
@@ -2660,6 +2917,7 @@ class World:
                         near_keep.add(k)
             beam_ok = None
             filmed = self._attached(inst.model, self._cam_part(i)) if inst.oid == focus_id and self._cam_part(i) else set()
+            carry = self._carriers(inst, T)
             for k, part in enumerate(inst.model.parts):
                 vis = st["parts"].get(part.name, 1.0) * motion.gone(part, st)
                 ghost = hero is not None and inst.oid == hero[0] and k not in hero[1]
@@ -2684,9 +2942,13 @@ class World:
                 if vis < 0.999:
                     lo, hi = part.geo.bounds()
                     pc = (lo + hi) / 2
+                    sv = np.array([vis, vis, vis], np.float32)
+                    if part.kind == "puff":  # a plume blasts up out of its base (an eruption, a jet of steam)
+                        wide = 0.4 + 0.6 * vis
+                        pc, sv = np.array([pc[0], lo[1], pc[2]], np.float32), np.array([wide, vis, wide], np.float32)
                     sm = np.eye(4, dtype=np.float32)
-                    sm[:3, :3] *= vis
-                    sm[:3, 3] = pc - pc * vis
+                    sm[:3, :3] = np.diag(sv)
+                    sm[:3, 3] = pc - pc * sv
                     local = local @ sm
                 if not np.allclose(local, np.eye(4)):
                     m = m0 @ local
@@ -2731,11 +2993,14 @@ class World:
                     emi += 0.25 + 0.35 * al
                 inner = cap_color(color)
                 xr = float(st["xray"]) if part.shell else 0.0  # (a car around a filmed engine: near side left out)
+                xr = max(xr, carry.get(k, 0.0))
                 outer = k in self._outer(inst.model) and k not in filmed  # (the lever the shot films stays whole)
-                part_clip = clip if (part.shell or not has_shell or outer) else None  # cut the outside, keep the works whole
+                part_clip = clip if (lid or part.shell or not has_shell or outer) else None  # cut the outside, keep the works whole
                 if part_clip is not None and inst.oid in door_shot and _opens(part):
                     part_clip = None  # "the door closes": the door stays in the picture, it isn't cut away
                 part_clip = own_cut.get(k, part_clip)
+                if part_clip is not None and part.kind == "liquid":
+                    inner = tuple(0.8 * x for x in color)  # its cut face is water, a shade deeper (not a dark cave)
                 lev = st["fills"].get(part.name, st["fill"])
                 if part.kind == "liquid" and lev < 1.0 and self._curved(part):
                     lo_p, hi_p = part.geo.bounds()  # a bag or a flask fills under a flat level (squashed, it poked out)
@@ -2789,6 +3054,8 @@ class World:
                 if hero is not None and inst.oid == hero[0]:  # every piece cut in half, the cut faces in the cut colour
                     part_clip, inner, xr = cut, cap_color(color), 0.0
                     op = max(op, 0.35) if part.kind == "liquid" or part.opacity < 0.6 else op
+                elif part_clip is not None and part.kind == "liquid" and op > 0.6:
+                    op = max(op, 0.92)  # water cut in section reads as water, not tinted glass (trees seen through it)
                 closed = (
                     hero is not None
                     and inst.oid == hero[0]
@@ -2823,11 +3090,17 @@ class World:
                         and (inst.oid, k) not in no_cast[1],
                         visible=not shadow_only,
                         shine=SHINE.get(part.material, 0.0),
-                        cap=2
+                        cap=1  # cut water (a dam's lake in section): a flat face of water, never a hollow box
+                        if part_clip is not None and part.kind == "liquid" and op > 0.6 and hero is None
+                        and _extent_along(part, m, part_clip[:3])[0] < part_clip[3] < _extent_along(part, m, part_clip[:3])[1]
+                        else 1  # a cut cloud is cloud all through, not a hollow bowl
+                        if part_clip is not None and part.kind == "puff" and op > 0.6
+                        else 2
                         if (hero is not None and inst.oid == hero[0] and cut is not None and op > 0.6 and not closed)
                         or (part_clip is not None and part.shell and op > 0.6)
                         else 0,
                         additive=part.kind == "beam",
+                        soft=part.kind == "flame",  # fire glows in its core and fades at its edges (not a cone)
                         windows=(2.4, 3.2, lit, 1.0) if part.material == "facade" else None,
                         wave=self._wave(inst, st, part, T) if part.kind == "liquid" else None,
                     )
@@ -2870,6 +3143,8 @@ class World:
         if label_tex and t > sc["dur"] and self.plan.get("choice") and hasattr(label_tex, "panel"):
             labels = self.hud_labels(i, T, label_tex)  # the tail: the A or B question stays to the last frame
         look_name, style = self._looks[i] if not ending else (self._looks[0][0], self._looks[-1][1])
+        if style.get("floor") and clash(hex_rgb(style["floor"]), subj_rgb):  # the floor steps back as the set does
+            style = {**style, "floor": "#%02x%02x%02x" % tuple(round(255 * x) for x in apart(hex_rgb(style["floor"])))}
         mv = self._cams[i]["move"]
         dof = (
             0.0
@@ -2992,7 +3267,8 @@ class World:
         flying: the camera is on its way into shot i; then even the filmed machine's own casing that comes right up
         to the lens fades out (the flight may pass through a wall of the building around it)."""
         focus_id = self._cams[i]["target"]
-        if inst.oid in self._holders() or inst.asset in FLOORS_FLAT:
+        sea = getattr(self, "afloat", {}).get(focus_id, ("",))[0] == inst.oid  # the water its boat floats on
+        if inst.oid in self._holders() or inst.asset in FLOORS_FLAT or sea:
             return False, set(), set()  # the counter under a microwave stays, floors stay: nothing floats or shows
             # what is under it (a floor slab left out showed the yellow pad below it)
         if inst.oid in self.env_ids and self._in_front_of_subject(inst, st, eye, tgt, fov, i):
@@ -3000,6 +3276,7 @@ class World:
         if (
             inst.oid in self.groups
             and inst.oid not in self._needed(i)
+            and inst.oid not in self._focus[i]  # (the ending's overview: the flower the bee visits stays)
             and not any(p.shell for p in inst.model.parts)
             and not self._around_subject(inst, st, i)
             and self._in_front_of_subject(inst, st, eye, tgt, fov, i)
@@ -3032,6 +3309,10 @@ class World:
         part = getattr(self, "_aim_part", "") or self._cam_part(i)  # (after a glide: the second part)
         if inst.oid == focus_id and part:  # its own walls/panels in front of the part we film
             keep = set(self.part_names(inst.model, part))
+            sc = self.scenes[i]  # (cut open by the shot's end: decided once per shot, from before the cut opens too)
+            if max(st["cut"], self.state(inst, sc["start"] + 0.9 * sc["dur"])["cut"]) > 0.5:  # cut open: the outside
+                # pieces in front (a lake, a tree) are cut away, not in the way
+                keep |= self._outer(inst.model) - self._attached(inst.model, part)
             blocking = self._blocking_parts(inst, st, eye, tgt, any_part=True, liquids=True, T=T) - keep
             see_through = {
                 k
@@ -3043,8 +3324,8 @@ class World:
             # CUT OPEN through the part, never removed: the part stays inside its body (Part 15). Only the
             # machine's flat side panels that are not round the part are left out.
             shells = {k for k in blocking - see_through if inst.model.parts[k].shell}
-            if quality.outside_part(inst.model, part):
-                blocking -= shells  # fins on the case, a door: filmed from outside, the casing stays closed
+            if quality.outside_part(inst.model, part) or self._sunk(inst.oid, part):
+                blocking -= shells  # fins on the case, a door, a lake seen over its hills: the casing stays closed
                 shells = set()
             if shells:
                 self.__dict__.setdefault("_own_cut", {}).setdefault((i, inst.oid), set()).update(shells)
@@ -3162,8 +3443,8 @@ class World:
             du, tr = self.scenes[j]["dur"], self.flight(j)
             eye, tgt, _ = self._cam_path(j, tr + 0.5 * max(du - tr, 0.0))
             n = np.asarray(eye, np.float64) - np.asarray(tgt, np.float64)
-            n /= max(np.linalg.norm(n), 1e-9)
-            cache[j] = n
+            n /= max(np.linalg.norm(n), 1e-9)  # (camera-facing: an upright or snapped cut sweeps a whole wall away
+            cache[j] = n  # in one frame, a flash the brightness gate catches)
         pb = self.part_box(inst.oid, self._cam_part(j), T, margin=False) if self._cam_part(j) else None
         c = (pb[0] + pb[1]) / 2 if pb is not None else np.asarray(inst.pos, np.float64)
         return cache[j], np.asarray(c, np.float64)
@@ -3390,8 +3671,30 @@ class World:
         return [(p, col, r) for _, p, col, r in found[:4]]
 
     # ------------------------------------------------------------------ particles
+    def _wake(self, T: float) -> list:
+        """White foam behind a boat on the move: the 19.5 degree V (Kelvin's wedge) and a trail, made from where it
+        was in the last 2.4 s, so a boat the camera follows over a calm sea still shows that it sails."""
+        out = []
+        for oid, (_, top) in getattr(self, "afloat", {}).items():
+            inst = self.groups[oid][0]
+            path = [np.asarray(self.state(inst, max(0.0, T - 0.04 * k))["pos"], np.float64) for k in range(62)]
+            for k in range(1, 61):
+                v = (path[k] - path[k + 1])[[0, 2]] / 0.04
+                sp = float(np.linalg.norm(v))
+                if sp < 0.3:
+                    continue
+                side = np.array([-v[1], v[0]]) / sp
+                fade = (1.0 - k / 61) * min(1.0, sp / 1.5)
+                wid = float(np.linalg.norm((path[0] - path[k])[[0, 2]])) * 0.354  # tan 19.5 degrees
+                for sd in (-1.0, 0.0, 1.0):
+                    size = max((0.22 + 0.012 * k) * float(inst.scale), 0.05 * sp) * (0.7 if sd == 0 else 1.0) * fade
+                    # (at least the gap to the next blob: a foam line, not a trail of dots)  # soft, overlapping
+                    out.append([path[k][0] + side[0] * wid * sd, top + 0.03, path[k][2] + side[1] * wid * sd, size,
+                                0.95, 0.98, 1.0, 0.3])
+        return out
+
     def particles(self, i: int, T: float) -> np.ndarray | None:
-        out = self._air(i, T)
+        out = self._air(i, T) + self._wake(T)
         for e in self.events:
             if e.do not in ("flow", "bubbles", "smoke", "sparks", "cutaway") or not (e.start <= T < e.end):
                 continue
@@ -3546,7 +3849,9 @@ class World:
             if total < 1.5 * k:
                 continue
             t = T - e.start
-            color = hex_rgb(e.params["color"]) if e.params.get("color") else FLOW_COLORS.get(e.do, (0.45, 0.86, 0.36))
+            style = P.flow_style(e.params) if e.do == "flow" else ""
+            color = hex_rgb(e.params["color"]) if e.params.get("color") else (
+                EFFECT_COLORS.get(style) or FLOW_COLORS.get(e.do, (0.45, 0.86, 0.36)))  # fmt: skip (as its streaks)
             c2 = hex_rgb(e.params["color2"]) if e.params.get("color2") else None
             n = max(1, min(4, int(total / (2.2 * k))))
             speed = 0.6 * max(0.25, k) * (2.0 if e.do == "sparks" else 1.0)
@@ -3610,9 +3915,10 @@ class World:
     def _air(self, i: int, T: float) -> list:
         """Ambient particles of the place: bubbles under water, dust, snow, stars, blood cells. Each shot has its own
         cloud around its subject; while the camera flies in, the old cloud fades out and the new one fades in."""
-        kind = self._looks[min(i, len(self._looks) - 1)][1].get("air") or self.look.get("air")
-        if not kind:
-            return []
+        style = self._looks[min(i, len(self._looks) - 1)][1]
+        kind = style.get("air") or self.look.get("air")
+        if not kind or (kind == "bubbles" and self.look.get("surface") and style.get("floor") == self.look["surface"]):
+            return []  # (a sunny shot above the sea: no bubbles in the sky)
         eye = np.asarray(self.camera(i, T - self.scenes[i]["start"])[0], np.float64) if i < len(self.scenes) else None
         t = T - self.scenes[i]["start"]
         tr = self.flight(i)
@@ -3701,6 +4007,8 @@ class World:
             if e.do == "sparks" and not e.params.get("to") and not e.params.get("path"):
                 out += self._shower(e, T, t, fade, rng)
                 continue
+            if e.do == "flow" and any(w in str(e.params.get("path", "")) for w in ("spray", "sprinkl", "squirt")):
+                out += self._jets(e, T, t, fade, rng)
             path = self._flow_path(e, T)
             if path is None or len(path) < 2:
                 continue
@@ -3711,9 +4019,11 @@ class World:
             px = self._px(i, T, np.mean(path, 0))
             col = hex_rgb(e.params["color"]) if e.params.get("color") else (
                 EFFECT_COLORS.get(style) or FLOW_COLORS.get(e.do, (0.45, 0.86, 0.36)))  # fmt: skip
-            if style == "heat":
-                out += self._heat(path[0], kr, T, t, fade, col, rng)
+            if style == "heat" and float(path[-1][1] - path[0][1]) > 0.5 * total:  # rising off a hot part: a haze
+                out += self._heat(path[0], min(kr, max(1.5 * total, 0.15 * kr)), T, t, fade, col, rng)  # its hot spot's size
                 continue
+            if style == "heat":  # hot gas led through tubes: warm streaks along them (no haze out of the roof)
+                style = "air"
             if style == "arc":
                 pts = [_along(path, lengths, total * q) for q in np.linspace(0, 1, 9)]
                 jr = np.random.default_rng(zlib.crc32(f"{e.oid}/{e.scene}/arc".encode()) + int(T * 15))
@@ -3724,8 +4034,12 @@ class World:
             if style == "waves":
                 continue
             k_size = self._flow_scale(e)
-            streaks = style == "air" or (style == "water" and not self._pipe_radius(e) < 0.3 * kr)  # (blood in a vessel)
-            if streaks:  # streaks racing along: a few px thick, tapered, see-through
+            streaks = style in ("air", "light") or (style == "water" and not self._pipe_radius(e) < 0.3 * kr)  # (blood in a vessel)
+            if style == "light":  # rays of light: thin, bright, glowing threads that follow the path's bends
+                n, rate = 12, 1.2 * max(0.25, k_size) / total
+                ln, spread = min(0.3 * total, 160 * px), min(0.01 * kr, 0.01 * total)
+                r, op, emi = 2.2 * px, 0.85, 1.4
+            elif streaks:  # streaks racing along: a few px thick, tapered, see-through
                 n = 14 if style == "air" else 10
                 rate = (1.6 if style == "air" else 0.9) * max(0.25, k_size) / total  # of the path per second
                 ln = min(0.35 * kr, 0.12 * total, 110 * px)
@@ -3760,6 +4074,10 @@ class World:
                         m[:3, :3] = _y_to(d / ln_d) @ np.diag([r * max(0.3, ends), 0.5 * ln_d, r * max(0.3, ends)])
                         m[:3, 3] = (a_ + b_) / 2
                         out.append(Draw("__bubble", m, tuple(c), 0.2, min(0.59, op * fade * ends) + 0.3, shadow=False))
+                    continue
+                if style == "light":  # a long ray bends with the path (a straight piece cut through the lens)
+                    qs = [_along(path, lengths, max(0.0, s - ln * (1 - q))) + off for q in np.linspace(0, 1, 5)]
+                    out += [self._streak(p0, p1, r, c, op * fade * ends, emi=emi, additive=True) for p0, p1 in zip(qs, qs[1:])]
                     continue
                 out.append(self._streak(a_, b_, r * max(0.3, ends), c, op * fade * ends, emi=emi,
                                         additive=e.do == "sparks"))  # fmt: skip
@@ -3835,7 +4153,7 @@ class World:
     def _heat(self, src, kr: float, T: float, t: float, fade: float, col, rng) -> list:
         """Heat: a warm, see-through haze rising off the hot part, swaying and fading as it climbs."""
         out = []
-        for k in range(10):
+        for _ in range(10):
             ph, x0, z0 = rng.random(), rng.normal(0, 0.18), rng.normal(0, 0.1)
             h = (ph + t * 0.35) % 1.0
             if h > t * 0.35 + 0.02:
@@ -3878,6 +4196,43 @@ class World:
         p0 = np.array([(lo[0] + hi[0]) / 2, hi[1], (lo[2] + hi[2]) / 2])
         sd = (0.3 * vy, 0.2 * vy, 0.3 * vy)
         return self._throw(p0, (0, vy, 0), sd, 2.2 * vy / 9.8, 40, t, fade, rng, max(0.012, 0.01 * kr), col, 1.5)
+
+    def _jets(self, e: Event, T: float, t: float, fade: float, rng) -> list:
+        """Water jets from a spinning spray part (a dishwasher's spray arm, a lawn sprinkler): fans of drops shoot
+        from along it and turn with it (a spray along a fixed pipe path never left the arm)."""
+        inst = self.groups[e.oid][0]
+        part = e.part or self._scene_part(e.scene, e.oid)
+        ks = self.part_names(inst.model, part) if part else []
+        p = inst.model.parts[ks[0]] if ks else None
+        mos = [mo for mo in ((p.motion if isinstance(p.motion, list) else [p.motion]) if p and p.motion else [])
+               if mo.get("type") == "spin"]  # fmt: skip
+        if not mos:
+            return []
+        st = self.state(inst, T)
+        m = (self.inst_matrix(inst, st) @ self.part_local(p, ks[0], st, T)[0]).astype(np.float64)
+        pos = p.geo.pos.astype(np.float64)
+        c = pos.mean(0)
+        ax = np.linalg.svd(pos - c, full_matrices=False)[2][0]  # along the arm
+        half = float(np.max(np.abs((pos - c) @ ax)))
+        spin = m[:3, :3] @ np.array({"x": (1.0, 0, 0), "z": (0, 0, 1.0)}.get(mos[0].get("axis"), (0, 1.0, 0)))
+        spin = spin / max(float(np.linalg.norm(spin)), 1e-9) * (1 if spin[1] >= 0 else -1)
+        v = math.sqrt(2 * 9.8 * 2.0 * half * inst.scale)  # the jets reach about twice the arm's half length
+        life, col = 1.3 * v / 9.8, hex_rgb(e.params["color"]) if e.params.get("color") else EFFECT_COLORS["water"]
+        out = []
+        for side in (-1, 1):
+            for f in (0.5, 0.75, 1.0):
+                a = (m @ np.append(c + ax * side * f * half, 1.0))[:3]
+                rad = m[:3, :3] @ (ax * side)
+                tang = np.cross(spin, rad)
+                tang /= max(float(np.linalg.norm(tang)), 1e-9)
+                v0 = v * (0.9 * spin + 0.3 * tang)  # up, leaning back as it pushes the arm round
+                for k in range(7):
+                    age = ((k + rng.random() * 0.5) / 7 + t / life) % 1.0 * life
+                    q = a + v0 * age - np.array([0, 4.9 * age * age, 0])
+                    vel = v0 - np.array([0, 9.8 * age, 0])
+                    out.append(self._streak(q - vel * 0.04, q, max(0.003, 0.03 * half * inst.scale), col,
+                                            0.8 * fade * (1 - age / life), 0.35))  # fmt: skip
+        return [d for d in out if d is not None]
 
     def _throw(self, p0, v0, sd, life, n, t, fade, rng, r, col, emi: float = 2.0) -> list:
         """Bits thrown out of p0 (sparks, lava bombs): each flies on its own arc, falls (gravity) and cools."""
@@ -3952,6 +4307,67 @@ class World:
         _, _, w_lo, _, w = self._ends(part)
         return w_lo < 0.75 * w
 
+    def _long_axis(self, model) -> int | None:
+        """2 or 0: the model axis (z or x) a long casing runs along (a helicopter's body, a bus), None if compact."""
+        cache = self.__dict__.setdefault("_long_cache", {})
+        if id(model) not in cache:
+            bs = [p.geo.bounds() for p in model.parts if p.shell and p.geo.tris]
+            lo, hi = (np.min([b[0] for b in bs], 0), np.max([b[1] for b in bs], 0)) if bs else model.bounds()
+            ext = hi - lo
+            cache[id(model)] = 2 if ext[2] > 2 * ext[0] else 0 if ext[0] > 2 * ext[2] else None
+        return cache[id(model)]
+
+    def _long_cut(self, i: int, m0, la: int) -> np.ndarray:
+        """The lengthwise cut's normal: the body's short side, on the side the shot's camera is (once per shot)."""
+        a = np.array(m0[:3, 2 - la], np.float64)
+        a[1] = 0.0
+        a /= max(float(np.linalg.norm(a)), 1e-6)
+        cache = self.__dict__.setdefault("_long_side", {})
+        if i not in cache:
+            eye, tgt, _, _ = self.camera(i, self.scenes[i]["dur"] * 0.5)
+            cache[i] = 1.0 if float(np.dot(a, np.asarray(eye) - np.asarray(tgt))) >= 0 else -1.0
+        return a * cache[i]
+
+    def _sunk(self, tgt: str, name: str) -> bool:
+        """A part open to the sky but walled in on two opposite sides by taller casing (a dam's lake between its
+        hills, a river between its banks): seen from the side, only the walls show."""
+        model = self.groups[tgt][0].model
+        ks = self.part_names(model, name)
+        if not ks or quality.inner_part(model, name):
+            return False
+        lo = np.min([model.parts[k].geo.bounds()[0] for k in ks], 0)
+        hi = np.max([model.parts[k].geo.bounds()[1] for k in ks], 0)
+        c = (lo + hi) / 2
+        walls = [  # beside it and taller (an anvil cloud above a tower is not a wall)
+            p.geo.bounds() for p in model.parts
+            if p.shell and p.geo.tris and p.geo.bounds()[1][1] > hi[1] and p.geo.bounds()[0][1] < c[1]
+        ]  # fmt: skip
+        for ax, other in ((0, 2), (2, 0)):
+            sides = {
+                int(np.sign(((a + b) / 2)[ax] - c[ax]))
+                for a, b in walls
+                if a[other] <= c[other] <= b[other] and not a[ax] <= c[ax] <= b[ax]
+            }
+            if {-1, 1} <= sides:
+                return True
+        return False
+
+    @staticmethod
+    def _flat(model) -> bool:
+        """A flat thing (a zipper on a table, a watch, a board): filmed from above, a cutaway lifts its lid."""
+        lo, hi = model.bounds()
+        return float(hi[1] - lo[1]) < 0.25 * float(max(hi[0] - lo[0], hi[2] - lo[2]))
+
+    def _sea_cut(self, i: int, inst: Inst, T: float):
+        """The middle of the filmed part when it is under the surface of THIS water, which its boat floats on (a
+        keel, a rudder): the water is cut in section through it. None otherwise."""
+        f, part = self._cams[i]["target"], self._cam_part(i)
+        sea = getattr(self, "afloat", {}).get(f)
+        if not part or sea is None or sea[0] != inst.oid:
+            return None
+        pb = self.part_box(f, part, T, margin=False)
+        return None if pb is None or (pb[0][1] + pb[1][1]) / 2 > sea[1] else (pb[0] + pb[1]) / 2
+
     def _attached(self, model, name: str) -> set:
         """The filmed part and the outside parts that touch it (the food pipe through its ring muscle, the gut after
         the valve): a cutaway keeps them whole, so the part is seen in its place (cut, a loop fell apart in chunks)."""
@@ -3964,7 +4380,8 @@ class World:
             cache[key] = ks | {
                 k
                 for k in self._outer(model)
-                if any(np.all(model.parts[k].geo.bounds()[0] <= b + e) and np.all(model.parts[k].geo.bounds()[1] >= a - e)
+                if model.parts[k].kind != "liquid"  # (a lake beside the spillway is cut in section, not kept whole)
+                and any(np.all(model.parts[k].geo.bounds()[0] <= b + e) and np.all(model.parts[k].geo.bounds()[1] >= a - e)
                        for (a, b), e in zip(boxes, g))
             }  # fmt: skip
         return cache[key]
@@ -3979,11 +4396,11 @@ class World:
             def inside(lo, hi) -> bool:
                 return any(np.all((lo + hi) / 2 >= a - 1e-6) and np.all((lo + hi) / 2 <= b + 1e-6) for a, b in boxes)
 
-            def touches(lo, hi) -> bool:  # small and on a shell (trees, the vessels along a stomach): a wheel beside
+            def touches(lo, hi, liquid=False) -> bool:  # small and on a shell (trees, the vessels along a stomach): a wheel beside
                 # the caliper, a booster bolted to the master cylinder stay whole
                 return any(
                     np.all(lo <= b + 0.05 * (b - a)) and np.all(hi >= a - 0.05 * (b - a))
-                    and np.prod(hi - lo) < 0.5 * np.prod(b - a)
+                    and (np.prod(hi - lo) < 0.5 * np.prod(b - a) or liquid)  # (a dam's lake is cut in section too)
                     for a, b in boxes
                 )  # fmt: skip
 
@@ -3992,7 +4409,7 @@ class World:
                 for k, p in enumerate(model.parts)
                 if boxes and not p.shell
                 and 2 * sum(inside(lo, hi) for lo, hi in (p.boxes or [p.geo.bounds()])) < len(p.boxes or [0])
-                and any(touches(lo, hi) for lo, hi in (p.boxes or [p.geo.bounds()]))
+                and any(touches(lo, hi, p.kind == "liquid") for lo, hi in (p.boxes or [p.geo.bounds()]))
             }  # fmt: skip
         return cache[id(model)]
 

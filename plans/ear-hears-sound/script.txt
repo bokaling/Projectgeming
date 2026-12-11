@@ -1,0 +1,23 @@
+[TITLE] How Do Your Ears Turn Sound Into Signals?
+[SCENE] the ear
+NARRATOR: How do your ears turn a sound into a signal?
+[SCENE] the secret
+NARRATOR: The signal starts as a shake, passed along like a row of dominoes.
+[SCENE] the outer ear
+NARRATOR: Your outer ear funnels sound waves into the ear canal.
+[SCENE] cut open
+NARRATOR: Let's cut it open and follow them inside.
+[SCENE] the eardrum
+NARRATOR: At the end, the waves hit the eardrum and make it shake.
+[SCENE] the bones
+NARRATOR: Three tiny bones, the hammer, anvil and stirrup, pass the shake along.
+[SCENE] tiny bones
+NARRATOR: Wait, what? The stirrup is the smallest bone in your whole body.
+[SCENE] the cochlea
+NARRATOR: It pushes on the cochlea, a snail-shaped tube full of fluid.
+[SCENE] the hair cells
+NARRATOR: The fluid ripples, and thousands of hair cells bend.
+[SCENE] the nerve
+NARRATOR: Each bend fires a signal down the nerve to your brain.
+[SCENE] the whole ear
+NARRATOR: So your ears turn sound into a shake, then a ripple, then a signal. What's the quietest sound you can hear?

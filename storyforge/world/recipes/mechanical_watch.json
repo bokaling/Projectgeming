@@ -1,0 +1,2166 @@
+{
+ "name": "mechanical_watch",
+ "about": "a mechanical wristwatch: mainspring, gear train, escape wheel, pallet fork and a swinging balance wheel",
+ "tags": [
+  "machine",
+  "home",
+  "tool"
+ ],
+ "aliases": [
+  "watch",
+  "wristwatch",
+  "wrist_watch",
+  "pocket_watch",
+  "watch_movement",
+  "clockwork",
+  "mechanical_clock"
+ ],
+ "key_part": "balance_wheel",
+ "blueprint": {
+  "what": "A mechanical watch: a wound mainspring in its barrel pushes the wheel train (centre wheel = minute hand, fourth wheel = seconds hand) towards the escape wheel. The pallet fork lets the escape wheel jump one tooth at a time; each jump gives the balance wheel a tiny push, and the balance swings to and fro on its hairspring at a steady beat, so the hands move at an exact pace.",
+  "size_m": [
+   0.141,
+   0.033,
+   0.222
+  ],
+  "sits_on": "table",
+  "front": "+y: the dial faces up; 12 o'clock towards +z",
+  "casing": "steel case, dial and glass on top (shells)",
+  "parts": [
+   {
+    "name": "balance_wheel",
+    "shape": "a gold ring with spokes and screws",
+    "moves": "swings to and fro, 200 degrees each way",
+    "importance": "key"
+   },
+   {
+    "name": "hairspring",
+    "shape": "a flat blue spiral spring",
+    "moves": "winds and unwinds with the balance"
+   },
+   {
+    "name": "pallet_fork",
+    "shape": "an anchor with two red stones and a lever",
+    "moves": "flicks from side to side"
+   },
+   {
+    "name": "escape_wheel",
+    "shape": "a steel wheel with 15 hooked teeth",
+    "moves": "jumps one tooth per tick",
+    "importance": "key"
+   },
+   {
+    "name": "mainspring_barrel",
+    "shape": "a drum with a coiled spring",
+    "moves": "turns very slowly"
+   }
+  ]
+ },
+ "tour": [
+  [
+   "mainspring",
+   "A coiled mainspring stores the energy."
+  ],
+  [
+   "centre_wheel",
+   "Gears carry it towards the hands."
+  ],
+  [
+   "escape_wheel",
+   "The escape wheel lets it out one tooth at a time."
+  ],
+  [
+   "pallet_fork",
+   "The pallet fork locks and unlocks it."
+  ],
+  [
+   "balance_wheel",
+   "The balance wheel swings at a steady beat."
+  ]
+ ],
+ "paths": {
+  "power": [
+   [
+    -0.0165,
+    0.0189,
+    0.0186
+   ],
+   [
+    0.0,
+    0.0189,
+    0.0
+   ],
+   [
+    0.0141,
+    0.0189,
+    0.0144
+   ],
+   [
+    0.0204,
+    0.0189,
+    -0.0009
+   ],
+   [
+    0.012,
+    0.0189,
+    -0.0135
+   ],
+   [
+    0.00167,
+    0.0189,
+    -0.02119
+   ],
+   [
+    -0.0126,
+    0.0189,
+    -0.0318
+   ]
+  ]
+ },
+ "label": [
+  0.0,
+  0.042,
+  0.0
+ ],
+ "parts": [
+  {
+   "name": "case",
+   "shape": "lathe",
+   "profile": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0615,
+     0.0
+    ],
+    [
+     0.0633,
+     0.012
+    ],
+    [
+     0.0618,
+     0.0294
+    ],
+    [
+     0.0567,
+     0.0309
+    ],
+    [
+     0.0555,
+     0.0102
+    ]
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "shell": true
+  },
+  {
+   "name": "main_plate",
+   "shape": "cylinder",
+   "size": [
+    0.0543,
+    0.0036
+   ],
+   "pos": [
+    0.0,
+    0.0126,
+    0.0
+   ],
+   "color": "#b9bfc6",
+   "material": "metal"
+  },
+  {
+   "name": "lugs",
+   "shape": "box",
+   "size": [
+    0.009,
+    0.0126,
+    0.0225
+   ],
+   "pos": [
+    -0.0375,
+    0.0126,
+    0.0555
+   ],
+   "fillet": 0.002,
+   "color": "#c9ced4",
+   "material": "metal"
+  },
+  {
+   "name": "lugs",
+   "shape": "box",
+   "size": [
+    0.009,
+    0.0126,
+    0.0225
+   ],
+   "pos": [
+    0.0375,
+    0.0126,
+    0.0555
+   ],
+   "fillet": 0.002,
+   "color": "#c9ced4",
+   "material": "metal"
+  },
+  {
+   "name": "lugs",
+   "shape": "box",
+   "size": [
+    0.009,
+    0.0126,
+    0.0225
+   ],
+   "pos": [
+    -0.0375,
+    0.0126,
+    -0.0555
+   ],
+   "fillet": 0.002,
+   "color": "#c9ced4",
+   "material": "metal"
+  },
+  {
+   "name": "lugs",
+   "shape": "box",
+   "size": [
+    0.009,
+    0.0126,
+    0.0225
+   ],
+   "pos": [
+    0.0375,
+    0.0126,
+    -0.0555
+   ],
+   "fillet": 0.002,
+   "color": "#c9ced4",
+   "material": "metal"
+  },
+  {
+   "name": "strap",
+   "shape": "box",
+   "size": [
+    0.063,
+    0.0084,
+    0.048
+   ],
+   "pos": [
+    0.0,
+    0.0048,
+    0.087
+   ],
+   "color": "#6b4226",
+   "material": "rubber"
+  },
+  {
+   "name": "strap",
+   "shape": "box",
+   "size": [
+    0.063,
+    0.0084,
+    0.048
+   ],
+   "pos": [
+    0.0,
+    0.0048,
+    -0.087
+   ],
+   "color": "#6b4226",
+   "material": "rubber"
+  },
+  {
+   "name": "crown",
+   "shape": "gear",
+   "size": [
+    0.0078,
+    0.0096
+   ],
+   "teeth": 24,
+   "pos": [
+    0.0705,
+    0.0186,
+    0.0
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#c9ced4",
+   "material": "metal"
+  },
+  {
+   "name": "stem",
+   "shape": "cylinder",
+   "size": [
+    0.0018,
+    0.012
+   ],
+   "pos": [
+    0.0615,
+    0.0186,
+    0.0
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#c9ced4",
+   "material": "metal"
+  },
+  {
+   "name": "mainspring_barrel",
+   "shape": "gear",
+   "size": [
+    0.0204,
+    0.0015
+   ],
+   "teeth": 60,
+   "pos": [
+    -0.0165,
+    0.0159,
+    0.0186
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.2e-05,
+    "pivot": [
+     -0.0165,
+     0.0159,
+     0.0186
+    ]
+   }
+  },
+  {
+   "name": "mainspring_barrel",
+   "shape": "cylinder",
+   "size": [
+    0.0054,
+    0.0048
+   ],
+   "pos": [
+    -0.0165,
+    0.0147,
+    0.0186
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 1.2e-05,
+    "pivot": [
+     -0.0165,
+     0.0159,
+     0.0186
+    ]
+   }
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.00195,
+    0.0009
+   ],
+   "pos": [
+    -0.0165,
+    0.0177,
+    0.0186
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "mainspring",
+   "shape": "tube",
+   "size": [
+    0.00084
+   ],
+   "points": [
+    [
+     -0.0117,
+     0.0174,
+     0.0186
+    ],
+    [
+     -0.0128,
+     0.0174,
+     0.02215
+    ],
+    [
+     -0.01627,
+     0.0174,
+     0.02404
+    ],
+    [
+     -0.02031,
+     0.0174,
+     0.02293
+    ],
+    [
+     -0.02258,
+     0.0174,
+     0.01912
+    ],
+    [
+     -0.0215,
+     0.0174,
+     0.01457
+    ],
+    [
+     -0.01736,
+     0.0174,
+     0.01191
+    ],
+    [
+     -0.0123,
+     0.0174,
+     0.01292
+    ],
+    [
+     -0.00921,
+     0.0174,
+     0.01735
+    ],
+    [
+     -0.0101,
+     0.0174,
+     0.02292
+    ],
+    [
+     -0.01481,
+     0.0174,
+     0.02646
+    ],
+    [
+     -0.02089,
+     0.0174,
+     0.02573
+    ],
+    [
+     -0.02491,
+     0.0174,
+     0.02079
+    ],
+    [
+     -0.02437,
+     0.0174,
+     0.0142
+    ],
+    [
+     -0.01924,
+     0.0174,
+     0.00967
+    ],
+    [
+     -0.01215,
+     0.0174,
+     0.00997
+    ],
+    [
+     -0.00708,
+     0.0174,
+     0.01527
+    ],
+    [
+     -0.0071,
+     0.0174,
+     0.02285
+    ],
+    [
+     -0.01253,
+     0.0174,
+     0.02847
+    ],
+    [
+     -0.02059,
+     0.0174,
+     0.02877
+    ],
+    [
+     -0.02678,
+     0.0174,
+     0.02325
+    ],
+    [
+     -0.02745,
+     0.0174,
+     0.01473
+    ],
+    [
+     -0.02187,
+     0.0174,
+     0.00794
+    ],
+    [
+     -0.01291,
+     0.0174,
+     0.00688
+    ],
+    [
+     -0.00551,
+     0.0174,
+     0.01246
+    ],
+    [
+     -0.00401,
+     0.0174,
+     0.02185
+    ],
+    [
+     -0.00956,
+     0.0174,
+     0.02987
+    ],
+    [
+     -0.01936,
+     0.0174,
+     0.03185
+    ],
+    [
+     -0.028,
+     0.0174,
+     0.02637
+    ],
+    [
+     -0.0305,
+     0.0174,
+     0.0162
+    ],
+    [
+     -0.02514,
+     0.0174,
+     0.00692
+    ],
+    [
+     -0.01461,
+     0.0174,
+     0.00387
+    ],
+    [
+     -0.00469,
+     0.0174,
+     0.00906
+    ],
+    [
+     -0.00105,
+     0.0174,
+     0.01991
+    ],
+    [
+     -0.00604,
+     0.0174,
+     0.03048
+    ],
+    [
+     -0.01719,
+     0.0174,
+     0.03474
+    ],
+    [
+     -0.02839,
+     0.0174,
+     0.03
+    ],
+    [
+     -0.0333,
+     0.0174,
+     0.0186
+    ]
+   ],
+   "color": "#8d949c",
+   "material": "metal"
+  },
+  {
+   "name": "centre_wheel",
+   "shape": "gear",
+   "size": [
+    0.0168,
+    0.0015
+   ],
+   "teeth": 60,
+   "pos": [
+    0.0,
+    0.0159,
+    0.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -9.3e-05,
+    "pivot": [
+     0.0,
+     0.0159,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "centre_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.0036,
+    0.0048
+   ],
+   "pos": [
+    0.0,
+    0.0147,
+    0.0
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -9.3e-05,
+    "pivot": [
+     0.0,
+     0.0159,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.00195,
+    0.0009
+   ],
+   "pos": [
+    0.0,
+    0.0177,
+    0.0
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "third_wheel",
+   "shape": "gear",
+   "size": [
+    0.0126,
+    0.0015
+   ],
+   "teeth": 48,
+   "pos": [
+    0.0141,
+    0.0159,
+    0.0144
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.000741,
+    "pivot": [
+     0.0141,
+     0.0159,
+     0.0144
+    ]
+   }
+  },
+  {
+   "name": "third_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.0036,
+    0.0048
+   ],
+   "pos": [
+    0.0141,
+    0.0147,
+    0.0144
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.000741,
+    "pivot": [
+     0.0141,
+     0.0159,
+     0.0144
+    ]
+   }
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.00195,
+    0.0009
+   ],
+   "pos": [
+    0.0141,
+    0.0177,
+    0.0144
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "fourth_wheel",
+   "shape": "gear",
+   "size": [
+    0.012,
+    0.0015
+   ],
+   "teeth": 48,
+   "pos": [
+    0.0204,
+    0.0159,
+    -0.0009
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -0.005556,
+    "pivot": [
+     0.0204,
+     0.0159,
+     -0.0009
+    ],
+    "step": 360
+   }
+  },
+  {
+   "name": "fourth_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.0036,
+    0.0048
+   ],
+   "pos": [
+    0.0204,
+    0.0147,
+    -0.0009
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -0.005556,
+    "pivot": [
+     0.0204,
+     0.0159,
+     -0.0009
+    ],
+    "step": 360
+   }
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.00195,
+    0.0009
+   ],
+   "pos": [
+    0.0204,
+    0.0177,
+    -0.0009
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "escape_wheel",
+   "shape": "extrude",
+   "size": [
+    0.0015
+   ],
+   "pos": [
+    0.012,
+    0.0159,
+    -0.0135
+   ],
+   "color": "#5b7896",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.066667,
+    "pivot": [
+     0.012,
+     0.0159,
+     -0.0135
+    ],
+    "step": 30
+   },
+   "axis": "y",
+   "poly": [
+    [
+     0.00567,
+     0.0
+    ],
+    [
+     0.00765,
+     0.00266
+    ],
+    [
+     0.00585,
+     0.00237
+    ],
+    [
+     0.00518,
+     0.00231
+    ],
+    [
+     0.0059,
+     0.00554
+    ],
+    [
+     0.00438,
+     0.00455
+    ],
+    [
+     0.00379,
+     0.00421
+    ],
+    [
+     0.00314,
+     0.00747
+    ],
+    [
+     0.00215,
+     0.00594
+    ],
+    [
+     0.00175,
+     0.00539
+    ],
+    [
+     -0.00017,
+     0.0081
+    ],
+    [
+     -0.00045,
+     0.0063
+    ],
+    [
+     -0.00059,
+     0.00564
+    ],
+    [
+     -0.00345,
+     0.00733
+    ],
+    [
+     -0.00297,
+     0.00557
+    ],
+    [
+     -0.00283,
+     0.00491
+    ],
+    [
+     -0.00613,
+     0.00529
+    ],
+    [
+     -0.00498,
+     0.00388
+    ],
+    [
+     -0.00459,
+     0.00333
+    ],
+    [
+     -0.00775,
+     0.00234
+    ],
+    [
+     -0.00613,
+     0.00152
+    ],
+    [
+     -0.00555,
+     0.00118
+    ],
+    [
+     -0.00804,
+     -0.00102
+    ],
+    [
+     -0.00622,
+     -0.00111
+    ],
+    [
+     -0.00555,
+     -0.00118
+    ],
+    [
+     -0.00693,
+     -0.0042
+    ],
+    [
+     -0.00523,
+     -0.00354
+    ],
+    [
+     -0.00459,
+     -0.00333
+    ],
+    [
+     -0.00462,
+     -0.00665
+    ],
+    [
+     -0.00334,
+     -0.00536
+    ],
+    [
+     -0.00284,
+     -0.00491
+    ],
+    [
+     -0.00152,
+     -0.00796
+    ],
+    [
+     -0.00087,
+     -0.00626
+    ],
+    [
+     -0.00059,
+     -0.00564
+    ],
+    [
+     0.00185,
+     -0.00789
+    ],
+    [
+     0.00175,
+     -0.00607
+    ],
+    [
+     0.00175,
+     -0.00539
+    ],
+    [
+     0.0049,
+     -0.00645
+    ],
+    [
+     0.00407,
+     -0.00483
+    ],
+    [
+     0.00379,
+     -0.00421
+    ],
+    [
+     0.0071,
+     -0.0039
+    ],
+    [
+     0.00568,
+     -0.00276
+    ],
+    [
+     0.00518,
+     -0.00231
+    ],
+    [
+     0.00807,
+     -0.00068
+    ],
+    [
+     0.00631,
+     -0.00021
+    ]
+   ]
+  },
+  {
+   "name": "escape_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.0027,
+    0.0048
+   ],
+   "pos": [
+    0.012,
+    0.0147,
+    -0.0135
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": 0.066667,
+    "pivot": [
+     0.012,
+     0.0159,
+     -0.0135
+    ],
+    "step": 30
+   }
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.00195,
+    0.0009
+   ],
+   "pos": [
+    0.012,
+    0.0177,
+    -0.0135
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "pallet_fork",
+   "shape": "box",
+   "size": [
+    0.0156,
+    0.0012,
+    0.0021
+   ],
+   "pos": [
+    -0.00459,
+    0.0165,
+    -0.02584
+   ],
+   "rot": [
+    0,
+    143.35,
+    0
+   ],
+   "color": "#7a8794",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "drive": "snap",
+    "deg": 9,
+    "speed": 1.0,
+    "pivot": [
+     0.00167,
+     0.0165,
+     -0.02119
+    ]
+   }
+  },
+  {
+   "name": "pallet_fork",
+   "shape": "box",
+   "size": [
+    0.0021,
+    0.0012,
+    0.0138
+   ],
+   "pos": [
+    0.00263,
+    0.0165,
+    -0.02047
+   ],
+   "rot": [
+    0,
+    143.35,
+    0
+   ],
+   "color": "#7a8794",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "drive": "snap",
+    "deg": 9,
+    "speed": 1.0,
+    "pivot": [
+     0.00167,
+     0.0165,
+     -0.02119
+    ]
+   }
+  },
+  {
+   "name": "pallet_stones",
+   "shape": "box",
+   "size": [
+    0.0018,
+    0.0015,
+    0.0036
+   ],
+   "pos": [
+    0.00832,
+    0.0165,
+    -0.02409
+   ],
+   "rot": [
+    0,
+    143.35,
+    0
+   ],
+   "color": "#c0213a",
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "drive": "snap",
+    "deg": 9,
+    "speed": 1.0,
+    "pivot": [
+     0.00167,
+     0.0165,
+     -0.02119
+    ]
+   }
+  },
+  {
+   "name": "pallet_stones",
+   "shape": "box",
+   "size": [
+    0.0018,
+    0.0015,
+    0.0036
+   ],
+   "pos": [
+    0.0008,
+    0.0165,
+    -0.01398
+   ],
+   "rot": [
+    0,
+    143.35,
+    0
+   ],
+   "color": "#c0213a",
+   "material": "glass",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "drive": "snap",
+    "deg": 9,
+    "speed": 1.0,
+    "pivot": [
+     0.00167,
+     0.0165,
+     -0.02119
+    ]
+   }
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.0015,
+    0.0009
+   ],
+   "pos": [
+    0.00167,
+    0.0177,
+    -0.02119
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "torus",
+   "size": [
+    0.015,
+    0.00135
+   ],
+   "pos": [
+    -0.0126,
+    0.0177,
+    -0.0318
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "box",
+   "size": [
+    0.0294,
+    0.0012,
+    0.0021
+   ],
+   "pos": [
+    -0.0126,
+    0.0177,
+    -0.0318
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.0018,
+    0.0066
+   ],
+   "pos": [
+    -0.0126,
+    0.0171,
+    -0.0318
+   ],
+   "color": "#c9ced4",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    0.00264,
+    0.0177,
+    -0.02549
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    -0.00629,
+    0.0177,
+    -0.01656
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    -0.01891,
+    0.0177,
+    -0.01656
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    -0.02784,
+    0.0177,
+    -0.02549
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    -0.02784,
+    0.0177,
+    -0.03811
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    -0.01891,
+    0.0177,
+    -0.04704
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    -0.00629,
+    0.0177,
+    -0.04704
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_wheel",
+   "shape": "cylinder",
+   "size": [
+    0.00126,
+    0.0024
+   ],
+   "pos": [
+    0.00264,
+    0.0177,
+    -0.03811
+   ],
+   "rot": [
+    0,
+    0,
+    90
+   ],
+   "color": "#d6ae4f",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 200,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "hairspring",
+   "shape": "tube",
+   "size": [
+    0.0006
+   ],
+   "points": [
+    [
+     -0.0102,
+     0.0198,
+     -0.0318
+    ],
+    [
+     -0.01057,
+     0.0198,
+     -0.03016
+    ],
+    [
+     -0.01201,
+     0.0198,
+     -0.02904
+    ],
+    [
+     -0.01397,
+     0.0198,
+     -0.02909
+    ],
+    [
+     -0.01556,
+     0.0198,
+     -0.03046
+    ],
+    [
+     -0.01594,
+     0.0198,
+     -0.03267
+    ],
+    [
+     -0.01478,
+     0.0198,
+     -0.03475
+    ],
+    [
+     -0.01244,
+     0.0198,
+     -0.03567
+    ],
+    [
+     -0.0099,
+     0.0198,
+     -0.03487
+    ],
+    [
+     -0.00836,
+     0.0198,
+     -0.03253
+    ],
+    [
+     -0.00866,
+     0.0198,
+     -0.0296
+    ],
+    [
+     -0.01084,
+     0.0198,
+     -0.02742
+    ],
+    [
+     -0.01404,
+     0.0198,
+     -0.02709
+    ],
+    [
+     -0.01686,
+     0.0198,
+     -0.02892
+    ],
+    [
+     -0.01793,
+     0.0198,
+     -0.03225
+    ],
+    [
+     -0.01662,
+     0.0198,
+     -0.03565
+    ],
+    [
+     -0.01333,
+     0.0198,
+     -0.03753
+    ],
+    [
+     -0.00946,
+     0.0198,
+     -0.0369
+    ],
+    [
+     -0.00676,
+     0.0198,
+     -0.03386
+    ],
+    [
+     -0.00656,
+     0.0198,
+     -0.02967
+    ],
+    [
+     -0.00913,
+     0.0198,
+     -0.02617
+    ],
+    [
+     -0.01347,
+     0.0198,
+     -0.02503
+    ],
+    [
+     -0.01768,
+     0.0198,
+     -0.02693
+    ],
+    [
+     -0.01982,
+     0.0198,
+     -0.03119
+    ],
+    [
+     -0.01878,
+     0.0198,
+     -0.03598
+    ],
+    [
+     -0.01485,
+     0.0198,
+     -0.03913
+    ],
+    [
+     -0.00966,
+     0.0198,
+     -0.03911
+    ],
+    [
+     -0.00554,
+     0.0198,
+     -0.03575
+    ],
+    [
+     -0.00442,
+     0.0198,
+     -0.0304
+    ],
+    [
+     -0.00698,
+     0.0198,
+     -0.02541
+    ],
+    [
+     -0.01223,
+     0.0198,
+     -0.02308
+    ],
+    [
+     -0.01791,
+     0.0198,
+     -0.02462
+    ],
+    [
+     -0.02145,
+     0.0198,
+     -0.0295
+    ],
+    [
+     -0.02113,
+     0.0198,
+     -0.03565
+    ],
+    [
+     -0.01691,
+     0.0198,
+     -0.04034
+    ],
+    [
+     -0.01054,
+     0.0198,
+     -0.04136
+    ],
+    [
+     -0.00483,
+     0.0198,
+     -0.03808
+    ],
+    [
+     -0.0024,
+     0.0198,
+     -0.0318
+    ]
+   ],
+   "color": "#4a6fa5",
+   "material": "metal",
+   "motion": {
+    "type": "swing",
+    "axis": "y",
+    "deg": 70,
+    "speed": 1.0,
+    "pivot": [
+     -0.0126,
+     0.0177,
+     -0.0318
+    ]
+   }
+  },
+  {
+   "name": "balance_cock",
+   "shape": "box",
+   "size": [
+    0.0186,
+    0.0018,
+    0.0054
+   ],
+   "fillet": 0.002,
+   "pos": [
+    -0.0222,
+    0.0222,
+    -0.0396
+   ],
+   "rot": [
+    0,
+    -38,
+    0
+   ],
+   "color": "#b9bfc6",
+   "material": "metal"
+  },
+  {
+   "name": "jewels",
+   "shape": "cylinder",
+   "size": [
+    0.0018,
+    0.0009
+   ],
+   "pos": [
+    -0.0126,
+    0.0234,
+    -0.0318
+   ],
+   "color": "#c0213a",
+   "material": "glass"
+  },
+  {
+   "name": "dial",
+   "shape": "cylinder",
+   "size": [
+    0.0552,
+    0.0015
+   ],
+   "pos": [
+    0.0,
+    0.027,
+    0.0
+   ],
+   "color": "#f3efe6",
+   "material": "ceramic",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0027,
+    0.0009,
+    0.009
+   ],
+   "pos": [
+    0.0,
+    0.0282,
+    0.0456
+   ],
+   "rot": [
+    0,
+    0.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    0.0228,
+    0.0282,
+    0.03949
+   ],
+   "rot": [
+    0,
+    30.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    0.03949,
+    0.0282,
+    0.0228
+   ],
+   "rot": [
+    0,
+    60.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0027,
+    0.0009,
+    0.009
+   ],
+   "pos": [
+    0.0456,
+    0.0282,
+    0.0
+   ],
+   "rot": [
+    0,
+    90.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    0.03949,
+    0.0282,
+    -0.0228
+   ],
+   "rot": [
+    0,
+    120.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    0.0228,
+    0.0282,
+    -0.03949
+   ],
+   "rot": [
+    0,
+    150.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0027,
+    0.0009,
+    0.009
+   ],
+   "pos": [
+    0.0,
+    0.0282,
+    -0.0456
+   ],
+   "rot": [
+    0,
+    180.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    -0.0228,
+    0.0282,
+    -0.03949
+   ],
+   "rot": [
+    0,
+    210.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    -0.03949,
+    0.0282,
+    -0.0228
+   ],
+   "rot": [
+    0,
+    240.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0027,
+    0.0009,
+    0.009
+   ],
+   "pos": [
+    -0.0456,
+    0.0282,
+    -0.0
+   ],
+   "rot": [
+    0,
+    270.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    -0.03949,
+    0.0282,
+    0.0228
+   ],
+   "rot": [
+    0,
+    300.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "dial",
+   "shape": "box",
+   "size": [
+    0.0015,
+    0.0009,
+    0.006
+   ],
+   "pos": [
+    -0.0228,
+    0.0282,
+    0.03949
+   ],
+   "rot": [
+    0,
+    330.0,
+    0
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "shell": true
+  },
+  {
+   "name": "hour_hand",
+   "shape": "box",
+   "size": [
+    0.0033,
+    0.0009,
+    0.0285
+   ],
+   "pos": [
+    0.0,
+    0.0294,
+    0.00975
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -7.7e-06,
+    "pivot": [
+     0.0,
+     0.0294,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "minute_hand",
+   "shape": "box",
+   "size": [
+    0.0024,
+    0.0009,
+    0.045
+   ],
+   "pos": [
+    0.0,
+    0.0306,
+    0.018
+   ],
+   "color": "#23262b",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -9.26e-05,
+    "pivot": [
+     0.0,
+     0.0306,
+     0.0
+    ]
+   }
+  },
+  {
+   "name": "second_hand",
+   "shape": "box",
+   "size": [
+    0.0012,
+    0.0009,
+    0.0495
+   ],
+   "pos": [
+    0.0,
+    0.0318,
+    0.02025
+   ],
+   "color": "#d23b2e",
+   "material": "paint",
+   "motion": {
+    "type": "spin",
+    "axis": "y",
+    "speed": -0.0055556,
+    "pivot": [
+     0.0,
+     0.0318,
+     0.0
+    ],
+    "step": 360
+   }
+  },
+  {
+   "name": "hands_cap",
+   "shape": "cylinder",
+   "size": [
+    0.0024,
+    0.0018
+   ],
+   "pos": [
+    0.0,
+    0.0324,
+    0.0
+   ],
+   "color": "#23262b",
+   "material": "metal"
+  },
+  {
+   "name": "glass",
+   "shape": "cylinder",
+   "size": [
+    0.0561,
+    0.0021
+   ],
+   "pos": [
+    0.0,
+    0.0303,
+    0.0
+   ],
+   "color": "#dfeef5",
+   "material": "glass",
+   "opacity": 0.22,
+   "shell": true
+  }
+ ]
+}

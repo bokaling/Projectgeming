@@ -1,0 +1,23 @@
+[TITLE] How Does a Helicopter Actually Fly?
+[SCENE] the helicopter
+NARRATOR: How does a helicopter lift a whole ton straight up?
+[SCENE] cut open
+NARRATOR: Let's cut one open, from the engine to the tail.
+[SCENE] the engine
+NARRATOR: A turbine engine spins at 6,000 turns a minute.
+[SCENE] the gearbox
+NARRATOR: The gearbox slows that to 400 turns for the rotor.
+[SCENE] the blades
+NARRATOR: Each blade is a long wing, so it shoves air down and lifts.
+[SCENE] the swashplate
+NARRATOR: The clever part is the swashplate, a tilting plate under the blades.
+[SCENE] the collective
+NARRATOR: Pull the collective and it rises, so every blade bites harder.
+[SCENE] the cyclic
+NARRATOR: Tilt the cyclic stick and it leans, like a tilted umbrella, so you fly forward.
+[SCENE] the tail rotor
+NARRATOR: Wait, what? Without the tail rotor, the body would spin the other way.
+[SCENE] the tail shaft
+NARRATOR: So a long shaft in the boom drives it, pushing against that twist.
+[SCENE] the whole helicopter
+NARRATOR: So spinning wings lift that ton straight up, and pedals turn the nose. Would you dare fly one?

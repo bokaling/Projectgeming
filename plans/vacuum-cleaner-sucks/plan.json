@@ -1,0 +1,280 @@
+{
+ "title": "How Does a Vacuum Cleaner Really Suck Up Dirt?",
+ "preset": "house_interior",
+ "areas": [
+  {
+   "id": "room",
+   "setting": "living_room"
+  }
+ ],
+ "objects": [
+  {
+   "id": "v1",
+   "asset": "vacuum_cleaner",
+   "area": "room",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "v1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "dirt",
+     "at": "pull",
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "v1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "IT NEVER SUCKS",
+     "kind": "info",
+     "at": "never"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "v1.motor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "v1.motor",
+     "text": "motor",
+     "kind": "part",
+     "at": "motor"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "v1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "v1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "v1.fan"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "exhaust",
+     "at": "flings",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "v1.fan",
+     "text": "fan",
+     "kind": "part",
+     "at": "fan"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "v1.floor_nozzle"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "air",
+     "at": "shoves",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "v1.floor_nozzle",
+     "text": "nozzle",
+     "kind": "part",
+     "at": "nozzle"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "LOW PRESSURE",
+     "kind": "info",
+     "at": "gap"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "v1.wand"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "dirt",
+     "at": "grabs",
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "LIKE A RIVER",
+     "kind": "info",
+     "at": "river"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "v1.dust_bag"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "dirt",
+     "at": 0.0,
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "v1.dust_bag",
+     "text": "dust bag",
+     "kind": "part",
+     "at": "bag"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "v1.exhaust_filter"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "exhaust",
+     "at": "clean",
+     "style": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "v1.exhaust_filter",
+     "text": "filter",
+     "kind": "part",
+     "at": "out"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "v1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "v1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "v1",
+     "path": "air",
+     "at": 0.0,
+     "style": "air"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

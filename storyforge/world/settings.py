@@ -133,8 +133,8 @@ def floor_tiles(w=4.0, d=4.0, tile=0.5, color="#e8e2d6", color2="#d3cbbd"):
 
 
 @asset("planks", "a wooden plank floor", ["set"])
-def planks(w=4.0, d=4.0, color="#a8774a"):
-    n = max(2, int(d / 0.2))
+def planks(w=4.0, d=4.0, color="#a8774a", board=0.2, gap="#5e4128"):
+    n = max(2, int(d / float(board)))
     pl = []
     for j in range(n):
         off = (j % 3) * 0.6
@@ -147,7 +147,7 @@ def planks(w=4.0, d=4.0, color="#a8774a"):
                     M.xf(M.box(x1 - x0 - 0.01, 0.02, d / n * 0.95), ((x0 + x1) / 2, 0.012, -d / 2 + (j + 0.5) * d / n))
                 )
             x = x1
-    return Model().add("gap", M.xf(M.box(w, 0.01, d), (0, 0.005, 0)), "#5e4128").add("planks", M.merge(*pl), color)
+    return Model().add("gap", M.xf(M.box(w, 0.01, d), (0, 0.005, 0)), gap).add("planks", M.merge(*pl), color)
 
 
 @asset("slab", "a flat floor slab (concrete, asphalt, carpet, grass)", ["set"])
@@ -990,7 +990,8 @@ def dress(world, area: dict, setting: str, insts: list) -> list[dict]:
         return out
     if setting == "desk":  # the floor IS the desk top: wood, with a few desk things far behind
         w, d = max(1.2, size * 6), max(0.9, size * 4.5)
-        put("planks", cx, cz - d * 0.15, w=round(w, 2), d=round(d, 2), color="#b78350")
+        put("planks", cx, cz - d * 0.15, w=round(w, 2), d=round(d, 2), color="#b78350",  # wide boards, faint
+            board=round(max(0.2, d / 3), 2), gap="#946238")  # seams: a desk, not a deck under a small thing
         return out
     if setting == "street":
         L = max(16.0, min(size * 2 + 14, 2 * float(world.area_r.get(aid, size)) + 12))  # stays in its own area

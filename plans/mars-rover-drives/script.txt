@@ -1,0 +1,25 @@
+[TITLE] How Does a Mars Rover Drive on Another Planet?
+[SCENE] the rover
+NARRATOR: How do you drive a car on another planet?
+[SCENE] the secret
+NARRATOR: The secret is a rover that drives itself, slowly and very carefully.
+[SCENE] the wheels
+NARRATOR: It rolls on six aluminium wheels, and each one has its own motor.
+[SCENE] the suspension
+NARRATOR: A clever rocker bogie lets each wheel climb over rocks while the body stays level.
+[SCENE] cut open
+NARRATOR: Let's cut its body open and look inside.
+[SCENE] the power
+NARRATOR: At the back, a nuclear battery turns heat into electricity, day and night.
+[SCENE] the brain
+NARRATOR: Its computer and the cameras on its mast map every rock ahead.
+[SCENE] the delay
+NARRATOR: Wait, what? A radio signal takes up to twenty minutes to reach Mars, so nobody can steer it live.
+[SCENE] driving itself
+NARRATOR: So it picks its own path, like a careful hiker choosing every step.
+[SCENE] the arm
+NARRATOR: When it finds an interesting rock, its robot arm drills out a sample.
+[SCENE] the antenna
+NARRATOR: Then its dish antenna beams the results all the way back to Earth.
+[SCENE] the whole rover
+NARRATOR: So a Mars rover drives itself, one careful metre at a time. Would you trust it with the wheel?

@@ -1,0 +1,29 @@
+[TITLE] How Does a Steam Train Actually Move?
+[SCENE] the locomotive on the track
+NARRATOR: How does a fire move a hundred tons of steel down a track?
+[SCENE] the tender
+NARRATOR: The secret is a fire, a kettle and a crank, and it starts in the tender, full of coal and water.
+[SCENE] the firebox
+NARRATOR: The fireman shovels coal into the firebox, where it burns at over 1,000 degrees.
+[SCENE] cut open
+NARRATOR: Let's cut the engine open and follow that heat.
+[SCENE] the fire tubes
+NARRATOR: Hot gas rushes through long tubes that run inside the boiler.
+[SCENE] the boiler
+NARRATOR: The water around them boils, and steam builds up to 15 times the air's pressure.
+[SCENE] the steam dome
+NARRATOR: Dry steam gathers in the dome on top, waiting.
+[SCENE] the regulator
+NARRATOR: When the driver pulls the regulator, steam shoots down the pipes to the cylinders.
+[SCENE] the piston
+NARRATOR: Inside a cylinder, it shoves a piston one way, then the other.
+[SCENE] the connecting rod
+NARRATOR: The connecting rod turns that push into a spin, like your knee pedalling a bike.
+[SCENE] the coupling rods
+NARRATOR: Coupling rods link the big wheels, so all six drive together.
+[SCENE] the chimney
+NARRATOR: Wait, what? The used steam blasts up the chimney, and that sucks air through the fire.
+[SCENE] the fire roars
+NARRATOR: So the harder it works, the hotter the fire burns. That's the chuff you hear.
+[SCENE] the whole train
+NARRATOR: A fire, a kettle and a crank move a hundred tons of steel. Would you ride one?

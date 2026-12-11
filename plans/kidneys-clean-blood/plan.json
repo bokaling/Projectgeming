@@ -1,0 +1,265 @@
+{
+ "title": "How Do Your Kidneys Clean Your Blood?",
+ "preset": "body",
+ "areas": [
+  {
+   "id": "body",
+   "setting": "studio",
+   "look": "micro_body"
+  }
+ ],
+ "objects": [
+  {
+   "id": "k1",
+   "asset": "kidney",
+   "area": "body",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "k1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "blood",
+     "at": "clean",
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "k1"
+   },
+   "actions": [],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "1,000,000 FILTERS",
+     "kind": "info",
+     "at": "million"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "k1.adrenal_gland"
+   },
+   "actions": [],
+   "labels": [
+    {
+     "target": "k1.renal_artery",
+     "text": "artery",
+     "kind": "part",
+     "at": "back"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "k1"
+   },
+   "actions": [
+    {
+     "do": "cutaway",
+     "target": "k1",
+     "at": "open"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "k1.renal_artery"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "blood",
+     "at": "rushes",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "k1.renal_artery",
+     "text": "renal artery",
+     "kind": "part",
+     "at": "artery"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "k1.glomerulus"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "filtrate",
+     "at": "squeezes",
+     "style": "water"
+    },
+    {
+     "do": "glow",
+     "target": "k1.glomerulus",
+     "at": "ball"
+    }
+   ],
+   "labels": [
+    {
+     "target": "k1.glomerulus",
+     "text": "glomerulus",
+     "kind": "part",
+     "at": "ball"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "k1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "blood",
+     "at": 0.0,
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "180 LITRES A DAY",
+     "kind": "info",
+     "at": "litres"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "k1.tubules"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "filtrate",
+     "at": "soak",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "k1.tubules",
+     "text": "tubules",
+     "kind": "part",
+     "at": "tubes"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "LIKE A SPONGE",
+     "kind": "info",
+     "at": "sponge"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "k1.ureter"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "filtrate",
+     "at": "drips",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "k1.ureter",
+     "text": "ureter",
+     "kind": "part",
+     "at": "ureter"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "k1.renal_vein"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "clean_blood",
+     "at": "flows",
+     "style": "water"
+    }
+   ],
+   "labels": [
+    {
+     "target": "k1.renal_vein",
+     "text": "renal vein",
+     "kind": "part",
+     "at": "vein"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "k1"
+   },
+   "actions": [
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "blood",
+     "at": 0.0,
+     "style": "water"
+    },
+    {
+     "do": "flow",
+     "target": "k1",
+     "path": "clean_blood",
+     "at": 0.0,
+     "style": "water"
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

@@ -1,0 +1,888 @@
+{
+ "name": "flower",
+ "about": "a big garden flower: a stem with leaves, yellow petals around a brown seed disc with orange pollen",
+ "tags": [
+  "nature",
+  "plant",
+  "garden"
+ ],
+ "aliases": [
+  "flowers",
+  "sunflower",
+  "sunflowers",
+  "daisy",
+  "blossom",
+  "bloom"
+ ],
+ "key_part": "pollen",
+ "blueprint": {
+  "what": "A sunflower-like garden flower: bees land on its disc to gather pollen and nectar.",
+  "size_m": [
+   0.2,
+   0.5,
+   0.2
+  ],
+  "sits_on": "floor",
+  "front": "+z: the flower head faces the front, tilted up",
+  "casing": "none",
+  "parts": [
+   {
+    "name": "petals",
+    "shape": "12 yellow petals"
+   },
+   {
+    "name": "pollen",
+    "shape": "orange pollen on the seed disc",
+    "importance": "key"
+   }
+  ]
+ },
+ "label": [
+  0,
+  0.5800000000000001,
+  0
+ ],
+ "parts": [
+  {
+   "name": "stem",
+   "shape": "tube",
+   "points": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     0.01,
+     0.15,
+     0.0
+    ],
+    [
+     -0.005,
+     0.32,
+     0.01
+    ],
+    [
+     0,
+     0.44,
+     0.03
+    ]
+   ],
+   "size": [
+    0.009
+   ],
+   "color": "#4f8a3a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "leaves",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     0.05,
+     0.025
+    ],
+    [
+     0.11,
+     0.02
+    ],
+    [
+     0.05,
+     -0.01
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0.008,
+    0.14,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    20
+   ],
+   "color": "#5e9e45",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "leaves",
+   "shape": "extrude",
+   "poly": [
+    [
+     0,
+     0
+    ],
+    [
+     -0.05,
+     0.025
+    ],
+    [
+     -0.1,
+     0.02
+    ],
+    [
+     -0.05,
+     -0.01
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    -0.005,
+    0.24,
+    0.005
+   ],
+   "rot": [
+    0,
+    30,
+    -15
+   ],
+   "color": "#5e9e45",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "seed_disc",
+   "shape": "cylinder",
+   "size": [
+    0.05,
+    0.02
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    0
+   ],
+   "color": "#6b3f1f",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "pollen",
+   "shape": "dome",
+   "size": [
+    0.042,
+    0.014
+   ],
+   "pos": [
+    0,
+    0.46900000000000003,
+    0.043
+   ],
+   "rot": [
+    70,
+    0,
+    0
+   ],
+   "color": "#f0a020",
+   "material": "rubber",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    0.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    30.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    60.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    90.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    120.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    150.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    180.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    210.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    240.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    270.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    300.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "shape": "extrude",
+   "poly": [
+    [
+     0.0,
+     -0.016
+    ],
+    [
+     0.06,
+     -0.014
+    ],
+    [
+     0.1,
+     0.0
+    ],
+    [
+     0.06,
+     0.014
+    ],
+    [
+     0.0,
+     0.016
+    ]
+   ],
+   "size": [
+    0.004
+   ],
+   "pos": [
+    0,
+    0.46,
+    0.04
+   ],
+   "rot": [
+    70,
+    0,
+    330.0
+   ],
+   "color": "#f7d23a",
+   "material": "plastic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 3.0,
+    "speed": 0.4,
+    "pivot": [
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}

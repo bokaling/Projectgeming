@@ -206,6 +206,22 @@ PRESETS = {
         lamps=False,
         natural=True,
     ),
+    "storm": dict(  # a thunderstorm: slate sky, cool dim light, dark wet grass (lightning glows against it)
+        background="#2f3a46",
+        horizon="#6b7784",
+        floor="#46603f",
+        grid=None,
+        sky="#8a96a3",
+        ground_light="#26302a",
+        sun="#c3cede",
+        base="#46603f",
+        pad="dirt",
+        look="storm",
+        props=["tree", "rock", "grass_patch", "tree"],
+        air=None,
+        lamps=False,
+        natural=True,
+    ),
     "snow": dict(
         background="#7f9bb3",
         horizon="#e3edf5",
@@ -326,6 +342,7 @@ KEYWORDS = [  # (pattern, preset): checked on the title and scene texts, the fir
     ),  # not "a tiny space" inside an engine
     (r"\b(mars|moon surface|planet surface|crater)\b", "planet_surface"),
     (r"\b(desert|sand|dune|camel)\b", "desert"),
+    (r"\b(thunder\w*|lightning|storms?|hurricane|tornado)\b", "storm"),  # (before "ice": a storm cloud has ice)
     (r"\b(snow|ice|arctic|glacier|polar)\b", "snow"),
     (r"\b(forest|jungle|tree|wood|rainforest)\b", "forest"),
     (r"\b(war|battle|soldier|tank battle|army|cannon)\b", "battlefield"),
@@ -539,6 +556,18 @@ LOOKS = {
         night=1.0,
     ),
 }
+LOOKS["storm"] = dict(
+    background="#2b3540",
+    horizon="#66727f",
+    floor="#46603f",
+    grid="#000000",
+    sky="#8a96a3",
+    ground_light="#26302a",
+    sun="#c3cede",
+    fog=1.3,
+    sky_mode=1,
+    grade="dark",
+)
 LOOKS["archive"] = dict(  # a history beat: a warm, faded stage (the past), not a blob map
     background="#5a4a38",
     horizon="#c8b18a",
@@ -564,6 +593,9 @@ LOOK_ALIASES = {
     "outdoors": "outdoor_day",
     "day": "outdoor_day",
     "sunny": "outdoor_day",
+    "stormy": "storm",
+    "thunderstorm": "storm",
+    "overcast": "storm",
     "macro": "macro_dark",
     "dark": "macro_dark",
     "cinematic": "documentary",

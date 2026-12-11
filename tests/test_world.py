@@ -149,7 +149,7 @@ def test_planner_without_ai(offline):
     )
     p, provider, _ = planner.make_plan(tiny, "short")
     assert provider.startswith("Built-in planner") and len(p["scenes"]) == 2
-    assert {"house"} & {o["asset"] for o in p["objects"]}
+    assert {"house", "dam"} & {o["asset"] for o in p["objects"]}  # named things become objects (the dam itself)
     assert any(k["kind"] == "number" for s in p["scenes"] for k in s["keywords"])  # "300 TONS" in white
     demo = make_script(examples.COW_POOP_SCRIPT)
     p2, provider2, _ = planner.make_plan(demo, "short")

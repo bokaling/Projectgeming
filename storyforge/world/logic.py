@@ -30,7 +30,6 @@ FLOAT_ASSETS = {
     "sun",
     "bird",
     "airplane",
-    "helicopter",
     "methane",
     "molecule",
     "atom",
@@ -413,6 +412,36 @@ def on_floor(world) -> None:
             inst.pos[1] += np.float32(lifted.get(parent.oid, 0.0))
 
 
+def deep_enough(world) -> list[str]:
+    """The water a boat floats on is deeper than its keel (a keel through the lake bed, its bulb buried, no) and 25
+    boat lengths wide (pulled out, a sea that ends a few lengths away read as a raised pond)."""
+    import inspect  # noqa: PLC0415
+
+    from . import assets  # noqa: PLC0415
+
+    notes = []
+    for o in world.plan["objects"]:
+        wl = world._model(o["asset"], o["params"])[1].anchors.get("waterline")
+        for w in [w for w in world.plan["objects"] if w["area"] == o["area"] and w is not o] if wl is not None else []:
+            fn = getattr(assets.REGISTRY.get(w["asset"]), "fn", None)
+            liq = [p.geo.bounds() for p in world._model(w["asset"], w["params"])[1].parts if p.kind == "liquid"]
+            if not liq or fn is None or "depth" not in inspect.signature(fn).parameters:
+                continue
+            m = world._model(o["asset"], o["params"])[1]
+            short = o["scale"] * (float(wl[1]) - float(m.bounds()[0][1])) + 0.4
+            short -= w["scale"] * (max(b[1][1] for b in liq) - min(b[0][1] for b in liq))
+            if short > 0.01:
+                depth = float(inspect.signature(fn).parameters["depth"].default)
+                w["params"] = {**w["params"], "depth": round(float(w["params"].get("depth", depth)) + short / w["scale"], 2)}
+                notes.append(f"{w['id']} made {w['params']['depth']} deep for the keel of {o['id']}")
+            (lo, hi), sig = m.bounds(), inspect.signature(fn).parameters
+            wide = 25.0 * o["scale"] * float(max(hi[0] - lo[0], hi[2] - lo[2])) / w["scale"]
+            if {"w", "d"} <= set(sig) and min(float(w["params"].get(k, sig[k].default)) for k in "wd") < wide:
+                w["params"] = {**w["params"], **{k: round(max(float(w["params"].get(k, sig[k].default)), wide), 1) for k in "wd"}}
+                notes.append(f"{w['id']} made {w['params']['w']} m wide round {o['id']}")
+    return notes
+
+
 def on_water(world) -> list[str]:
     """In a lake, a tank or a glass of water: what floats (ice, boats) rides on the surface, mostly under it; what
     swims (fish) is in the middle of the water. Never on the bottom, hidden under the water (the plan's "y" wins)."""
@@ -445,7 +474,13 @@ def on_water(world) -> list[str]:
                 continue
             h = float(hi[1] - lo[1])
             base = top - 0.7 * h if floats else bottom + max(0.0, (top - bottom - h) / 2)  # 70 % under, or mid-water
-            inst.pos[1] += base - float(lo[1])
+            wl = inst.model.anchors.get("waterline")
+            if floats and wl is not None:  # a boat: its waterline at the surface (keel under, mast up), never 70 % sunk
+                inst.pos[1] = top - float(inst.scale) * float(wl[1])  # (lo is the box without the keel)
+            else:
+                inst.pos[1] += base - float(lo[1])
+            if floats:  # (a shot of its keel cuts this water in section)
+                world.__dict__.setdefault("afloat", {})[inst.oid] = (w.oid, top)
             notes.append(f"{inst.oid} {'floats on' if floats else 'swims in'} {w.oid}")
             break
     return notes

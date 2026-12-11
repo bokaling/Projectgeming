@@ -52,6 +52,11 @@ CONTROLS = ("handle", "lever", "pedal", "crank_handle", "socket", "trigger", "kn
 OPEN = {
     "bicycle",
     "disc_brake",  # a wheel and its brake: the spinning parts are outside on every car
+    "printer_3d",  # an open frame: head, bed and spool in plain view
+    "helicopter",  # rotors turn in the open air
+    "hovercraft",  # lift and thrust fans in open ducts, rudders behind them
+    "mars_rover",  # wheels on a rocker-bogie, a mast, an arm and a dish: all outside the body
+    "steam_locomotive",  # rods and wheels work outside, as on every real one
     "robot_arm",
     "elevator",
     "crane",
@@ -273,8 +278,19 @@ def orientation(model, name: str = "") -> list[str]:
                 if WHEEL_WORDS.search(q.name) and q.name[: WHEEL_WORDS.search(q.name).start()] == key
             ] or [p]
             gb = min(float(q.geo.bounds()[0][1]) for q in grp)
-            if gb - floor < 0.25 * height and gb - floor > max(0.03, 0.02 * height):
-                out.append(f"{p.name}: a wheel {gb - floor:.2f} m above the ground (wheels touch it)")
+            low = [c[c[:, 1] < gb + 0.02].mean(0) for q in grp for c in components(q.geo) if c[:, 1].min() < gb + 0.02]
+            # each tyre's tread middle (its edge can overhang a rail; a pair's middle falls between the rails)
+            under = [_top_hit(q.geo, float(x), float(z), gb + 0.03) for q in model.parts if all(q is not g for g in grp) and q.geo.tris for x, _, z in low]
+            ground = max([floor] + [u for u in under if u is not None])  # a rail or a road under it is its ground
+            if gb - ground < 0.25 * height and gb - ground > max(0.03, 0.02 * height):
+                out.append(f"{p.name}: a wheel {gb - ground:.2f} m above the ground (wheels touch it)")
+        stem = p.name.rsplit("_", 1)[0] if "_" in p.name else ""  # a house_roof sits on top of the house, not of
+        if LOW_WORDS.search(stem) or HIGH_WORDS.search(stem):  # its storm (base_bolts sit on TOP of the base)
+            stem = ""
+        own = [q.geo.bounds() for q in model.parts if stem and q.name.startswith(stem) and q.geo.tris]
+        if len(own) >= 2:
+            olo, ohi = min(float(b[0][1]) for b in own), max(float(b[1][1]) for b in own)
+            rel = (mid - olo) / max(ohi - olo, 1e-6)
         if LOW_WORDS.search(p.name) and rel > 0.6 and height > 0.05:
             out.append(f"{p.name}: should be at the bottom but sits at {rel:.0%} of the height (upside down?)")
         if HIGH_WORDS.search(p.name) and rel < 0.4 and height > 0.05:
@@ -303,8 +319,8 @@ def _pistons_in_liners(model) -> list[str]:
         return out
     for p in model.parts:
         mos = [m for m in _motions(p) if m.get("type") in ("slide", "pump")]
-        if not mos or not re.search(r"piston|plunger", p.name):
-            continue
+        if not mos or not re.search(r"piston|plunger", p.name) or "rod" in p.name:
+            continue  # (a piston ROD leaves its cylinder through the back cover: it is meant to)
         lo0, hi0 = p.geo.bounds()
         c0 = (lo0 + hi0) / 2
         host = None
@@ -345,15 +361,24 @@ def housing(model, name: str, tags) -> list[str]:
     tags = set(tags or [])
     if name in OPEN or not ({"machine", "appliance"} & tags) or {"kit", "symbol", "imported", "set"} & tags:
         return []
+    if assets.ORGANIC & tags:  # a bee's wings, a flower in the wind: living things move in the open
+        return []
     movers = [
         p
         for p in model.parts
         if _motions(p)
         and p.kind != "detail"  # collars and bolts ride on their part: the part itself is judged
-        and not any(m.get("type") in ("open", "pulse", "flicker", "lift") for m in _motions(p))  # (a ram rises out)
+        and not any(m.get("type") in ("open", "pulse", "flicker", "lift", "zip") for m in _motions(p))  # (a ram rises out)
         and not p.name.startswith(CONTROLS)  # the handle you work it with is outside by design
     ]
     shells = [p for p in model.parts if p.shell]
+    drawn = [p for p in model.parts if p.geo.tris]
+    def same(ms):  # (the build may nudge one part's pivot a little: it still rocks with the rest)
+        return [{k: v for k, v in m.items() if k != "pivot"} for m in ms]
+
+    whole = [m for p in shells for m in same(_motions(p))]
+    whole += [m for m in (same(_motions(drawn[0])) if drawn else []) if all(m in same(_motions(q)) for q in drawn)]
+    movers = [p for p in movers if not all(m in whole for m in same(_motions(p)))]  # (a boat rocking as one: not works)
     if len(movers) < 2:
         return []
     if not shells:
@@ -550,7 +575,7 @@ def open_buried(model) -> list[str]:
 def ground(model, name: str) -> float:
     """(Build fix) a thing that stands on a floor, counter or table touches it: lift or lower the whole model so its
     lowest point is y = 0 (parts, pivots, anchors and paths together). Returns the shift (m)."""
-    from .mesh import Geo  # noqa: PLC0415
+    from .mesh import Geo, shift_motion  # noqa: PLC0415
 
     if rests_on(name) not in ("floor", "counter", "table"):
         return 0.0
@@ -562,6 +587,7 @@ def ground(model, name: str) -> float:
     for p in model.parts:
         p.geo = Geo(p.geo.pos + v, p.geo.nrm, p.geo.seg, p.geo.seg_r)
         p.pivot = tuple(float(a + b) for a, b in zip(p.pivot, v))
+        shift_motion(p, v)
         p.boxes = [(np.asarray(b0) + v, np.asarray(b1) + v) for b0, b1 in p.boxes] if p.boxes else p.boxes
     model.anchors = {
         k: (a[0], a[1] + dy, a[2]) if isinstance(a, (tuple, list)) and len(a) == 3 else a
@@ -591,7 +617,6 @@ def rests_on(name: str) -> str:
         "methane",
         "bird",
         "airplane",
-        "helicopter",
         "satellite",
         "planet",
         "star",
@@ -738,8 +763,12 @@ def inner_part(model, name: str) -> bool:
     if got is None or outside_part(model, name):
         return False
     _, (lo, hi), (slo, shi) = got
-    c, pad = (lo + hi) / 2, (shi - slo) * 0.15  # well inside the casing, not a handle on its face
-    return bool(np.all(c > slo + pad) and np.all(c < shi - pad))
+    c, pad = (lo + hi) / 2, (shi - slo) * 0.05  # inside the casing, not a handle on its face
+    roofed = any(  # a casing above it: a lake between hills or a pylon on a bank is open to the sky, not inside
+        b[0][0] <= c[0] <= b[1][0] and b[0][2] <= c[2] <= b[1][2] and b[1][1] >= c[1]
+        for b in (p.geo.bounds() for p in model.parts if p.shell and p.geo.tris)
+    )
+    return bool(roofed and np.all(c > slo + pad) and np.all(c < shi - pad))
 
 
 def rod_part(model, name: str) -> bool:
@@ -788,7 +817,8 @@ def lost_inside(model) -> list[str]:
             if s in [model.parts[k] for k in ks] or not (np.all(c >= slo) and np.all(c <= shi)):
                 continue
             pale = p.opacity < 0.6 and float(rgb @ [0.3, 0.59, 0.11]) > 0.7
-            if float(np.linalg.norm(rgb - np.asarray(_rgb(s.color)))) < 0.15 or pale:
+            if float(np.linalg.norm(_lab(rgb) - _lab(_rgb(s.color)))) < 18.0 or pale:  # (as an eye sees colour: an
+                # ear's pale pink cochlea in its beige skull, brown roots in brown soil passed a plain RGB distance)
                 out.append(f"'{n}' ({p.color}) is lost inside '{s.name}' ({s.color}) in a cutaway: give it a contrasting colour")
                 break
     return out
@@ -848,6 +878,16 @@ def detail_plain(model) -> list[str]:
             model.parts.append(_detail(part, f"{name}_bolts", M.xf(M.box(r * 2, r * 2, r * 2), tuple(at)), "#c3c9ce"))
         done.append(name)
     return done
+
+
+def _lab(rgb) -> np.ndarray:
+    """CIE L*a*b* of an sRGB colour (0..1): distances in it match how different two colours look."""
+    c = np.asarray(rgb, np.float64)
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    xyz = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]]) @ c
+    f = xyz / [0.9505, 1.0, 1.089]
+    f = np.where(f > 0.008856, np.cbrt(f), 7.787 * f + 16 / 116)
+    return np.array([116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])])
 
 
 def _rgb(color: str) -> tuple:

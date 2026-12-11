@@ -1,0 +1,23 @@
+[TITLE] How Do Your Eyes Actually See?
+[SCENE] the eye
+NARRATOR: How does a ball of jelly the size of a grape take a picture?
+[SCENE] the eye cut open
+NARRATOR: Let's cut an eye open and follow the light inside.
+[SCENE] the cornea
+NARRATOR: Light hits the cornea first, a clear dome that does most of the bending.
+[SCENE] the iris
+NARRATOR: Then it passes the pupil, the dark hole in the blue iris.
+[SCENE] the lens
+NARRATOR: Behind it, the lens bends the light to a sharp point.
+[SCENE] the ciliary muscle
+NARRATOR: Because a ring of muscle squeezes it, the lens can focus near or far.
+[SCENE] the rays cross
+NARRATOR: Wait, what? The rays cross over, so the picture lands upside down.
+[SCENE] the retina
+NARRATOR: It falls on the retina, packed with 120 million light sensors.
+[SCENE] the fovea
+NARRATOR: But only the tiny yellow fovea in the middle sees sharp detail.
+[SCENE] the optic nerve
+NARRATOR: So the sensors fire signals down the optic nerve to your brain.
+[SCENE] the whole eye
+NARRATOR: And your brain flips the picture the right way up, like a camera app. Did you know you see upside down?

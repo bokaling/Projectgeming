@@ -1,0 +1,21 @@
+[TITLE] How Does a Vacuum Cleaner Really Suck Up Dirt?
+[SCENE] the vacuum
+NARRATOR: How does a vacuum cleaner pull dirt off your floor?
+[SCENE] the secret
+NARRATOR: The secret is that it never sucks at all: the air around it pushes.
+[SCENE] the motor
+NARRATOR: Inside, an electric motor spins a fan hundreds of times a second.
+[SCENE] cut open
+NARRATOR: Let's cut it open and follow the air.
+[SCENE] the fan
+NARRATOR: The fan flings air out of the back, which leaves low pressure inside.
+[SCENE] the rush
+NARRATOR: Wait, what? The air in your room then shoves its way in through the nozzle to fill that gap.
+[SCENE] the dirt
+NARRATOR: That rushing air grabs dust and crumbs, like a river carrying leaves.
+[SCENE] the filter
+NARRATOR: The dirty air hits a filter bag, which traps the dust and lets the air through.
+[SCENE] the exhaust
+NARRATOR: Clean air blows out of the back, past the motor to keep it cool.
+[SCENE] the whole vacuum
+NARRATOR: So a vacuum cleaner never sucks: the air in your room pushes the dirt in. What's the weirdest thing your vacuum ever ate?

@@ -1,0 +1,1830 @@
+{
+ "name": "thundercloud",
+ "about": "a thunderstorm: a towering storm cloud full of ice, charges at its top and base, lightning striking a house's rod",
+ "tags": [
+  "nature",
+  "sky",
+  "weather",
+  "electricity"
+ ],
+ "aliases": [
+  "thunderstorm",
+  "storm_cloud",
+  "cumulonimbus",
+  "lightning",
+  "thunder",
+  "storm",
+  "lightning_bolt",
+  "thunderclouds"
+ ],
+ "key_part": "negative_charges",
+ "blueprint": {
+  "what": "A cumulonimbus storm cloud over a field. Updrafts carry water up where it freezes; ice crystals and soft hail collide and swap charge: light crystals carry plus charge to the top, heavy graupel minus charge to the base. The ground below gathers plus charge. A stepped leader zigzags down, a streamer rises from the lightning rod, they meet and the return stroke flashes up the channel.",
+  "size_m": [
+   70.0,
+   56.0,
+   84.0
+  ],
+  "sits_on": "floor",
+  "front": "+z: the house and the tree in front, the cloud above",
+  "casing": "the cloud (cut open to show the ice and the charges inside)",
+  "parts": [
+   {
+    "name": "cloud_base",
+    "shape": "a flat dark grey cloud base",
+    "importance": "key"
+   },
+   {
+    "name": "anvil",
+    "shape": "a wide flat white top"
+   },
+   {
+    "name": "ice_crystals",
+    "shape": "small pale blue crystals high up",
+    "moves": "tumble"
+   },
+   {
+    "name": "graupel",
+    "shape": "white balls of soft hail lower down",
+    "moves": "tumble"
+   },
+   {
+    "name": "positive_charges",
+    "shape": "red dots at the top"
+   },
+   {
+    "name": "negative_charges",
+    "shape": "blue dots at the base",
+    "importance": "key"
+   },
+   {
+    "name": "ground_charges",
+    "shape": "red dots on the ground"
+   },
+   {
+    "name": "bolt",
+    "shape": "a jagged white-hot channel with branches",
+    "importance": "key"
+   },
+   {
+    "name": "lightning_rod",
+    "shape": "a copper rod on the roof, wired to the ground"
+   }
+  ]
+ },
+ "paths": {
+  "updraft": [
+   [
+    0.0,
+    2.4,
+    -2.0
+   ],
+   [
+    0.0,
+    17.4,
+    -2.0
+   ],
+   [
+    -1.0,
+    29.4,
+    -3.0
+   ],
+   [
+    1.0,
+    41.4,
+    -4.0
+   ],
+   [
+    6.0,
+    48.4,
+    -5.0
+   ]
+  ],
+  "leader": [
+   [
+    3.0,
+    17.9,
+    0.0
+   ],
+   [
+    5.5,
+    16.4,
+    1.5
+   ],
+   [
+    4.8,
+    15.2,
+    2.6
+   ],
+   [
+    8.0,
+    14.2,
+    3.5
+   ],
+   [
+    9.5,
+    13.0,
+    4.4
+   ],
+   [
+    11.8,
+    12.6,
+    5.2
+   ],
+   [
+    12.9,
+    11.6,
+    5.7
+   ],
+   [
+    14.0,
+    10.95,
+    6.0
+   ]
+  ],
+  "return_stroke": [
+   [
+    14.0,
+    10.95,
+    6.0
+   ],
+   [
+    12.9,
+    11.6,
+    5.7
+   ],
+   [
+    11.8,
+    12.6,
+    5.2
+   ],
+   [
+    9.5,
+    13.0,
+    4.4
+   ],
+   [
+    8.0,
+    14.2,
+    3.5
+   ],
+   [
+    4.8,
+    15.2,
+    2.6
+   ],
+   [
+    5.5,
+    16.4,
+    1.5
+   ],
+   [
+    3.0,
+    17.9,
+    0.0
+   ]
+  ]
+ },
+ "tour": [
+  [
+   "cloud_base",
+   "A storm cloud towers kilometres high."
+  ],
+  [
+   "graupel",
+   "Inside, ice crystals and soft hail crash together in the updraft."
+  ],
+  [
+   "positive_charges",
+   "Light crystals carry plus charge to the top."
+  ],
+  [
+   "negative_charges",
+   "Heavy hail carries minus charge to the base."
+  ],
+  [
+   "ground_charges",
+   "Plus charge gathers on the ground below."
+  ],
+  [
+   "bolt",
+   "A spark leaps the gap: lightning."
+  ]
+ ],
+ "label": [
+  0,
+  57.4,
+  0
+ ],
+ "parts": [
+  {
+   "name": "house",
+   "cad": "box",
+   "size": [
+    8.0,
+    6.0,
+    7.0
+   ],
+   "pos": [
+    14.0,
+    3.0,
+    6.0
+   ],
+   "fillet": 0.1,
+   "color": "#d9cbb0",
+   "material": "facade"
+  },
+  {
+   "name": "house_roof",
+   "shape": "wedge",
+   "size": [
+    9.0,
+    3.4,
+    7.8
+   ],
+   "pos": [
+    14.0,
+    7.7,
+    6.0
+   ],
+   "color": "#8b3a2e",
+   "material": "paint"
+  },
+  {
+   "name": "lightning_rod",
+   "shape": "cylinder",
+   "size": [
+    0.12,
+    1.8
+   ],
+   "pos": [
+    14.0,
+    10.0,
+    6.0
+   ],
+   "color": "#c58b3a",
+   "material": "metal"
+  },
+  {
+   "name": "ground_wire",
+   "shape": "tube",
+   "points": [
+    [
+     14.0,
+     9.1,
+     6.0
+    ],
+    [
+     18.2,
+     8.8,
+     6.0
+    ],
+    [
+     18.2,
+     0.2,
+     6.0
+    ],
+    [
+     18.2,
+     0.07,
+     7.0
+    ]
+   ],
+   "size": [
+    0.07
+   ],
+   "color": "#c58b3a",
+   "material": "metal"
+  },
+  {
+   "name": "tree",
+   "shape": "cylinder",
+   "size": [
+    0.5,
+    5.0
+   ],
+   "pos": [
+    -16.0,
+    2.5,
+    8.0
+   ],
+   "color": "#6b4a2c",
+   "material": "rubber"
+  },
+  {
+   "name": "tree",
+   "shape": "puffs",
+   "size": [
+    6.4,
+    5.0,
+    6.4
+   ],
+   "pos": [
+    -16.0,
+    7.0,
+    8.0
+   ],
+   "color": "#3f7d3a",
+   "material": "rubber",
+   "shell": false,
+   "count": 9
+  },
+  {
+   "name": "cloud_base",
+   "shape": "puffs",
+   "size": [
+    28.0,
+    6.0,
+    28.0
+   ],
+   "pos": [
+    -12.0,
+    21.4,
+    -2.0
+   ],
+   "color": "#5a636e",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_base",
+   "shape": "puffs",
+   "size": [
+    32.0,
+    7.0,
+    32.0
+   ],
+   "pos": [
+    4.0,
+    20.9,
+    0.0
+   ],
+   "color": "#5a636e",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_base",
+   "shape": "puffs",
+   "size": [
+    24.0,
+    6.0,
+    24.0
+   ],
+   "pos": [
+    18.0,
+    21.9,
+    -3.0
+   ],
+   "color": "#5a636e",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_base",
+   "shape": "puffs",
+   "size": [
+    22.0,
+    6.0,
+    22.0
+   ],
+   "pos": [
+    -4.0,
+    21.4,
+    -9.0
+   ],
+   "color": "#5a636e",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_tower",
+   "shape": "puffs",
+   "size": [
+    26.0,
+    14.0,
+    26.0
+   ],
+   "pos": [
+    -4.0,
+    29.4,
+    -3.0
+   ],
+   "color": "#a9b2bc",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_tower",
+   "shape": "puffs",
+   "size": [
+    22.0,
+    13.0,
+    22.0
+   ],
+   "pos": [
+    7.0,
+    32.4,
+    -4.0
+   ],
+   "color": "#a9b2bc",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_tower",
+   "shape": "puffs",
+   "size": [
+    20.0,
+    12.0,
+    20.0
+   ],
+   "pos": [
+    -2.0,
+    39.4,
+    -5.0
+   ],
+   "color": "#a9b2bc",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "cloud_tower",
+   "shape": "puffs",
+   "size": [
+    16.0,
+    10.0,
+    16.0
+   ],
+   "pos": [
+    4.0,
+    43.4,
+    -5.0
+   ],
+   "color": "#a9b2bc",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "anvil",
+   "shape": "puffs",
+   "size": [
+    44.0,
+    4.5,
+    44.0
+   ],
+   "pos": [
+    2.0,
+    50.4,
+    -5.0
+   ],
+   "color": "#dfe4ea",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "anvil",
+   "shape": "puffs",
+   "size": [
+    28.0,
+    4.0,
+    28.0
+   ],
+   "pos": [
+    20.0,
+    50.9,
+    -6.0
+   ],
+   "color": "#dfe4ea",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "anvil",
+   "shape": "puffs",
+   "size": [
+    26.0,
+    4.0,
+    26.0
+   ],
+   "pos": [
+    -16.0,
+    49.9,
+    -4.0
+   ],
+   "color": "#dfe4ea",
+   "material": "rubber",
+   "shell": true,
+   "count": 9
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    3.98,
+    43.55,
+    -1.75
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.5,
+    "phase": 0,
+    "pivot": [
+     5.38,
+     43.55,
+     -1.75
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    -5.51,
+    41.48,
+    -1.45
+   ],
+   "rot": [
+    53,
+    0,
+    31
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.5700000000000001,
+    "phase": 47,
+    "pivot": [
+     -4.109999999999999,
+     41.48,
+     -1.45
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    2.25,
+    44.89,
+    -1.84
+   ],
+   "rot": [
+    106,
+    0,
+    62
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.64,
+    "phase": 94,
+    "pivot": [
+     3.65,
+     44.89,
+     -1.84
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    -7.93,
+    45.58,
+    -2.05
+   ],
+   "rot": [
+    159,
+    0,
+    93
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.71,
+    "phase": 141,
+    "pivot": [
+     -6.529999999999999,
+     45.58,
+     -2.05
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    6.13,
+    40.62,
+    -0.5
+   ],
+   "rot": [
+    32,
+    0,
+    124
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.78,
+    "phase": 188,
+    "pivot": [
+     7.529999999999999,
+     40.62,
+     -0.5
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    -6.12,
+    38.55,
+    -0.63
+   ],
+   "rot": [
+    85,
+    0,
+    155
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.5,
+    "phase": 235,
+    "pivot": [
+     -4.720000000000001,
+     38.55,
+     -0.63
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    3.03,
+    36.44,
+    -0.24
+   ],
+   "rot": [
+    138,
+    0,
+    6
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.5700000000000001,
+    "phase": 282,
+    "pivot": [
+     4.43,
+     36.44,
+     -0.24
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    -9.91,
+    37.13,
+    -0.2
+   ],
+   "rot": [
+    11,
+    0,
+    37
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.64,
+    "phase": 329,
+    "pivot": [
+     -8.51,
+     37.13,
+     -0.2
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    2.42,
+    37.69,
+    -4.04
+   ],
+   "rot": [
+    64,
+    0,
+    68
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.71,
+    "phase": 16,
+    "pivot": [
+     3.82,
+     37.69,
+     -4.04
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    -9.48,
+    35.62,
+    -4.0
+   ],
+   "rot": [
+    117,
+    0,
+    99
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.78,
+    "phase": 63,
+    "pivot": [
+     -8.08,
+     35.62,
+     -4.0
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    -7.84,
+    41.09,
+    -8.53
+   ],
+   "rot": [
+    170,
+    0,
+    130
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.5,
+    "phase": 110,
+    "pivot": [
+     -6.4399999999999995,
+     41.09,
+     -8.53
+    ]
+   }
+  },
+  {
+   "name": "ice_crystals",
+   "shape": "cone",
+   "size": [
+    0.7,
+    1.4
+   ],
+   "pos": [
+    2.34,
+    43.16,
+    -8.48
+   ],
+   "rot": [
+    43,
+    0,
+    161
+   ],
+   "color": "#d6f1ff",
+   "material": "glass",
+   "emissive": 0.15,
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.5700000000000001,
+    "phase": 157,
+    "pivot": [
+     3.7399999999999998,
+     43.16,
+     -8.48
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    -2.31,
+    29.39,
+    -3.3
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.71,
+    "phase": 141,
+    "pivot": [
+     -0.51,
+     29.39,
+     -3.3
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    8.49,
+    27.89,
+    -3.43
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.78,
+    "phase": 188,
+    "pivot": [
+     10.290000000000001,
+     27.89,
+     -3.43
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    -0.27,
+    30.36,
+    -3.73
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.5,
+    "phase": 235,
+    "pivot": [
+     1.53,
+     30.36,
+     -3.73
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    11.35,
+    30.87,
+    -3.69
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.5700000000000001,
+    "phase": 282,
+    "pivot": [
+     13.15,
+     30.87,
+     -3.69
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    -4.86,
+    27.26,
+    -8.0
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.64,
+    "phase": 329,
+    "pivot": [
+     -3.0600000000000005,
+     27.26,
+     -8.0
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    9.21,
+    25.75,
+    -7.7
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.71,
+    "phase": 16,
+    "pivot": [
+     11.010000000000002,
+     25.75,
+     -7.7
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    -1.19,
+    24.22,
+    -7.4
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.78,
+    "phase": 63,
+    "pivot": [
+     0.6100000000000001,
+     24.22,
+     -7.4
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    13.69,
+    24.72,
+    -7.61
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.5,
+    "phase": 110,
+    "pivot": [
+     15.49,
+     24.72,
+     -7.61
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    -0.89,
+    25.13,
+    -0.15
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "z",
+    "deg": 30.0,
+    "speed": 0.5700000000000001,
+    "phase": 157,
+    "pivot": [
+     0.91,
+     25.13,
+     -0.15
+    ]
+   }
+  },
+  {
+   "name": "graupel",
+   "shape": "sphere",
+   "size": [
+    0.9
+   ],
+   "pos": [
+    13.59,
+    23.62,
+    -0.36
+   ],
+   "color": "#f2f4f6",
+   "material": "ceramic",
+   "motion": {
+    "type": "swing",
+    "drive": "life",
+    "axis": "x",
+    "deg": 30.0,
+    "speed": 0.64,
+    "phase": 204,
+    "pivot": [
+     15.39,
+     23.62,
+     -0.36
+    ]
+   }
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -3.76,
+    49.15,
+    1.45
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    12.27,
+    48.9,
+    1.65
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -0.69,
+    47.63,
+    2.0
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    14.46,
+    48.38,
+    1.73
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -3.0,
+    46.07,
+    -1.88
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    9.52,
+    45.82,
+    -1.92
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    1.84,
+    46.56,
+    -2.27
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    13.47,
+    47.31,
+    -2.16
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    1.29,
+    47.02,
+    -6.35
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "positive_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    14.24,
+    46.76,
+    -6.24
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -12.87,
+    21.78,
+    -1.88
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    5.95,
+    22.04,
+    -1.74
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -9.36,
+    23.31,
+    -1.41
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    8.46,
+    22.55,
+    -1.46
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -11.99,
+    20.84,
+    3.25
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    2.82,
+    21.09,
+    2.92
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -6.47,
+    20.36,
+    2.59
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    7.33,
+    19.6,
+    2.82
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -6.6,
+    19.65,
+    -3.81
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    7.71,
+    19.9,
+    -3.58
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    -2.45,
+    22.73,
+    -6.21
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "negative_charges",
+   "shape": "sphere",
+   "size": [
+    0.8
+   ],
+   "pos": [
+    11.35,
+    22.98,
+    -6.45
+   ],
+   "color": "#3d8bff",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    -11.36,
+    0.6,
+    3.29
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    8.12,
+    0.6,
+    3.55
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    -17.58,
+    0.6,
+    2.77
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    3.04,
+    0.6,
+    2.68
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    -10.38,
+    0.6,
+    11.31
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    4.59,
+    0.6,
+    10.71
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    -14.33,
+    0.6,
+    11.48
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    1.76,
+    0.6,
+    11.91
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    -13.91,
+    0.6,
+    -4.39
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "ground_charges",
+   "shape": "sphere",
+   "size": [
+    0.6
+   ],
+   "pos": [
+    1.62,
+    0.6,
+    -3.96
+   ],
+   "color": "#ff4a3d",
+   "material": "plastic",
+   "emissive": 0.6
+  },
+  {
+   "name": "bolt",
+   "shape": "tube",
+   "points": [
+    [
+     3.0,
+     17.9,
+     0.0
+    ],
+    [
+     5.5,
+     16.4,
+     1.5
+    ],
+    [
+     4.8,
+     15.2,
+     2.6
+    ],
+    [
+     8.0,
+     14.2,
+     3.5
+    ],
+    [
+     9.5,
+     13.0,
+     4.4
+    ],
+    [
+     11.8,
+     12.6,
+     5.2
+    ],
+    [
+     12.9,
+     11.6,
+     5.7
+    ],
+    [
+     14.0,
+     10.95,
+     6.0
+    ]
+   ],
+   "size": [
+    0.35
+   ],
+   "smooth": false,
+   "color": "#f3f0ff",
+   "material": "glass",
+   "emissive": 1.0,
+   "kind": "light"
+  },
+  {
+   "name": "bolt_branches",
+   "shape": "tube",
+   "points": [
+    [
+     5.5,
+     16.4,
+     1.5
+    ],
+    [
+     2.0,
+     14.4,
+     2.0
+    ],
+    [
+     1.0,
+     12.9,
+     1.0
+    ]
+   ],
+   "size": [
+    0.16
+   ],
+   "smooth": false,
+   "color": "#f3f0ff",
+   "material": "glass",
+   "emissive": 1.0,
+   "kind": "light"
+  },
+  {
+   "name": "bolt_branches",
+   "shape": "tube",
+   "points": [
+    [
+     9.5,
+     13.0,
+     4.4
+    ],
+    [
+     8.5,
+     10.9,
+     3.5
+    ],
+    [
+     9.0,
+     9.4,
+     3.8
+    ]
+   ],
+   "size": [
+    0.14
+   ],
+   "smooth": false,
+   "color": "#f3f0ff",
+   "material": "glass",
+   "emissive": 1.0,
+   "kind": "light"
+  },
+  {
+   "name": "streamer",
+   "shape": "tube",
+   "points": [
+    [
+     14.0,
+     10.9,
+     6.0
+    ],
+    [
+     13.6,
+     12.4,
+     5.8
+    ],
+    [
+     13.0,
+     13.9,
+     5.6
+    ]
+   ],
+   "size": [
+    0.12
+   ],
+   "smooth": false,
+   "color": "#bfd8ff",
+   "material": "glass",
+   "emissive": 0.9,
+   "kind": "light"
+  }
+ ]
+}

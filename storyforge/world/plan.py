@@ -222,6 +222,9 @@ def auto_cutaway(i: int, camera: dict, actions: list, objects: list, done: set) 
     )
     if not working and not camera.get("part"):
         return None
+    inside = any(a["target"].split(".")[0] == tgt and a["do"] in ("flow", "fill", "drain") for a in actions)
+    if camera.get("part") and not inside and not _inner_part(o, camera["part"]):
+        return None  # it films an outside part (a dam's lake, a door): the casing opens when the works are filmed
     return {"do": "cutaway", "target": tgt, "at": 0.0, "keep": True}
 
 
@@ -322,7 +325,7 @@ PART_WORDS = {
 }
 
 
-FLOW_STYLES = ("waves", "arc", "heat", "air", "water")
+FLOW_STYLES = ("waves", "arc", "heat", "air", "water", "light")
 
 
 def flow_style(params: dict) -> str:
@@ -336,6 +339,7 @@ def flow_style(params: dict) -> str:
         ("heat", ("heat", "hot")),
         ("air", ("air", "wind", "intake", "exhaust", "bypass", "draft")),
         ("water", ("water", "drain", "rinse")),
+        ("light", ("light", "ray", "beam", "laser", "photon")),  # thin bright rays (an eye, a lens, a fibre)
     ):
         if any(w in name for w in words):
             return style
@@ -345,9 +349,9 @@ def flow_style(params: dict) -> str:
 NO_THEN = ("hero", "macro", "zoom_into")  # moves that film ONE thing (a follow shot glides along with it)
 
 
-def named_at(text: str, name: str) -> tuple[int, str] | None:
+def named_at(text: str, name: str, loose: bool = True) -> tuple[int, str] | None:
     """(word index, word) where the narration names a part ('safety_brakes' → “brakes”), None if never said.
-    Plurals count ('rope' = “ropes”); a long last word alone counts too ('speed governor' = “governor”)."""
+    Plurals count ('rope' = “ropes”); a long last word alone counts too ('speed governor' = “governor”) when loose."""
     from .scene import word_norm  # noqa: PLC0415
 
     toks = [word_norm(w) for w in str(text).split()]
@@ -361,9 +365,15 @@ def named_at(text: str, name: str) -> tuple[int, str] | None:
     for k in range(len(toks) - len(phrase) + 1):
         if all(same(toks[k + j], phrase[j]) for j in range(len(phrase))):
             return k, toks[k]
-    if len(phrase) > 1 and len(phrase[-1]) >= 5:
+    if loose and len(phrase) > 1 and len(phrase[-1]) >= 5:
         return next(((k, t) for k, t in enumerate(toks) if same(t, phrase[-1])), None)
     return None
+
+
+def shared_tail(model, name: str) -> bool:
+    """Another part ends in the same word: “charge” alone names neither ground_charges nor positive_charges."""
+    tail = name.rsplit("_", 1)[-1]
+    return "_" in name and any(p.name != name and p.name.rsplit("_", 1)[-1] == tail for p in model.parts)
 
 
 def sync_words(scene: dict, model, i: int) -> list[str]:
@@ -392,7 +402,9 @@ def sync_words(scene: dict, model, i: int) -> list[str]:
     later = sorted(
         (h[0], q, h[1])
         for q in dict.fromkeys(cands)
-        if (h := named_at(text, q)) and (first is None or h[0] > first[0]) and not own & set(World.part_names(model, q))
+        if (h := named_at(text, q, not shared_tail(model, q)))
+        and (first is None or h[0] > first[0])
+        and not own & set(World.part_names(model, q))
     )
     if later:
         cam["then"] = {"part": later[0][1], "at": later[0][2]}
@@ -592,6 +604,10 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
     for obj in objects:
         if not obj["area"]:
             obj["area"] = areas[0]["id"]
+    for a in areas:  # one thing alone on the bare comparison table read as a grey void: a wood desk top
+        if a.get("setting") == "table" and sum(o["area"] == a["id"] for o in objects) == 1:
+            a["setting"] = "desk"
+            fixes.append(f"area {a['id']}: one thing alone sits on a desk top (the table is for comparisons)")
     micro_areas = {a["id"] for a in areas if a.get("micro")}
     tables = {a["id"] for a in areas if a.get("setting") == "table"}
     raw_scale = {slug(o.get("id") or ""): o.get("scale") for o in (p.get("objects") or []) if isinstance(o, dict)}
@@ -755,6 +771,11 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
         fixes.append(f"the plan had {len(raw_scenes)} scenes, the script has {n}: adjusted")
     scenes = []
     cut_done: set = set()
+    reveal_at: dict = {}  # the shot where the plan itself cuts a machine open: never opened before it (it spoils it)
+    for j, rs in enumerate(raw_scenes):
+        for a in rs.get("actions") if isinstance(rs.get("actions"), list) else []:
+            if isinstance(a, dict) and a.get("do") in ("cutaway", "xray"):
+                reveal_at.setdefault(str(a.get("target", "")).split(".")[0], j)
     last_target = objects[0]["id"]
     for i in range(max(1, n)):
         s = raw_scenes[i] if i < len(raw_scenes) else {"camera": {"move": "orbit", "target": last_target}}
@@ -852,7 +873,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 for k in ("color2",):
                     if isinstance(a.get(k), str) and a[k].strip():
                         act[k] = a[k].strip()
-                if a.get("style") in FLOW_STYLES:  # how it looks: waves, arc, heat, air, water (else from the path)
+                if a.get("style") in FLOW_STYLES:  # how it looks: waves, arc, heat, air, water, light (else from the path)
                     act["style"] = a["style"]
             if do == "lift" and "to_value" not in act and isinstance(a.get("level"), NUM):
                 act["to_value"] = float(a["level"])
@@ -866,6 +887,9 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
                 if not focus_ok(obj_id, part):  # 'spark' = spark1..spark4 (the same names the camera uses)
                     fixes.append(f"scene {i + 1}: '{do}' on part '{part}' of {obj_id}: no such part, the whole object")
                     act["target"] = obj_id
+            if do in ("appear", "disappear") and "." in tg and focus_ok(*tg.split(".", 1)):
+                do = act["do"] = "show_part" if do == "appear" else "hide_part"  # one part pops in or out, never the
+                fixes.append(f"scene {i + 1}: '{a['do']}' on one part ({tg}): {do}")  # whole object (it was gone till then)
             if do in ("show_part", "hide_part") and "." not in tg:
                 part = str(a.get("part") or "")
                 if part in parts_of.get(tg, set()):
@@ -911,6 +935,17 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             if kw.get("at") is not None:
                 item["at"] = kw["at"] if isinstance(kw["at"], NUM) else str(kw["at"])
             keywords.append(item)
+        said = (scenes_text[i] if scenes_text is not None and i < len(scenes_text) else "").lower()
+        word = re.search(r"\b(opens?|opened)\b", said)
+        m = built.get(camera["target"])
+        if word and camera.get("part") and m and not re.search(r"\bcuts?\b[^.]{0,30}\bopen", said):
+            from .scene import World, _opens  # noqa: PLC0415
+
+            if any(_opens(m.parts[k]) for k in World.part_names(m, camera["part"])) and not any(
+                a["do"] == "open" for a in actions
+            ):  # "the dispenser pops open" and it stayed shut
+                actions.append({"do": "open", "target": f"{camera['target']}.{camera['part']}", "at": word.group(1)})
+                fixes.append(f"scene {i + 1}: {camera['target']}.{camera['part']} opens on '{word.group(1)}'")
         if i == n - 1:  # the ending is a moving payoff: the last shot never stands still, and its machine works
             if camera["move"] == "static":
                 camera["move"] = "orbit"
@@ -920,7 +955,7 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             if works and not any(a["target"].split(".")[0] == camera["target"] for a in actions):
                 actions.append({"do": "spin", "target": camera["target"], "at": 0.0})
                 fixes.append(f"scene {n}: {camera['target']} runs in the last shot (the payoff)")
-        cut = auto_cutaway(i, camera, actions, objects, cut_done)
+        cut = None if i < reveal_at.get(camera["target"], -1) else auto_cutaway(i, camera, actions, objects, cut_done)
         if cut:
             actions.insert(0, cut)
             fixes.append(f"scene {i + 1}: {camera['target']} is cut open to show its working parts")
@@ -966,6 +1001,16 @@ def validate(plan: dict, scenes_text: list[str] | None = None) -> tuple[dict, li
             scene.setdefault("look", "archive")
         scenes.append(scene)
     vary_framing(scenes, fixes)
+    by_id = {o["id"]: o for o in out["objects"]}
+    for i, sc in enumerate(scenes):  # "let's cut it open", then shots of its insides: it stays open for them
+        for a in sc["actions"]:
+            tg = a["target"].split(".")[0]
+            if a["do"] == "cutaway" and not a.get("keep") and tg in by_id and any(
+                s2["camera"]["target"] == tg and s2["camera"].get("part") and _inner_part(by_id[tg], s2["camera"]["part"])
+                for s2 in scenes[i + 1 :]
+            ):
+                a["keep"] = True
+                fixes.append(f"scene {i + 1}: {tg} stays cut open (later shots film its insides)")
     for o in out["objects"]:  # filmed before it 'appears': it is there from the start (never an empty shot)
         first = next((k for k, sc in enumerate(scenes) if any(a["do"] == "appear" and a["target"] == o["id"]
                                                                for a in sc["actions"])), None)  # fmt: skip

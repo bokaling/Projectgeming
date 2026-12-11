@@ -1,0 +1,21 @@
+[TITLE] How Does a Zipper Actually Work?
+[SCENE] the zipper closes
+NARRATOR: How do two rows of tiny teeth lock this tight?
+[SCENE] the teeth
+NARRATOR: The secret's in the teeth, and in the little slider that moves them.
+[SCENE] one row
+NARRATOR: Each side of the zipper carries a row of metal teeth.
+[SCENE] the other row
+NARRATOR: The rows are offset by half a tooth, like the fingers of your two hands.
+[SCENE] the slider
+NARRATOR: The slider has a Y-shaped channel inside that squeezes the rows together.
+[SCENE] zipping up
+NARRATOR: Pull it up, and each tooth slots in between the teeth on the other side.
+[SCENE] locked
+NARRATOR: Wait, what? Tugging the two sides apart only jams the teeth tighter.
+[SCENE] unzipping
+NARRATOR: Pull it down, and a wedge in the slider pries them apart one by one.
+[SCENE] the pull tab
+NARRATOR: That's why one small pull tab can close hundreds of teeth in a second.
+[SCENE] the whole zipper
+NARRATOR: Offset teeth and a clever wedge: a tiny machine you use every day. How many are you wearing?

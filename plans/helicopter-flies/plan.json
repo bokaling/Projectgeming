@@ -1,0 +1,292 @@
+{
+ "title": "How Does a Helicopter Actually Fly?",
+ "preset": "studio",
+ "areas": [
+  {
+   "id": "pad",
+   "setting": "outdoors"
+  }
+ ],
+ "objects": [
+  {
+   "id": "heli1",
+   "asset": "helicopter",
+   "area": "pad",
+   "pos": [
+    0,
+    0
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "camera": {
+    "move": "low_angle",
+    "target": "heli1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": [
+    {
+     "text": "1 TON",
+     "kind": "number",
+     "at": "ton"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "cutaway",
+    "target": "heli1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    },
+    {
+     "do": "cutaway",
+     "target": "heli1",
+     "at": "open",
+     "keep": true
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heli1.engine"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "heli1",
+     "at": "turbine",
+     "path": "air"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.engine",
+     "text": "turbine engine",
+     "kind": "part",
+     "at": "turbine"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "6,000 RPM",
+     "kind": "number",
+     "at": "6,000"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "push_in",
+    "target": "heli1.transmission"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "heli1",
+     "at": "gearbox",
+     "path": "power"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.transmission",
+     "text": "gearbox",
+     "kind": "part",
+     "at": "gearbox"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "400 RPM",
+     "kind": "number",
+     "at": "400"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "orbit",
+    "target": "heli1.main_rotor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.main_rotor",
+     "text": "main rotor",
+     "kind": "part",
+     "at": "blade"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "macro",
+    "target": "heli1.swashplate"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.swashplate",
+     "text": "swashplate",
+     "kind": "part",
+     "at": "swashplate"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heli1.collective"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.collective",
+     "text": "collective lever",
+     "kind": "part",
+     "at": "collective"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heli1.cyclic"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.cyclic",
+     "text": "cyclic stick",
+     "kind": "part",
+     "at": "cyclic"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "close_up",
+    "target": "heli1.tail_rotor"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.tail_rotor",
+     "text": "tail rotor",
+     "kind": "part",
+     "at": "tail"
+    }
+   ],
+   "keywords": [
+    {
+     "text": "NO SPIN",
+     "kind": "wow",
+     "at": "spin"
+    }
+   ]
+  },
+  {
+   "camera": {
+    "move": "follow",
+    "target": "heli1.tail_drive_shaft"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    },
+    {
+     "do": "flow",
+     "target": "heli1",
+     "at": "shaft",
+     "path": "tail"
+    }
+   ],
+   "labels": [
+    {
+     "target": "heli1.tail_drive_shaft",
+     "text": "tail shaft",
+     "kind": "part",
+     "at": "shaft"
+    }
+   ],
+   "keywords": []
+  },
+  {
+   "camera": {
+    "move": "pull_out",
+    "target": "heli1"
+   },
+   "actions": [
+    {
+     "do": "spin",
+     "target": "heli1",
+     "at": 0.0
+    }
+   ],
+   "labels": [],
+   "keywords": []
+  }
+ ]
+}

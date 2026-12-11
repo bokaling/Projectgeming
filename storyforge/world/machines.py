@@ -90,8 +90,8 @@ def car_engine(cylinders=4, color="#c0392b"):
     m = Model()
     # --- the outside (cut away in a cutaway: the inside shows)
     m.add(
-        "block", M.xf(M.box(2 * half, deck - 0.12, 0.22), (0, (deck + 0.12) / 2, 0)), ALU, shell=True, material="metal"
-    )
+        "block", M.xf(M.box(2 * half, deck - 0.12, 0.22), (0, (deck + 0.12) / 2, 0)), "#2f4f7f", shell=True, material="metal"
+    )  # a painted block: the steel pistons, rods and crank show in a cutaway (silver in silver, they melted in)
     m.add("head", M.xf(M.box(2 * half, 0.12, 0.2), (0, deck + 0.06, 0)), "#c3c9cf", shell=True, material="metal")
     m.add(
         "cam_cover",
